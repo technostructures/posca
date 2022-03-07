@@ -9,7 +9,7 @@
     "packages/*"
   ],
   "scripts": {
-    "deps": "npm install && esy install && esy setup_melange",
+    "deps": "npm install && esy install && esy ln_bs_platform && esy ln_tea_package_json",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
