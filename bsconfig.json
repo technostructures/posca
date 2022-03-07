@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rescript-lang/rescript-compiler/master/docs/docson/build-schema.json",
+  "name": "melange-tea-vite",
+  "version": "0.0.1",
+  "sources": {
+    "dir" : "src",
+    "subdirs": true
+  },
+  "package-specs": {
+    "module": "es6"
+  },
+  "suffix": ".bs.js",
+  "bs-dependencies": [
+    "bucklescript-tea"
+  ],
+  "warnings": {
+    "error" : "+101"
+  },
+  "bsc-flags": [
+    "-bs-super-errors",
+    "-bs-g"
+  ],
+  "generate-merlin": true
+}

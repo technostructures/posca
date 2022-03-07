@@ -1,0 +1,17 @@
+{
+  "name": "melange-tea-vite",
+  "dependencies": {
+    "@opam/ocaml-lsp-server": "1.8.3",
+    "melange": "melange-re/melange#a175fc07893de23ecc18106904d9dd1eb1dfacce",
+    "npm": "^7.20.1",
+    "ocaml": "4.12.x",
+    "vite": "^2.8.0"
+  },
+  "esy": { "buildsInSource": "unsafe", "build": [ "npm run build" ] },
+  "scripts": {
+    "setup_melange": [
+      "ln -sfn #{melange.install} node_modules/bs-platform"
+    ]
+  },
+  "installConfig": { "pnp": false }
+}

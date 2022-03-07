@@ -1,0 +1,25 @@
+{
+  "name": "melange-tea-vite",
+  "description": "",
+  "author": "",
+  "license": "ISC",
+  "private": true,
+  "version": "0.0.1",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "deps": "npm install && esy install && esy setup_melange",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "esy": "^0.6.10",
+    "vite": "^2.8.0",
+    "vite-plugin-melange": "file:packages/vite-plugin-melange"
+  },
+  "dependencies": {
+    "bucklescript-tea": "^0.15.0"
+  }
+}
