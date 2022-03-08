@@ -23,6 +23,7 @@
     "vite-plugin-melange": "file:packages/vite-plugin-melange"
   },
   "dependencies": {
-    "bucklescript-tea": "^0.15.0"
+    "bucklescript-tea": "^0.15.0",
+    "matrix-js-sdk": "^15.6.0"
   }
 }
