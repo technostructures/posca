@@ -1,5 +1,5 @@
 module.exports = {
-  content: ["./_build/default/src/**/*.js"],
+  content: ['./index.html', './src/**/*.ml'],
   theme: {
     extend: {},
   },

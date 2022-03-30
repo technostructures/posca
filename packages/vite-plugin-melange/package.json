@@ -18,8 +18,7 @@
   },
   "homepage": "https://github.com/pdelacroix/vite-plugin-melange#vite-plugin-melange",
   "devDependencies": {
-    "rollup": "^2.69.0"
-  },
-  "dependencies": {
+    "rollup": "^2.69.0",
+    "strip-ansi": "^6.0.1"
   }
 }
