@@ -1,42 +1,30 @@
-external is_hot : bool = "hot" [@@bs.val] [@@bs.scope "import", "meta"]
+external isHotEnabled : bool = "hot" [@@bs.val] [@@bs.scope "module"]
 
-external hot_accept : (unit -> unit) -> unit = "accept"
-  [@@bs.val] [@@bs.scope "import", "meta", "hot"]
+external hotAccept : string array -> (unit -> unit) -> unit = "accept"
+  [@@bs.val] [@@bs.scope "module", "hot"]
 
-external hot_accept_dep : string -> (string -> unit) -> unit = "accept"
-  [@@bs.val] [@@bs.scope "import", "meta", "hot"]
+let container () = Web.Document.getElementById "main"
 
-external hot_accept_deps : string array -> (string array -> unit) -> unit
-  = "accept"
-  [@@bs.val] [@@bs.scope "import", "meta", "hot"]
+let start_app () =
+  App.start_app (container ())
 
-external hot_dispose : (unit -> unit) -> unit = "dispose"
-  [@@bs.val] [@@bs.scope "import", "meta", "hot"]
-
-let container = Web.Document.getElementById "main"
-
-let app_module = "/_build/default/src/app.bs.js"
-
-let other_reloadable_modules = [|"/_build/default/src/dep.bs.js"|]
+let start_dev_app cachedModel =
+  App.start_dev_app (container ()) cachedModel
 
 let run () =
-  if Config.is_dev then
-    if is_hot then
-      let shutdown_fun = ref (App.start_hot_debug_app container None) in
-      let reloadable_modules =
-        Belt.Array.concat [|app_module|] other_reloadable_modules
-      in
-      hot_accept_deps reloadable_modules (fun _mods ->
-          let new_start_fun :
-                 Web_node.t Js.nullable
-              -> App.model option
-              -> unit
-              -> App.model option =
-            [%raw {|_mods[0].start_hot_debug_app|}]
-          in
-          shutdown_fun := new_start_fun container (!shutdown_fun ()) ;
-          () )
-    else App.start_debug_app container |. ignore
-  else App.start_app container |. ignore
+  if isHotEnabled && Config.env == "development"
+  then begin
+    let shutdown_fun = ref (start_dev_app None) in
+    hotAccept
+      [|"./app.bs.js"|]
+      (fun _ ->
+        shutdown_fun := start_dev_app (!shutdown_fun ());
+        ()
+      )
+  end
+  else start_app ()
 
-let _ = Js.Global.setTimeout (fun _ -> run () |. ignore) 0
+let _ =
+  Js.Global.setTimeout
+    (fun _ -> run () |. ignore)
+    0
