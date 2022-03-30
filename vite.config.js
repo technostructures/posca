@@ -4,6 +4,8 @@ import { NodeModulesPolyfillPlugin } from '@esbuild-plugins/node-modules-polyfil
 import path from 'path'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
+import pluginRewriteAll from 'vite-plugin-rewrite-all';
+
 import melangePlugin from 'vite-plugin-melange'
 
 export default {
@@ -101,6 +103,7 @@ export default {
        * @default: __svg__icons__dom__
        */
       // customDomId: '__svg__icons__dom__',
-    })
+    }),
+    pluginRewriteAll(),
   ],
 }
