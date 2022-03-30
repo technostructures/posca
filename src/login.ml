@@ -41,7 +41,7 @@ let parse_username username =
   let regex = [%re "/@([a-z0-9\.\_\=\-\/]+)\:([a-z0-9\.\-]+)/"] in
   (* Js.log (Js.String.match_ regex model.username); *)
   match Js.String.match_ regex username with
-  | Some [|_; localpart; domain|] ->
+  | Some [|_; Some localpart; Some domain|] ->
       Remote (localpart, domain)
   | _ ->
       (* FIXME also test for invalid chararacters *)
