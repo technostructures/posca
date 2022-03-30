@@ -136,8 +136,8 @@ let location_of_route = function
 let link ?(key = "") ?(unique = "") ?(props = []) msg route content =
   let open Tea.Html in
   a ~key ~unique
-    ( props
-    @ [ href (location_of_route route)
-      ; Tea.Html2.Events.preventDefaultOn "click"
-          (Tea_json.Decoder.succeed (msg route)) ] )
+    (Belt.List.concat props
+       [ href (location_of_route route)
+       ; Tea.Html2.Events.preventDefaultOn "click"
+           (Tea_json.Decoder.succeed (msg route)) ] )
     content

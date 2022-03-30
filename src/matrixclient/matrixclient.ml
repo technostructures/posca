@@ -66,7 +66,7 @@ type client =
          string
       -> string
       -> string option
-      -> [%bs.obj: < session : string ; _type : string > ] option
+      -> < session : string ; _type : string > Js.t option
       -> login_response Js.Promise.t [@bs.meth]
   ; logout : unit -> string Js.Dict.t [@bs.meth]
   ; isLoggedIn : unit -> bool [@bs.meth]
@@ -195,7 +195,7 @@ let subscribe_to_timeline client tagger =
     in
     let _ = on client args in
     fun () ->
-      let _ = off client args in
+      (* let _ = off client args in *)
       ()
   in
   Tea_sub.registration "Room.timeline" enableCall
