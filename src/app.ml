@@ -10,7 +10,7 @@ type msg =
   | SidebarMsg of Sidebar.msg
   | Location_changed of Web.Location.location
   | GoTo of route (* | Logout *)
-[@@bs.deriving { accessors }]
+[@@bs.deriving {accessors}]
 
 let msg_to_string (msg : msg) =
   match msg with
@@ -27,17 +27,15 @@ let msg_to_string (msg : msg) =
   | GoTo _ ->
       "go to"
 
-
 (* | Logout -> "logout" *)
 
 type model =
-  { matrix_client : Matrix.client ref
-  ; auth : Auth.model
-  ; content : Content.model
-  ; sidebar : Sidebar.model
-  ; header : Header.model
-  ; route : Router.route
-  }
+  { matrix_client: Matrix.client ref
+  ; auth: Auth.model
+  ; content: Content.model
+  ; sidebar: Sidebar.model
+  ; header: Header.model
+  ; route: Router.route }
 
 let update_route model = function
   | route when model.route = route ->
@@ -49,54 +47,49 @@ let update_route model = function
       Js.log "updating route group" ;
       Router.set_title_for_route route ;
       let chat_cmd = Chat.set_chat_room model.content.chat room_address in
-      ( { model with route }
+      ( {model with route}
       , Tea.Cmd.batch
           [ Tea.Cmd.map (fun m -> contentMsg (Content.chatMsg m)) chat_cmd
-          ; location_of_route route |> Tea.Navigation.newUrl
-          ] )
+          ; location_of_route route |> Tea.Navigation.newUrl ] )
   | Group room_address as route ->
       Js.log "updating route group" ;
       Router.set_title_for_route route ;
       let group_cmd = Group.set_group_room model.content.group room_address in
-      ( { model with route }
+      ( {model with route}
       , Tea.Cmd.batch
           [ Tea.Cmd.map (fun m -> contentMsg (Content.groupMsg m)) group_cmd
-          ; location_of_route route |> Tea.Navigation.newUrl
-          ] )
+          ; location_of_route route |> Tea.Navigation.newUrl ] )
   | Logout ->
       let auth_cmd = Auth.logout model.auth.matrix_client in
       ( model
-      , Tea.Cmd.batch [ Tea.Cmd.map authMsg auth_cmd; Tea.Cmd.msg (GoTo Index) ]
+      , Tea.Cmd.batch [Tea.Cmd.map authMsg auth_cmd; Tea.Cmd.msg (GoTo Index)]
       )
   | route ->
       Router.set_title_for_route route ;
-      ({ model with route }, location_of_route route |> Tea.Navigation.newUrl)
-
+      ({model with route}, location_of_route route |> Tea.Navigation.newUrl)
 
 let init () location =
   let matrix_client = ref (Matrix.create_client ()) in
   let auth_model, auth_cmd = Auth.init matrix_client in
   let model =
     { matrix_client
-    ; auth = auth_model
-    ; content = Content.init matrix_client
-    ; sidebar = Sidebar.init matrix_client
-    ; header = Header.init matrix_client
-    ; route = Index
-    }
+    ; auth= auth_model
+    ; content= Content.init matrix_client
+    ; sidebar= Sidebar.init matrix_client
+    ; header= Header.init matrix_client
+    ; route= Index }
   in
   Js.log (route_of_location location) ;
   let model, location_cmd = route_of_location location |> update_route model in
   (* let auth_cmd = Auth.init_cmd in *)
-  let cmd = Tea.Cmd.batch [ Tea.Cmd.map authMsg auth_cmd; location_cmd ] in
+  let cmd = Tea.Cmd.batch [Tea.Cmd.map authMsg auth_cmd; location_cmd] in
   (model, cmd)
-
 
 let update model = function
   (* | Logout -> *)
   (*     {model with auth = Auth.logout model.auth}, Tea.Cmd.none *)
   | Location_changed location ->
-      ({ model with route = route_of_location location }, Tea.Cmd.none)
+      ({model with route= route_of_location location}, Tea.Cmd.none)
       (* route_of_location location |> update_route model *)
   | GoTo route ->
       update_route model route
@@ -109,61 +102,48 @@ let update model = function
   | HeaderMsg ToggleMenu ->
       let model =
         { model with
-          sidebar =
-            { model.sidebar with show_menu = not model.sidebar.show_menu }
+          sidebar= {model.sidebar with show_menu= not model.sidebar.show_menu}
         }
       in
       (model, Tea.Cmd.none)
   | HeaderMsg header_msg ->
       let header, header_cmd = Header.update model.header header_msg in
-      ({ model with header }, Tea.Cmd.map headerMsg header_cmd)
+      ({model with header}, Tea.Cmd.map headerMsg header_cmd)
   | ContentMsg (GoTo route) ->
       update_route model route
   | ContentMsg content_msg ->
       let content, content_cmd = Content.update model.content content_msg in
-      ({ model with content }, Tea.Cmd.map contentMsg content_cmd)
+      ({model with content}, Tea.Cmd.map contentMsg content_cmd)
   | AuthMsg auth_msg ->
       let auth, auth_cmd = Auth.update model.auth auth_msg in
-      ({ model with auth }, Tea.Cmd.map authMsg auth_cmd)
-
+      ({model with auth}, Tea.Cmd.map authMsg auth_cmd)
 
 let view model =
   div
     [ id "body"
     ; classList
         [ ("dark", model.header.current_color_theme == Dark)
-        ; ("light", model.header.current_color_theme == Light)
-        ]
-    ]
+        ; ("light", model.header.current_color_theme == Light) ] ]
     [ Header.view model.header |> Vdom.map headerMsg
-    ; main
-        []
+    ; main []
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
-        ; Content.view model.route model.content |> Vdom.map contentMsg
-        ]
-    ; footer ~key:"footer" [] [ text "Imago 2020" ]
-    ]
-
+        ; Content.view model.route model.content |> Vdom.map contentMsg ]
+    ; footer ~key:"footer" [] [text "Imago 2020"] ]
 
 let subscriptions model =
   (* Tea.Sub.none *)
   Tea.Sub.batch
     [ Auth.subscriptions model.auth |> Tea.Sub.map authMsg
     ; Chat.subscriptions model.content.chat
-      |> Tea.Sub.map (fun m -> contentMsg (Content.chatMsg m))
-    ]
-
+      |> Tea.Sub.map (fun m -> contentMsg (Content.chatMsg m)) ]
 
 let start_app container =
   let _ =
-    Tea.Navigation.navigationProgram
-      location_changed
-      { init; update; view; subscriptions; shutdown = (fun _ -> Tea.Cmd.none) }
-      container
-      ()
+    Tea.Navigation.navigationProgram location_changed
+      {init; update; view; subscriptions; shutdown= (fun _ -> Tea.Cmd.none)}
+      container ()
   in
   ()
-
 
 let start_dev_app container cachedModel =
   (* Replace the existing shutdown function with one that returns the current
@@ -182,17 +162,14 @@ let start_dev_app container cachedModel =
         fun _flags _location -> (model, Tea.Cmd.none)
   in
   let app =
-    Tea.Debug.navigationProgram
-      location_changed
-      { init; update; view; subscriptions; shutdown }
-      msg_to_string
-      container
-      ()
+    Tea.Debug.navigationProgram location_changed
+      {init; update; view; subscriptions; shutdown}
+      msg_to_string container ()
   in
   let oldShutdown = app##shutdown in
   let newShutdown () =
     let () = oldShutdown () in
     !modelRef
   in
-  let _ = Js.Obj.assign app [%obj { shutdown = newShutdown }] in
+  let _ = Js.Obj.assign app [%obj {shutdown= newShutdown}] in
   newShutdown

@@ -29,77 +29,85 @@ let route_of_location location =
   let parse_params params =
     params
     |> Js.String.sliceToEnd ~from:1
-    |> Js.String.split "&"
-    |> Array.to_list
+    |> Js.String.split "&" |> Array.to_list
     |. Belt.List.map (fun kv -> Js.String.split "=" kv |> Array.to_list)
     |> Belt.List.flatten
     |> list_to_map (Belt.Map.make ~id:(module StringCmp))
   in
   (* Js.log location; *)
   (* Js.log (parse_params location.Web.Location.search); *)
-  let route = Js.String.split "/" (location.Web.Location.pathname ^
-  location.Web.Location.hash) in
+  let route =
+    Js.String.split "/"
+      (location.Web.Location.pathname ^ location.Web.Location.hash)
+  in
   (* let () = Js.log (Js.String.split "/" location.Web.Location.pathname) in *)
   match route with
-  | [| ""; "login" |] ->
+  | [|""; "login"|] ->
       Login
-  | [| ""; "signup" |] ->
+  | [|""; "signup"|] ->
       Signup
-  | [| ""; "logout" |] ->
+  | [|""; "logout"|] ->
       Logout
-  | [| ""; "chat"; "new" |] ->
+  | [|""; "chat"; "new"|] ->
       let group =
         parse_params location.Web.Location.search |. Belt.Map.get "group"
       in
       CreateChat group
-  | [| ""; "chat"; room_address |] ->
-      (match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
-      | "!" -> Chat (Id room_address)
-      | "#" -> Chat (Alias room_address)
-      | _ -> Index)
-  | [| ""; "group"; "new" |] ->
+  | [|""; "chat"; room_address|] -> (
+    match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
+    | "!" ->
+        Chat (Id room_address)
+    | "#" ->
+        Chat (Alias room_address)
+    | _ ->
+        Index )
+  | [|""; "group"; "new"|] ->
       CreateGroup
-  | [| ""; "group"; room_address |] ->
-      (* match Js.String.charAt 0 room_id with *)
-      (* "#" -> *)
-      (* "!" -> *)
-      (match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
-      | "!" -> Group (Id room_address)
-      | "#" -> Group (Alias room_address)
-      | _ -> Index)
+  | [|""; "group"; room_address|] -> (
+    (* match Js.String.charAt 0 room_id with *)
+    (* "#" -> *)
+    (* "!" -> *)
+    match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
+    | "!" ->
+        Group (Id room_address)
+    | "#" ->
+        Group (Alias room_address)
+    | _ ->
+        Index )
   | _ ->
       Index
 
 type dom
+
 external dom : dom = "document" [@@bs.val]
+
 external set_dom_title : dom -> string -> unit = "title" [@@bs.set]
 
-let set_title title =
-  set_dom_title dom title
+let set_title title = set_dom_title dom title
 
 let set_title_for_route = function
   | Index ->
-      set_title (T.router_title {page = "index"})
+      set_title (T.router_title {page= "index"})
   | Login ->
-      set_title (T.router_title {page = "login"})
+      set_title (T.router_title {page= "login"})
   | Signup ->
-      set_title (T.router_title {page = "signup"})
+      set_title (T.router_title {page= "signup"})
   | Logout ->
-      set_title (T.router_title {page = "logout"})
+      set_title (T.router_title {page= "logout"})
   | CreateGroup ->
-      set_title (T.router_title {page = "create-group"})
+      set_title (T.router_title {page= "create-group"})
   | CreateChat None ->
-      set_title (T.router_title {page = "create-chat"})
+      set_title (T.router_title {page= "create-chat"})
   | CreateChat (Some group_id) ->
-      set_title (T.router_title {page = "create-chat"})
+      set_title (T.router_title {page= "create-chat"})
   | Chat (Id room_id) ->
-      set_title (T.router_title {page = "chat"})
+      set_title (T.router_title {page= "chat"})
   | Chat (Alias room_alias) ->
-      set_title (T.router_title {page = "chat"})
+      set_title (T.router_title {page= "chat"})
   | Group (Id room_id) ->
-      set_title (T.router_title {page = "group"})
+      set_title (T.router_title {page= "group"})
   | Group (Alias room_alias) ->
-      set_title (T.router_title {page = "group"})
+      set_title (T.router_title {page= "group"})
 
 let location_of_route = function
   | Index ->
@@ -125,14 +133,11 @@ let location_of_route = function
   | Group (Alias room_alias) ->
       Printf.sprintf "/group/%s" room_alias
 
-
-let link ?(key="") ?(unique="") ?(props = []) msg route content =
+let link ?(key = "") ?(unique = "") ?(props = []) msg route content =
   let open Tea.Html in
   a ~key ~unique
     ( props
     @ [ href (location_of_route route)
-      ; Tea.Html2.Events.preventDefaultOn
-          "click"
-          (Tea_json.Decoder.succeed (msg route))
-      ] )
+      ; Tea.Html2.Events.preventDefaultOn "click"
+          (Tea_json.Decoder.succeed (msg route)) ] )
     content

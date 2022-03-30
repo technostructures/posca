@@ -1,5 +1,4 @@
-
-type t = < label : string Js.Dict.t ; description : string Js.Dict.t > Js.t
+type t = < label: string Js.Dict.t ; description: string Js.Dict.t > Js.t
 
 let get_localized dict lc =
   Js.Dict.get dict lc

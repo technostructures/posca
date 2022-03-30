@@ -1,15 +1,19 @@
-external env : string = "import.meta.env.MODE" [@@bs.val]
+(* type env = *)
+(*   | Production *)
+(*   | Development *)
 
-external base_url : string = "import.meta.env.BASE_URL" [@@bs.val]
+(* type config = *)
+(*   < env : env *)
+(*   ; matrix_url : string *)
+(*   ; api_url : string *)
+(*   > Js.t *)
 
-external is_prod : bool = "import.meta.env.PROD" [@@bs.val]
+(* external config : config = "process.env" [@@bs.val] *)
 
-external is_dev : bool = "import.meta.env.DEV" [@@bs.val]
+external env : string = "process.env.NODE_ENV" [@@bs.val]
 
+external matrix_url : string = "matrix_url" [@@bs.val]
 
-external matrix_url : string = "import.meta.env.VITE_MATRIX_URL" [@@bs.val]
+external matrix_homeserver : string = "matrix_homeserver" [@@bs.val]
 
-external matrix_homeserver : string = "import.meta.env.VITE_MATRIX_HOMESERVER" [@@bs.val]
-
-
-external api_url : string = "import.meta.env.VITE_API_URL" [@@bs.val]
+external api_url : string = "api_url" [@@bs.val]
