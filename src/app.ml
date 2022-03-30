@@ -137,21 +137,27 @@ let subscriptions model =
     ; Chat.subscriptions model.content.chat
       |> Tea.Sub.map (fun m -> contentMsg (Content.chatMsg m)) ]
 
-let start_app container =
-  let _ =
-    Tea.Navigation.navigationProgram location_changed
-      {init; update; view; subscriptions; shutdown= (fun _ -> Tea.Cmd.none)}
-      container ()
-  in
-  ()
+let shutdown _model = Tea.Cmd.none
 
-let start_dev_app container cachedModel =
+let start_app container =
+  Tea.Navigation.navigationProgram location_changed
+    {init; update; view; subscriptions; shutdown}
+    container ()
+
+let start_debug_app ?(init = init) ?(shutdown = shutdown) container =
+  Tea.Debug.navigationProgram location_changed
+    {init; update; view; subscriptions; shutdown}
+    msg_to_string container ()
+
+let start_hot_debug_app container cachedModel =
+  Js.log "start" ;
+  Js.log cachedModel ;
   (* Replace the existing shutdown function with one that returns the current
    * state of the app, for hot module replacement purposes *)
-  (* copied from https://github.com/walfie/ac-tune-maker *)
+  (* inspired by https://github.com/walfie/ac-tune-maker *)
   let modelRef = ref None in
   let shutdown model =
-    let () = modelRef := Some model in
+    modelRef := Some model ;
     Tea.Cmd.none
   in
   let init =
@@ -159,17 +165,12 @@ let start_dev_app container cachedModel =
     | None ->
         init
     | Some model ->
-        fun _flags _location -> (model, Tea.Cmd.none)
+        fun flags location ->
+          let _model, cmd = init flags location in
+          (model, cmd)
   in
-  let app =
-    Tea.Debug.navigationProgram location_changed
-      {init; update; view; subscriptions; shutdown}
-      msg_to_string container ()
-  in
+  let app = start_debug_app ~init ~shutdown container in
   let oldShutdown = app##shutdown in
-  let newShutdown () =
-    let () = oldShutdown () in
-    !modelRef
-  in
+  let newShutdown () = oldShutdown () ; Js.log "shutdown" ; !modelRef in
   let _ = Js.Obj.assign app [%obj {shutdown= newShutdown}] in
   newShutdown
