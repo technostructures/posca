@@ -8,7 +8,7 @@ type msg =
   | ContentMsg of Content.msg
   | HeaderMsg of Header.msg
   | SidebarMsg of Sidebar.msg
-  | Location_changed of Web.Location.location
+  | LocationChanged of Web.Location.location
   | GoTo of route (* | Logout *)
 [@@bs.deriving {accessors}]
 
@@ -22,7 +22,7 @@ let msg_to_string (msg : msg) =
       "header msg"
   | SidebarMsg _sidebarMsg ->
       "sidebar msg"
-  | Location_changed _ ->
+  | LocationChanged _ ->
       "location changed"
   | GoTo _ ->
       "go to"
@@ -88,7 +88,7 @@ let init () location =
 let update model = function
   (* | Logout -> *)
   (*     {model with auth = Auth.logout model.auth}, Tea.Cmd.none *)
-  | Location_changed location ->
+  | LocationChanged location ->
       ({model with route= route_of_location location}, Tea.Cmd.none)
       (* route_of_location location |> update_route model *)
   | GoTo route ->
@@ -140,12 +140,12 @@ let subscriptions model =
 let shutdown _model = Tea.Cmd.none
 
 let start_app container =
-  Tea.Navigation.navigationProgram location_changed
+  Tea.Navigation.navigationProgram locationChanged
     {init; update; view; subscriptions; shutdown}
     container ()
 
 let start_debug_app ?(init = init) ?(shutdown = shutdown) container =
-  Tea.Debug.navigationProgram location_changed
+  Tea.Debug.navigationProgram locationChanged
     {init; update; view; subscriptions; shutdown}
     msg_to_string container ()
 
