@@ -11,32 +11,6 @@ let rpill_link msg route icon label' =
     msg route
     [Icons.icon icon; span [] [text label']]
 
-let header_link msg route icon label' =
-  let open Tea.Html in
-  Router.link
-    ~props:[Icons.aria_label label'; class' ""; title label']
-    msg route
-    [Icons.icon icon; span [] [text label']]
-
-let header_link_simple ?(icon_only = false) msg icon label' =
-  let open Tea.Html in
-  a
-    [ Icons.aria_label label'
-    ; classList [("icon-only", icon_only)]
-    ; title label'
-    ; href "#"
-    ; onClick msg ]
-    [Icons.icon icon; span [] [text label']]
-
-let header_fake_link ?(icon_only = false) icon label' =
-  let open Tea.Html in
-  a
-    [ Icons.aria_label label'
-    ; classList [("icon-only", icon_only)]
-    ; title label'
-    ; href "#" ]
-    [Icons.icon icon; span [] [text label']]
-
 module ClickDropdown = struct
   type dom_rect =
     < height: int
@@ -130,7 +104,9 @@ module ClickDropdown = struct
   let element classes goTo ~button_icon ~button_label ~items =
     let open Tea.Html in
     let item_view (route, icon, label) =
-      li [class' "click-dropdown__item"] [header_link goTo route icon label]
+      li
+        [class' "click-dropdown__item"]
+        [Header.header_link goTo route icon label]
     in
     div
       [class' (classes ^ " click-dropdown")]

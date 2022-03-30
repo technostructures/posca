@@ -136,7 +136,7 @@ let room_list_view route model =
     (* let () = Js.log room in *)
     (* let () = Js.log !(model.matrix_client) in *)
     li ~unique:room##roomId
-      [class' "sidebar-item sidebar-chat-item"]
+      [class' "sidebar-item m-0 p-0 flex align-stretch justify-between"]
       [ Router.link
           ~props:
             [ classList
@@ -192,7 +192,7 @@ let view route model =
   let open Tea.Html in
   let header =
     div
-      [id "sidebar-header"]
+      [id "sidebar-header"; class' "flex align-center justify-between"]
       [ label
           [id "sidebar-filter-label"; class' "icon-label"]
           [ Icons.icon "search"
@@ -203,7 +203,13 @@ let view route model =
       ; header_dropdown ]
   in
   div
-    [id "sidebar"; classList [("visible", model.show_menu)]]
+    [ id "sidebar"
+    ; classList
+        [ ("w-60", model.show_menu)
+        ; ("w-0", Bool.not model.show_menu)
+        ; ( "p-0 border-r-2 shrink-0 overflow-x-hidden whitespace-nowrap flex \
+             flex-col"
+          , true ) ] ]
     ( if Auth.is_logged_in model.matrix_client then
       [header; room_list_view route model]
     else [] )

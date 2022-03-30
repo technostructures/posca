@@ -123,9 +123,11 @@ let view model =
     [ id "body"
     ; classList
         [ ("dark", model.header.current_color_theme == Dark)
-        ; ("light", model.header.current_color_theme == Light) ] ]
+        ; ("light", model.header.current_color_theme == Light)
+        ; ("h-screen flex flex-col", true) ] ]
     [ Header.view model.header |> Vdom.map headerMsg
-    ; main []
+    ; main
+        [class' "flex flex-row"]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer" [] [text "Imago 2020"] ]

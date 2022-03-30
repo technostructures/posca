@@ -29,9 +29,43 @@ let update model = function
       (* should not happen *)
       (model, Tea.Cmd.none)
 
+let header_link msg route icon label' =
+  let open Tea.Html in
+  Router.link
+    ~props:
+      [ Icons.aria_label label'
+      ; class' "flex flex-row align-center h-full"
+      ; title label' ]
+    msg route
+    [Icons.icon icon; span [] [text label']]
+
+let header_link_simple ?(icon_only = false) msg icon label' =
+  let open Tea.Html in
+  a
+    [ Icons.aria_label label'
+    ; class' "flex flex-row align-center h-full"
+    ; title label'
+    ; href "#"
+    ; onClick msg ]
+    [Icons.icon icon; span [classList [("hidden", icon_only)]] [text label']]
+
+let header_fake_link ?(icon_only = false) icon label' =
+  let open Tea.Html in
+  a
+    [ Icons.aria_label label'
+    ; classList
+        [("icon-only", icon_only); ("flex flex-row align-center h-full", true)]
+    ; title label'
+    ; href "#" ]
+    [Icons.icon icon; span [] [text label']]
+
 let view model =
   let open Tea.Html in
-  let logo = li [id "logo"] [Router.link goTo Index [h1 [] [text "Imago"]]] in
+  let logo =
+    li
+      [class' "m-0 flex flex-col justify-center grow"]
+      [Router.link goTo Index [h1 [class' "uppercase m-0"] [text "Imaaago"]]]
+  in
   let change_theme_button =
     let msg =
       match model.current_color_theme with
@@ -47,37 +81,56 @@ let view model =
       | Light ->
           T.header_dark_mode ()
     in
-    li [] [Components.header_link_simple msg "moon" label]
+    li
+      [class' "m-0 flex flex-col justify-center"]
+      [header_link_simple msg "moon" label]
   in
   let logout_button =
-    li []
-      [ Components.header_link_simple (GoTo Logout) "sign-out"
-          (T.header_logout ()) ]
+    li
+      [class' "m-0 flex flex-col justify-center"]
+      [header_link_simple (GoTo Logout) "sign-out" (T.header_logout ())]
   in
   let login_button =
-    li [] [Components.header_link goTo Login "sign-in" (T.header_login ())]
+    li
+      [class' "m-0 flex flex-col justify-center"]
+      [header_link goTo Login "sign-in" (T.header_login ())]
   in
   (* let signup_button = *)
   (*   li [] [ Components.rpill_button (GoTo Signup) "sign-in" "Register" ] *)
   (* in *)
   let profile_button =
-    li [] [Components.header_link goTo Index "user" (T.header_profile ())]
+    li
+      [class' "m-0 flex flex-col justify-center"]
+      [header_link goTo Index "user" (T.header_profile ())]
   in
   let settings_button =
-    li [] [Components.header_link goTo Index "settings" (T.header_settings ())]
+    li
+      [class' "m-0 flex flex-col justify-center"]
+      [header_link goTo Index "settings" (T.header_settings ())]
   in
   let hamburger_button =
-    li []
-      [ Components.header_link_simple ~icon_only:true ToggleMenu "menu"
+    li
+      [class' "m-0 flex flex-col justify-center"]
+      [ header_link_simple ~icon_only:true ToggleMenu "menu"
           (T.header_toggle_menu ()) ]
   in
   let locale_dropdown =
-    li []
+    li
+      [class' "m-0 flex flex-col justify-center group"]
       [ a [href "#"] [text !(model.current_locale)]
       ; ul
-          [class' "dropdown"]
-          [ li [] [a [href "#"; onClick (ChangeLocale "en")] [text "en"]]
-          ; li [] [a [href "#"; onClick (ChangeLocale "fr")] [text "fr"]] ] ]
+          [ class'
+              "dropdown invisible opacity-0 absolute top-36 left-0 hidden \
+               border-2 hover:visible hover:opacity-100 hover:block \
+               group-hover:visible group-hover:opacity-100 group-hover:block \
+               group-focus-within:visible group-focus-within:opacity-100 \
+               group-focus-within:block" ]
+          [ li
+              [class' "clear-both w-full m-0"]
+              [a [href "#"; onClick (ChangeLocale "en")] [text "en"]]
+          ; li
+              [class' "clear-both w-full m-0"]
+              [a [href "#"; onClick (ChangeLocale "fr")] [text "fr"]] ] ]
   in
   let profile_dropdown inside_links =
     let button_text =
@@ -87,17 +140,33 @@ let view model =
       | None ->
           T.header_profile ()
     in
-    li []
+    li
+      [class' "m-0 flex flex-col justify-center group"]
       (* [ a [ href "#" ] [ text button_text ] *)
-      [ Components.header_fake_link "user" button_text
-      ; ul [class' "dropdown"] inside_links ]
+      [ header_fake_link "user" button_text
+      ; ul
+          [ class'
+              "dropdown invisible opacity-0 absolute top-36 left-0 hidden \
+               border-2 hover:visible hover:opacity-100 hover:block \
+               group-hover:visible group-hover:opacity-100 group-hover:block \
+               group-focus-within:visible group-focus-within:opacity-100 \
+               group-focus-within:block" ]
+          inside_links ]
   in
   let settings_dropdown inside_links =
     (* let () = Js.log (T.header_settings ()) in *)
-    li []
+    li
+      [class' "m-0 flex flex-col justify-center group"]
       (* [ a [ href "#" ] [ text "settings" ] *)
-      [ Components.header_fake_link "options" (T.header_settings ())
-      ; ul [class' "dropdown"] inside_links ]
+      [ header_fake_link "options" (T.header_settings ())
+      ; ul
+          [ class'
+              "dropdown invisible opacity-0 absolute top-36 left-0 hidden \
+               border-2 hover:visible hover:opacity-100 hover:block \
+               group-hover:visible group-hover:opacity-100 group-hover:block \
+               group-focus-within:visible group-focus-within:opacity-100 \
+               group-focus-within:block" ]
+          inside_links ]
   in
   let items_list =
     if Auth.is_logged_in model.matrix_client then
@@ -120,4 +189,8 @@ let view model =
       ; login_button (* ; signup_button *)
       ; change_theme_button ]
   in
-  header [] [nav [] [ul [] items_list]]
+  header
+    [class' "border-b-2 h-14 items-center"]
+    [ nav
+        [class' "h-full"]
+        [ul [class' "flex flex-row h-full items-stretch m-0 p-0"] items_list] ]

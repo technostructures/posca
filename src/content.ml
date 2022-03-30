@@ -92,7 +92,7 @@ let index_view model =
 let view (route : Router.route) model =
   let open Tea.Html in
   div
-    [id "content"]
+    [id "content"; class' "grow"]
     [ ( match route with
       | Index ->
           index_view model
