@@ -7,10 +7,13 @@
     "ocaml": "4.12.x",
     "vite": "^2.8.0"
   },
+  "resolutions": {
+    "@opam/reason": "reasonml/reason:reason.opam#4f6ff7616bfa699059d642a3d16d8905d83555f6"
+  },
   "esy": { "buildsInSource": "unsafe", "build": [ "npm run build" ] },
   "scripts": {
     "ln_bs_platform": "ln -sfn #{melange.install} node_modules/bs-platform",
-    "ln_tea_package_json": "ln -f node_modules/bucklescript-tea/package.json _build/default/node_modules/bucklescript-tea"
+    "ln_tea_package_json": "ln -fs node_modules/bucklescript-tea/package.json _build/default/node_modules/bucklescript-tea"
   },
   "installConfig": { "pnp": false }
 }
