@@ -13,7 +13,7 @@
   "esy": { "buildsInSource": "unsafe", "build": [ "npm run build" ] },
   "scripts": {
     "ln_bs_platform": "ln -sfn #{melange.install} node_modules/bs-platform",
-    "ln_tea_package_json": "ln -fs node_modules/bucklescript-tea/package.json _build/default/node_modules/bucklescript-tea"
+    "ln_tea_package_json": "ln -f node_modules/bucklescript-tea/package.json _build/default/node_modules/bucklescript-tea"
   },
   "installConfig": { "pnp": false }
 }
