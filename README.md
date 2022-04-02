@@ -7,7 +7,7 @@ Simple Melange starter project using Vite. Melange itself is built with esy, but
 ### Install dependencies
 
 ```bash
-npm run deps
+npm run setup
 ```
 
 ### Run a development server

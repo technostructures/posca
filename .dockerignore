@@ -1,0 +1,5 @@
+.git
+.melange.eobjs
+_build
+_esy
+node_modules

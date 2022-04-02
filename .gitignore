@@ -30,4 +30,5 @@ _esy
 .merlin
 dune
 dune.bsb
+dune.mel
 .melange.eobjs

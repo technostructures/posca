@@ -5,7 +5,7 @@ let get_localized dict lc =
   |. Tablecloth.Option.or_ (Js.Dict.get dict "en")
   |. Tablecloth.Option.or_
        (Js.Dict.values dict |> Tablecloth.Array.get_at ~index:0)
-  |> Tablecloth.Option.with_default ~default:""
+  |> Tablecloth.Option.unwrap ~default:""
 
 let to_text obj =
   get_localized obj##label !Locale.get

@@ -48,8 +48,8 @@ let remove_obj statements property obj =
         Some (Belt.Array.keep objs (fun x -> x <> obj)) )
 
 let build_from_state_events (events : StatementState.event array) =
-  Tablecloth.Array.fold_left ~initial:empty
-    ~f:(fun event acc ->
+  Tablecloth.Array.fold ~initial:empty
+    ~f:(fun acc event ->
       let content = event##getContent () in
       add_statements acc content##property content##value )
     events
