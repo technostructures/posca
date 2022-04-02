@@ -1,6 +1,6 @@
 {
   "name": "vite-plugin-melange",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "license": "AGPL",
   "publishConfig": {
     "access": "public"
@@ -11,14 +11,21 @@
   },
   "main": "dist/index.js",
   "module": "dist/index.es.js",
+  "files": ["dist/index.js", "dist/index.es.js"],
+  "scripts": {
+    "build": "npx rollup -c",
+    "prepare": "npm run build"
+  },
   "author": "pdelacroix <pierre@pdelacroix.com>",
-  "description": "",
+  "description": "Vite plugin for Melange",
   "bugs": {
     "url": "https://github.com/pdelacroix/vite-plugin-melange/-/issues"
   },
   "homepage": "https://github.com/pdelacroix/vite-plugin-melange#vite-plugin-melange",
   "devDependencies": {
-    "rollup": "^2.69.0",
+    "rollup": "^2.69.0"
+  },
+  "dependencies": {
     "strip-ansi": "^6.0.1"
   }
 }

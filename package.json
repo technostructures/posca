@@ -9,29 +9,33 @@
     "packages/*"
   ],
   "scripts": {
-    "deps": "npm install && esy install && esy ln_bs_platform && esy ln_tea_package_json",
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "deps": "npm install && npx esy install",
+    "build_deps": "npx esy build",
+    "fix_bs_platform": "rm -rf node_modules/bs-platform; npx esy ln_bs_platform",
+    "fix_bucklescript_tea": "mkdir -p _build/default/node_modules/bucklescript-tea && ln -f node_modules/bucklescript-tea/package.json _build/default/node_modules/bucklescript-tea",
+    "setup": "npm run deps && npm run build_deps && npm run fix_bs_platform && npm run fix_bucklescript_tea",
+    "dev": "npx vite",
+    "build": "npx vite build",
+    "preview": "npx vite preview"
   },
   "devDependencies": {
-    "@esbuild-plugins/node-globals-polyfill": "^0.1.1",
-    "@esbuild-plugins/node-modules-polyfill": "^0.1.4",
     "autoprefixer": "^10.4.2",
     "bs-fluent": "file:packages/bs-fluent",
     "buffer": "^6.0.3",
     "esy": "^0.6.10",
     "postcss": "^8.4.8",
-    "tailwindcss": "^3.0.23",
-    "vite": "^2.8.0",
-    "vite-plugin-melange": "file:packages/vite-plugin-melange",
-    "vite-plugin-rewrite-all": "^0.1.2",
-    "vite-plugin-svg-icons": "^2.0.1"
+    "vite": "^2.8.0"
   },
   "dependencies": {
+    "@esbuild-plugins/node-globals-polyfill": "^0.1.1",
+    "@esbuild-plugins/node-modules-polyfill": "^0.1.4",
     "bucklescript-tea": "^0.15.0",
     "bytesize-icons": "^1.4.0",
     "matrix-js-sdk": "^16.0.0",
-    "tablecloth-bucklescript": "^0.0.7"
+    "tablecloth-bucklescript": "github:darklang/tablecloth",
+    "tailwindcss": "^3.0.23",
+    "vite-plugin-melange": "file:packages/vite-plugin-melange",
+    "vite-plugin-rewrite-all": "^0.1.2",
+    "vite-plugin-svg-icons": "^2.0.1"
   }
 }

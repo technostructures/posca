@@ -292,7 +292,7 @@ module MakeStateAccessors (S : CustomStateEvent) = struct
   let get_one_exn event type_ state_key =
     get_one event type_ state_key
     |> Js.Nullable.toOption
-    |> Tablecloth.Option.get_exn
+    |> Tablecloth.Option.unwrap_unsafe
 
   external send :
        client
