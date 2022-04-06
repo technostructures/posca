@@ -55,10 +55,11 @@ let header_fake_link ?(icon_only = false) icon label' =
   a
     [ Icons.aria_label label'
     ; classList
-        [("icon-only", icon_only); ("flex flex-row align-center h-full", true)]
+        [ ("icon-only", icon_only)
+        ; ("items-center flex flex-row px-5 py-0 h-full", true) ]
     ; title label'
     ; href "#" ]
-    [Icons.icon icon; span [] [text label']]
+    [Icons.icon ~class':"mr-5" icon; span [] [text label']]
 
 let view model =
   let open Tea.Html in
@@ -85,12 +86,12 @@ let view model =
           T.header_dark_mode ()
     in
     li
-      [class' "m-0 flex flex-col justify-center relative"]
+      [class' "items-center flex flex-row h-full px-5 py-2.5"]
       [header_link_simple msg "moon" label]
   in
   let logout_button =
     li
-      [class' "m-0 flex flex-col justify-center relative"]
+      [class' "items-center flex flex-row h-full px-5 py-2.5"]
       [header_link_simple (GoTo Logout) "sign-out" (T.header_logout ())]
   in
   let login_button =
@@ -103,17 +104,17 @@ let view model =
   (* in *)
   let profile_button =
     li
-      [class' "m-0 flex flex-col justify-center relative"]
+      [class' "items-center flex flex-row h-full px-5 py-2.5"]
       [header_link goTo Index "user" (T.header_profile ())]
   in
   let settings_button =
     li
-      [class' "m-0 flex flex-col justify-center relative"]
+      [class' "items-center flex flex-row h-full px-5 py-2.5"]
       [header_link goTo Index "settings" (T.header_settings ())]
   in
   let hamburger_button =
     li
-      [class' "m-0 flex flex-col justify-center relative"]
+      [class' "items-center flex flex-row h-full px-5 py-2.5"]
       [ header_link_simple ~icon_only:true ToggleMenu "menu"
           (T.header_toggle_menu ()) ]
   in
@@ -159,8 +160,8 @@ let view model =
       [ header_fake_link "user" button_text
       ; ul
           [ class'
-              "dropdown invisible opacity-0 absolute top-36 left-0 hidden \
-               border-2 hover:visible hover:opacity-100 hover:block \
+              "dropdown invisible opacity-0 absolute top-14 mt-[-2px] left-0 \
+               hidden border-2 hover:visible hover:opacity-100 hover:block \
                group-hover:visible group-hover:opacity-100 group-hover:block \
                group-focus-within:visible group-focus-within:opacity-100 \
                group-focus-within:block" ]
@@ -174,8 +175,8 @@ let view model =
       [ header_fake_link "options" (T.header_settings ())
       ; ul
           [ class'
-              "dropdown invisible opacity-0 absolute top-36 left-0 hidden \
-               border-2 hover:visible hover:opacity-100 hover:block \
+              "dropdown invisible opacity-0 absolute top-14 mt-[-2px] left-0 \
+               hidden border-2 hover:visible hover:opacity-100 hover:block \
                group-hover:visible group-hover:opacity-100 group-hover:block \
                group-focus-within:visible group-focus-within:opacity-100 \
                group-focus-within:block" ]
