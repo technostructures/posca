@@ -34,20 +34,21 @@ let header_link msg route icon label' =
   Router.link
     ~props:
       [ Icons.aria_label label'
-      ; class' "flex flex-row align-center h-full"
+      ; class' "flex flex-row align-center h-full items-center px-5 py-0"
       ; title label' ]
     msg route
-    [Icons.icon icon; span [] [text label']]
+    [Icons.icon ~class':"mr-5" icon; span [] [text label']]
 
 let header_link_simple ?(icon_only = false) msg icon label' =
   let open Tea.Html in
   a
     [ Icons.aria_label label'
-    ; class' "flex flex-row align-center h-full"
+    ; class' "flex flex-row align-center h-full items-center px-5 py-0"
     ; title label'
     ; href "#"
     ; onClick msg ]
-    [Icons.icon icon; span [classList [("hidden", icon_only)]] [text label']]
+    [ Icons.icon ~class':"mr-5" icon
+    ; span [classList [("hidden", icon_only)]] [text label'] ]
 
 let header_fake_link ?(icon_only = false) icon label' =
   let open Tea.Html in
@@ -63,8 +64,10 @@ let view model =
   let open Tea.Html in
   let logo =
     li
-      [class' "m-0 flex flex-col justify-center grow"]
-      [Router.link goTo Index [h1 [class' "uppercase m-0"] [text "Imaaago"]]]
+      [class' "m-0 flex flex-col justify-center relative grow"]
+      [ Router.link goTo Index
+          ~props:[class' "p-0 flex flex-row"]
+          [h1 [class' "uppercase m-0"] [text "Topos"]] ]
   in
   let change_theme_button =
     let msg =
@@ -82,17 +85,17 @@ let view model =
           T.header_dark_mode ()
     in
     li
-      [class' "m-0 flex flex-col justify-center"]
+      [class' "m-0 flex flex-col justify-center relative"]
       [header_link_simple msg "moon" label]
   in
   let logout_button =
     li
-      [class' "m-0 flex flex-col justify-center"]
+      [class' "m-0 flex flex-col justify-center relative"]
       [header_link_simple (GoTo Logout) "sign-out" (T.header_logout ())]
   in
   let login_button =
     li
-      [class' "m-0 flex flex-col justify-center"]
+      [class' "m-0 flex flex-col justify-center relative"]
       [header_link goTo Login "sign-in" (T.header_login ())]
   in
   (* let signup_button = *)
@@ -100,37 +103,47 @@ let view model =
   (* in *)
   let profile_button =
     li
-      [class' "m-0 flex flex-col justify-center"]
+      [class' "m-0 flex flex-col justify-center relative"]
       [header_link goTo Index "user" (T.header_profile ())]
   in
   let settings_button =
     li
-      [class' "m-0 flex flex-col justify-center"]
+      [class' "m-0 flex flex-col justify-center relative"]
       [header_link goTo Index "settings" (T.header_settings ())]
   in
   let hamburger_button =
     li
-      [class' "m-0 flex flex-col justify-center"]
+      [class' "m-0 flex flex-col justify-center relative"]
       [ header_link_simple ~icon_only:true ToggleMenu "menu"
           (T.header_toggle_menu ()) ]
   in
   let locale_dropdown =
     li
-      [class' "m-0 flex flex-col justify-center group"]
-      [ a [href "#"] [text !(model.current_locale)]
+      [class' "m-0 flex flex-col justify-center relative group"]
+      [ a
+          [class' "items-center flex flex-row px-5 py-0 h-full"; href "#"]
+          [text !(model.current_locale)]
       ; ul
           [ class'
-              "dropdown invisible opacity-0 absolute top-36 left-0 hidden \
-               border-2 hover:visible hover:opacity-100 hover:block \
+              "dropdown invisible opacity-0 absolute top-14 mt-[-2px] left-0 \
+               hidden border-2 hover:visible hover:opacity-100 hover:block \
                group-hover:visible group-hover:opacity-100 group-hover:block \
                group-focus-within:visible group-focus-within:opacity-100 \
                group-focus-within:block" ]
           [ li
-              [class' "clear-both w-full m-0"]
-              [a [href "#"; onClick (ChangeLocale "en")] [text "en"]]
+              [class' "clear-both w-full m-0 w-full"]
+              [ a
+                  [ class' "items-center flex flex-row h-full px-5 py-2.5"
+                  ; href "#"
+                  ; onClick (ChangeLocale "en") ]
+                  [text "en"] ]
           ; li
-              [class' "clear-both w-full m-0"]
-              [a [href "#"; onClick (ChangeLocale "fr")] [text "fr"]] ] ]
+              [class' "clear-both w-full m-0 w-full"]
+              [ a
+                  [ class' "items-center flex flex-row h-full px-5 py-2.5"
+                  ; href "#"
+                  ; onClick (ChangeLocale "fr") ]
+                  [text "fr"] ] ] ]
   in
   let profile_dropdown inside_links =
     let button_text =
@@ -141,7 +154,7 @@ let view model =
           T.header_profile ()
     in
     li
-      [class' "m-0 flex flex-col justify-center group"]
+      [class' "m-0 flex flex-col justify-center relative group"]
       (* [ a [ href "#" ] [ text button_text ] *)
       [ header_fake_link "user" button_text
       ; ul
@@ -156,7 +169,7 @@ let view model =
   let settings_dropdown inside_links =
     (* let () = Js.log (T.header_settings ()) in *)
     li
-      [class' "m-0 flex flex-col justify-center group"]
+      [class' "m-0 flex flex-col justify-center relative group"]
       (* [ a [ href "#" ] [ text "settings" ] *)
       [ header_fake_link "options" (T.header_settings ())
       ; ul
@@ -190,7 +203,7 @@ let view model =
       ; change_theme_button ]
   in
   header
-    [class' "border-b-2 h-14 items-center"]
+    [class' "border-b-2 h-14 items-center shrink-0"]
     [ nav
         [class' "h-full"]
         [ul [class' "flex flex-row h-full items-stretch m-0 p-0"] items_list] ]
