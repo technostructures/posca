@@ -79,7 +79,11 @@ let update model = function
 
 let logged_out_index_view _model =
   let open Tea.Html in
-  div [id "logged-out-index"] [h3 [id "welcome"] [text (T.content_welcome ())]]
+  div
+    [id "logged-out-index"; class' "mx-auto mt-8 max-w-prose"]
+    [ h3
+        [id "welcome"; class' "text-center text-lg"]
+        [text (T.content_welcome ())] ]
 
 let logged_in_index_view _model =
   let open Tea.Html in

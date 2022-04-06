@@ -127,10 +127,10 @@ let view model =
         ; ("h-screen flex flex-col", true) ] ]
     [ Header.view model.header |> Vdom.map headerMsg
     ; main
-        [class' "flex flex-row"]
+        [class' "flex flex-row grow min-h-0"]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
-    ; footer ~key:"footer" [] [text "Imago 2020"] ]
+    ; footer ~key:"footer" [class' "p-4 shrink-0 hidden"] [text "Topos 2022"] ]
 
 let subscriptions model =
   (* Tea.Sub.none *)
