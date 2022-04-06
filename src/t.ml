@@ -5,39 +5,39 @@ let router_title (params : router_title_params) =
   | "fr" -> (
     match params.page with
     | "login" ->
-        {js|Connexion – Imago|js}
+        {js|Connexion – Topos|js}
     | "signup" ->
-        {js|Nouveau compte – Imago|js}
+        {js|Nouveau compte – Topos|js}
     | "logout" ->
-        {js|Déconnexion – Imago|js}
+        {js|Déconnexion – Topos|js}
     | "create-group" ->
-        {js|Nouveau groupe – Imago|js}
+        {js|Nouveau groupe – Topos|js}
     | "create-chat" ->
-        {js|Nouvelle conversation – Imago|js}
+        {js|Nouvelle conversation – Topos|js}
     | "chat" ->
-        {js|Chat – Imago|js}
+        {js|Chat – Topos|js}
     | "group" ->
-        {js|Groupe – Imago|js}
+        {js|Groupe – Topos|js}
     | _ ->
-        {js|Imago|js} )
+        {js|Topos|js} )
   | _ -> (
     match params.page with
     | "login" ->
-        {js|Login – Imago|js}
+        {js|Login – Topos|js}
     | "signup" ->
-        {js|Register – Imago|js}
+        {js|Register – Topos|js}
     | "logout" ->
-        {js|Logout – Imago|js}
+        {js|Logout – Topos|js}
     | "create-group" ->
-        {js|New group – Imago|js}
+        {js|New group – Topos|js}
     | "create-chat" ->
-        {js|New chat – Imago|js}
+        {js|New chat – Topos|js}
     | "chat" ->
-        {js|Chat – Imago|js}
+        {js|Chat – Topos|js}
     | "group" ->
-        {js|Group – Imago|js}
+        {js|Group – Topos|js}
     | _ ->
-        {js|Imago|js} )
+        {js|Topos|js} )
 
 let header_settings () =
   match !Locale.get with "fr" -> {js|Paramètres|js} | _ -> {js|Settings|js}
@@ -107,9 +107,9 @@ let signup_submit () =
 let content_welcome () =
   match !Locale.get with
   | "fr" ->
-      {js|Bienvenue sur Imago !|js}
+      {js|Bienvenue sur Topos !|js}
   | _ ->
-      {js|Welcome on Imago!|js}
+      {js|Welcome on Topos!|js}
 
 let sidebar_new_chat () =
   match !Locale.get with
