@@ -34,7 +34,9 @@ let header_link msg route icon label' =
   Router.link
     ~props:
       [ Icons.aria_label label'
-      ; class' "flex flex-row align-center h-full items-center px-5 py-0"
+      ; class'
+          "flex flex-row align-center h-full items-center px-5 py-0 \
+           hover:bg-plasma-blue"
       ; title label' ]
     msg route
     [Icons.icon ~class':"mr-5" icon; span [] [text label']]
@@ -43,7 +45,9 @@ let header_link_simple ?(icon_only = false) msg icon label' =
   let open Tea.Html in
   a
     [ Icons.aria_label label'
-    ; class' "flex flex-row align-center h-full items-center px-5 py-0"
+    ; class'
+        "flex flex-row align-center h-full items-center px-5 py-0 \
+         hover:bg-plasma-blue"
     ; title label'
     ; href "#"
     ; onClick msg ]
@@ -56,7 +60,8 @@ let header_fake_link ?(icon_only = false) icon label' =
     [ Icons.aria_label label'
     ; classList
         [ ("icon-only", icon_only)
-        ; ("items-center flex flex-row px-5 py-0 h-full", true) ]
+        ; ( "items-center flex flex-row px-5 py-0 h-full hover:bg-plasma-blue"
+          , true ) ]
     ; title label'
     ; href "#" ]
     [Icons.icon ~class':"mr-5" icon; span [] [text label']]
@@ -67,7 +72,7 @@ let view model =
     li
       [class' "m-0 flex flex-col justify-center relative grow"]
       [ Router.link goTo Index
-          ~props:[class' "p-0 flex flex-row"]
+          ~props:[class' "p-0 flex flex-row hover:bg-plasma-blue"]
           [h1 [class' "uppercase m-0"] [text "Topos"]] ]
   in
   let change_theme_button =
@@ -86,17 +91,21 @@ let view model =
           T.header_dark_mode ()
     in
     li
-      [class' "items-center flex flex-row h-full px-5 py-2.5"]
+      [ class'
+          "items-center flex flex-row h-full px-5 py-2.5 hover:bg-plasma-blue"
+      ]
       [header_link_simple msg "moon" label]
   in
   let logout_button =
     li
-      [class' "items-center flex flex-row h-full px-5 py-2.5"]
+      [ class'
+          "items-center flex flex-row h-full px-5 py-2.5 hover:bg-plasma-blue"
+      ]
       [header_link_simple (GoTo Logout) "sign-out" (T.header_logout ())]
   in
   let login_button =
     li
-      [class' "m-0 flex flex-col justify-center relative"]
+      [class' "m-0 flex flex-col justify-center relative hover:bg-plasma-blue"]
       [header_link goTo Login "sign-in" (T.header_login ())]
   in
   (* let signup_button = *)
@@ -104,17 +113,23 @@ let view model =
   (* in *)
   let profile_button =
     li
-      [class' "items-center flex flex-row h-full px-5 py-2.5"]
+      [ class'
+          "items-center flex flex-row h-full px-5 py-2.5 hover:bg-plasma-blue"
+      ]
       [header_link goTo Index "user" (T.header_profile ())]
   in
   let settings_button =
     li
-      [class' "items-center flex flex-row h-full px-5 py-2.5"]
+      [ class'
+          "items-center flex flex-row h-full px-5 py-2.5 hover:bg-plasma-blue"
+      ]
       [header_link goTo Index "settings" (T.header_settings ())]
   in
   let hamburger_button =
     li
-      [class' "items-center flex flex-row h-full px-5 py-2.5"]
+      [ class'
+          "items-center flex flex-row h-full px-5 py-2.5 hover:bg-plasma-blue"
+      ]
       [ header_link_simple ~icon_only:true ToggleMenu "menu"
           (T.header_toggle_menu ()) ]
   in
@@ -122,26 +137,34 @@ let view model =
     li
       [class' "m-0 flex flex-col justify-center relative group"]
       [ a
-          [class' "items-center flex flex-row px-5 py-0 h-full"; href "#"]
+          [ class'
+              "items-center flex flex-row px-5 py-0 h-full hover:bg-plasma-blue"
+          ; href "#" ]
           [text !(model.current_locale)]
       ; ul
           [ class'
-              "dropdown invisible opacity-0 absolute top-14 mt-[-2px] left-0 \
-               hidden border-2 hover:visible hover:opacity-100 hover:block \
-               group-hover:visible group-hover:opacity-100 group-hover:block \
-               group-focus-within:visible group-focus-within:opacity-100 \
-               group-focus-within:block" ]
+              "dropdown invisible opacity-0 absolute top-14 mt-[-1px] left-0 \
+               hidden border border-t-0 hover:visible hover:opacity-100 \
+               hover:block group-hover:visible group-hover:opacity-100 \
+               group-hover:block group-focus-within:visible \
+               group-focus-within:opacity-100 group-focus-within:block \
+               bg-cardboard-gray text-charcoal-gray dark:bg-charcoal-gray \
+               dark:text-cardboard-gray" ]
           [ li
               [class' "clear-both w-full m-0 w-full"]
               [ a
-                  [ class' "items-center flex flex-row h-full px-5 py-2.5"
+                  [ class'
+                      "items-center flex flex-row h-full px-5 py-2.5 \
+                       hover:bg-plasma-blue"
                   ; href "#"
                   ; onClick (ChangeLocale "en") ]
                   [text "en"] ]
           ; li
               [class' "clear-both w-full m-0 w-full"]
               [ a
-                  [ class' "items-center flex flex-row h-full px-5 py-2.5"
+                  [ class'
+                      "items-center flex flex-row h-full px-5 py-2.5 \
+                       hover:bg-plasma-blue"
                   ; href "#"
                   ; onClick (ChangeLocale "fr") ]
                   [text "fr"] ] ] ]
@@ -160,11 +183,13 @@ let view model =
       [ header_fake_link "user" button_text
       ; ul
           [ class'
-              "dropdown invisible opacity-0 absolute top-14 mt-[-2px] left-0 \
-               hidden border-2 hover:visible hover:opacity-100 hover:block \
-               group-hover:visible group-hover:opacity-100 group-hover:block \
-               group-focus-within:visible group-focus-within:opacity-100 \
-               group-focus-within:block" ]
+              "dropdown invisible opacity-0 absolute top-14 mt-[-1px] left-0 \
+               hidden border border-t-0 hover:visible hover:opacity-100 \
+               hover:block group-hover:visible group-hover:opacity-100 \
+               group-hover:block group-focus-within:visible \
+               group-focus-within:opacity-100 group-focus-within:block \
+               bg-cardboard-gray text-charcoal-gray dark:bg-charcoal-gray \
+               dark:text-cardboard-gray" ]
           inside_links ]
   in
   let settings_dropdown inside_links =
@@ -175,11 +200,13 @@ let view model =
       [ header_fake_link "options" (T.header_settings ())
       ; ul
           [ class'
-              "dropdown invisible opacity-0 absolute top-14 mt-[-2px] left-0 \
-               hidden border-2 hover:visible hover:opacity-100 hover:block \
-               group-hover:visible group-hover:opacity-100 group-hover:block \
-               group-focus-within:visible group-focus-within:opacity-100 \
-               group-focus-within:block" ]
+              "dropdown invisible opacity-0 absolute top-14 mt-[-1px] right-0 \
+               hidden border border-t-0 hover:visible hover:opacity-100 \
+               hover:block group-hover:visible group-hover:opacity-100 \
+               group-hover:block group-focus-within:visible \
+               group-focus-within:opacity-100 group-focus-within:block \
+               bg-cardboard-gray text-charcoal-gray dark:bg-charcoal-gray \
+               dark:text-cardboard-gray" ]
           inside_links ]
   in
   let items_list =
@@ -204,7 +231,9 @@ let view model =
       ; change_theme_button ]
   in
   header
-    [class' "border-b-2 h-14 items-center shrink-0"]
+    [ class'
+        "border-b h-14 items-center shrink-0 bg-cardboard-gray \
+         text-charcoal-gray dark:bg-charcoal-gray dark:text-cardboard-gray" ]
     [ nav
         [class' "h-full"]
         [ul [class' "flex flex-row h-full items-stretch m-0 p-0"] items_list] ]

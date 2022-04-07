@@ -192,9 +192,10 @@ let view route model =
   let open Tea.Html in
   let header =
     div
-      [id "sidebar-header"; class' "flex align-center justify-between"]
+      [id "sidebar-header"; class' "flex items-center justify-between"]
       [ label
-          [id "sidebar-filter-label"; class' "icon-label"]
+          [ id "sidebar-filter-label"
+          ; class' "icon-label relative ml-0 mt-0 mb-0" ]
           [ Icons.icon "search"
           ; input'
               [ type' "text"
@@ -207,7 +208,7 @@ let view route model =
     ; classList
         [ ("w-60", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 border-r-2 shrink-0 overflow-x-hidden whitespace-nowrap flex \
+        ; ( "p-0 border-r shrink-0 overflow-x-hidden whitespace-nowrap flex \
              flex-col"
           , true ) ] ]
     ( if Auth.is_logged_in model.matrix_client then
