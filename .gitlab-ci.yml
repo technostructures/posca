@@ -21,7 +21,7 @@ stages:
       --pull
       --build-arg VCS_REF=$CI_COMMIT_SHA
       --build-arg VCS_URL=$CI_PROJECT_URL
-      --cache-from $CI_REGISTRY_IMAGE:latest
+      --cache-from $IMAGE_TAG:latest
       --tag $IMAGE_TAG:$CI_COMMIT_SHA
       .
     - docker push $IMAGE_TAG:$CI_COMMIT_SHA
