@@ -1,3 +1,5 @@
+import { defineConfig } from 'vite'
+
 import { NodeGlobalsPolyfillPlugin } from '@esbuild-plugins/node-globals-polyfill'
 import { NodeModulesPolyfillPlugin } from '@esbuild-plugins/node-modules-polyfill'
 
@@ -8,7 +10,7 @@ import pluginRewriteAll from 'vite-plugin-rewrite-all';
 
 import melangePlugin from 'vite-plugin-melange'
 
-export default {
+export default defineConfig({
   resolve: {
     alias: {
       // This Rollup aliases are extracted from @esbuild-plugins/node-modules-polyfill,
@@ -107,6 +109,12 @@ export default {
     pluginRewriteAll(),
   ],
   server: {
-    host: '0.0.0.0'
+    host: '0.0.0.0',
+    watch: {
+      awaitWriteFinish: {
+        stabilityThreshold: 500,
+        pollInterval: 20
+      }
+    }
   },
-}
+})

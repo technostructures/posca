@@ -34,7 +34,7 @@
     "matrix-js-sdk": "^16.0.0",
     "tablecloth-bucklescript": "github:darklang/tablecloth",
     "tailwindcss": "^3.0.23",
-    "vite-plugin-melange": "file:packages/vite-plugin-melange",
+    "vite-plugin-melange": "^1.1",
     "vite-plugin-rewrite-all": "^0.1.2",
     "vite-plugin-svg-icons": "^2.0.1"
   }
