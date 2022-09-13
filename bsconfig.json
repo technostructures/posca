@@ -15,9 +15,6 @@
     "tablecloth-bucklescript",
     "bs-fluent"
   ],
-  "warnings": {
-    "error" : "+101"
-  },
   "bsc-flags": [
     "-bs-super-errors",
     "-bs-g"
