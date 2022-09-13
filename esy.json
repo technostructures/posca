@@ -1,5 +1,5 @@
 {
-  "name": "melange-tea-vite",
+  "name": "topos",
   "dependencies": {
     "@opam/ocaml-lsp-server": "1.8.3",
     "melange": "melange-re/melange#dfa988c6a5bf8cbec900a8a6abe0ef5c84e1d862",
