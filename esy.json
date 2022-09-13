@@ -1,20 +1,16 @@
 {
   "name": "topos",
   "dependencies": {
-    "@opam/ocaml-lsp-server": "1.8.3",
-    "melange": "melange-re/melange#dfa988c6a5bf8cbec900a8a6abe0ef5c84e1d862",
     "npm": "^7.20.1",
-    "ocaml": "4.12.x",
-    "vite": "^2.8.0",
-    "@opam/dune": ">= 3.0"
-  },
-  "resolutions": {
-    "@opam/reason": "reasonml/reason:reason.opam#4f6ff7616bfa699059d642a3d16d8905d83555f6",
-    "@opam/dune": "ocaml/dune:dune.opam#535c883016cf22520f528627cbd2de805722061e"
+    "vite": "^3.0.9",
+    "melange": "melange-re/melange#43511419eedd42fba11d81698afbc07e047c5bb8",
+    "@opam/dune": ">= 3.4",
+    "@opam/dot-merlin-reader": "*",
+    "@opam/ocaml-lsp-server": "*"
   },
   "esy": { "buildsInSource": "unsafe", "build": [] },
   "scripts": {
-    "ln_bs_platform": "ln -sfn #{melange.target_dir}/default node_modules/bs-platform"
+    "ln_melange": "ln -sfn #{melange.target_dir}/default node_modules/melange"
   },
   "installConfig": { "pnp": false }
 }
