@@ -32,10 +32,10 @@
     "bucklescript-tea": "^0.15.0",
     "bytesize-icons": "^1.4.0",
     "matrix-js-sdk": "^16.0.0",
-    "tablecloth-bucklescript": "github:darklang/tablecloth",
+    "tablecloth-bucklescript": "git+https://gitlab.com/imago-project/tablecloth.git#fork",
     "tailwindcss": "^3.0",
     "vite-plugin-melange": "^1.1",
-    "vite-plugin-rewrite-all": "^0.1.2",
+    "vite-plugin-rewrite-all": "^1.0.0",
     "vite-plugin-svg-icons": "^2.0.1"
   }
 }
