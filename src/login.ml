@@ -38,7 +38,7 @@ let save_cmd login_response homeserver =
 type username = Local of string | Remote of string * string
 
 let parse_username username =
-  let regex = [%re "/@([a-z0-9\.\_\=\-\/]+)\:([a-z0-9\.\-]+)/"] in
+  let regex = [%re "/@([a-z0-9\\.\\_\\=\\-\\/]+)\\:([a-z0-9\\.\\-]+)/"] in
   (* Js.log (Js.String.match_ regex model.username); *)
   match Js.String.match_ regex username with
   | Some [|_; Some localpart; Some domain|] ->

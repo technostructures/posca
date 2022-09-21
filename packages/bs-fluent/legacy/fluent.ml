@@ -178,7 +178,7 @@ let rec execute (element : 'a element) =
       | Literal (String s) ->
           Belt.Map.get variants_map (String s)
           |> Tablecloth.Option.orElse (Belt.Map.get variants_map default_value)
-          |> Tablecloth.Option.getExn
+          |> Tablecloth.Option.unwrapUnsafe
           |> execute
       | Literal (Int i) ->
           let plural_form : literal =
@@ -187,7 +187,7 @@ let rec execute (element : 'a element) =
           Belt.Map.get variants_map (Int i)
           |> Tablecloth.Option.orElse (Belt.Map.get variants_map plural_form)
           |> Tablecloth.Option.orElse (Belt.Map.get variants_map default_value)
-          |> Tablecloth.Option.getExn
+          |> Tablecloth.Option.unwrapUnsafe
           |> execute )
   | FunRef (NUMBER (params, value)) ->
       Literal (String (nf (new_nf "en" params) value))
