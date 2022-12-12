@@ -242,10 +242,13 @@ let message_view matrix_event =
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
   div
-    [class' "message"; id (matrix_event##getId ())]
-    [ span [class' "message-sender font-bold float-left flex-auto mr-2"] [text matrix_event##sender##rawDisplayName]
+    [class' "message block h-8 "; id (matrix_event##getId ())]
+    [ span
+        [class' "message-sender font-bold float-left flex-auto mr-2"]
+        [text matrix_event##sender##rawDisplayName]
     ; time
-        [class' "message-date float-right font-light"; Vdom.prop "datetime" iso_date]
+        [ class' "message-date float-right font-light mr-2"
+        ; Vdom.prop "datetime" iso_date ]
         [text (T.chat_message_date {date})]
     ; div [class' "message-body"] [text (matrix_event##getContent ())##body] ]
 
