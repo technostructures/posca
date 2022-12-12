@@ -106,20 +106,22 @@ let update model = function
 let view model =
   let open Tea.Html in
   form ~unique:"login"
-    [id "login"; Tea.Html2.Events.onSubmit login]
-    [ fieldset []
-        [ label [for' "username-field"] [text (T.login_username_label ())]
+    [id "login"; class' "place-content-center grid"; Tea.Html2.Events.onSubmit login]
+    [ fieldset [class' "grid"]
+        [ label [for' "username-field"; class' "p-2 pl-0"] [text (T.login_username_label ())]
         ; input'
-            [type' "text"; id "username-field"; onInput saveUserName]
+            [type' "text"; class' "bg-cardboard-gray \
+            dark:bg-charcoal-gray border"; id "username-field"; onInput saveUserName]
             [text model.username]
-        ; label [for' "password-field"] [text (T.login_password_label ())]
+        ; label [for' "password-field"; class' "p-2 pl-0"] [text (T.login_password_label ())]
         ; input'
-            [type' "password"; id "password-field"; onInput savePassword]
+            [type' "password"; id "password-field"; class' "bg-cardboard-gray \
+            dark:bg-charcoal-gray border"; onInput savePassword]
             [text model.password]
-        ; button [type' "submit"] [text (T.login_submit ())] ]
-    ; p []
-        [ text (T.login_no_account_yet ())
+        ; button [type' "submit"; class' "w-100 border p-2 mt-8 mb-4"] [text (T.login_submit ())] ]
+    ; div [class' "float"]
+        [ p[class' "w-1/2 float-left"][text (T.login_no_account_yet ())]
         ; Router.link
-            ~props:[class' "button"]
+            ~props:[class' "border p-2 float-right"]
             goTo Signup
             [text (T.login_register_button ())] ] ]
