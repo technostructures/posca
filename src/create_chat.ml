@@ -77,8 +77,9 @@ let form_view model maybe_group =
   in
   form
     ~unique:(Belt.Option.getWithDefault maybe_group "")
-    [onSubmit (createChat maybe_group)]
-    [ fieldset []
+    [onSubmit (createChat maybe_group)
+    ;class' "m-4"]
+    [ fieldset [class' "grid w-24"]
         [ label [for' "name-field"] [text (T.create_chat_name_label ())]
         ; input'
             [type' "text"; id "name-field"; onInput saveName]
@@ -87,8 +88,8 @@ let form_view model maybe_group =
         ; input'
             [type' "text"; id "topic-field"; onInput saveTopic]
             [text model.topic]
-        ; button [type' "submit"] [text (T.create_chat_submit ())] ] ]
-
+        ; button [class' "border mt-4 mb-4"; type' "submit"] [text (T.create_chat_submit ())] ] ]
+ 
 let view model maybe_group =
   let open Tea.Html in
-  div ~unique:"create_chat" [id "create-chat"] [form_view model maybe_group]
+  div ~unique:"create_chat" [id "create-chat"; class' "grid place-items-center h-full"] [form_view model maybe_group]
