@@ -259,10 +259,12 @@ let input_area model room_id =
       class' "w-10/12 ml-4 mt-4 border bg-cardboard-gray \
       dark:bg-charcoal-gray dark:text-cardboard-gray"
     ; value (new_message_value model room_id)
-    ; on_ctrl_enter ~key:room_id (sendMessage room_id)
+    ; on_ctrl_enter (sendMessage room_id)
     ; onInput ~key:room_id (saveMessage room_id) ]
-    [text ""];button [class' "border p-4 mt-4 mr-8 float-right w-1/12"; type' "submit"
-    (* ; onChange (sendMessage room_id) *)
+    [text ""]
+    ; button [class' "border p-4 mt-4 mr-8 float-right w-1/12"
+    ; type' "submit"
+    ; onClick (sendMessage room_id (new_message_value model room_id));
     ][text "Send"]]
 
 let view model =
