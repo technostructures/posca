@@ -1,16 +1,19 @@
 {
   "name": "topos",
   "dependencies": {
-    "npm": "^7.20.1",
-    "vite": "^3.0.9",
-    "melange": "melange-re/melange#43511419eedd42fba11d81698afbc07e047c5bb8",
-    "@opam/dune": ">= 3.4",
+    "ocaml": "4.14.0",
+    "@opam/dune": ">= 3.5.0",
+    "@opam/ocamlfind": "1.9.5",
+    "@opam/melange": "*",
+    "@opam/mel": "*"
+  },
+  "devDependencies": {
     "@opam/dot-merlin-reader": "*",
-    "@opam/ocaml-lsp-server": "*"
+    "@opam/ocaml-lsp-server": ">= 1.12.0"
   },
   "esy": { "buildsInSource": "unsafe", "build": [] },
   "scripts": {
-    "ln_melange": "ln -sfn #{melange.target_dir}/default node_modules/melange"
+    "ln_melange": "ln -sfn #{@opam/melange.lib}/melange/runtime node_modules/melange"
   },
   "installConfig": { "pnp": false }
 }
