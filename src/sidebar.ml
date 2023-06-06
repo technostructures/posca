@@ -195,7 +195,7 @@ let view route model =
           [ Icons.icon ~class':"absolute top-1/2 left-10 transform -translate-y-1/2" "search"
           ; input'
               [ type' "text"
-              ; class' "inline w-48 bg-shade-black text-color-main-text border border-color-border rounded-md shadow-none h-14 py-1.5 px-4 w-full
+              ; class' "inline w-48 dark:bg-shade-black bg-cardboard-gray text-color-main-text border rounded-md shadow-none h-14 py-1.5 px-4 w-full
               "
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
