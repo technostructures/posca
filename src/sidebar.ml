@@ -83,28 +83,27 @@ let get_room_type room matrix_client =
       Chat
 
 let header_dropdown =
-  Components.ClickDropdown.element "sidebar-header__dropdown text-lg font-light" goTo
+  Components.ClickDropdown.element "sidebar-header__dropdown text-lg font-light mr-2" goTo
     ~items:
       [ (Router.CreateChat None, "plus", T.sidebar_new_chat ())
       ; (Router.CreateGroup, "plus", "Create group") ]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let group_dropdown group =
-  Components.ClickDropdown.element "sidebar-item__dropdown" goTo
+  Components.ClickDropdown.element "sidebar-item__dropdown mr-2" goTo
     ~items:
       [(Router.CreateChat (Some group##roomId), "plus", T.sidebar_new_chat ())]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let chat_dropdown _chat =
-  Components.ClickDropdown.element "sidebar-item__dropdown" goTo ~items:[]
+  Components.ClickDropdown.element "sidebar-item__dropdown mr-2" goTo ~items:[]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let outside_groups_dropdown =
-  Components.ClickDropdown.element "sidebar-item__dropdown" goTo ~items:[]
+  Components.ClickDropdown.element "sidebar-item__dropdown mr-2" goTo ~items:[]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let room_list_view route model =
-  let open Tea.Html in
   (* let () = Js.log !(model.matrix_client) in *)
   let rooms = Js.Dict.values !(model.matrix_client)##store##rooms in
   let rooms_t_empty =
@@ -128,11 +127,12 @@ let room_list_view route model =
               | Some chats ->
                   Some (Belt.List.concat chats [room]) ) )
   in
+  let open Tea.Html in
   let chat_view room =
     (* let () = Js.log room in *)
     (* let () = Js.log !(model.matrix_client) in *)
     li ~unique:room##roomId
-      [class' "sidebar-item m-0 p-0 flex align-stretch justify-between"]
+      [class' "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between hover:bg-abyss-blue transition duration-500"]
       [ Router.link
           ~props:
             [ classList
@@ -150,7 +150,7 @@ let room_list_view route model =
         li ~unique:g##roomId
           [class' "sidebar-group-item"]
           [ div
-              [class' "m-0 p-0 flex align-stretch justify-between hover:bg-abyss-blue transition duration-500"]
+              [class' "m-0 px-0 py-1 flex align-stretch justify-between hover:bg-abyss-blue transition duration-500"]
               [ Router.link
                   ~props:
                     [ classList
@@ -208,7 +208,7 @@ let view route model =
   div
     [ id "sidebar"
     ; classList
-        [ ("w-60", model.show_menu)
+        [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
         ; ( "p-0 border-r shrink-0 overflow-x-hidden overflow-y-auto \
              whitespace-nowrap flex flex-col  duration-500 \
