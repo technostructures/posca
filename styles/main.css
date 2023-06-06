@@ -1,12 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-#sidebar {
- /* #FIXME: toggle */
-    width: 250px;
-  }
-  
-  
+
   #sidebar-filter-label {
     margin: 10px;
     margin-right: 0;

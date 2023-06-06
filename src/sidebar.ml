@@ -192,10 +192,11 @@ let view route model =
       [ label
           [ id "sidebar-filter-label"
           ; class' "icon-label relative ml-0 mt-0 mb-0 mr-4 block" ]
-          [ Icons.icon "search"
+          [ Icons.icon ~class':"absolute top-1/2 left-10 transform -translate-y-1/2" "search"
           ; input'
               [ type' "text"
-              ; class' "inline w-48"
+              ; class' "inline w-48 bg-shade-black text-color-main-text border border-color-border rounded-md shadow-none h-14 py-1.5 px-4 w-full
+              "
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
       ; header_dropdown ]
