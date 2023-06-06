@@ -127,9 +127,7 @@ let view model =
   in
   let hamburger_button =
     li
-      [ class'
-          "items-center flex flex-row h-full px-5 py-2.5 hover:bg-plasma-blue"
-      ]
+      []
       [ header_link_simple ~icon_only:true ToggleMenu "menu"
           (T.header_toggle_menu ()) ]
   in

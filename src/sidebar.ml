@@ -150,7 +150,7 @@ let room_list_view route model =
         li ~unique:g##roomId
           [class' "sidebar-group-item"]
           [ div
-              [class' "m-0 p-0 flex align-stretch justify-between"]
+              [class' "m-0 p-0 flex align-stretch justify-between hover:bg-abyss-blue transition duration-500"]
               [ Router.link
                   ~props:
                     [ classList
@@ -191,12 +191,16 @@ let view route model =
       [id "sidebar-header"; class' "flex items-center justify-between"]
       [ label
           [ id "sidebar-filter-label"
-          ; class' "icon-label relative m-2 mr-0 block" ]
-          [ Icons.icon ~class':"absolute top-1/2 left-10 transform -translate-y-1/2" "search"
+          ; class' "icon-label relative m-2 block" ]
+          [ Icons.icon
+              ~class':"absolute top-1/2 left-2 transform -translate-y-1/2"
+              "search"
           ; input'
               [ type' "text"
-              ; class' "inline w-48 dark:bg-shade-black bg-cardboard-gray text-color-main-text border rounded-md shadow-none h-14 py-1.5 px-4 w-full
-              "
+              ; class'
+                  "inline w-48  bg-cardboard-gray dark:bg-shade-black \
+                   dark:text-cardboard-gray text-color-main-text border \
+                   rounded-md shadow-none h-14 pl-8 w-full"
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
       ; header_dropdown ]
@@ -206,7 +210,9 @@ let view route model =
     ; classList
         [ ("w-60", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 border-r shrink-0 overflow-x-hidden overflow-y-auto whitespace-nowrap flex flex-col transition-width duration-500 ease-in-out"
+        ; ( "p-0 border-r shrink-0 overflow-x-hidden overflow-y-auto \
+             whitespace-nowrap flex flex-col  duration-500 \
+             ease-in-out"
           , true ) ] ]
     ( if Auth.is_logged_in model.matrix_client then
       [header; room_list_view route model]
