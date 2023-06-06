@@ -51,7 +51,7 @@ let header_link_simple ?(icon_only = false) msg icon label' =
     ; title label'
     ; href "#"
     ; onClick msg ]
-    [ Icons.icon ~class':"mr-5" icon
+    [ Icons.icon ~class':"" icon
     ; span [classList [("hidden", icon_only)]] [text label'] ]
 
 let header_fake_link ?(icon_only = false) icon label' =
