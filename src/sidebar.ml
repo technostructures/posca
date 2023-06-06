@@ -83,7 +83,6 @@ let get_room_type room matrix_client =
       Chat
 
 let header_dropdown =
-  let open Tea.Html in
   Components.ClickDropdown.element "sidebar-header__dropdown" goTo
     ~items:
       [ (Router.CreateChat None, "plus", T.sidebar_new_chat ())
@@ -91,19 +90,16 @@ let header_dropdown =
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let group_dropdown group =
-  let open Tea.Html in
   Components.ClickDropdown.element "sidebar-item__dropdown" goTo
     ~items:
       [(Router.CreateChat (Some group##roomId), "plus", T.sidebar_new_chat ())]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let chat_dropdown _chat =
-  let open Tea.Html in
   Components.ClickDropdown.element "sidebar-item__dropdown" goTo ~items:[]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let outside_groups_dropdown =
-  let open Tea.Html in
   Components.ClickDropdown.element "sidebar-item__dropdown" goTo ~items:[]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 

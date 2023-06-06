@@ -242,10 +242,13 @@ let message_view matrix_event =
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
   div
-    [class' "message"; id (matrix_event##getId ())]
-    [ span [class' "message-sender"] [text matrix_event##sender##rawDisplayName]
+    [class' "message block h-8 "; id (matrix_event##getId ())]
+    [ span
+        [class' "message-sender font-bold float-left flex-auto mr-2"]
+        [text matrix_event##sender##rawDisplayName]
     ; time
-        [class' "message-date"; Vdom.prop "datetime" iso_date]
+        [ class' "message-date float-right font-light mr-2"
+        ; Vdom.prop "datetime" iso_date ]
         [text (T.chat_message_date {date})]
     ; div [class' "message-body"] [text (matrix_event##getContent ())##body] ]
 
@@ -254,11 +257,18 @@ let input_area model room_id =
   let new_message_value model room_id =
     Js.Dict.get model.new_messages room_id |> string_of_option
   in
-  textarea
-    [ value (new_message_value model room_id)
-    ; on_ctrl_enter ~key:room_id (sendMessage room_id)
+  div [] [textarea
+    [ 
+      class' "w-10/12 ml-4 mt-4 border bg-cardboard-gray \
+      dark:bg-charcoal-gray dark:text-cardboard-gray"
+    ; value (new_message_value model room_id)
+    ; on_ctrl_enter (sendMessage room_id)
     ; onInput ~key:room_id (saveMessage room_id) ]
     [text ""]
+    ; button [class' "border p-4 mt-4 mr-8 float-right w-1/12"
+    ; type' "submit"
+    ; onClick (sendMessage room_id (new_message_value model room_id));
+    ][text "Send"]]
 
 let view model =
   let open Tea.Html in
@@ -268,15 +278,15 @@ let view model =
         get_messages room |. Belt.Array.map message_view |> Belt.List.fromArray
       in
       div ~unique:"chat"
-        [id "chat-view"]
+        [id "chat-view"; class' "h-full flex flex-col"]
         [ div
-            [id "chat-header"]
-            [h3 [] [text room##name]; Icons.icon "ellipsis-vertical"]
+            [id "chat-header"; class' "flex p-4 font-bold items-center"]
+            [h3 [class' "mr-4"] [text room##name]; Icons.icon "ellipsis-vertical"]
         ; div ~unique:room##roomId
-            [id "message-list"; on_scroll_up scrolled]
+            [id "message-list"; class' "pl-4 grow overflow-y-scroll"; on_scroll_up scrolled]
             message_list
         ; div ~unique:room##roomId
-            [id "input-area"]
+            [id "input-area"; class' "shrink-0"]
             [input_area model room##roomId] ]
   | None ->
       div [id "room-view"] [text (T.chat_room_not_found ())]
