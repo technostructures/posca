@@ -5,34 +5,7 @@
   
   
   .click-dropdown__item {
-    background: transparent;
-    border: none;
-    outline: 0;
     display: block;
-    text-decoration: none;
-    margin: 0;
-    padding: 0;
-  }
-  
-  .click-dropdown__item > a {
-    height: 100%;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    color: var(--color-main-text);
-    font-weight: normal;
-    padding: 10px 20px;
-    transition: background-color 0s;
-  }
-  
-  .click-dropdown__item > a:focus,
-  .click-dropdown__item > a:hover {
-    background-color: var(--color-background-hover);
-    transition: background-color 0s;
-  }
-  
-  .click-dropdown__item > a > svg {
-    margin-right: 20px;
   }
   
   .click-dropdown__menu_show {
