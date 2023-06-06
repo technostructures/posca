@@ -83,7 +83,7 @@ let get_room_type room matrix_client =
       Chat
 
 let header_dropdown =
-  Components.ClickDropdown.element "sidebar-header__dropdown" goTo
+  Components.ClickDropdown.element "sidebar-header__dropdown text-lg font-light" goTo
     ~items:
       [ (Router.CreateChat None, "plus", T.sidebar_new_chat ())
       ; (Router.CreateGroup, "plus", "Create group") ]
@@ -136,8 +136,8 @@ let room_list_view route model =
       [ Router.link
           ~props:
             [ classList
-                [ ("room-link", true)
-                ; ("chat-link", true)
+                [ ("flex-grow flex items-center p-1 whitespace-nowrap overflow-hidden overflow-ellipsis", true)
+                ; ("pl-6", true)
                 ; ("active", equal_to_room room route) ] ]
           goTo
           (Chat (Id room##roomId)) (* XXX *)
@@ -150,11 +150,11 @@ let room_list_view route model =
         li ~unique:g##roomId
           [class' "sidebar-group-item"]
           [ div
-              [class' "sidebar-item"]
+              [class' "m-0 p-0 flex align-stretch justify-between"]
               [ Router.link
                   ~props:
                     [ classList
-                        [ ("room-link", true)
+                        [ ("flex-grow flex items-center p-1 whitespace-nowrap overflow-hidden overflow-ellipsis", true)
                         ; ("group-link", true)
                         ; ("active", equal_to_room g route) ] ]
                   goTo
@@ -168,9 +168,9 @@ let room_list_view route model =
     | None ->
         li ~unique:"no group" []
           [ div
-              [class' "sidebar-item sidebar-group-item"]
+              [class' "m-0 p-0 flex align-stretch justify-between sidebar-group-item"]
               [ span
-                  [class' "room-link group-link"]
+                  [class' "flex-grow flex items-center p-1 whitespace-nowrap overflow-hidden overflow-ellipsis group-link"]
                   [text (T.sidebar_outside_groups ())]
               ; outside_groups_dropdown ]
           ; ul
@@ -191,7 +191,7 @@ let view route model =
       [id "sidebar-header"; class' "flex items-center justify-between"]
       [ label
           [ id "sidebar-filter-label"
-          ; class' "icon-label relative ml-0 mt-0 mb-0 mr-4" ]
+          ; class' "icon-label relative ml-0 mt-0 mb-0 mr-4 block" ]
           [ Icons.icon "search"
           ; input'
               [ type' "text"
@@ -205,8 +205,7 @@ let view route model =
     ; classList
         [ ("w-60", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 border-r shrink-0 overflow-x-hidden whitespace-nowrap flex \
-             flex-col"
+        ; ( "p-0 border-r shrink-0 overflow-x-hidden overflow-y-auto whitespace-nowrap flex flex-col transition-width duration-500 ease-in-out"
           , true ) ] ]
     ( if Auth.is_logged_in model.matrix_client then
       [header; room_list_view route model]
