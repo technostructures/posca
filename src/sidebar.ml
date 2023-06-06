@@ -191,7 +191,7 @@ let view route model =
       [id "sidebar-header"; class' "flex items-center justify-between"]
       [ label
           [ id "sidebar-filter-label"
-          ; class' "icon-label relative ml-0 mt-0 mb-0 mr-4 block" ]
+          ; class' "icon-label relative m-2 mr-0 block" ]
           [ Icons.icon ~class':"absolute top-1/2 left-10 transform -translate-y-1/2" "search"
           ; input'
               [ type' "text"

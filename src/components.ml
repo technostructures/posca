@@ -122,6 +122,7 @@ module ClickDropdown = struct
             (*   ) *) ]
           [Icons.icon button_icon]
       ; ul
-          [class' "click-dropdown__menu"]
+          [class' "click-dropdown__menu hidden w-auto mt-3 px-10 py-2 rounded-md absolute z-10 border
+          "]
           (Tablecloth.List.map items ~f:item_view) ]
 end
