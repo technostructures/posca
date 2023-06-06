@@ -39,7 +39,7 @@ let header_link msg route icon label' =
            hover:bg-plasma-blue"
       ; title label' ]
     msg route
-    [Icons.icon ~class':"mr-5" icon; span [] [text label']]
+    [Icons.icon ~class':"mr-1" icon; span [] [text label']]
 
 let header_link_simple ?(icon_only = false) msg icon label' =
   let open Tea.Html in

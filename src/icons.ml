@@ -10,7 +10,7 @@ let icon ?(path = "") ?(prefix = "") ?(class' = "") name =
   let href = path ^ "#" ^ prefix ^ "icon-" ^ name in
   let open Vdom in
   fullnode "http://www.w3.org/2000/svg" "svg" "" ""
-    [ attribute "" "class" (class' ^ " icon h-4 w-4 mr-0")
+    [ attribute "" "class" (class' ^ " icon h-4 w-4")
     ; attribute "" "aria-hidden" "true"
     ; attribute "" "focusable" "false" ]
     [ fullnode "http://www.w3.org/2000/svg" "use" "" ""

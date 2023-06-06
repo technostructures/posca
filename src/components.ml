@@ -115,7 +115,7 @@ module ClickDropdown = struct
           [ class'
               "click-dropdown__button button_round items-center border \
                border-gray-500 rounded-full text-center flex justify-center \
-               self-center p-1 w-8 h-8 hover:border-plasma-blue bg-charcoal-gray focus:bg-plasma-blue  duration-300"
+               self-center p-1 w-8 h-8 hover:border-plasma-blue bg-charcoal-gray focus:bg-plasma-blue duration-300"
           ; Icons.aria_label button_label
           ; title button_label
             (* ; Tea.Html.onCB "click" "" (fun event -> *)
@@ -125,7 +125,7 @@ module ClickDropdown = struct
             (*   ) *) ]
           [Icons.icon button_icon]
       ; ul
-          [class' "click-dropdown__menu hidden w-auto mt-3 px-10 py-2 rounded-md absolute z-10 border
+          [class' "click-dropdown__menu hidden w-auto mt-3 py-2 rounded-md absolute z-10 border
           "]
           (Tablecloth.List.map items ~f:item_view) ]
 end
