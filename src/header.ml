@@ -35,7 +35,7 @@ let header_link msg route icon label' =
     ~props:
       [ Icons.aria_label label'
       ; class'
-          "flex flex-row align-center h-full items-center px-5 py-0 \
+          "flex flex-row align-center h-full w-full items-center px-5 py-0 \
            hover:bg-plasma-blue"
       ; title label' ]
     msg route

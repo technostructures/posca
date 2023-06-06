@@ -191,10 +191,11 @@ let view route model =
       [id "sidebar-header"; class' "flex items-center justify-between"]
       [ label
           [ id "sidebar-filter-label"
-          ; class' "icon-label relative ml-0 mt-0 mb-0" ]
+          ; class' "icon-label relative ml-0 mt-0 mb-0 mr-4" ]
           [ Icons.icon "search"
           ; input'
               [ type' "text"
+              ; class' "inline w-48"
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
       ; header_dropdown ]
