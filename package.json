@@ -18,7 +18,7 @@
     "bs-fluent": "file:packages/bs-fluent",
     "buffer": "^6.0.3",
     "esy": "^0.6.12",
-    "postcss": "^8.4.8",
+    "postcss": "^8.4.26",
     "vite": "^4.3.9",
     "vite-plugin-melange": "^2.0.1",
     "vite-plugin-rewrite-all": "^1.0.1",
@@ -31,6 +31,6 @@
     "bytesize-icons": "^1.4.0",
     "matrix-js-sdk": "^16.0.0",
     "tablecloth-bucklescript": "git+https://gitlab.com/imago-project/tablecloth.git#fork",
-    "tailwindcss": "^3.0"
+    "tailwindcss": "^3.3.3"
   }
 }
