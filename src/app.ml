@@ -51,14 +51,6 @@ let update_route model = function
       , Tea.Cmd.batch
           [ Tea.Cmd.map (fun m -> contentMsg (Content.chatMsg m)) chat_cmd
           ; location_of_route route |> Tea.Navigation.newUrl ] )
-  | Group room_address as route ->
-      Js.log "updating route group" ;
-      Router.set_title_for_route route ;
-      let group_cmd = Group.set_group_room model.content.group room_address in
-      ( {model with route}
-      , Tea.Cmd.batch
-          [ Tea.Cmd.map (fun m -> contentMsg (Content.groupMsg m)) group_cmd
-          ; location_of_route route |> Tea.Navigation.newUrl ] )
   | Logout ->
       let auth_cmd = Auth.logout model.auth.matrix_client in
       ( model

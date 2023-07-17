@@ -21,10 +21,6 @@ let equal_to_room room (route : Router.route) =
       room_id = room##roomId
   | Chat (Alias room_alias) ->
       Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
-  | Group (Id room_id) ->
-      room_id = room##roomId
-  | Group (Alias room_alias) ->
-      Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
   | _ ->
       false
 
@@ -85,14 +81,7 @@ let get_room_type room matrix_client =
 let header_dropdown =
   Components.ClickDropdown.element "sidebar-header__dropdown text-lg font-light mr-2" goTo
     ~items:
-      [ (Router.CreateChat None, "plus", T.sidebar_new_chat ())
-      ; (Router.CreateGroup, "plus", "Create group") ]
-    ~button_icon:"ellipsis-vertical" ~button_label:"More"
-
-let group_dropdown group =
-  Components.ClickDropdown.element "sidebar-item__dropdown mr-2" goTo
-    ~items:
-      [(Router.CreateChat (Some group##roomId), "plus", T.sidebar_new_chat ())]
+      [ (Router.CreateChat None, "plus", T.sidebar_new_chat ()) ]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let chat_dropdown _chat =
@@ -112,8 +101,6 @@ let room_list_view route model =
   let rooms_t : room_tree =
     Belt.Array.reduce rooms rooms_t_empty (fun acc room ->
         match get_room_type room !(model.matrix_client) with
-        | Group ->
-            Belt.Map.set acc (Some room) []
         | SubChat group ->
             Belt.Map.update acc (Some group) (function
               | None ->
@@ -144,45 +131,12 @@ let room_list_view route model =
           [span [class' "room-name"] [text room##name]]
       ; chat_dropdown room ]
   in
-  let group_view (group, chats) =
-    match group with
-    | Some g ->
-        li ~unique:g##roomId
-          [class' "sidebar-group-item"]
-          [ div
-              [class' "m-0 px-0 py-1 flex align-stretch justify-between hover:bg-abyss-blue transition duration-500"]
-              [ Router.link
-                  ~props:
-                    [ classList
-                        [ ("flex-grow flex items-center p-1 whitespace-nowrap overflow-hidden overflow-ellipsis", true)
-                        ; ("group-link", true)
-                        ; ("active", equal_to_room g route) ] ]
-                  goTo
-                  (Group (Id g##roomId))
-                  (* XXX *)
-                  [text g##name]
-              ; group_dropdown g ]
-          ; ul
-              [class' "sidebar-list sidebar-chat-list"]
-              (Belt.List.map chats chat_view) ]
-    | None ->
-        li ~unique:"no group" []
-          [ div
-              [class' "m-0 p-0 flex align-stretch justify-between sidebar-group-item"]
-              [ span
-                  [class' "flex-grow flex items-center p-1 whitespace-nowrap overflow-hidden overflow-ellipsis group-link"]
-                  [text (T.sidebar_outside_groups ())]
-              ; outside_groups_dropdown ]
-          ; ul
-              [class' "sidebar-list sidebar-chat-list"]
-              (Belt.List.map chats chat_view) ]
-  in
   ul
     [class' "sidebar-list sidebar-group-list"]
     (* (rooms *)
     (* |. Belt.Array.map room_view *)
     (* |> Belt.List.fromArray) *)
-    (Belt.Map.toList rooms_t |. Belt.List.map group_view)
+    []
 
 let view route model =
   let open Tea.Html in

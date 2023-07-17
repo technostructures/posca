@@ -3,10 +3,8 @@ type route =
   | Login
   | Signup
   | Logout
-  | CreateGroup
   | CreateChat of Matrix.room_id option
   | Chat of Matrix.room_address
-  | Group of Matrix.room_address
 
 module StringCmp = Belt.Id.MakeComparable (struct
   type t = string
@@ -61,19 +59,6 @@ let route_of_location location =
         Chat (Alias room_address)
     | _ ->
         Index )
-  | [|""; "group"; "new"|] ->
-      CreateGroup
-  | [|""; "group"; room_address|] -> (
-    (* match Js.String.charAt 0 room_id with *)
-    (* "#" -> *)
-    (* "!" -> *)
-    match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
-    | "!" ->
-        Group (Id room_address)
-    | "#" ->
-        Group (Alias room_address)
-    | _ ->
-        Index )
   | _ ->
       Index
 
@@ -94,8 +79,6 @@ let set_title_for_route = function
       set_title (T.router_title {page= "signup"})
   | Logout ->
       set_title (T.router_title {page= "logout"})
-  | CreateGroup ->
-      set_title (T.router_title {page= "create-group"})
   | CreateChat None ->
       set_title (T.router_title {page= "create-chat"})
   | CreateChat (Some group_id) ->
@@ -104,10 +87,6 @@ let set_title_for_route = function
       set_title (T.router_title {page= "chat"})
   | Chat (Alias room_alias) ->
       set_title (T.router_title {page= "chat"})
-  | Group (Id room_id) ->
-      set_title (T.router_title {page= "group"})
-  | Group (Alias room_alias) ->
-      set_title (T.router_title {page= "group"})
 
 let location_of_route = function
   | Index ->
@@ -118,8 +97,6 @@ let location_of_route = function
       "/signup"
   | Logout ->
       "/logout"
-  | CreateGroup ->
-      "/group/new"
   | CreateChat None ->
       "/chat/new"
   | CreateChat (Some group_id) ->
@@ -128,10 +105,6 @@ let location_of_route = function
       Printf.sprintf "/chat/%s" room_id
   | Chat (Alias room_alias) ->
       Printf.sprintf "/chat/%s" room_alias
-  | Group (Id room_id) ->
-      Printf.sprintf "/group/%s" room_id
-  | Group (Alias room_alias) ->
-      Printf.sprintf "/group/%s" room_alias
 
 let link ?(key = "") ?(unique = "") ?(props = []) msg route content =
   let open Tea.Html in
