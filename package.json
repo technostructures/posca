@@ -17,7 +17,6 @@
     "autoprefixer": "^10.4.2",
     "bs-fluent": "file:packages/bs-fluent",
     "buffer": "^6.0.3",
-    "esy": "^0.6.12",
     "postcss": "^8.4.26",
     "vite": "^4.3.9",
     "vite-plugin-melange": "^2.0.1",
