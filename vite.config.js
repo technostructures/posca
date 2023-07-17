@@ -4,7 +4,7 @@ import { NodeGlobalsPolyfillPlugin } from '@esbuild-plugins/node-globals-polyfil
 import { NodeModulesPolyfillPlugin } from '@esbuild-plugins/node-modules-polyfill'
 
 import path from 'path'
-import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
+import { createSvgIconsPlugin } from 'vite-plugin-svg-icons-next'
 
 import pluginRewriteAll from 'vite-plugin-rewrite-all';
 
@@ -87,7 +87,10 @@ export default defineConfig({
     },
   },
   plugins: [
-    melangePlugin(),
+    melangePlugin({
+      buildCommand: "make build",
+      watchCommand: "make watch",
+    }),
     createSvgIconsPlugin({
       // Specify the icon folder to be cached
       iconDirs: [path.resolve(process.cwd(), 'node_modules/bytesize-icons/dist/icons')],

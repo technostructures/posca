@@ -1,23 +1,20 @@
-# Melange template with Vite
+# Posca
 
-Simple Melange starter project using Vite. Melange itself is built with esy, but Vite is installed and launched with npm.
+## Quick Start
 
-## Usage
-
-### Install dependencies
-
-```bash
-npm run setup
+```shell
+make init
+make dev
 ```
 
-### Run a development server
+## Commands
 
-```bash
-npm run dev
-```
+You can see all available commands by running `make help` or just `make`. Here
+are a few of the most useful ones:
 
-### Generate a production build
-
-```bash
-npm run build
-```
+- `make init`: set up opam local switch and download OCaml, Melange and
+JavaScript dependencies
+- `make install`: install OCaml, Melange and JavaScript dependencies
+- `make dev`: run a development server that watches for changes
+- `make serve`: serve a production build with a local HTTP server
+- `make bundle`: bundle a production build in the `dist/` directory
