@@ -10,5 +10,3 @@ external matrix_url : string = "import.meta.env.VITE_MATRIX_URL" [@@bs.val]
 
 external matrix_homeserver : string = "import.meta.env.VITE_MATRIX_HOMESERVER"
   [@@bs.val]
-
-external api_url : string = "import.meta.env.VITE_API_URL" [@@bs.val]
