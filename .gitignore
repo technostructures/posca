@@ -25,10 +25,8 @@ dist-ssr
 
 lib
 _build
-_esy
+_opam
 .bsb.lock
 .merlin
 dune
-dune.bsb
-dune.mel
 .melange.eobjs

@@ -1,6 +1,6 @@
 {
   "ocaml.sandbox": {
-    "kind": "custom",
-    "template": "npx esy -P ${workspaceFolder:topos} $prog $args --fallback-read-dot-merlin"
+    "kind": "opam",
+    "template": "${workspaceFolder:melange-opam-template}"
   }
 }
