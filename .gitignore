@@ -28,5 +28,4 @@ _build
 _opam
 .bsb.lock
 .merlin
-dune
 .melange.eobjs
