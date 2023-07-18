@@ -28,7 +28,7 @@
     "@esbuild-plugins/node-modules-polyfill": "^0.2.2",
     "bucklescript-tea": "^0.15.0",
     "bytesize-icons": "^1.4.0",
-    "matrix-js-sdk": "^16.0.0",
+    "matrix-js-sdk": "^27.0.0",
     "tablecloth-bucklescript": "git+https://gitlab.com/imago-project/tablecloth.git#fork",
     "tailwindcss": "^3.3.3"
   }

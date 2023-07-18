@@ -171,7 +171,7 @@ external once :
   -> event_emitter = "once"
   [@@bs.send]
 
-external create_client : string -> client = "createClient"
+external create_client : < baseUrl : string > Js.t -> client = "createClient"
   [@@bs.module "matrix-js-sdk"]
 
 external create_client_params :
