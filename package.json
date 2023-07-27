@@ -19,7 +19,7 @@
     "buffer": "^6.0.3",
     "postcss": "^8.4.26",
     "vite": "^4.3.9",
-    "vite-plugin-melange": "^2.0.1",
+    "vite-plugin-melange": "^2.1.1",
     "vite-plugin-rewrite-all": "^1.0.1",
     "vite-plugin-svg-icons-next": "^2.0.1"
   },

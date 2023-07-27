@@ -88,6 +88,7 @@ export default defineConfig({
   },
   plugins: [
     melangePlugin({
+      emitDir: "src",
       buildCommand: "make build",
       watchCommand: "make watch",
     }),
