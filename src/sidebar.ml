@@ -79,9 +79,9 @@ let get_room_type room matrix_client =
       Room
 
 let header_dropdown =
-  Components.ClickDropdown.element "sidebar-header__dropdown text-lg font-light mr-2" goTo
-    ~items:
-      [ (Router.CreateRoom None, "plus", T.sidebar_new_chat ()) ]
+  Components.ClickDropdown.element
+    "sidebar-header__dropdown text-lg font-light mr-2" goTo
+    ~items:[(Router.CreateRoom None, "plus", T.sidebar_new_chat ())]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let chat_dropdown _chat =
@@ -119,11 +119,15 @@ let room_list_view route model =
     (* let () = Js.log room in *)
     (* let () = Js.log !(model.matrix_client) in *)
     li ~unique:room##roomId
-      [class' "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between hover:bg-abyss-blue transition duration-500"]
+      [ class'
+          "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
+           hover:bg-abyss-blue transition duration-500" ]
       [ Router.link
           ~props:
             [ classList
-                [ ("flex-grow flex items-center p-1 whitespace-nowrap overflow-hidden overflow-ellipsis", true)
+                [ ( "flex-grow flex items-center p-1 whitespace-nowrap \
+                     overflow-hidden overflow-ellipsis"
+                  , true )
                 ; ("pl-6", true)
                 ; ("active", equal_to_room room route) ] ]
           goTo
@@ -144,8 +148,7 @@ let view route model =
     div
       [id "sidebar-header"; class' "flex items-center justify-between"]
       [ label
-          [ id "sidebar-filter-label"
-          ; class' "icon-label relative m-2 block" ]
+          [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
               ~class':"absolute top-1/2 left-2 transform -translate-y-1/2"
               "search"
@@ -165,9 +168,8 @@ let view route model =
         [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
         ; ( "p-0 border-r shrink-0 overflow-x-hidden overflow-y-auto \
-             whitespace-nowrap flex flex-col  duration-500 \
-             ease-in-out"
+             whitespace-nowrap flex flex-col  duration-500 ease-in-out"
           , true ) ] ]
     ( if Auth.is_logged_in model.matrix_client then
-      [header; room_list_view route model]
-    else [] )
+        [header; room_list_view route model]
+      else [] )

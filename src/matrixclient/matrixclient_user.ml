@@ -1,5 +1,1 @@
-
-type t =
-  < displayName : string
-  >
-  Js.t
+type t = < displayName: string > Js.t

@@ -1,1 +1,1 @@
-type t = < truc : string > Js.t
+type t = < truc: string > Js.t

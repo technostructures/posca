@@ -9,4 +9,4 @@ external is_dev : bool = "import.meta.env.DEV" [@@bs.val]
 external matrix_url : string = "import.meta.env.VITE_MATRIX_URL" [@@bs.val]
 
 external matrix_homeserver : string = "import.meta.env.VITE_MATRIX_HOMESERVER"
-  [@@bs.val]
+[@@bs.val]

@@ -1,17 +1,17 @@
 external is_hot : bool = "hot" [@@bs.val] [@@bs.scope "import", "meta"]
 
 external hot_accept : (unit -> unit) -> unit = "accept"
-  [@@bs.val] [@@bs.scope "import", "meta", "hot"]
+[@@bs.val] [@@bs.scope "import", "meta", "hot"]
 
 external hot_accept_dep : string -> (string -> unit) -> unit = "accept"
-  [@@bs.val] [@@bs.scope "import", "meta", "hot"]
+[@@bs.val] [@@bs.scope "import", "meta", "hot"]
 
 external hot_accept_deps : string array -> (string array -> unit) -> unit
   = "accept"
-  [@@bs.val] [@@bs.scope "import", "meta", "hot"]
+[@@bs.val] [@@bs.scope "import", "meta", "hot"]
 
 external hot_dispose : (unit -> unit) -> unit = "dispose"
-  [@@bs.val] [@@bs.scope "import", "meta", "hot"]
+[@@bs.val] [@@bs.scope "import", "meta", "hot"]
 
 let container = Web.Document.getElementById "main"
 

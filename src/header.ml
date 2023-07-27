@@ -126,8 +126,7 @@ let view model =
       [header_link goTo Index "settings" (T.header_settings ())]
   in
   let hamburger_button =
-    li
-      []
+    li []
       [ header_link_simple ~icon_only:true ToggleMenu "menu"
           (T.header_toggle_menu ()) ]
   in
