@@ -10,10 +10,10 @@ type msg =
   | GoTo of Router.route
   | SaveName of string
   | SaveTopic of string
-  | CreateChat of Matrix.room_id option
-  | CreatedChat of
+  | CreateRoom of Matrix.room_id option
+  | CreatedRoom of
       Matrix.room_id option * (Matrix.create_room_response, string) Tea.Result.t
-  | SentChatEvents of (string array, string) Tea.Result.t
+  | SentRoomEvents of (string array, string) Tea.Result.t
 [@@bs.deriving {accessors}]
 
 let create_group_cmd model maybe_group =
@@ -22,7 +22,7 @@ let create_group_cmd model maybe_group =
   (* Tea.Cmd.msg (GoTo Index) *)
   Js.log (Belt.Option.getWithDefault maybe_group "no parent group") ;
   Matrix.Client.create_room !(model.matrix_client) model.name ~topic:model.topic
-  |. Tea_promise.result (createdChat maybe_group)
+  |. Tea_promise.result (createdRoom maybe_group)
 
 let send_group_events_cmd model room_id maybe_group =
   let maybe_have_group =
@@ -38,7 +38,7 @@ let send_group_events_cmd model room_id maybe_group =
        [| Matrix.TypeState.send !(model.matrix_client) room_id "pm.imago.type"
             [%bs.obj {_type= "chat"}] "" |]
   |> Js.Promise.all
-  |. Tea_promise.result sentChatEvents
+  |. Tea_promise.result sentRoomEvents
 
 (* TODO: add related group *)
 
@@ -49,22 +49,22 @@ let update model = function
       ({model with name}, Tea.Cmd.none)
   | SaveTopic topic ->
       ({model with topic}, Tea.Cmd.none)
-  | CreateChat maybe_group ->
+  | CreateRoom maybe_group ->
       (* {model with group = maybe_group}, *)
       (model, create_group_cmd model maybe_group)
       (* TODO: add room_id in state to use for edit chat *)
-  | CreatedChat (maybe_group, Tea.Result.Ok res) ->
+  | CreatedRoom (maybe_group, Tea.Result.Ok res) ->
       ( model
       , Tea.Cmd.batch
           [ send_group_events_cmd model res##room_id maybe_group
-          ; Tea.Cmd.msg (goTo (Chat (Id res##room_id))) ] )
-  | CreatedChat (_maybe_group, Tea.Result.Error err) ->
+          ; Tea.Cmd.msg (goTo (Room (Id res##room_id))) ] )
+  | CreatedRoom (_maybe_group, Tea.Result.Error err) ->
       Js.Exn.raiseError "erreur" |> ignore ;
       let () = Js.log ("create group failed: " ^ err) in
       (model, Tea.Cmd.none)
-  | SentChatEvents (Tea.Result.Ok res) ->
+  | SentRoomEvents (Tea.Result.Ok res) ->
       Js.log res ; (model, Tea.Cmd.none)
-  | SentChatEvents (Tea.Result.Error err) ->
+  | SentRoomEvents (Tea.Result.Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
 
 let form_view model maybe_group =
@@ -77,7 +77,7 @@ let form_view model maybe_group =
   in
   form
     ~unique:(Belt.Option.getWithDefault maybe_group "")
-    [onSubmit (createChat maybe_group)
+    [onSubmit (createRoom maybe_group)
     ;class' "m-4"]
     [ fieldset [class' "grid w-24"]
         [ label [for' "name-field"] [text (T.create_chat_name_label ())]

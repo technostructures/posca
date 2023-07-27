@@ -17,9 +17,9 @@ let room_aliases room =
 
 let equal_to_room room (route : Router.route) =
   match route with
-  | Chat (Id room_id) ->
+  | Room (Id room_id) ->
       room_id = room##roomId
-  | Chat (Alias room_alias) ->
+  | Room (Alias room_alias) ->
       Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
   | _ ->
       false
@@ -41,7 +41,7 @@ end)
 
 type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t
 
-type room_type = Group | SubChat of Matrix.room | Chat
+type room_type = Group | SubRoom of Matrix.room | Room
 
 let get_room_type room matrix_client =
   let room_type =
@@ -53,9 +53,9 @@ let get_room_type room matrix_client =
       | "group" ->
           Group
       | _ ->
-          Chat )
+          Room )
     | _ ->
-        Chat
+        Room
   in
   let room_group =
     let room_state = room##currentState in
@@ -72,16 +72,16 @@ let get_room_type room matrix_client =
   | _, Some group -> (
     match matrix_client##getRoom group |> Js.Nullable.toOption with
     | Some g ->
-        SubChat g
+        SubRoom g
     | None ->
-        Chat )
+        Room )
   | _, None ->
-      Chat
+      Room
 
 let header_dropdown =
   Components.ClickDropdown.element "sidebar-header__dropdown text-lg font-light mr-2" goTo
     ~items:
-      [ (Router.CreateChat None, "plus", T.sidebar_new_chat ()) ]
+      [ (Router.CreateRoom None, "plus", T.sidebar_new_chat ()) ]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let chat_dropdown _chat =
@@ -101,13 +101,13 @@ let room_list_view route model =
   let rooms_t : room_tree =
     Belt.Array.reduce rooms rooms_t_empty (fun acc room ->
         match get_room_type room !(model.matrix_client) with
-        | SubChat group ->
+        | SubRoom group ->
             Belt.Map.update acc (Some group) (function
               | None ->
                   Some (Belt.List.make 1 room)
               | Some chats ->
                   Some (Belt.List.concat chats [room]) )
-        | Chat ->
+        | Room ->
             Belt.Map.update acc None (function
               | None ->
                   Some (Belt.List.make 1 room)
@@ -127,7 +127,7 @@ let room_list_view route model =
                 ; ("pl-6", true)
                 ; ("active", equal_to_room room route) ] ]
           goTo
-          (Chat (Id room##roomId)) (* XXX *)
+          (Room (Id room##roomId)) (* XXX *)
           [span [class' "room-name"] [text room##name]]
       ; chat_dropdown room ]
   in

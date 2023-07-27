@@ -1,41 +1,41 @@
 type model =
   { matrix_client: Matrix.client ref
-  ; chat: Chat.model
+  ; chat: Room.model
   ; login: Login.model
   ; signup: Signup.model
-  ; create_chat: Create_chat.model }
+  ; create_chat: Create_room.model }
 
 type msg =
-  | ChatMsg of Chat.msg
+  | RoomMsg of Room.msg
   | LoginMsg of Login.msg
   | SignupMsg of Signup.msg
-  | CreateChatMsg of Create_chat.msg
+  | CreateRoomMsg of Create_room.msg
   | GoTo of Router.route
 [@@bs.deriving {accessors}]
 
 let msg_to_string = function
-  | ChatMsg _msg ->
-      "chat msg" (*Chat.msg_to_string msg*)
+  | RoomMsg _msg ->
+      "chat msg" (*Room.msg_to_string msg*)
   | LoginMsg _msg ->
       "login msg" (*Login.msg_to_string msg*)
   | SignupMsg msg ->
       Signup.msg_to_string msg
-  | CreateChatMsg _msg ->
+  | CreateRoomMsg _msg ->
       "create chat msg"
   | GoTo _msg ->
       "goto"
 
 let init matrix_client =
   { matrix_client
-  ; chat= Chat.init matrix_client
+  ; chat= Room.init matrix_client
   ; login= Login.init matrix_client
   ; signup= Signup.init matrix_client
-  ; create_chat= Create_chat.init matrix_client }
+  ; create_chat= Create_room.init matrix_client }
 
 let update model = function
-  | ChatMsg chat_msg ->
-      let chat, chat_cmd = Chat.update model.chat chat_msg in
-      ({model with chat}, Tea.Cmd.map chatMsg chat_cmd)
+  | RoomMsg chat_msg ->
+      let chat, chat_cmd = Room.update model.chat chat_msg in
+      ({model with chat}, Tea.Cmd.map roomMsg chat_cmd)
   | LoginMsg (GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
   | LoginMsg login_msg ->
@@ -49,13 +49,13 @@ let update model = function
   | SignupMsg signup_msg ->
       let signup, signup_cmd = Signup.update model.signup signup_msg in
       ({model with signup}, Tea.Cmd.map signupMsg signup_cmd)
-  | CreateChatMsg (GoTo route) ->
+  | CreateRoomMsg (GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
-  | CreateChatMsg create_chat_msg ->
+  | CreateRoomMsg create_chat_msg ->
       let create_chat, create_chat_cmd =
-        Create_chat.update model.create_chat create_chat_msg
+        Create_room.update model.create_chat create_chat_msg
       in
-      ({model with create_chat}, Tea.Cmd.map createChatMsg create_chat_cmd)
+      ({model with create_chat}, Tea.Cmd.map createRoomMsg create_chat_cmd)
 
 let logged_out_index_view _model =
   let open Tea.Html in
@@ -86,8 +86,8 @@ let view (route : Router.route) model =
           Signup.view model.signup |> Vdom.map signupMsg
       | Logout ->
           div [] []
-      | Chat _room_address ->
-          Chat.view model.chat |> Vdom.map chatMsg
-      | CreateChat maybe_group ->
-          Create_chat.view model.create_chat maybe_group
-          |> Vdom.map createChatMsg ) ]
+      | Room _room_address ->
+          Room.view model.chat |> Vdom.map roomMsg
+      | CreateRoom maybe_group ->
+          Create_room.view model.create_chat maybe_group
+          |> Vdom.map createRoomMsg ) ]

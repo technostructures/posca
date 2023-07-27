@@ -3,8 +3,8 @@ type route =
   | Login
   | Signup
   | Logout
-  | CreateChat of Matrix.room_id option
-  | Chat of Matrix.room_address
+  | CreateRoom of Matrix.room_id option
+  | Room of Matrix.room_address
 
 module StringCmp = Belt.Id.MakeComparable (struct
   type t = string
@@ -46,17 +46,17 @@ let route_of_location location =
       Signup
   | [|""; "logout"|] ->
       Logout
-  | [|""; "chat"; "new"|] ->
+  | [|""; "room"; "new"|] ->
       let group =
         parse_params location.Web.Location.search |. Belt.Map.get "group"
       in
-      CreateChat group
-  | [|""; "chat"; room_address|] -> (
+      CreateRoom group
+  | [|""; "room"; room_address|] -> (
     match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
     | "!" ->
-        Chat (Id room_address)
+        Room (Id room_address)
     | "#" ->
-        Chat (Alias room_address)
+        Room (Alias room_address)
     | _ ->
         Index )
   | _ ->
@@ -79,14 +79,14 @@ let set_title_for_route = function
       set_title (T.router_title {page= "signup"})
   | Logout ->
       set_title (T.router_title {page= "logout"})
-  | CreateChat None ->
+  | CreateRoom None ->
       set_title (T.router_title {page= "create-chat"})
-  | CreateChat (Some group_id) ->
+  | CreateRoom (Some group_id) ->
       set_title (T.router_title {page= "create-chat"})
-  | Chat (Id room_id) ->
-      set_title (T.router_title {page= "chat"})
-  | Chat (Alias room_alias) ->
-      set_title (T.router_title {page= "chat"})
+  | Room (Id room_id) ->
+      set_title (T.router_title {page= "room"})
+  | Room (Alias room_alias) ->
+      set_title (T.router_title {page= "room"})
 
 let location_of_route = function
   | Index ->
@@ -97,14 +97,14 @@ let location_of_route = function
       "/signup"
   | Logout ->
       "/logout"
-  | CreateChat None ->
+  | CreateRoom None ->
       "/chat/new"
-  | CreateChat (Some group_id) ->
+  | CreateRoom (Some group_id) ->
       "/chat/new?group=" ^ group_id
-  | Chat (Id room_id) ->
-      Printf.sprintf "/chat/%s" room_id
-  | Chat (Alias room_alias) ->
-      Printf.sprintf "/chat/%s" room_alias
+  | Room (Id room_id) ->
+      Printf.sprintf "/room/%s" room_id
+  | Room (Alias room_alias) ->
+      Printf.sprintf "/room/%s" room_alias
 
 let link ?(key = "") ?(unique = "") ?(props = []) msg route content =
   let open Tea.Html in
