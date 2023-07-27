@@ -4,32 +4,33 @@
 ;; - add a `(subdir node_modules (dirs only_your_package))`
 ; (dirs :standard \ node_modules)
 ; (dirs src)
-  ; (subdir node_modules (dirs node_modules/tablecloth-bucklescript/rescript/src node_modules/bucklescript-tea/src-ocaml))
-  (data_only_dirs node_modules)
+; (subdir node_modules (dirs node_modules/tablecloth-bucklescript/rescript/src node_modules/bucklescript-tea/src-ocaml))
+
+(data_only_dirs node_modules)
+
 (subdir
-  node_modules/bucklescript-tea/src-ocaml
-  (include_subdirs unqualified)
-  (library
-    (name bucklescript_tea)
-    (wrapped false)
-    (modes melange)
-    (flags -w -9-27-32-20))
-  )
+ node_modules/bucklescript-tea/src-ocaml
+ (include_subdirs unqualified)
+ (library
+  (name bucklescript_tea)
+  (wrapped false)
+  (modes melange)
+  (flags -w -9-27-32-20)))
+
 (subdir
-  node_modules/tablecloth-bucklescript/rescript/src
-  (include_subdirs unqualified)
-  (library
-    (name tablecloth_bucklescript)
-    (wrapped false)
-    (modes melange)
-    (flags -w -9-27-32-20))
-  )
+ node_modules/tablecloth-bucklescript/rescript/src
+ (include_subdirs unqualified)
+ (library
+  (name tablecloth_bucklescript)
+  (wrapped false)
+  (modes melange)
+  (flags -w -9-27-32-20)))
+
 (subdir
-  packages/bs-fluent/src
-  (include_subdirs unqualified)
-  (library
-    (name bs_fluent)
-    (wrapped false)
-    (modes melange)
-    (flags -w -9-27-32-20))
-  )
+ packages/bs-fluent/src
+ (include_subdirs unqualified)
+ (library
+  (name bs_fluent)
+  (wrapped false)
+  (modes melange)
+  (flags -w -9-27-32-20)))
