@@ -14,8 +14,8 @@ type msg =
 [@@bs.deriving {accessors}]
 
 let msg_to_string = function
-  | RoomMsg _msg ->
-      "chat msg" (*Room.msg_to_string msg*)
+  | RoomMsg msg ->
+      "room msg: " ^ Room.msg_to_string msg
   | LoginMsg _msg ->
       "login msg" (*Login.msg_to_string msg*)
   | SignupMsg msg ->
