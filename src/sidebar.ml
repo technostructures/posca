@@ -43,40 +43,40 @@ type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t
 
 type room_type = Group | SubRoom of Matrix.room | Room
 
-let get_room_type room matrix_client =
-  let room_type =
-    let room_state = room##currentState in
-    let state_type = Matrix.TypeState.get room_state "pm.imago.type" in
-    match state_type with
-    | [|state_event|] -> (
-      match (state_event##getContent ())##_type with
-      | "group" ->
-          Group
-      | _ ->
-          Room )
-    | _ ->
-        Room
-  in
-  let room_group =
-    let room_state = room##currentState in
-    let state_type = Matrix.IdState.get room_state "pm.imago.group" in
-    match state_type with
-    | [|state_event|] ->
-        Some (state_event##getContent ())##id
-    | _ ->
-        None
-  in
-  match (room_type, room_group) with
-  | Group, _ ->
-      Group
-  | _, Some group -> (
-    match matrix_client##getRoom group |> Js.Nullable.toOption with
-    | Some g ->
-        SubRoom g
-    | None ->
-        Room )
-  | _, None ->
-      Room
+(* let get_room_type room matrix_client = *)
+(*   let room_type = *)
+(*     let room_state = room##currentState in *)
+(*     let state_type = Matrix.TypeState.get room_state "pm.imago.type" in *)
+(*     match state_type with *)
+(*     | [|state_event|] -> ( *)
+(*       match (state_event##getContent ())##_type with *)
+(*       | "group" -> *)
+(*           Group *)
+(*       | _ -> *)
+(*           Room ) *)
+(*     | _ -> *)
+(*         Room *)
+(*   in *)
+(*   let room_group = *)
+(*     let room_state = room##currentState in *)
+(*     let state_type = Matrix.IdState.get room_state "pm.imago.group" in *)
+(*     match state_type with *)
+(*     | [|state_event|] -> *)
+(*         Some (state_event##getContent ())##id *)
+(*     | _ -> *)
+(*         None *)
+(*   in *)
+(*   match (room_type, room_group) with *)
+(*   | Group, _ -> *)
+(*       Group *)
+(*   | _, Some group -> ( *)
+(*     match matrix_client##getRoom group |> Js.Nullable.toOption with *)
+(*     | Some g -> *)
+(*         SubRoom g *)
+(*     | None -> *)
+(*         Room ) *)
+(*   | _, None -> *)
+(*       Room *)
 
 let header_dropdown =
   Components.ClickDropdown.element
@@ -100,19 +100,19 @@ let room_list_view route model =
   in
   let rooms_t : room_tree =
     Belt.Array.reduce rooms rooms_t_empty (fun acc room ->
-        match get_room_type room !(model.matrix_client) with
-        | SubRoom group ->
-            Belt.Map.update acc (Some group) (function
-              | None ->
-                  Some (Belt.List.make 1 room)
-              | Some chats ->
-                  Some (Belt.List.concat chats [room]) )
-        | Room ->
-            Belt.Map.update acc None (function
-              | None ->
-                  Some (Belt.List.make 1 room)
-              | Some chats ->
-                  Some (Belt.List.concat chats [room]) ) )
+        (* match get_room_type room !(model.matrix_client) with *)
+        (* | SubRoom group -> *)
+        (*     Belt.Map.update acc (Some group) (function *)
+        (*       | None -> *)
+        (*           Some (Belt.List.make 1 room) *)
+        (*       | Some chats -> *)
+        (*           Some (Belt.List.concat chats [room]) ) *)
+        (* | Room -> *)
+        Belt.Map.update acc None (function
+          | None ->
+              Some (Belt.List.make 1 room)
+          | Some chats ->
+              Some (Belt.List.concat chats [room]) ) )
   in
   let open Tea.Html in
   let chat_view room =

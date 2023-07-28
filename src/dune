@@ -7,5 +7,6 @@
  (preprocess
   (pps melange.ppx))
  (libraries bucklescript_tea tablecloth_bucklescript bs_fluent)
- (compile_flags :standard -w -32-27-8-26)
+ ; (compile_flags :standard -w -32-27-8-26)
+ (compile_flags :standard -w -32-27-26)
  (module_systems es6))

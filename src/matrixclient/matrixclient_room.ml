@@ -13,6 +13,7 @@ type event_timeline = < getEvents: unit -> timeline [@bs.meth] > Js.t
 
 type t =
   < accountData: account_data
+  ; getAccountData: string -> string Js.Dict.t [@bs.meth]
   ; currentState: Matrixclient_room_state.t
   ; myUserId: Matrixclient_common.user_id
   ; name: string

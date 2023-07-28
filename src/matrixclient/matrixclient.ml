@@ -71,6 +71,13 @@ type client =
         [@bs.meth]
   ; logout: unit -> string Js.Dict.t [@bs.meth]
   ; isLoggedIn: unit -> bool [@bs.meth]
+  ; getAccountData: string -> Matrixclient_event.matrix_event [@bs.meth]
+  ; setRoomAccountData:
+         Matrixclient_common.room_id
+      -> string
+      -> string Js.Dict.t
+      -> bool Js.Promise.t
+        [@bs.meth]
   ; createRoom: create_room_options -> create_room_response Js.Promise.t
         [@bs.meth]
   ; getUserId: unit -> user_id [@bs.meth]
@@ -142,7 +149,13 @@ external on :
         -> bool (* removed *)
         -> data
         -> unit
-        [@bs.as "Room.timeline"] ]
+        [@bs.as "Room.timeline"]
+      | `room_accountdata of
+           Matrixclient_event.matrix_event
+        -> Matrixclient_room.t
+        -> Matrixclient_event.matrix_event
+        -> unit
+        [@bs.as "Room.accountData"] ]
      [@bs.string] )
   -> event_emitter = "on"
 [@@bs.send]
@@ -193,6 +206,21 @@ let subscribe_to_timeline client tagger =
       `timeline
         (fun event room _toStartOfTimeline _removed _data ->
           callbacks.enqueue (tagger event room) )
+    in
+    let _ = on client args in
+    fun () ->
+      (* let _ = off client args in *)
+      ()
+  in
+  Tea_sub.registration "Room.timeline" enableCall
+
+let subscribe_to_room_accountdata client tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let args =
+      `room_accountdata
+        (fun event room old_event ->
+          callbacks.enqueue (tagger event room old_event) )
     in
     let _ = on client args in
     fun () ->

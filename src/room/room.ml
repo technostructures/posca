@@ -6,9 +6,12 @@ type msg =
   | GotRoomId of (< room_id: string > Js.t, string) Tea.Result.t
   | Peeked of (Matrix.room, string) Tea.Result.t
   | SaveMessage of Matrix.room_id * string
+  | ChangeDisplay of Matrix.room_id * string
   | SendMessage of Matrix.room_id * string
   | SentMessage of (< event_id: string > Js.t, string) Tea.Result.t
+  | ChangedDisplay of (bool, string) Tea.Result.t
   | GotMessage of Matrix.matrix_event * Matrix.room Js.Nullable.t
+  | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
   | Scrolled of scroll_position
   | PaginatedBackwards of (bool, string) Tea.Result.t
 [@@bs.deriving {accessors}]
@@ -17,17 +20,38 @@ type model =
   { new_messages: string Js.Dict.t
   ; scrolled_positions: scroll_position Js.Dict.t
   ; current_room: Matrix.room option
+  ; current_display: string Js.Dict.t
   ; (* current_room : Matrix.room option; *)
     matrix_client: Matrix.client ref }
+
+let string_of_option = function Some str -> str | None -> ""
 
 let init matrix_client =
   { current_room= None
   ; matrix_client
+  ; current_display= Js.Dict.empty ()
   ; new_messages= Js.Dict.empty ()
   ; scrolled_positions= Js.Dict.empty () }
 
+let get_display model room =
+  (* let account_data = room##getAccountData "display" in *)
+  (* Js.log "get display"; *)
+  (* Js.log room; *)
+  (* Js.log account_data; *)
+  (* "chat" *)
+  Js.Dict.get model.current_display room##roomId |> string_of_option
+
 let subscriptions model =
-  Matrix.Client.subscribe_to_timeline !(model.matrix_client) gotMessage
+  Tea.Sub.batch
+    [ Matrix.Client.subscribe_to_timeline !(model.matrix_client) gotMessage
+    ; Matrix.Client.subscribe_to_room_accountdata !(model.matrix_client)
+        gotAccountData ]
+
+let change_display_cmd client room_id display =
+  let content : string Js.Dict.t = Js.Dict.fromList [("display", display)] in
+  Tea_promise.result
+    (client##setRoomAccountData room_id "display" content)
+    changedDisplay
 
 let send_message_cmd client room_id message =
   let content : Matrix.event_content =
@@ -124,11 +148,15 @@ let update model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
   | SetCurrentRoom room_id -> (
+      (* Js.log !(model.matrix_client); *)
+      (* Js.log (!(model.matrix_client)##getRoom room_id); *)
       let room_in_store =
         !(model.matrix_client)##getRoom room_id |> Js.Nullable.toOption
       in
       match room_in_store with
       | Some room ->
+          (* Js.log "set current room 2"; *)
+          (* let display = get_display room in *)
           ({model with current_room= Some room}, first_scroll_down model room)
       | None ->
           (model, peek_room_cmd model room_id) )
@@ -138,12 +166,23 @@ let update model = function
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | Peeked (Tea.Result.Ok room) ->
+      (* let display = get_display room in *)
       ({model with current_room= Some room}, first_scroll_down model room)
   | Peeked (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | SaveMessage (room_id, message) ->
       Js.Dict.set model.new_messages room_id message ;
+      (model, Tea.Cmd.none)
+  | ChangeDisplay (room_id, display) ->
+      Js.log display ;
+      let cmd = change_display_cmd !(model.matrix_client) room_id display in
+      (model, cmd)
+  | ChangedDisplay (Tea.Result.Ok res) ->
+      let () = Js.log res in
+      (model, Tea.Cmd.none)
+  | ChangedDisplay (Tea.Result.Error err) ->
+      let () = Js.log err in
       (model, Tea.Cmd.none)
   | SendMessage (room_id, message) ->
       Js.Dict.set model.new_messages room_id "" ;
@@ -172,6 +211,12 @@ let update model = function
             Tea.Cmd.none
       in
       (model, cmd)
+  | GotAccountData (event, room, previous_event) ->
+      let event_content = event##getContent () in
+      Js.log event_content ;
+      let display = [%raw {|event_content.display|}] in
+      Js.Dict.set model.current_display room##roomId display ;
+      (model, Tea.Cmd.none)
   | Scrolled b ->
       let cmd =
         match model.current_room with
@@ -193,8 +238,6 @@ let update model = function
   | PaginatedBackwards (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-
-let string_of_option = function Some str -> str | None -> ""
 
 let on_ctrl_enter ?(key = "") msg =
   let open Tea.Html in
@@ -272,6 +315,30 @@ let input_area model room_id =
         ; onClick (sendMessage room_id (new_message_value model room_id)) ]
         [text "Send"] ]
 
+let display_selector model room =
+  let room_id = room##roomId in
+  let open Tea.Html in
+  let current_display = get_display model room in
+  let is_current_display display = current_display = display in
+  let radio_input display =
+    input'
+      [ type' "radio"
+      ; name "display"
+      ; value display
+      ; onChange ~key:room_id (changeDisplay room_id)
+      ; checked (is_current_display display) ]
+      []
+  in
+  div []
+    [ radio_input "chat"
+    ; label [] [text "Chat"]
+    ; radio_input "forum"
+    ; label [] [text "Forum"]
+    ; radio_input "statuses"
+    ; label [] [text "Statuses"]
+    ; radio_input "media"
+    ; label [] [text "Media"] ]
+
 let view model =
   let open Tea.Html in
   match model.current_room with
@@ -285,6 +352,7 @@ let view model =
             [id "chat-header"; class' "flex p-4 font-bold items-center"]
             [ h3 [class' "mr-4"] [text room##name]
             ; Icons.icon "ellipsis-vertical" ]
+        ; display_selector model room
         ; div ~unique:room##roomId
             [ id "message-list"
             ; class' "pl-4 grow overflow-y-scroll"
