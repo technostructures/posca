@@ -30,6 +30,8 @@ let display_selector model room =
 let dispatch_display model room = function
   | Chat ->
       Chat_view.view model room
+  | Statuses ->
+      Statuses_view.view model room
   | _ ->
       Chat_view.view model room
 
