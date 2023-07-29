@@ -5,20 +5,6 @@ let get_messages room =
   |. Belt.Array.keep (fun _matrix_event ->
          [%raw {|_matrix_event.event.type|}] = "m.room.message" )
 
-let on_ctrl_enter ?(key = "") msg =
-  let open Tea.Html in
-  onCB "keydown" key (fun ev ->
-      match Js.Undefined.toOption ev##target with
-      | None ->
-          None
-      | Some target -> (
-        match Js.Undefined.toOption target##value with
-        | None ->
-            None
-        | Some value ->
-            if ev##keyCode = 13 && [%raw {|ev.ctrlKey|}] then Some (msg value)
-            else None ) )
-
 let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
@@ -54,7 +40,7 @@ let input_area model room_id =
             "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
              dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
-        ; on_ctrl_enter sendMessage
+        ; Html.on_ctrl_enter sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
