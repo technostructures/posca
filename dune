@@ -27,7 +27,7 @@
   (flags -w -9-27-32-20)))
 
 (subdir
- packages/bs-fluent/src
+ node_modules/mel-fluent-runtime/src
  (include_subdirs unqualified)
  (library
   (name bs_fluent)
