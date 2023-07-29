@@ -1,6 +1,7 @@
 type event_id = string
 
-type event_content = < body: string ; msgtype: string > Js.t
+(* type event_content = < body: string ; msgtype: string > Js.t *)
+type event_content = string Js.Dict.t
 
 type event =
   < content: event_content

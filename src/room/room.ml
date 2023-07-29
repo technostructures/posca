@@ -1,5 +1,7 @@
 type scroll_position = Up | Middle | Down
 
+type display = Chat | Forum | Statuses | Media
+
 type room_msg =
   | SaveMessage of string
   | ChangeDisplay of string
@@ -20,6 +22,26 @@ type msg =
   | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
 [@@bs.deriving {accessors}]
 
+let display_to_string = function
+  | Chat ->
+      "chat"
+  | Forum ->
+      "forum"
+  | Statuses ->
+      "statuses"
+  | Media ->
+      "media"
+
+let string_to_display = function
+  | "forum" ->
+      Forum
+  | "statuses" ->
+      Statuses
+  | "media" ->
+      Media
+  | _ ->
+      Chat
+
 let msg_to_string = function
   | SetCurrentRoom _room_id ->
       "SetCurrentRoom"
@@ -37,7 +59,7 @@ let msg_to_string = function
       "GotAccountData"
 
 type room_model =
-  {new_message: string; scrolled_position: scroll_position; display: string}
+  {new_message: string; scrolled_position: scroll_position; display: display}
 
 type model =
   { (* { new_messages: string Js.Dict.t *)
@@ -49,7 +71,7 @@ type model =
 
 let string_of_option = function Some str -> str | None -> ""
 
-let init_room = {new_message= ""; scrolled_position= Down; display= "chat"}
+let init_room = {new_message= ""; scrolled_position= Down; display= Chat}
 
 let init matrix_client =
   {current_room= None; matrix_client; rooms= Js.Dict.empty ()}
@@ -78,8 +100,11 @@ let change_display_cmd client display room =
     changedDisplay
 
 let send_message_cmd client message room =
-  let content : Matrix.event_content =
-    [%bs.obj {body= message; msgtype= "m.room.message"}]
+  (* let content : Matrix.event_content = *)
+  (*   [%bs.obj {body= message; msgtype= "m.room.message"}] *)
+  (* in *)
+  let content : string Js.Dict.t =
+    Js.Dict.fromList [("body", message); ("msgtype", "m.room.message")]
   in
   Tea_promise.result (client##sendMessage room##roomId content) sentMessage
 
@@ -174,7 +199,7 @@ let update_room room model (matrix_client : Matrixclient.client) = function
   | ChangeDisplay display ->
       Js.log display ;
       let cmd = change_display_cmd matrix_client display room in
-      ({model with display}, cmd)
+      ({model with display= string_to_display display}, cmd)
   | SendMessage message ->
       let cmd = send_message_cmd matrix_client message room in
       ({model with new_message= ""}, cmd)
@@ -264,14 +289,23 @@ let update model = function
       in
       (model, cmd)
   | GotAccountData (event, room, previous_event) ->
+      let event_type = event##getType () in
       let event_content = event##getContent () in
+      Js.log event_type ;
       Js.log event_content ;
-      let display = [%raw {|event_content.display|}] in
-      Js.log model.rooms ;
-      ( match Js.Dict.get model.rooms room##roomId with
-      | Some room_model ->
-          Js.Dict.set model.rooms room##roomId {room_model with display}
-      | None ->
+      (* let display = [%raw {|event_content.display|}] in *)
+      ( match (event_type, Js.Dict.get event_content "display") with
+      | "display", Some display -> (
+          Js.log @@ string_to_display display ;
+          Js.log model.rooms ;
+          match Js.Dict.get model.rooms room##roomId with
+          | Some room_model ->
+              Js.Dict.set model.rooms room##roomId
+                {room_model with display= string_to_display display} ;
+              Js.log model.rooms
+          | None ->
+              () )
+      | _ ->
           () ) ;
       (model, Tea.Cmd.none)
   | RoomMsg (room, msg) -> (
@@ -319,6 +353,10 @@ let get_messages room =
   |. Belt.Array.keep (fun _matrix_event ->
          [%raw {|_matrix_event.event.type|}] = "m.room.message" )
 
+let message_body matrix_event =
+  let content = matrix_event##getContent () in
+  match Js.Dict.get content "body" with Some body -> body | None -> ""
+
 let message_view matrix_event =
   (* Js.log matrix_event; *)
   let open Tea.Html in
@@ -339,7 +377,7 @@ let message_view matrix_event =
         [ class' "message-date float-right font-light mr-2"
         ; Vdom.prop "datetime" iso_date ]
         [text (T.chat_message_date {date})]
-    ; div [class' "message-body"] [text (matrix_event##getContent ())##body] ]
+    ; div [class' "message-body"] [text @@ message_body matrix_event] ]
 
 let input_area model room_id =
   let open Tea.Html in
@@ -364,7 +402,9 @@ let display_selector model room =
   let open Tea.Html in
   let current_display = model.display in
   Js.log current_display ;
-  let is_current_display display = current_display = display in
+  let is_current_display display =
+    current_display = string_to_display display
+  in
   let radio_input display =
     input'
       [ type' "radio"
