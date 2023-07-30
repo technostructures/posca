@@ -1,7 +1,6 @@
-type model =
-  {matrix_client: Matrix.client ref; username: string; password: string}
+type model = {username: string; password: string}
 
-let init matrix_client = {matrix_client; username= ""; password= ""}
+let init () = {username= ""; password= ""}
 
 type msg =
   | GoTo of Router.route
@@ -50,8 +49,7 @@ let msg_to_string = function
 exception RegisterError
 
 let register_cmd model =
-  Matrix.Client.register !(model.matrix_client) model.username model.password
-    None None
+  Matrix.Client.register model.username model.password None None
   |> Js.Promise.catch (function _err ->
          ( Js.log [%raw {|_err|}] ;
            match [%raw {|_err.httpStatus|}] with
@@ -61,8 +59,8 @@ let register_cmd model =
                    { session= [%raw {|_err.data.session|}]
                    ; _type= "m.login.dummy" }]
                in
-               Matrix.Client.register !(model.matrix_client) model.username
-                 model.password None (Some auth)
+               Matrix.Client.register model.username model.password None
+                 (Some auth)
            | _ ->
                Js.Promise.reject RegisterError
            (* |> *)
@@ -83,9 +81,9 @@ let update model = function
       (model, register_cmd model)
   | Registered (Tea.Result.Ok res) ->
       let () = Js.log res in
-      model.matrix_client :=
-        Matrix.new_client_params res##user_id res##access_token ;
-      let () = Matrix.Client.start_client !(model.matrix_client) in
+      Matrix.Client.set_client
+      @@ Matrix.new_client_params res##user_id res##access_token ;
+      let () = Matrix.Client.start_client () in
       (model, Tea.Cmd.msg (GoTo Index))
       (*save_cmd !(model.matrix_client)*)
   | Registered (Tea.Result.Error err) ->

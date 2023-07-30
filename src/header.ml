@@ -1,12 +1,8 @@
 type color_theme = Dark | Light
 
-type model =
-  { matrix_client: Matrix.client ref
-  ; current_color_theme: color_theme
-  ; current_locale: string ref }
+type model = {current_color_theme: color_theme; current_locale: string ref}
 
-let init matrix_client =
-  {current_color_theme= Dark; current_locale= Locale.init; matrix_client}
+let init () = {current_color_theme= Dark; current_locale= Locale.init}
 
 type msg =
   | GoTo of Router.route
@@ -168,7 +164,7 @@ let view model =
   in
   let profile_dropdown inside_links =
     let button_text =
-      match Matrix.current_user_name model.matrix_client with
+      match Matrix.current_user_name Matrix.client with
       | Some name ->
           name
       | None ->
@@ -207,7 +203,7 @@ let view model =
           inside_links ]
   in
   let items_list =
-    if Auth.is_logged_in model.matrix_client then
+    if Auth.is_logged_in () then
       (* [ hamburger_button *)
       (* ; logo *)
       (* ; profile_button *)

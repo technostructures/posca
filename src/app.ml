@@ -1,8 +1,6 @@
 open Tea.Html
 open Router
 
-(* let matrix_client = ref (Matrix.create_client "https://matrix.imago.local:8448") *)
-
 type msg =
   | AuthMsg of Auth.msg
   | ContentMsg of Content.msg
@@ -30,9 +28,7 @@ let msg_to_string (msg : msg) =
 (* | Logout -> "logout" *)
 
 type model =
-  { matrix_client: Matrix.client ref
-  ; auth: Auth.model
-  ; content: Content.model
+  { content: Content.model
   ; sidebar: Sidebar.model
   ; header: Header.model
   ; route: Router.route }
@@ -52,7 +48,7 @@ let update_route model = function
           [ Tea.Cmd.map (fun m -> contentMsg (Content.roomMsg m)) chat_cmd
           ; location_of_route route |> Tea.Navigation.newUrl ] )
   | Logout ->
-      let auth_cmd = Auth.logout model.auth.matrix_client in
+      let auth_cmd = Auth.logout () in
       ( model
       , Tea.Cmd.batch [Tea.Cmd.map authMsg auth_cmd; Tea.Cmd.msg (GoTo Index)]
       )
@@ -61,14 +57,12 @@ let update_route model = function
       ({model with route}, location_of_route route |> Tea.Navigation.newUrl)
 
 let init () location =
-  let matrix_client = ref (Matrix.create_client ()) in
-  let auth_model, auth_cmd = Auth.init matrix_client in
+  Matrix.Client.set_client @@ Matrix.create_client () ;
+  let auth_cmd = Auth.init () in
   let model =
-    { matrix_client
-    ; auth= auth_model
-    ; content= Content.init matrix_client
-    ; sidebar= Sidebar.init matrix_client
-    ; header= Header.init matrix_client
+    { content= Content.init ()
+    ; sidebar= Sidebar.init ()
+    ; header= Header.init ()
     ; route= Index }
   in
   Js.log (route_of_location location) ;
@@ -93,9 +87,7 @@ let update model = function
       update_route model route
   | HeaderMsg ToggleMenu ->
       let model =
-        { model with
-          sidebar= {model.sidebar with show_menu= not model.sidebar.show_menu}
-        }
+        {model with sidebar= {show_menu= not model.sidebar.show_menu}}
       in
       (model, Tea.Cmd.none)
   | HeaderMsg header_msg ->
@@ -107,8 +99,8 @@ let update model = function
       let content, content_cmd = Content.update model.content content_msg in
       ({model with content}, Tea.Cmd.map contentMsg content_cmd)
   | AuthMsg auth_msg ->
-      let auth, auth_cmd = Auth.update model.auth auth_msg in
-      ({model with auth}, Tea.Cmd.map authMsg auth_cmd)
+      let auth_cmd = Auth.update auth_msg in
+      (model, Tea.Cmd.map authMsg auth_cmd)
 
 let view model =
   div
@@ -133,7 +125,7 @@ let view model =
 let subscriptions model =
   (* Tea.Sub.none *)
   Tea.Sub.batch
-    [ Auth.subscriptions model.auth |> Tea.Sub.map authMsg
+    [ Auth.subscriptions () |> Tea.Sub.map authMsg
     ; Room.subscriptions model.content.chat
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomMsg m)) ]
 

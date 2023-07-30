@@ -59,6 +59,8 @@ type client =
   < credentials: < userId: user_id > Js.t
   ; clientRunning: bool
   ; getAccessToken: unit -> access_token [@bs.meth]
+  ; startClient: unit -> unit [@bs.meth]
+  ; stopClient: unit -> unit [@bs.meth]
   ; login: string -> string Js.Dict.t -> login_response Js.Promise.t [@bs.meth]
   ; loginWithPassword: string -> string -> login_response Js.Promise.t
         [@bs.meth]
@@ -105,13 +107,22 @@ type client =
         [@bs.meth] >
   Js.t
 
-external matrixcs : client = "matrixcs" [@@bs.val]
+(* external matrixcs : client = "matrixcs" [@@bs.val] *)
+external matrixcs : client = "matrixc" [@@bs.scope "window"]
 
-external start_client : client -> unit = "startClient" [@@bs.send]
+(* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
-external start_client : client -> unit = "startClient" [@@bs.send]
+(* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
-external stop_client : client -> unit = "stopClient" [@@bs.send]
+let start_client () = matrixcs##startClient ()
+
+(* external stop_client : client -> unit = "stopClient" [@@bs.send] *)
+
+let stop_client () = matrixcs##stopClient ()
+
+external find_client_config : string -> client_config Js.Promise.t
+  = "findClientConfig"
+[@@bs.scope "AutoDiscovery"] [@@bs.module "matrix-js-sdk"]
 
 (* external sendStateEventStatement : *)
 (*      client *)
@@ -194,12 +205,17 @@ external create_client_params :
   = "createClient"
 [@@bs.module "matrix-js-sdk"]
 
+let set_client client =
+  [%bs.raw {|window.matrixc = client|}] |> ignore ;
+  Js.log client ;
+  Js.log matrixcs
+
 let get_joined_rooms client =
   client##getJoinedRooms ()
   |> Js.Promise.then_ (fun res ->
          res##joined_rooms |> Belt.List.fromArray |> Js.Promise.resolve )
 
-let subscribe_to_timeline client tagger =
+let subscribe_to_timeline tagger =
   let open Vdom in
   let enableCall callbacks =
     let args =
@@ -207,14 +223,14 @@ let subscribe_to_timeline client tagger =
         (fun event room _toStartOfTimeline _removed _data ->
           callbacks.enqueue (tagger event room) )
     in
-    let _ = on client args in
+    let _ = on matrixcs args in
     fun () ->
       (* let _ = off client args in *)
       ()
   in
   Tea_sub.registration "Room.timeline" enableCall
 
-let subscribe_to_room_accountdata client tagger =
+let subscribe_to_room_accountdata tagger =
   let open Vdom in
   let enableCall callbacks =
     let args =
@@ -222,14 +238,14 @@ let subscribe_to_room_accountdata client tagger =
         (fun event room old_event ->
           callbacks.enqueue (tagger event room old_event) )
     in
-    let _ = on client args in
+    let _ = on matrixcs args in
     fun () ->
       (* let _ = off client args in *)
       ()
   in
   Tea_sub.registration "Room.timeline" enableCall
 
-let subscribe_once_sync client tagger =
+let subscribe_once_sync tagger =
   let open Vdom in
   let enableCall callbacks =
     let args =
@@ -237,16 +253,16 @@ let subscribe_once_sync client tagger =
         (fun state prevState data ->
           callbacks.enqueue (tagger state prevState data) )
     in
-    let _ = once client args in
+    let _ = once matrixcs args in
     fun () -> ()
   in
   Tea_sub.registration "sync" enableCall
 
-let subscribe_once_logged_out client tagger =
+let subscribe_once_logged_out tagger =
   let open Vdom in
   let enableCall callbacks =
     let args = `logged_out (fun error -> callbacks.enqueue (tagger error)) in
-    let _ = once client args in
+    let _ = once matrixcs args in
     fun () -> ()
   in
   Tea_sub.registration "sync" enableCall
@@ -270,8 +286,8 @@ let new_client_params base_url user_id access_token =
 (* let () = Js.Dict.set login_map "password" password in *)
 (* client##login "m.login.password" login_map *)
 
-let login_with_password client username password =
-  client##loginWithPassword username password
+let login_with_password username password =
+  matrixcs##loginWithPassword username password
 
 (* let login_with_token client token = *)
 (*   client##loginWithToken token *)
@@ -279,17 +295,17 @@ let login_with_password client username password =
 (* let register client username password = *)
 (*   client##register username password *)
 
-let register client username password session_id auth =
-  client##register username password session_id auth
+let register username password session_id auth =
+  matrixcs##register username password session_id auth
 
-let logout client = client##logout ()
+let logout () = matrixcs##logout ()
 
 let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
-    ?(topic = "") client name =
+    ?(topic = "") name =
   let options : create_room_options =
     [%bs.obj {invite; name; room_alias_name= alias; topic; visibility}]
   in
-  client##createRoom options
+  matrixcs##createRoom options
 
 module type CustomStateEvent = sig
   type t

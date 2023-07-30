@@ -19,8 +19,6 @@ let msg_to_string (msg : msg) =
   | LoggedOut _ ->
       "logged out"
 
-type model = {matrix_client: Matrix.client ref}
-
 let promiseToTask promise =
   let open Tea_task in
   nativeBinding (fun cb ->
@@ -36,7 +34,7 @@ let promiseToTask promise =
       in
       () )
 
-let restore_cmd _matrix_client =
+let restore_cmd () =
   [ Tea.Ex.LocalStorage.getItem "access_token"
   ; Tea.Ex.LocalStorage.getItem "matrix_id"
   ; Tea.Ex.LocalStorage.getItem "home_server" ]
@@ -69,35 +67,33 @@ let remove_storage_cmd : msg Tea.Cmd.t =
     [ Tea.Ex.LocalStorage.removeItemCmd "access_token"
     ; Tea.Ex.LocalStorage.removeItemCmd "matrix_id" ]
 
-let subscriptions model =
+let subscriptions () =
   (* let () = Js.log "chat subs" in *)
-  match !(model.matrix_client)##clientRunning with
+  match Matrix.client##clientRunning with
   | true ->
-      Matrix.Client.subscribe_once_logged_out !(model.matrix_client) loggedOut
+      Matrix.Client.subscribe_once_logged_out loggedOut
   | false ->
       Tea.Sub.none
 
-let login_with_password (matrix_client : Matrix.client ref) username password =
-  Matrix.Client.login_with_password !matrix_client username password |> ignore
+let login_with_password username password =
+  Matrix.Client.login_with_password username password |> ignore
 
 (* let login_with_token (matrix_client : Matrix.client ref) token = *)
 (*   Matrix.Client.login_with_password !matrix_client token |> ignore *)
 
-let logout (matrix_client : Matrix.client ref) =
-  let _ = Matrix.Client.logout !matrix_client in
-  let () = Matrix.Client.stop_client !matrix_client in
-  matrix_client := Matrix.create_client () ;
+let logout () =
+  let _ = Matrix.Client.logout () in
+  let () = Matrix.Client.stop_client () in
+  Matrix.Client.set_client @@ Matrix.create_client () ;
   remove_storage_cmd
 
-let is_logged_in (matrix_client : Matrix.client ref) =
-  !matrix_client##isLoggedIn ()
+let is_logged_in () = Matrix.client##isLoggedIn ()
 
-let user_id (matrix_client : Matrix.client ref) =
-  !matrix_client##credentials##userId
+let user_id () = Matrix.client##credentials##userId
 
 (* let init_cmd = restore_cmd *)
 
-let init matrix_client = ({matrix_client}, restore_cmd matrix_client)
+let init () = restore_cmd ()
 
 (* let update_route model = function *)
 (*   | Router.Room room_id as route -> *)
@@ -108,29 +104,28 @@ let init matrix_client = ({matrix_client}, restore_cmd matrix_client)
 (*       | None -> *)
 (*           { model with current_room = None }, Router.Index *)
 
-let update model = function
+let update = function
   | RestoredSession (Tea.Result.Ok (access_token, matrix_id, home_server)) ->
       let () = Js.log "restored access token" in
-      model.matrix_client :=
-        Matrix.new_client_params ~server:home_server matrix_id access_token ;
-      let () = Matrix.Client.start_client !(model.matrix_client) in
-      Js.log !(model.matrix_client) ;
-      (model, Tea.Cmd.none)
+      Matrix.Client.set_client
+      @@ Matrix.new_client_params ~server:home_server matrix_id access_token ;
+      let () = Matrix.Client.start_client () in
+      Tea.Cmd.none
   | RestoredSession (Tea.Result.Error err) ->
       let () = Js.log ("restore failed: " ^ err) in
-      (model, Tea.Cmd.none)
+      Tea.Cmd.none
   | GoTo _ ->
-      (model, Tea.Cmd.none)
+      Tea.Cmd.none
   | Info (Tea.Result.Ok res) ->
       let () = Js.log res in
-      (model, Tea.Cmd.none)
+      Tea.Cmd.none
   | Info (Tea.Result.Error err) ->
       let () = Js.log err in
-      (model, Tea.Cmd.none)
+      Tea.Cmd.none
   | Sync _state ->
       (* let () = Js.log state in *)
-      (model, Tea.Cmd.none)
+      Tea.Cmd.none
   | LoggedOut state ->
       let () = Js.log state in
-      let cmd = logout model.matrix_client in
-      (model, cmd)
+      let cmd = logout () in
+      cmd

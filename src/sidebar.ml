@@ -1,10 +1,10 @@
-type model = {matrix_client: Matrix.client ref; show_menu: bool}
+type model = {show_menu: bool}
 
 type msg = GoTo of Router.route [@@bs.deriving {accessors}]
 
 let msg_to_string _msg = "content msg"
 
-let init matrix_client = {show_menu= true; matrix_client}
+let init () = {show_menu= true}
 
 let equal_to_option value = function None -> false | Some v -> v = value
 
@@ -94,7 +94,7 @@ let outside_groups_dropdown =
 
 let room_list_view route model =
   (* let () = Js.log !(model.matrix_client) in *)
-  let rooms = Js.Dict.values !(model.matrix_client)##store##rooms in
+  let rooms = Js.Dict.values Matrix.client##store##rooms in
   let rooms_t_empty =
     Belt.Map.make ~id:(module RoomCmp) |. Belt.Map.set None []
   in
@@ -170,6 +170,4 @@ let view route model =
         ; ( "p-0 border-r shrink-0 overflow-x-hidden overflow-y-auto \
              whitespace-nowrap flex flex-col  duration-500 ease-in-out"
           , true ) ] ]
-    ( if Auth.is_logged_in model.matrix_client then
-        [header; room_list_view route model]
-      else [] )
+    (if Auth.is_logged_in () then [header; room_list_view route model] else [])

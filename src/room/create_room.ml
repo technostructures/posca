@@ -1,10 +1,6 @@
-type model =
-  { matrix_client: Matrix.client ref
-  ; name: string
-  ; topic: string
-  ; group: Matrix.room_id option }
+type model = {name: string; topic: string; group: Matrix.room_id option}
 
-let init matrix_client = {matrix_client; name= ""; topic= ""; group= None}
+let init () = {name= ""; topic= ""; group= None}
 
 type msg =
   | GoTo of Router.route
@@ -21,21 +17,21 @@ let create_group_cmd model maybe_group =
   (* Tea.Cmd.msg (GoTo group) *)
   (* Tea.Cmd.msg (GoTo Index) *)
   Js.log (Belt.Option.getWithDefault maybe_group "no parent group") ;
-  Matrix.Client.create_room !(model.matrix_client) model.name ~topic:model.topic
+  Matrix.Client.create_room model.name ~topic:model.topic
   |. Tea_promise.result (createdRoom maybe_group)
 
 let send_group_events_cmd model room_id maybe_group =
   let maybe_have_group =
     match maybe_group with
     | Some group ->
-        [| Matrix.IdState.send !(model.matrix_client) room_id "pm.imago.group"
+        [| Matrix.IdState.send Matrix.client room_id "pm.imago.group"
              [%bs.obj {id= group}] "" |]
     | None ->
         [||]
   in
   maybe_have_group
   |. Belt.Array.concat
-       [| Matrix.TypeState.send !(model.matrix_client) room_id "pm.imago.type"
+       [| Matrix.TypeState.send Matrix.client room_id "pm.imago.type"
             [%bs.obj {_type= "chat"}] "" |]
   |> Js.Promise.all
   |. Tea_promise.result sentRoomEvents

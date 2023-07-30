@@ -1,7 +1,6 @@
-type model =
-  {matrix_client: Matrix.client ref; username: string; password: string}
+type model = {username: string; password: string}
 
-let init matrix_client = {matrix_client; username= ""; password= ""}
+let init () = {username= ""; password= ""}
 
 type msg =
   | GoTo of Router.route
@@ -14,16 +13,16 @@ type msg =
 [@@bs.deriving {accessors}]
 
 let login_cmd model =
-  Matrix.Client.login_with_password !(model.matrix_client) model.username
-    model.password
+  Matrix.Client.login_with_password model.username model.password
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, Config.matrix_url))
   |. Tea_promise.result loggedIn
 
 let login_to_remote_server_cmd model localpart domain =
-  model.matrix_client := Matrix.create_client_to_server domain ;
-  Matrix.Client.login_with_password !(model.matrix_client) localpart
-    model.password
-  |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, domain))
+  Matrix.Client.set_client @@ Matrix.create_client_to_server domain ;
+  Matrix.Client.login_with_password localpart model.password
+  |> Js.Promise.then_ (fun res ->
+         Js.log res ;
+         Js.Promise.resolve (res, domain) )
   |. Tea_promise.result loggedIn
 
 let save_cmd login_response homeserver =
@@ -48,7 +47,7 @@ let parse_username username =
       Local username
 
 let find_remote_config_cmd model localpart domain =
-  Matrixclient.matrixcs##_AutoDiscovery##findClientConfig domain
+  Matrix.Client.find_client_config domain
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, localpart))
   |. Tea_promise.result gotClientConfig
 
@@ -68,7 +67,7 @@ let update model = function
       (model, cmd)
   | LoggedIn (Tea.Result.Ok (res, homeserver)) ->
       let () = Js.log res in
-      let () = Matrix.Client.start_client !(model.matrix_client) in
+      let () = Matrix.Client.start_client () in
       (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver])
   | LoggedIn (Tea.Result.Error err) ->
       let () = Js.log ("login failed: " ^ err) in

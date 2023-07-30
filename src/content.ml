@@ -1,6 +1,5 @@
 type model =
-  { matrix_client: Matrix.client ref
-  ; chat: Room.model
+  { chat: Room.model
   ; login: Login.model
   ; signup: Signup.model
   ; create_chat: Create_room.model }
@@ -25,12 +24,11 @@ let msg_to_string = function
   | GoTo _msg ->
       "goto"
 
-let init matrix_client =
-  { matrix_client
-  ; chat= Room.init matrix_client
-  ; login= Login.init matrix_client
-  ; signup= Signup.init matrix_client
-  ; create_chat= Create_room.init matrix_client }
+let init () =
+  { chat= Room.init ()
+  ; login= Login.init ()
+  ; signup= Signup.init ()
+  ; create_chat= Create_room.init () }
 
 let update model = function
   | RoomMsg chat_msg ->
@@ -70,7 +68,7 @@ let logged_in_index_view _model =
   div [] []
 
 let index_view model =
-  if Auth.is_logged_in model.matrix_client then logged_in_index_view model
+  if Auth.is_logged_in () then logged_in_index_view model
   else logged_out_index_view model
 
 let view (route : Router.route) model =

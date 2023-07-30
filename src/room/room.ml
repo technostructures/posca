@@ -66,15 +66,13 @@ type model =
     (* ; scrolled_positions: scroll_position Js.Dict.t *)
     (* ; current_display: string Js.Dict.t *)
     rooms: room_model Js.Dict.t
-  ; current_room: Matrix.room option
-  ; matrix_client: Matrix.client ref }
+  ; current_room: Matrix.room option }
 
 let string_of_option = function Some str -> str | None -> ""
 
 let init_room = {new_message= ""; scrolled_position= Down; display= Chat}
 
-let init matrix_client =
-  {current_room= None; matrix_client; rooms= Js.Dict.empty ()}
+let init () = {current_room= None; rooms= Js.Dict.empty ()}
 (* ; current_display= Js.Dict.empty () *)
 (* ; new_messages= Js.Dict.empty () *)
 (* ; scrolled_positions= Js.Dict.empty () } *)
@@ -89,32 +87,31 @@ let init matrix_client =
 
 let subscriptions model =
   Tea.Sub.batch
-    [ Matrix.Client.subscribe_to_timeline !(model.matrix_client) gotMessage
-    ; Matrix.Client.subscribe_to_room_accountdata !(model.matrix_client)
-        gotAccountData ]
+    [ Matrix.Client.subscribe_to_timeline gotMessage
+    ; Matrix.Client.subscribe_to_room_accountdata gotAccountData ]
 
-let change_display_cmd client display room =
+let change_display_cmd display room =
   let content : string Js.Dict.t = Js.Dict.fromList [("display", display)] in
   Tea_promise.result
-    (client##setRoomAccountData room##roomId "display" content)
+    (Matrix.client##setRoomAccountData room##roomId "display" content)
     changedDisplay
 
-let send_message_cmd client message room =
+let send_message_cmd message room =
   (* let content : Matrix.event_content = *)
   (*   [%bs.obj {body= message; msgtype= "m.room.message"}] *)
   (* in *)
   let content : string Js.Dict.t =
     Js.Dict.fromList [("body", message); ("msgtype", "m.room.message")]
   in
-  Tea_promise.result (client##sendMessage room##roomId content) sentMessage
+  Tea_promise.result
+    (Matrix.client##sendMessage room##roomId content)
+    sentMessage
 
 let peek_room_cmd model room_id =
-  Tea_promise.result (!(model.matrix_client)##peekInRoom room_id) peeked
+  Tea_promise.result (Matrix.client##peekInRoom room_id) peeked
 
 let resolve_alias_cmd model room_alias =
-  Tea_promise.result
-    (!(model.matrix_client)##resolveRoomAlias room_alias)
-    gotRoomId
+  Tea_promise.result (Matrix.client##resolveRoomAlias room_alias) gotRoomId
 
 let set_chat_room model = function
   | Matrix.Id room_id ->
@@ -175,32 +172,28 @@ let first_scroll_down model room =
   | _ ->
       Tea.Cmd.none
 
-let paginate_backwards_cmd matrix_client room =
+let paginate_backwards_cmd room =
   let live_timeline = room##getLiveTimeline () in
   let opts = [%bs.obj {backwards= true; limit= 20}] in
-  matrix_client##paginateEventTimeline live_timeline opts
+  Matrix.client##paginateEventTimeline live_timeline opts
   |> Js.Promise.then_ (fun result ->
          let _ = timeout_scroll_down ~offset:(current_height ()) () in
          Js.Promise.resolve result )
   |. Tea_promise.result paginatedBackwards
 
-let update_room room model (matrix_client : Matrixclient.client) = function
+let update_room room model = function
   | SaveMessage message ->
       ({model with new_message= message}, Tea.Cmd.none)
   | ChangeDisplay display ->
       Js.log display ;
-      let cmd = change_display_cmd matrix_client display room in
+      let cmd = change_display_cmd display room in
       ({model with display= string_to_display display}, cmd)
   | SendMessage message ->
-      let cmd = send_message_cmd matrix_client message room in
+      let cmd = send_message_cmd message room in
       ({model with new_message= ""}, cmd)
   | Scrolled b ->
       let cmd =
-        match b with
-        | Up ->
-            paginate_backwards_cmd matrix_client room
-        | _ ->
-            Tea.Cmd.none
+        match b with Up -> paginate_backwards_cmd room | _ -> Tea.Cmd.none
       in
       ({model with scrolled_position= b}, cmd)
   | ChangedDisplay (Tea.Result.Ok res) ->
@@ -227,7 +220,7 @@ let update model = function
       (model, Tea.Cmd.none)
   | SetCurrentRoom room_id -> (
       let room_in_store =
-        !(model.matrix_client)##getRoom room_id |> Js.Nullable.toOption
+        Matrix.client##getRoom room_id |> Js.Nullable.toOption
       in
       let room_model =
         match Js.Dict.get model.rooms room_id with
@@ -302,9 +295,7 @@ let update model = function
   | RoomMsg (room, msg) -> (
     match Js.Dict.get model.rooms room##roomId with
     | Some room_model ->
-        let new_room_model, cmd =
-          update_room room room_model !(model.matrix_client) msg
-        in
+        let new_room_model, cmd = update_room room room_model msg in
         Js.Dict.set model.rooms room##roomId new_room_model ;
         (model, Tea.Cmd.map (roomMsg room) cmd)
     | None ->

@@ -22,6 +22,13 @@ type client_config = Matrixclient.client_config
 
 let matrixcs = Matrixclient.matrixcs
 
+(* let matrixcs =  *)
+
+(* external client : client ref = "matrixcs" [@@bs.module "document"] *)
+
+(* let client = Client.matrixcs *)
+external client : client = "matrixc" [@@bs.scope "window"]
+
 type room_address = Id of room_id | Alias of room_alias
 
 let default_server = Config.matrix_url
@@ -32,14 +39,15 @@ let create_client () =
 
 let create_client_to_server server =
   let _ = Js.log server in
-  Matrixclient.create_client [%bs.obj {baseUrl= default_server}]
+  let s = Matrixclient.create_client [%bs.obj {baseUrl= server}] in
+  Js.log s ; s
 
 let new_client_params ?(server = default_server) user_id access_token =
   Matrixclient.new_client_params server user_id access_token
 
-let current_user_name client =
-  let user_id = !client##getUserId () in
-  let user = !client##getUser user_id in
+let current_user_name _client =
+  let user_id = client##getUserId () in
+  let user = client##getUser user_id in
   Js.Nullable.toOption user
   |. Belt.Option.map (function user -> user##displayName)
 
