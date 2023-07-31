@@ -1,5 +1,14 @@
 (include_subdirs unqualified)
 
+(rule
+ (alias app)
+ (target t.ml)
+ ; (deps (glob_files_rec ../locales/**/*.ftl))
+ (deps (universe))
+ (action
+  (system
+   "echo compiling locales; npx mel-fluent-compiler -i '../../../locales/**/*.ftl' -o t.ml -l; echo done")))
+
 (melange.emit
  (target output)
  (alias app)
