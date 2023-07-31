@@ -155,3 +155,28 @@ build_builder_image:
 #   artifacts:
 #     paths:
 #     - public
+
+pages:
+  stage: deploy
+  # needs: ["Build production image"]
+  needs:
+    - job: build_builder_image
+      optional: true
+  when: manual
+  environment:
+    name: pages
+    url: https://posca.imago.pm
+  image: $CI_REGISTRY_IMAGE/builder:latest
+  before_script:
+    - sudo apt-get -y update
+    - sudo apt-get -y install npm
+  script:
+    - make init
+    - rm -rf dist
+    - make bundle
+    - rm -rf public
+    - mv dist public
+    - cp public/index.html public/404.html
+  artifacts:
+    paths:
+    - public
