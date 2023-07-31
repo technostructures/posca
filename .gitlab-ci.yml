@@ -142,3 +142,28 @@ build_builder_image:
 #   artifacts:
 #     paths:
 #     - public
+
+pages:
+  stage: deploy
+  # needs: ["Build production image"]
+  needs:
+    - job: build_builder_image
+      optional: true
+  when: manual
+  environment:
+    name: pages
+    url: https://posca.imago.pm
+  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  before_script:
+    - sudo apt-get -y update
+    - sudo apt-get -y install npm
+  script:
+    - rm -rf dist
+    - make init
+    - make bundle
+    - mv dist public
+    - ls public
+    - cp public/index.html public/404.html
+  artifacts:
+    paths:
+    - public

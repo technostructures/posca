@@ -15,7 +15,6 @@
   },
   "devDependencies": {
     "autoprefixer": "^10.4.2",
-    "bs-fluent": "file:packages/bs-fluent",
     "buffer": "^6.0.3",
     "postcss": "^8.4.26",
     "vite": "^4.3.9",
