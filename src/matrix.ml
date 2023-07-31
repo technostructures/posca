@@ -1,26 +1,26 @@
-module Client = Matrixclient
+module Client = Matrix_sdk.Client
 
-type room_id = Matrixclient.Common.room_id
+type room_id = Matrix_sdk.Common.room_id
 
-type room_alias = Matrixclient.Common.room_alias
+type room_alias = Matrix_sdk.Common.room_alias
 
-type client = Matrixclient.client
+type client = Matrix_sdk.Client.client
 
-type room = Matrixclient.Room.t
+type room = Matrix_sdk.Room.t
 
-type matrix_event = Matrixclient.Event.matrix_event
+type matrix_event = Matrix_sdk.Event.matrix_event
 
-type event = Matrixclient.Event.event
+type event = Matrix_sdk.Event.event
 
-type event_content = Matrixclient.Event.event_content
+type event_content = Matrix_sdk.Event.event_content
 
-type create_room_response = Matrixclient.create_room_response
+type create_room_response = Matrix_sdk.Client.create_room_response
 
-type login_response = Matrixclient.login_response
+type login_response = Matrix_sdk.Client.login_response
 
-type client_config = Matrixclient.client_config
+type client_config = Matrix_sdk.Client.client_config
 
-(* let matrixcs = Matrixclient.matrixcs *)
+(* let matrixcs = Matrix_sdk.matrixcs *)
 
 (* let matrixcs =  *)
 
@@ -36,11 +36,11 @@ let default_server = Config.matrix_url
 
 let create_client () =
   let _ = Js.log default_server in
-  Matrixclient.create_client [%bs.obj {baseUrl= default_server}]
+  Matrix_sdk.Client.create_client [%bs.obj {baseUrl= default_server}]
 
 let create_client_to_server server =
   let _ = Js.log server in
-  let s = Matrixclient.create_client [%bs.obj {baseUrl= server}] in
+  let s = Matrix_sdk.Client.create_client [%bs.obj {baseUrl= server}] in
   Js.log s ; s
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
@@ -71,7 +71,7 @@ let new_client_params ?(base_url = default_server) user_id access_token =
   let login_map =
     [%bs.obj {baseUrl= base_url; accessToken= access_token; userId= user_id}]
   in
-  Matrixclient.create_client_params login_map
+  Matrix_sdk.Client.create_client_params login_map
 
 (* let login client username password = *)
 (* let login_map = Js.Dict.empty () in *)
@@ -95,7 +95,7 @@ let logout () = client##logout ()
 
 let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
     ?(topic = "") name =
-  let options : Matrixclient.create_room_options =
+  let options : Matrix_sdk.Client.create_room_options =
     [%bs.obj {invite; name; room_alias_name= alias; topic; visibility}]
   in
   client##createRoom options
@@ -114,7 +114,7 @@ let subscribe_to_timeline tagger =
         (fun event room _toStartOfTimeline _removed _data ->
           callbacks.enqueue (tagger event room) )
     in
-    let _ = Matrixclient.on client args in
+    let _ = Matrix_sdk.Client.on client args in
     fun () ->
       (* let _ = off client args in *)
       ()
@@ -129,7 +129,7 @@ let subscribe_to_room_accountdata tagger =
         (fun event room old_event ->
           callbacks.enqueue (tagger event room old_event) )
     in
-    let _ = Matrixclient.on client args in
+    let _ = Matrix_sdk.Client.on client args in
     fun () ->
       (* let _ = off client args in *)
       ()
@@ -144,7 +144,7 @@ let subscribe_once_sync tagger =
         (fun state prevState data ->
           callbacks.enqueue (tagger state prevState data) )
     in
-    let _ = Matrixclient.once client args in
+    let _ = Matrix_sdk.Client.once client args in
     fun () -> ()
   in
   Tea_sub.registration "sync" enableCall
@@ -153,7 +153,7 @@ let subscribe_once_logged_out tagger =
   let open Vdom in
   let enableCall callbacks =
     let args = `logged_out (fun error -> callbacks.enqueue (tagger error)) in
-    let _ = Matrixclient.once client args in
+    let _ = Matrix_sdk.Client.once client args in
     fun () -> ()
   in
   Tea_sub.registration "sync" enableCall
@@ -163,5 +163,5 @@ module TypeState = Client.MakeStateAccessors (struct
 end)
 
 module IdState = Client.MakeStateAccessors (struct
-  type t = < id: Matrixclient_common.room_id > Js.t
+  type t = < id: Matrix_sdk.Common.room_id > Js.t
 end)

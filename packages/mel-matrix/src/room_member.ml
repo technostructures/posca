@@ -7,8 +7,8 @@ type t =
   ; powerLevel: int
   ; powerLevelNorm: int
   ; rawDisplayName: string
-  ; roomId: Matrixclient_common.room_id
+  ; roomId: Common.room_id
   ; typing: bool
   ; user: string Js.Null.t
-  ; userId: Matrixclient_common.user_id >
+  ; userId: Common.user_id >
   Js.t

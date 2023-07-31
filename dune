@@ -36,3 +36,13 @@
   (wrapped false)
   (modes melange)
   (flags -w -9-27-32-20)))
+
+(subdir
+ packages/mel-matrix/src
+ (include_subdirs unqualified)
+ (library
+  (name matrix_sdk)
+  (wrapped true)
+  (libraries tablecloth_bucklescript)
+  (modes melange)
+  (flags -w -32-27-26)))

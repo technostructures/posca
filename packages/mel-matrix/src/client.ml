@@ -1,10 +1,3 @@
-module Common = Matrixclient_common
-module Event = Matrixclient_event
-module Room = Matrixclient_room
-module RoomMember = Matrixclient_room_member
-module RoomState = Matrixclient_room_state
-module Store = Matrixclient_store
-
 type user_id = string
 
 type access_token = string
@@ -40,7 +33,7 @@ type create_room_options =
   Js.t
 
 type create_room_response =
-  < room_id: Matrixclient_common.room_id ; room_alias: string option > Js.t
+  < room_id: Common.room_id ; room_alias: string option > Js.t
 
 type client_config_part =
   < base_url: string Js.Nullable.t
@@ -73,37 +66,30 @@ type client =
         [@bs.meth]
   ; logout: unit -> string Js.Dict.t [@bs.meth]
   ; isLoggedIn: unit -> bool [@bs.meth]
-  ; getAccountData: string -> Matrixclient_event.matrix_event [@bs.meth]
+  ; getAccountData: string -> Event.matrix_event [@bs.meth]
   ; setRoomAccountData:
-         Matrixclient_common.room_id
-      -> string
-      -> string Js.Dict.t
-      -> bool Js.Promise.t
+      Common.room_id -> string -> string Js.Dict.t -> bool Js.Promise.t
         [@bs.meth]
   ; createRoom: create_room_options -> create_room_response Js.Promise.t
         [@bs.meth]
   ; getUserId: unit -> user_id [@bs.meth]
-  ; getUser: user_id -> Matrixclient_user.t Js.Nullable.t [@bs.meth]
+  ; getUser: user_id -> User.t Js.Nullable.t [@bs.meth]
   ; getJoinedRooms:
-         unit
-      -> < joined_rooms: Matrixclient_common.room_id array > Js.t Js.Promise.t
+      unit -> < joined_rooms: Common.room_id array > Js.t Js.Promise.t
         [@bs.meth]
   ; sendMessage:
-         Matrixclient_common.room_id
-      -> Matrixclient_event.event_content
+         Common.room_id
+      -> Event.event_content
       -> < event_id: string > Js.t Js.Promise.t
         [@bs.meth]
-  ; store: Matrixclient_store.t
-  ; getRoom: Matrixclient_common.room_id -> Matrixclient_room.t Js.Nullable.t
+  ; store: Store.t
+  ; getRoom: Common.room_id -> Room.t Js.Nullable.t [@bs.meth]
+  ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t
         [@bs.meth]
-  ; resolveRoomAlias:
-      Matrixclient_common.room_id -> < room_id: string > Js.t Js.Promise.t
-        [@bs.meth]
-  ; peekInRoom: Matrixclient_common.room_id -> Matrixclient_room.t Js.Promise.t
-        [@bs.meth]
+  ; peekInRoom: Common.room_id -> Room.t Js.Promise.t [@bs.meth]
   ; _AutoDiscovery: auto_discovery
   ; paginateEventTimeline:
-      Matrixclient_room.event_timeline -> paginate_opts -> bool Js.Promise.t
+      Room.event_timeline -> paginate_opts -> bool Js.Promise.t
         [@bs.meth] >
   Js.t
 
@@ -116,7 +102,7 @@ external find_client_config : string -> client_config Js.Promise.t
 
 (* external sendStateEventStatement : *)
 (*      client *)
-(*   -> Matrixclient_common.room_id *)
+(*   -> Common.room_id *)
 (*   -> string (1* event type *1) *)
 (*   -> [%bs.obj: < objects : string array > ] (1* can be anything *1) *)
 (*   -> string (1* state key *1) *)
@@ -125,7 +111,7 @@ external find_client_config : string -> client_config Js.Promise.t
 
 (* external sendStateEventType : *)
 (*      client *)
-(*   -> Matrixclient_common.room_id *)
+(*   -> Common.room_id *)
 (*   -> string (1* event type *1) *)
 (*   -> [%bs.obj: < _type : string > ] (1* can be anything *1) *)
 (*   -> string (1* state key *1) *)
@@ -134,7 +120,7 @@ external find_client_config : string -> client_config Js.Promise.t
 
 (* external sendStateEventId : *)
 (*      client *)
-(*   -> Matrixclient_common.room_id *)
+(*   -> Common.room_id *)
 (*   -> string (1* event type *1) *)
 (*   -> [%bs.obj: < id : string > ] (1* can be anything *1) *)
 (*   -> string (1* state key *1) *)
@@ -144,18 +130,15 @@ external find_client_config : string -> client_config Js.Promise.t
 external on :
      client
   -> ([ `timeline of
-           Matrixclient_event.matrix_event
-        -> Matrixclient_room.t Js.Nullable.t
+           Event.matrix_event
+        -> Room.t Js.Nullable.t
         -> bool (* toStartOfTimeLine *)
         -> bool (* removed *)
         -> data
         -> unit
         [@bs.as "Room.timeline"]
       | `room_accountdata of
-           Matrixclient_event.matrix_event
-        -> Matrixclient_room.t
-        -> Matrixclient_event.matrix_event
-        -> unit
+        Event.matrix_event -> Room.t -> Event.matrix_event -> unit
         [@bs.as "Room.accountData"] ]
      [@bs.string] )
   -> event_emitter = "on"
@@ -164,8 +147,8 @@ external on :
 external off :
      client
   -> ([ `timeline of
-           Matrixclient_event.matrix_event
-        -> Matrixclient_room.t Js.Nullable.t
+           Event.matrix_event
+        -> Room.t Js.Nullable.t
         -> bool
         -> bool
         -> data
@@ -202,10 +185,10 @@ end
 module MakeStateAccessors (S : CustomStateEvent) = struct
   type event = < state_key: string ; getContent: unit -> S.t [@bs.meth] > Js.t
 
-  external get : RoomState.t -> string -> event array = "getStateEvents"
+  external get : Room_state.t -> string -> event array = "getStateEvents"
   [@@bs.send]
 
-  external get_one : RoomState.t -> string -> string -> event Js.Nullable.t
+  external get_one : Room_state.t -> string -> string -> event Js.Nullable.t
     = "getStateEvents"
   [@@bs.send]
 
@@ -215,7 +198,7 @@ module MakeStateAccessors (S : CustomStateEvent) = struct
 
   external send :
        client
-    -> Matrixclient_common.room_id
+    -> Common.room_id
     -> string (* event type *)
     -> S.t (* can be anything *)
     -> string (* state key *)

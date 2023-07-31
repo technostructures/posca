@@ -7,8 +7,8 @@ type event =
   < content: event_content
   ; event_id: event_id
   ; origin_server_ts: float
-  ; room_id: Matrixclient_common.room_id
-  ; sender: Matrixclient_common.user_id >
+  ; room_id: Common.room_id
+  ; sender: Common.user_id >
   Js.t
 
 type matrix_event =
@@ -17,14 +17,14 @@ type matrix_event =
       (* ; event : event *)
       (* should not be used *)
   ; forwardLooking: bool
-  ; sender: Matrixclient_room_member.t
+  ; sender: Room_member.t
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
   ; getId: unit -> event_id [@bs.meth]
-  ; getSender: unit -> Matrixclient_common.user_id [@bs.meth]
+  ; getSender: unit -> Common.user_id [@bs.meth]
   ; getType: unit -> string [@bs.meth]
   ; getWireType: unit -> string [@bs.meth]
-  ; getRoomId: unit -> Matrixclient_common.room_id Js.Undefined.t [@bs.meth]
+  ; getRoomId: unit -> Common.room_id Js.Undefined.t [@bs.meth]
   ; getTs: unit -> int [@bs.meth]
   ; getDate: unit -> Js.Date.t [@bs.meth]
   ; getOriginalContent: unit -> event_content [@bs.meth]
