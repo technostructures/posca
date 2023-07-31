@@ -48,21 +48,21 @@ stages:
   variables:
     GIT_STRATEGY: none
 
-build_builder_image:
-  extends: .docker_build
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-      changes:
-        - Dockerfile.builder
-        - package.json
-        - package-lock.json
-        - posca.opam
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE/builder:latest
-    IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/builder:latest
-    IMAGE_TAG_CACHE: $CI_REGISTRY_IMAGE/builder:cache
-    DOCKERFILE: Dockerfile.builder
-
+# build_builder_image:
+#   extends: .docker_build
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "main"
+#       changes:
+#         - Dockerfile.builder
+#         - package.json
+#         - package-lock.json
+#         - posca.opam
+#   variables:
+#     IMAGE_TAG: $CI_REGISTRY_IMAGE/builder:latest
+#     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/builder:latest
+#     IMAGE_TAG_CACHE: $CI_REGISTRY_IMAGE/builder:cache
+#     DOCKERFILE: Dockerfile.builder
+#
 # Build development image:
 #   extends: .docker_build
 #   only:
@@ -179,7 +179,7 @@ pages:
     - mv dist public
     - cp public/index.html public/404.html
   cache:
-    key: cache-test
+    key: cache-pages
     when: always
     policy: pull-push
     paths:
