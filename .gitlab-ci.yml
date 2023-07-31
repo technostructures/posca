@@ -4,27 +4,38 @@ stages:
 
 .docker:
   stage: docker
-  image: docker:19.03.1
+  image: carlallen/docker:buildx
   services:
-    - docker:19.03.1-dind
+    - name: docker:dind
+      command: ["dockerd", "--host=tcp://0.0.0.0:2375"]
+      alias: 'docker'
+  variables:
+    - DOCKER_DRIVER: overlay2
+    - DOCKER_HOST: tcp://docker:2375/
+    - DOCKER_BUILDKIT: 1
   interruptible: true
   before_script:
     - echo -n $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
 
 .docker_build:
   extends: .docker
+  before_script:
+    - docker buildx create --driver=docker-container --name=buildkit-builder --use
+    - echo -n $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
     - docker pull $IMAGE_TAG_LATEST || true
     - >
-      docker build
+      docker buildx build
       -f $DOCKERFILE
       --pull
       --build-arg VCS_REF=$CI_COMMIT_SHA
       --build-arg VCS_URL=$CI_PROJECT_URL
-      --cache-from $IMAGE_TAG_LATEST
       --tag $IMAGE_TAG
+      --cache-from $IMAGE_TAG_LATEST
+      --cache-from type=registry,ref=$IMAGE_TAG_CACHE
+      --cache-to type=registry,ref=$IMAGE_TAG_CACHE,mode=max
+      --push
       .
-    - docker push $IMAGE_TAG
 
 .docker_tag:
   extends: .docker
@@ -49,6 +60,7 @@ build_builder_image:
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE/builder:latest
     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/builder:latest
+    IMAGE_TAG_CACHE: $CI_REGISTRY_IMAGE/builder:cache
     DOCKERFILE: Dockerfile.builder
 
 # Build development image:
@@ -63,6 +75,7 @@ build_builder_image:
 #   variables:
 #     IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
 #     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/development:latest
+#     IMAGE_TAG_CACHE: $CI_REGISTRY_IMAGE/development:cache
 #     DOCKERFILE: Dockerfile
 #
 # Build production image:
