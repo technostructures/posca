@@ -155,3 +155,37 @@ build_builder_image:
 #   artifacts:
 #     paths:
 #     - public
+
+pages:
+  stage: deploy
+  # needs: ["Build production image"]
+  # needs:
+  #   - job: build_builder_image
+  #     optional: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  environment:
+    name: pages
+    url: https://posca.imago.pm
+  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  before_script:
+    - sudo apt-get -y update
+    - sudo apt-get -y install npm
+  script:
+    - make init || make install
+    - rm -rf dist
+    - make bundle
+    - rm -rf public
+    - mv dist public
+    - cp public/index.html public/404.html
+  cache:
+    key: cache-test
+    when: always
+    policy: pull-push
+    paths:
+      - node_modules
+      - _opam
+      - _build
+  artifacts:
+    paths:
+    - public
