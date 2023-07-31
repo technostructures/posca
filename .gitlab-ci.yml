@@ -14,17 +14,17 @@ stages:
 .docker_build:
   extends: .docker
   script:
-    - docker pull $IMAGE_TAG:latest || true
+    - docker pull $IMAGE_TAG_LATEST || true
     - >
       docker build
       -f $DOCKERFILE
       --pull
       --build-arg VCS_REF=$CI_COMMIT_SHA
       --build-arg VCS_URL=$CI_PROJECT_URL
-      --cache-from $IMAGE_TAG:latest
-      --tag $IMAGE_TAG:$CI_COMMIT_SHA
+      --cache-from $IMAGE_TAG_LATEST
+      --tag $IMAGE_TAG
       .
-    - docker push $IMAGE_TAG:$CI_COMMIT_SHA
+    - docker push $IMAGE_TAG
 
 .docker_tag:
   extends: .docker
@@ -37,92 +37,108 @@ stages:
   variables:
     GIT_STRATEGY: none
 
-Build development image:
+build_builder_image:
   extends: .docker_build
-  only:
-    changes:
-      - Dockerfile
-      - package.json
-      - package-lock.json
-      - esy.json
-      - esy.lock
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      changes:
+        - Dockerfile.builder
+        - package.json
+        - package-lock.json
+        - posca.opam
   variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE/development
-    DOCKERFILE: Dockerfile
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/builder:latest
+    IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/builder:latest
+    DOCKERFILE: Dockerfile.builder
 
-Build production image:
-  extends: .docker_build
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE
-    DOCKERFILE: Dockerfile.prod
-    VITE_MATRIX_URL: $VITE_MATRIX_URL
-    VITE_MATRIX_HOMESERVER: $VITE_MATRIX_HOMESERVER
-    VITE_API_URL: $VITE_API_URL
-
-Tag latest development image:
-  extends: .docker_tag
-  needs: ["Build development image"]
-  only:
-    refs:
-      - main
-    changes:
-      - Dockerfile
-      - package.json
-      - package-lock.json
-      - esy.json
-      - esy.lock
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
-    IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE/development:latest
-
-Tag latest production image:
-  extends: .docker_tag
-  needs: ["Build production image"]
-  only:
-    refs:
-      - main
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:latest
-
-Tag tagged development image:
-  extends: .docker_tag
-  needs: ["Build development image"]
-  only:
-    refs:
-      - tags
-    changes:
-      - Dockerfile
-      - package.json
-      - package-lock.json
-      - esy.json
-      - esy.lock
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
-    IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE/development:CI_COMMIT_REF_NAME
-
-Tag tagged production image:
-  extends: .docker_tag
-  needs: ["Build production image"]
-  only:
-    refs:
-      - tags
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:CI_COMMIT_REF_NAME
-
-pages:
-  stage: deploy
-  needs: ["Build production image"]
-  when: manual
-  environment:
-    name: pages
-    url: https://topos.imago.pm
-  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-  script:
-    - rm -rf public
-    - mv /usr/share/nginx/html public
-    - cp public/index.html public/404.html
-  artifacts:
-    paths:
-    - public
+# Build development image:
+#   extends: .docker_build
+#   only:
+#     changes:
+#       - Dockerfile
+#       - package.json
+#       - package-lock.json
+#       - esy.json
+#       - esy.lock
+#   variables:
+#     IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
+#     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/development:latest
+#     DOCKERFILE: Dockerfile
+#
+# Build production image:
+#   extends: .docker_build
+#   variables:
+#     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+#     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE:latest
+#     DOCKERFILE: Dockerfile.prod
+#     VITE_MATRIX_URL: $VITE_MATRIX_URL
+#     VITE_MATRIX_HOMESERVER: $VITE_MATRIX_HOMESERVER
+#     VITE_API_URL: $VITE_API_URL
+#
+# Tag latest development image:
+#   extends: .docker_tag
+#   needs: ["Build development image"]
+#   only:
+#     refs:
+#       - main
+#     changes:
+#       - Dockerfile
+#       - package.json
+#       - package-lock.json
+#       - esy.json
+#       - esy.lock
+#   variables:
+#     IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
+#     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE/development:latest
+#
+# Tag latest production image:
+#   extends: .docker_tag
+#   needs: ["Build production image"]
+#   only:
+#     refs:
+#       - main
+#   variables:
+#     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+#     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:latest
+#
+# Tag tagged development image:
+#   extends: .docker_tag
+#   needs: ["Build development image"]
+#   only:
+#     refs:
+#       - tags
+#     changes:
+#       - Dockerfile
+#       - package.json
+#       - package-lock.json
+#       - esy.json
+#       - esy.lock
+#   variables:
+#     IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
+#     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE/development:CI_COMMIT_REF_NAME
+#
+# Tag tagged production image:
+#   extends: .docker_tag
+#   needs: ["Build production image"]
+#   only:
+#     refs:
+#       - tags
+#   variables:
+#     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+#     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:CI_COMMIT_REF_NAME
+#
+# pages:
+#   stage: deploy
+#   # needs: ["Build production image"]
+#   when: manual
+#   environment:
+#     name: pages
+#     url: https://posca.imago.pm
+#   image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+#   script:
+#     - rm -rf public
+#     - mv /usr/share/nginx/html public
+#     - cp public/index.html public/404.html
+#   artifacts:
+#     paths:
+#     - public
