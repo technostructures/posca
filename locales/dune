@@ -1,0 +1,13 @@
+(rule
+ (target t.ml)
+ (deps
+  (glob_files_rec *.ftl))
+ (action
+  (system "npx mel-fluent-compiler -i '**/*.ftl' -o t.ml -l")))
+
+(library
+ (name locales)
+ (wrapped false)
+ (libraries bs_fluent)
+ (modes melange)
+ (flags -w -32-27-26))

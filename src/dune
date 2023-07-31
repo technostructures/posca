@@ -1,21 +1,17 @@
 (include_subdirs unqualified)
 
-(rule
- (alias app)
- (target t.ml)
- ; (deps (glob_files_rec ../locales/**/*.ftl))
- (deps (universe))
- (action
-  (system
-   "echo compiling locales; npx mel-fluent-compiler -i '../../../locales/**/*.ftl' -o t.ml -l; echo done")))
-
 (melange.emit
  (target output)
  (alias app)
  (modules :standard)
  (preprocess
   (pps melange.ppx))
- (libraries bucklescript_tea tablecloth_bucklescript bs_fluent matrix_sdk)
+ (libraries
+  bucklescript_tea
+  tablecloth_bucklescript
+  bs_fluent
+  matrix_sdk
+  locales)
  ; (compile_flags :standard -w -32-27-8-26)
  (compile_flags :standard -w -32-27-26)
  (module_systems es6))
