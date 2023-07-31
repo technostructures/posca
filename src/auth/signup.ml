@@ -49,7 +49,7 @@ let msg_to_string = function
 exception RegisterError
 
 let register_cmd model =
-  Matrix.Client.register model.username model.password None None
+  Matrix.register model.username model.password None None
   |> Js.Promise.catch (function _err ->
          ( Js.log [%raw {|_err|}] ;
            match [%raw {|_err.httpStatus|}] with
@@ -59,8 +59,7 @@ let register_cmd model =
                    { session= [%raw {|_err.data.session|}]
                    ; _type= "m.login.dummy" }]
                in
-               Matrix.Client.register model.username model.password None
-                 (Some auth)
+               Matrix.register model.username model.password None (Some auth)
            | _ ->
                Js.Promise.reject RegisterError
            (* |> *)
@@ -81,9 +80,9 @@ let update model = function
       (model, register_cmd model)
   | Registered (Tea.Result.Ok res) ->
       let () = Js.log res in
-      Matrix.Client.set_client
+      Matrix.set_client
       @@ Matrix.new_client_params res##user_id res##access_token ;
-      let () = Matrix.Client.start_client () in
+      let () = Matrix.start_client () in
       (model, Tea.Cmd.msg (GoTo Index))
       (*save_cmd !(model.matrix_client)*)
   | Registered (Tea.Result.Error err) ->

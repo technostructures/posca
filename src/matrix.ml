@@ -20,16 +20,17 @@ type login_response = Matrixclient.login_response
 
 type client_config = Matrixclient.client_config
 
-let matrixcs = Matrixclient.matrixcs
+(* let matrixcs = Matrixclient.matrixcs *)
 
 (* let matrixcs =  *)
 
 (* external client : client ref = "matrixcs" [@@bs.module "document"] *)
 
 (* let client = Client.matrixcs *)
-external client : client = "matrixc" [@@bs.scope "window"]
 
 type room_address = Id of room_id | Alias of room_alias
+
+external client : client = "matrixc" [@@bs.scope "window"]
 
 let default_server = Config.matrix_url
 
@@ -42,14 +43,120 @@ let create_client_to_server server =
   let s = Matrixclient.create_client [%bs.obj {baseUrl= server}] in
   Js.log s ; s
 
-let new_client_params ?(server = default_server) user_id access_token =
-  Matrixclient.new_client_params server user_id access_token
+(* external start_client : client -> unit = "startClient" [@@bs.send] *)
+
+(* external start_client : client -> unit = "startClient" [@@bs.send] *)
+
+let start_client () = client##startClient ()
+
+(* external stop_client : client -> unit = "stopClient" [@@bs.send] *)
+
+let stop_client () = client##stopClient ()
+
+let set_client new_client = [%bs.raw {|window.matrixc = new_client|}] |> ignore
+
+let get_joined_rooms client =
+  client##getJoinedRooms ()
+  |> Js.Promise.then_ (fun res ->
+         res##joined_rooms |> Belt.List.fromArray |> Js.Promise.resolve )
+
+(* let new_client_params matrix_id access_token = *)
+(*   let login_map = Js.Dict.empty () in *)
+(*   let () = Js.Dict.set login_map "baseUrl" "http://matrix.imago.local:8008" in *)
+(*   let () = Js.Dict.set login_map "accessToken" access_token in *)
+(*   let () = Js.Dict.set login_map "userId" matrix_id in *)
+(*   create_client_params login_map *)
+
+let new_client_params ?(base_url = default_server) user_id access_token =
+  let login_map =
+    [%bs.obj {baseUrl= base_url; accessToken= access_token; userId= user_id}]
+  in
+  Matrixclient.create_client_params login_map
+
+(* let login client username password = *)
+(* let login_map = Js.Dict.empty () in *)
+(* let () = Js.Dict.set login_map "user" username in *)
+(* let () = Js.Dict.set login_map "password" password in *)
+(* client##login "m.login.password" login_map *)
+
+let login_with_password username password =
+  client##loginWithPassword username password
+
+(* let login_with_token client token = *)
+(*   client##loginWithToken token *)
+
+(* let register client username password = *)
+(*   client##register username password *)
+
+let register username password session_id auth =
+  client##register username password session_id auth
+
+let logout () = client##logout ()
+
+let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
+    ?(topic = "") name =
+  let options : Matrixclient.create_room_options =
+    [%bs.obj {invite; name; room_alias_name= alias; topic; visibility}]
+  in
+  client##createRoom options
 
 let current_user_name _client =
   let user_id = client##getUserId () in
   let user = client##getUser user_id in
   Js.Nullable.toOption user
   |. Belt.Option.map (function user -> user##displayName)
+
+let subscribe_to_timeline tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let args =
+      `timeline
+        (fun event room _toStartOfTimeline _removed _data ->
+          callbacks.enqueue (tagger event room) )
+    in
+    let _ = Matrixclient.on client args in
+    fun () ->
+      (* let _ = off client args in *)
+      ()
+  in
+  Tea_sub.registration "Room.timeline" enableCall
+
+let subscribe_to_room_accountdata tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let args =
+      `room_accountdata
+        (fun event room old_event ->
+          callbacks.enqueue (tagger event room old_event) )
+    in
+    let _ = Matrixclient.on client args in
+    fun () ->
+      (* let _ = off client args in *)
+      ()
+  in
+  Tea_sub.registration "Room.timeline" enableCall
+
+let subscribe_once_sync tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let args =
+      `sync
+        (fun state prevState data ->
+          callbacks.enqueue (tagger state prevState data) )
+    in
+    let _ = Matrixclient.once client args in
+    fun () -> ()
+  in
+  Tea_sub.registration "sync" enableCall
+
+let subscribe_once_logged_out tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let args = `logged_out (fun error -> callbacks.enqueue (tagger error)) in
+    let _ = Matrixclient.once client args in
+    fun () -> ()
+  in
+  Tea_sub.registration "sync" enableCall
 
 module TypeState = Client.MakeStateAccessors (struct
   type t = < _type: string > Js.t

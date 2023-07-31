@@ -57,7 +57,7 @@ let update_route model = function
       ({model with route}, location_of_route route |> Tea.Navigation.newUrl)
 
 let init () location =
-  Matrix.Client.set_client @@ Matrix.create_client () ;
+  Matrix.set_client @@ Matrix.create_client () ;
   let auth_cmd = Auth.init () in
   let model =
     { content= Content.init ()

@@ -71,20 +71,20 @@ let subscriptions () =
   (* let () = Js.log "chat subs" in *)
   match Matrix.client##clientRunning with
   | true ->
-      Matrix.Client.subscribe_once_logged_out loggedOut
+      Matrix.subscribe_once_logged_out loggedOut
   | false ->
       Tea.Sub.none
 
 let login_with_password username password =
-  Matrix.Client.login_with_password username password |> ignore
+  Matrix.login_with_password username password |> ignore
 
 (* let login_with_token (matrix_client : Matrix.client ref) token = *)
 (*   Matrix.Client.login_with_password !matrix_client token |> ignore *)
 
 let logout () =
-  let _ = Matrix.Client.logout () in
-  let () = Matrix.Client.stop_client () in
-  Matrix.Client.set_client @@ Matrix.create_client () ;
+  let _ = Matrix.logout () in
+  let () = Matrix.stop_client () in
+  Matrix.set_client @@ Matrix.create_client () ;
   remove_storage_cmd
 
 let is_logged_in () = Matrix.client##isLoggedIn ()
@@ -107,9 +107,9 @@ let init () = restore_cmd ()
 let update = function
   | RestoredSession (Tea.Result.Ok (access_token, matrix_id, home_server)) ->
       let () = Js.log "restored access token" in
-      Matrix.Client.set_client
-      @@ Matrix.new_client_params ~server:home_server matrix_id access_token ;
-      let () = Matrix.Client.start_client () in
+      Matrix.set_client
+      @@ Matrix.new_client_params ~base_url:home_server matrix_id access_token ;
+      let () = Matrix.start_client () in
       Tea.Cmd.none
   | RestoredSession (Tea.Result.Error err) ->
       let () = Js.log ("restore failed: " ^ err) in

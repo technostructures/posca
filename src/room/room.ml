@@ -87,8 +87,8 @@ let init () = {current_room= None; rooms= Js.Dict.empty ()}
 
 let subscriptions model =
   Tea.Sub.batch
-    [ Matrix.Client.subscribe_to_timeline gotMessage
-    ; Matrix.Client.subscribe_to_room_accountdata gotAccountData ]
+    [ Matrix.subscribe_to_timeline gotMessage
+    ; Matrix.subscribe_to_room_accountdata gotAccountData ]
 
 let change_display_cmd display room =
   let content : string Js.Dict.t = Js.Dict.fromList [("display", display)] in

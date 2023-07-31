@@ -17,7 +17,7 @@ let create_group_cmd model maybe_group =
   (* Tea.Cmd.msg (GoTo group) *)
   (* Tea.Cmd.msg (GoTo Index) *)
   Js.log (Belt.Option.getWithDefault maybe_group "no parent group") ;
-  Matrix.Client.create_room model.name ~topic:model.topic
+  Matrix.create_room model.name ~topic:model.topic
   |. Tea_promise.result (createdRoom maybe_group)
 
 let send_group_events_cmd model room_id maybe_group =
