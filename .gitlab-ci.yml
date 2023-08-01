@@ -168,6 +168,7 @@ pages:
     name: pages
     url: https://posca.imago.pm
   image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  interruptible: true
   before_script:
     - sudo apt-get -y update
     - sudo apt-get -y install npm
