@@ -14,6 +14,7 @@ type event_timeline = < getEvents: unit -> timeline [@bs.meth] > Js.t
 type t =
   < accountData: account_data
   ; getAccountData: string -> string Js.Dict.t [@bs.meth]
+  ; getType: unit -> string Js.Undefined.t [@bs.meth]
   ; currentState: Room_state.t
   ; myUserId: Common.user_id
   ; name: string

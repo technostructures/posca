@@ -185,7 +185,7 @@ let update_room room model = function
   | SaveMessage message ->
       ({model with new_message= message}, Tea.Cmd.none)
   | ChangeDisplay display ->
-      Js.log display ;
+      (* Js.log display ; *)
       let cmd = change_display_cmd display room in
       ({model with display= string_to_display display}, cmd)
   | SendMessage message ->
@@ -275,20 +275,20 @@ let update model = function
   | GotAccountData (event, room, previous_event) ->
       let event_type = event##getType () in
       let event_content = event##getContent () in
-      Js.log event_type ;
-      Js.log event_content ;
+      (* Js.log event_type ; *)
+      (* Js.log event_content ; *)
       (* let display = [%raw {|event_content.display|}] in *)
       ( match (event_type, Js.Dict.get event_content "display") with
       | "display", Some display -> (
-          Js.log @@ string_to_display display ;
-          Js.log model.rooms ;
-          match Js.Dict.get model.rooms room##roomId with
-          | Some room_model ->
-              Js.Dict.set model.rooms room##roomId
-                {room_model with display= string_to_display display} ;
-              Js.log model.rooms
-          | None ->
-              () )
+        (* Js.log @@ string_to_display display ; *)
+        (* Js.log model.rooms ; *)
+        match Js.Dict.get model.rooms room##roomId with
+        | Some room_model ->
+            Js.Dict.set model.rooms room##roomId
+              {room_model with display= string_to_display display}
+        (* Js.log model.rooms *)
+        | None ->
+            () )
       | _ ->
           () ) ;
       (model, Tea.Cmd.none)

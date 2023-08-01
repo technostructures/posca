@@ -183,7 +183,10 @@ module type CustomStateEvent = sig
 end
 
 module MakeStateAccessors (S : CustomStateEvent) = struct
-  type event = < state_key: string ; getContent: unit -> S.t [@bs.meth] > Js.t
+  type event =
+    < getStateKey: unit -> string [@bs.meth]
+    ; getContent: unit -> S.t [@bs.meth] >
+    Js.t
 
   external get : Room_state.t -> string -> event array = "getStateEvents"
   [@@bs.send]

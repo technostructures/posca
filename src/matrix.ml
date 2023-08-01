@@ -165,3 +165,7 @@ end)
 module IdState = Client.MakeStateAccessors (struct
   type t = < id: Matrix_sdk.Common.room_id > Js.t
 end)
+
+module SpaceParentState = Client.MakeStateAccessors (struct
+  type t = < canonical: bool ; via: string array > Js.t
+end)

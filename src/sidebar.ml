@@ -24,59 +24,57 @@ let equal_to_room room (route : Router.route) =
   | _ ->
       false
 
-module RoomCmp = Belt.Id.MakeComparable (struct
-  type t = Matrix.room option
+(* module RoomCmp = Belt.Id.MakeComparable (struct *)
+(*   type t = Matrix.room option *)
+(**)
+(*   let cmp ao bo = *)
+(*     match (ao, bo) with *)
+(*     | Some a, Some b -> *)
+(*         String.compare a##roomId b##roomId *)
+(*     | Some _, None -> *)
+(*         -1 *)
+(*     | None, Some _ -> *)
+(*         1 *)
+(*     | None, None -> *)
+(*         0 *)
+(* end) *)
+(**)
+(* type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t *)
 
-  let cmp ao bo =
-    match (ao, bo) with
-    | Some a, Some b ->
-        String.compare a##roomId b##roomId
-    | Some _, None ->
-        -1
-    | None, Some _ ->
-        1
-    | None, None ->
-        0
-end)
+let get_parents room =
+  let room_state = room##currentState in
+  let parent_states = Matrix.SpaceParentState.get room_state "m.space.parent" in
+  (* Js.log parent_states; *)
+  Belt.Array.map parent_states (fun state -> state##getStateKey ())
 
-type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t
+type rooms = Room of Matrix.room | Space of Matrix.room * rooms array
 
-type room_type = Group | SubRoom of Matrix.room | Room
+let rec make_tree room other_rooms =
+  match room##getType () |> Js.Undefined.toOption with
+  | Some "m.space" ->
+      let children =
+        Belt.Array.keep other_rooms (fun other ->
+            Belt.Array.some (get_parents other) (fun other_parent ->
+                other_parent = room##roomId ) )
+      in
+      Space
+        ( room
+        , Belt.Array.map children (fun child -> make_tree child other_rooms) )
+  | _ ->
+      Room room
 
-(* let get_room_type room matrix_client = *)
-(*   let room_type = *)
-(*     let room_state = room##currentState in *)
-(*     let state_type = Matrix.TypeState.get room_state "pm.imago.type" in *)
-(*     match state_type with *)
-(*     | [|state_event|] -> ( *)
-(*       match (state_event##getContent ())##_type with *)
-(*       | "group" -> *)
-(*           Group *)
-(*       | _ -> *)
-(*           Room ) *)
-(*     | _ -> *)
-(*         Room *)
-(*   in *)
-(*   let room_group = *)
-(*     let room_state = room##currentState in *)
-(*     let state_type = Matrix.IdState.get room_state "pm.imago.group" in *)
-(*     match state_type with *)
-(*     | [|state_event|] -> *)
-(*         Some (state_event##getContent ())##id *)
-(*     | _ -> *)
-(*         None *)
-(*   in *)
-(*   match (room_type, room_group) with *)
-(*   | Group, _ -> *)
-(*       Group *)
-(*   | _, Some group -> ( *)
-(*     match matrix_client##getRoom group |> Js.Nullable.toOption with *)
-(*     | Some g -> *)
-(*         SubRoom g *)
-(*     | None -> *)
-(*         Room ) *)
-(*   | _, None -> *)
-(*       Room *)
+let build_tree rooms =
+  Js.log "build" ;
+  let rest, first_level =
+    Belt.Array.partition rooms (fun room ->
+        let parents = get_parents room in
+        (* Js.log parents; *)
+        Belt.Array.some parents (fun parent ->
+            Belt.Array.some rooms (fun room2 -> room2##roomId = parent) ) )
+  in
+  Js.log first_level ;
+  Js.log rest ;
+  Belt.Array.map first_level (fun room -> make_tree room rest)
 
 let header_dropdown =
   Components.ClickDropdown.element
@@ -92,28 +90,40 @@ let outside_groups_dropdown =
   Components.ClickDropdown.element "sidebar-item__dropdown mr-2" goTo ~items:[]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
+let rec room_view route = function
+  | Room room ->
+      let open Tea.Html in
+      li ~unique:room##roomId
+        [ class'
+            "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
+             hover:bg-abyss-blue transition duration-500" ]
+        [ Router.link
+            ~props:
+              [ classList
+                  [ ( "flex-grow flex items-center p-1 whitespace-nowrap \
+                       overflow-hidden overflow-ellipsis"
+                    , true )
+                  ; ("pl-6", true)
+                  ; ("active", equal_to_room room route) ] ]
+            goTo
+            (Room (Id room##roomId)) (* XXX *)
+            [span [class' "room-name"] [text room##name]]
+        ; chat_dropdown room ]
+  | Space (room, children) ->
+      let open Tea.Html in
+      li ~unique:room##roomId
+        [class' "sidebar-item m-0 px-0 py-1 align-stretch justify-between"]
+        [ span [class' "room-name"] [text room##name]
+        ; ul []
+            (children |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
+        ]
+
 let room_list_view route model =
   (* let () = Js.log !(model.matrix_client) in *)
   let rooms = Js.Dict.values Matrix.client##store##rooms in
-  let rooms_t_empty =
-    Belt.Map.make ~id:(module RoomCmp) |. Belt.Map.set None []
-  in
-  let rooms_t : room_tree =
-    Belt.Array.reduce rooms rooms_t_empty (fun acc room ->
-        (* match get_room_type room !(model.matrix_client) with *)
-        (* | SubRoom group -> *)
-        (*     Belt.Map.update acc (Some group) (function *)
-        (*       | None -> *)
-        (*           Some (Belt.List.make 1 room) *)
-        (*       | Some chats -> *)
-        (*           Some (Belt.List.concat chats [room]) ) *)
-        (* | Room -> *)
-        Belt.Map.update acc None (function
-          | None ->
-              Some (Belt.List.make 1 room)
-          | Some chats ->
-              Some (Belt.List.concat chats [room]) ) )
-  in
+  (* Js.log rooms ; *)
+  let tree = build_tree rooms in
+  (* Js.log tree ; *)
   let open Tea.Html in
   let chat_view room =
     (* let () = Js.log room in *)
@@ -137,10 +147,7 @@ let room_list_view route model =
   in
   ul
     [class' "sidebar-list sidebar-group-list"]
-    (* (rooms *)
-    (* |. Belt.Array.map room_view *)
-    (* |> Belt.List.fromArray) *)
-    []
+    (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
   let open Tea.Html in
