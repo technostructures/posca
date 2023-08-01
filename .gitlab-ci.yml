@@ -171,8 +171,11 @@ pages:
   before_script:
     - sudo apt-get -y update
     - sudo apt-get -y install npm
+    - make create-switch || true
+    - npm install --legacy-peer-deps
+    - opam install -y . --deps-only
+    - opam pin -y add posca.dev .
   script:
-    - make init || make install
     - rm -rf dist
     - make bundle
     - rm -rf public
