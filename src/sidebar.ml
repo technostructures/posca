@@ -44,8 +44,12 @@ let equal_to_room room (route : Router.route) =
 let get_parents room =
   let room_state = room##currentState in
   let parent_states = Matrix.SpaceParentState.get room_state "m.space.parent" in
-  (* Js.log parent_states; *)
   Belt.Array.map parent_states (fun state -> state##getStateKey ())
+
+let get_children room =
+  let room_state = room##currentState in
+  let child_states = Matrix.SpaceChildState.get room_state "m.space.child" in
+  Belt.Array.map child_states (fun state -> state##getStateKey ())
 
 type rooms = Room of Matrix.room | Space of Matrix.room * rooms array
 
@@ -53,9 +57,9 @@ let rec make_tree room other_rooms =
   match room##getType () |> Js.Undefined.toOption with
   | Some "m.space" ->
       let children =
-        Belt.Array.keep other_rooms (fun other ->
-            Belt.Array.some (get_parents other) (fun other_parent ->
-                other_parent = room##roomId ) )
+        Belt.Array.keepMap (get_children room) (fun child ->
+            Belt.Array.getBy other_rooms (fun other_room ->
+                child = other_room##roomId ) )
       in
       Space
         ( room
@@ -64,16 +68,12 @@ let rec make_tree room other_rooms =
       Room room
 
 let build_tree rooms =
-  Js.log "build" ;
   let rest, first_level =
     Belt.Array.partition rooms (fun room ->
-        let parents = get_parents room in
-        (* Js.log parents; *)
-        Belt.Array.some parents (fun parent ->
-            Belt.Array.some rooms (fun room2 -> room2##roomId = parent) ) )
+        Belt.Array.some rooms (fun other_room ->
+            Belt.Array.some (get_children other_room) (fun other_room_child ->
+                room##roomId = other_room_child ) ) )
   in
-  Js.log first_level ;
-  Js.log rest ;
   Belt.Array.map first_level (fun room -> make_tree room rest)
 
 let header_dropdown =
@@ -114,20 +114,16 @@ let rec room_view route = function
       li ~unique:room##roomId
         [class' "sidebar-item m-0 px-0 py-1 align-stretch justify-between"]
         [ span [class' "room-name"] [text room##name]
-        ; ul []
+        ; ul
+            [class' "ml-4"]
             (children |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
         ]
 
 let room_list_view route model =
-  (* let () = Js.log !(model.matrix_client) in *)
   let rooms = Js.Dict.values Matrix.client##store##rooms in
-  (* Js.log rooms ; *)
   let tree = build_tree rooms in
-  (* Js.log tree ; *)
   let open Tea.Html in
   let chat_view room =
-    (* let () = Js.log room in *)
-    (* let () = Js.log !(model.matrix_client) in *)
     li ~unique:room##roomId
       [ class'
           "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \

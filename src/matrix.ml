@@ -169,3 +169,7 @@ end)
 module SpaceParentState = Client.MakeStateAccessors (struct
   type t = < canonical: bool ; via: string array > Js.t
 end)
+
+module SpaceChildState = Client.MakeStateAccessors (struct
+  type t = < suggested: bool ; via: string array > Js.t
+end)
