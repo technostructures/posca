@@ -120,7 +120,7 @@ let view model =
         [ class'
             "p-4 shrink-0 hidden bg-cardboard-gray text-charcoal-gray \
              dark:bg-charcoal-gray dark:text-cardboard-gray" ]
-        [text "Topos 2022"] ]
+        [text "Posca 2023"] ]
 
 let subscriptions model =
   (* Tea.Sub.none *)

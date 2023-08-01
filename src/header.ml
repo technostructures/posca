@@ -69,7 +69,7 @@ let view model =
       [class' "m-0 flex flex-col justify-center relative grow"]
       [ Router.link goTo Index
           ~props:[class' "p-0 flex flex-row hover:bg-plasma-blue"]
-          [h1 [class' "uppercase m-0"] [text "Topos"]] ]
+          [h1 [class' "uppercase m-0"] [text "Posca"]] ]
   in
   let change_theme_button =
     let msg =
