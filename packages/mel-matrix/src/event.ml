@@ -1,11 +1,9 @@
-type event_id = string
-
 (* type event_content = < body: string ; msgtype: string > Js.t *)
 type event_content = string Js.Dict.t
 
 type event =
   < content: event_content
-  ; event_id: event_id
+  ; event_id: Common.event_id
   ; origin_server_ts: float
   ; room_id: Common.room_id
   ; sender: Common.user_id >
@@ -20,7 +18,9 @@ type matrix_event =
   ; sender: Room_member.t
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
-  ; getId: unit -> event_id [@bs.meth]
+  ; getReplyEventId: unit -> Common.event_id [@bs.meth]
+  ; getRelation: unit -> Event_relation.event_relation Js.Nullable.t [@bs.meth]
+  ; getId: unit -> Common.event_id [@bs.meth]
   ; getSender: unit -> Common.user_id [@bs.meth]
   ; getType: unit -> string [@bs.meth]
   ; getWireType: unit -> string [@bs.meth]
