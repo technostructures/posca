@@ -55,29 +55,13 @@ let update model = function
       in
       ({model with create_chat}, Tea.Cmd.map createRoomMsg create_chat_cmd)
 
-let logged_out_index_view _model =
-  let open Tea.Html in
-  div
-    [id "logged-out-index"; class' "mx-auto mt-8 max-w-prose"]
-    [ h3
-        [id "welcome"; class' "text-center text-lg"]
-        [text (T.content_welcome ())] ]
-
-let logged_in_index_view _model =
-  let open Tea.Html in
-  div [] []
-
-let index_view model =
-  if Auth.is_logged_in () then logged_in_index_view model
-  else logged_out_index_view model
-
 let view (route : Router.route) model =
   let open Tea.Html in
   div
     [id "content"; class' "grow"]
     [ ( match route with
       | Index ->
-          index_view model
+          Index_view.view model
       | Login ->
           Login.view model.login |> Vdom.map loginMsg
       | Signup ->

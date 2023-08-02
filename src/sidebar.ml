@@ -158,9 +158,11 @@ let view route model =
           ; input'
               [ type' "text"
               ; class'
-                  "inline w-48  bg-cardboard-gray dark:bg-shade-black \
+                  "inline w-48 border-coastal-fog/50 dark:bg-shade-black \
                    dark:text-cardboard-gray text-color-main-text border \
-                   rounded-md shadow-none h-14 pl-8 w-full"
+                   rounded-md shadow-none h-12 pl-8 w-full \
+                   focus:border-plasma-blue focus-visible:border-plasma-blue \
+                   hover:border-plasma-blue outline-none"
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
       ; header_dropdown ]
@@ -170,7 +172,8 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 border-r shrink-0 overflow-x-hidden overflow-y-auto \
-             whitespace-nowrap flex flex-col  duration-500 ease-in-out"
+        ; ( "p-0 border-r border-coastal-fog/50 shrink-0 overflow-x-hidden \
+             overflow-y-auto whitespace-nowrap flex flex-col  duration-500 \
+             ease-in-out"
           , true ) ] ]
     (if Auth.is_logged_in () then [header; room_list_view route model] else [])
