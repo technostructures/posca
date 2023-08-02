@@ -106,7 +106,7 @@ module ClickDropdown = struct
     let item_view (route, icon, label) =
       li
         [class' "click-dropdown__item"]
-        [Header.header_link goTo route icon label]
+        [Header.header_button_link ~route:(goTo, route) ~icon label]
     in
     div
       [class' (classes ^ " click-dropdown")]

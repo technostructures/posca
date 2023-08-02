@@ -106,11 +106,12 @@ let location_of_route = function
   | Room (Alias room_alias) ->
       Printf.sprintf "/room/%s" room_alias
 
+let link_props msg route =
+  [ Tea.Html.href (location_of_route route)
+  ; Tea.Html2.Events.preventDefaultOn "click"
+      (Tea_json.Decoder.succeed (msg route)) ]
+
 let link ?(key = "") ?(unique = "") ?(props = []) msg route content =
-  let open Tea.Html in
-  a ~key ~unique
-    (Belt.List.concat props
-       [ href (location_of_route route)
-       ; Tea.Html2.Events.preventDefaultOn "click"
-           (Tea_json.Decoder.succeed (msg route)) ] )
+  Tea.Html.a ~key ~unique
+    (Belt.List.concat props (link_props msg route))
     content
