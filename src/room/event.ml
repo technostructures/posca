@@ -1,6 +1,25 @@
 type model =
   {event: Matrix.matrix_event; children: model array; show_children: bool}
 
+type msg = ShowChildren | HideChildren
+
+let update event = function
+  | ShowChildren ->
+      {event with show_children= true}
+  | HideChildren ->
+      {event with show_children= false}
+
+let rec maybe_update_event event matrix_event msg =
+  if event.event##getId () = matrix_event##getId () then update event msg
+  else
+    { event with
+      children=
+        Belt.Array.map event.children (fun child ->
+            maybe_update_event child matrix_event msg ) }
+
+let update_events events matrix_event msg =
+  Belt.Array.map events (fun event -> maybe_update_event event matrix_event msg)
+
 let get_messages room =
   (room##getLiveTimeline ())##getEvents ()
   |. Belt.Array.keep (fun _matrix_event ->

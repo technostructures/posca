@@ -35,6 +35,23 @@ let message_view event =
   (* in *)
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
+  let comment_part () =
+    match Belt.Array.length event.children with
+    | n when n > 0 ->
+        if event.show_children then
+          div []
+            [ a [onClick Event.HideChildren] [text "hide replies"]
+            ; div
+                [class' "ml-5"]
+                ( Belt.Array.map event.children comment_view
+                |> Belt.List.fromArray ) ]
+        else
+          div []
+            [ span [] [text ("there are " ^ string_of_int n ^ " replies / ")]
+            ; a [onClick Event.ShowChildren] [text "show replies"] ]
+    | _ ->
+        div [] []
+  in
   div
     [ class'
         "message block max-w-screen-md mx-auto m-5 p-5 border \
@@ -47,9 +64,7 @@ let message_view event =
     ; time
         [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
         [text (T.chat_message_date {date})]
-    ; div
-        [class' "ml-5"]
-        (Belt.Array.map event.children comment_view |> Belt.List.fromArray) ]
+    ; comment_part () ]
 
 let input_area model room_id =
   let open Tea.Html in
@@ -71,7 +86,10 @@ let input_area model room_id =
 
 let view model room =
   let message_list =
-    model.events |. Belt.Array.map message_view |> Belt.List.fromArray
+    model.events
+    |. Belt.Array.map (fun event ->
+           message_view event |> Vdom.map (eventMsg event.Event.event) )
+    |> Belt.List.fromArray
   in
   let open Tea.Html in
   div []

@@ -8,6 +8,7 @@ type msg =
   | SentMessage of (< event_id: string > Js.t, string) Tea.Result.t
   | PaginatedBackwards of (bool, string) Tea.Result.t
   | ChangedDisplay of (bool, string) Tea.Result.t
+  | EventMsg of Matrix.matrix_event * Event.msg
 [@@bs.deriving {accessors}]
 
 type model =
@@ -103,3 +104,6 @@ let update room model = function
   | PaginatedBackwards (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
+  | EventMsg (matrix_event, event_msg) ->
+      let events = Event.update_events model.events matrix_event event_msg in
+      ({model with events}, Tea.Cmd.none)
