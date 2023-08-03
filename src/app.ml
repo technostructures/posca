@@ -42,10 +42,10 @@ let update_route model = function
   | Room room_address as route ->
       Js.log "updating route group" ;
       Router.set_title_for_route route ;
-      let chat_cmd = Room.set_chat_room model.content.chat room_address in
+      let chat_cmd = Rooms.set_chat_room model.content.rooms room_address in
       ( {model with route}
       , Tea.Cmd.batch
-          [ Tea.Cmd.map (fun m -> contentMsg (Content.roomMsg m)) chat_cmd
+          [ Tea.Cmd.map (fun m -> contentMsg (Content.roomsMsg m)) chat_cmd
           ; location_of_route route |> Tea.Navigation.newUrl ] )
   | Logout ->
       let auth_cmd = Auth.logout () in
@@ -126,8 +126,8 @@ let subscriptions model =
   (* Tea.Sub.none *)
   Tea.Sub.batch
     [ Auth.subscriptions () |> Tea.Sub.map authMsg
-    ; Room.subscriptions model.content.chat
-      |> Tea.Sub.map (fun m -> contentMsg (Content.roomMsg m)) ]
+    ; Rooms.subscriptions model.content.rooms
+      |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
 
 let shutdown _model = Tea.Cmd.none
 

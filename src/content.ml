@@ -1,11 +1,11 @@
 type model =
-  { chat: Room.model
+  { rooms: Rooms.model
   ; login: Login.model
   ; signup: Signup.model
   ; create_chat: Create_room.model }
 
 type msg =
-  | RoomMsg of Room.msg
+  | RoomsMsg of Rooms.msg
   | LoginMsg of Login.msg
   | SignupMsg of Signup.msg
   | CreateRoomMsg of Create_room.msg
@@ -13,8 +13,8 @@ type msg =
 [@@bs.deriving {accessors}]
 
 let msg_to_string = function
-  | RoomMsg msg ->
-      "room msg: " ^ Room.msg_to_string msg
+  | RoomsMsg msg ->
+      "room msg: " ^ Rooms.msg_to_string msg
   | LoginMsg _msg ->
       "login msg" (*Login.msg_to_string msg*)
   | SignupMsg msg ->
@@ -25,15 +25,15 @@ let msg_to_string = function
       "goto"
 
 let init () =
-  { chat= Room.init ()
+  { rooms= Rooms.init ()
   ; login= Login.init ()
   ; signup= Signup.init ()
   ; create_chat= Create_room.init () }
 
 let update model = function
-  | RoomMsg chat_msg ->
-      let chat, chat_cmd = Room.update model.chat chat_msg in
-      ({model with chat}, Tea.Cmd.map roomMsg chat_cmd)
+  | RoomsMsg chat_msg ->
+      let rooms, rooms_cmd = Rooms.update model.rooms chat_msg in
+      ({model with rooms}, Tea.Cmd.map roomsMsg rooms_cmd)
   | LoginMsg (GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
   | LoginMsg login_msg ->
@@ -69,7 +69,7 @@ let view (route : Router.route) model =
       | Logout ->
           div [] []
       | Room _room_address ->
-          Room_view.view model.chat |> Vdom.map roomMsg
+          Room_view.view model.rooms |> Vdom.map roomsMsg
       | CreateRoom maybe_group ->
           Create_room.view model.create_chat maybe_group
           |> Vdom.map createRoomMsg ) ]

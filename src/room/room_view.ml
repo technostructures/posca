@@ -1,4 +1,4 @@
-open Room
+open Rooms
 
 let display_selector model room =
   let room_id = room##roomId in
