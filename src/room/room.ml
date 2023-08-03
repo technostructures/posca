@@ -105,5 +105,7 @@ let update room model = function
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | EventMsg (matrix_event, event_msg) ->
-      let events = Event.update_events model.events matrix_event event_msg in
-      ({model with events}, Tea.Cmd.none)
+      let events, cmd =
+        Event.update_events model.events matrix_event event_msg
+      in
+      ({model with events}, cmd)

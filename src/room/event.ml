@@ -16,29 +16,38 @@ type msg =
 
 let update event = function
   | ShowChildren ->
-      {event with show_children= true}
+      ({event with show_children= true}, Tea.Cmd.none)
   | HideChildren ->
-      {event with show_children= false}
+      ({event with show_children= false}, Tea.Cmd.none)
   | ShowReplyBox ->
-      {event with show_reply_box= true}
+      ({event with show_reply_box= true}, Tea.Cmd.none)
   | HideReplyBox ->
-      {event with show_reply_box= false}
-  | SaveReply message ->
-      {event with new_reply= message}
+      ({event with show_reply_box= false}, Tea.Cmd.none)
+  | SaveReply reply ->
+      ({event with new_reply= reply}, Tea.Cmd.none)
   | SendReply ->
       (* let cmd = send_message_cmd message room in *)
-      {event with new_reply= ""}
+      ({event with new_reply= ""}, Tea.Cmd.none)
 
 let rec maybe_update_event event matrix_event msg =
-  if event.event##getId () = matrix_event##getId () then update event msg
+  if event.event##getId () = matrix_event##getId () then
+    let updated_event, cmd = update event msg in
+    (updated_event, cmd)
   else
-    { event with
-      children=
-        Belt.Array.map event.children (fun child ->
-            maybe_update_event child matrix_event msg ) }
+    let children, cmds =
+      Belt.Array.map event.children (fun child ->
+          maybe_update_event child matrix_event msg )
+      |> Belt.Array.unzip
+    in
+    ({event with children}, Tea.Cmd.batch @@ Belt.List.fromArray cmds)
 
 let update_events events matrix_event msg =
-  Belt.Array.map events (fun event -> maybe_update_event event matrix_event msg)
+  let events, cmds =
+    Belt.Array.map events (fun event ->
+        maybe_update_event event matrix_event msg )
+    |> Belt.Array.unzip
+  in
+  (events, Tea.Cmd.batch @@ Belt.List.fromArray cmds)
 
 let get_messages room =
   (room##getLiveTimeline ())##getEvents ()
