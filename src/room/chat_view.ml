@@ -5,7 +5,7 @@ let message_body matrix_event =
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
 let message_view event =
-  let matrix_event = event.Room.event in
+  let matrix_event = event.Event.event in
   (* Js.log matrix_event; *)
   let open Tea.Html in
   (* let message_display = *)

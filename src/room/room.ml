@@ -10,13 +10,11 @@ type msg =
   | ChangedDisplay of (bool, string) Tea.Result.t
 [@@bs.deriving {accessors}]
 
-type event = {event: Matrix.matrix_event; children: event array}
-
 type model =
   { new_message: string
   ; scrolled_position: Scroll.scroll_position
   ; display: display
-  ; events: event array }
+  ; events: Event.model array }
 
 let display_to_string = function
   | Chat ->
@@ -38,53 +36,11 @@ let string_to_display = function
   | _ ->
       Chat
 
-let get_messages room =
-  (room##getLiveTimeline ())##getEvents ()
-  |. Belt.Array.keep (fun _matrix_event ->
-         [%raw {|_matrix_event.event.type|}] = "m.room.message" )
-
-let get_parent event =
-  match event##getRelation () |> Js.Nullable.toOption with
-  | None ->
-      None
-  | Some relation -> (
-    match
-      ( Js.Undefined.toOption relation.Matrix_sdk.Event_relation.rel_type
-      , Js.Undefined.toOption relation.subthread
-      , Js.Undefined.toOption relation.event_id )
-    with
-    | Some "m.thread", Some subthread_part, _ ->
-        Some subthread_part.event_id
-    | Some "m.thread", None, Some thread_id ->
-        Some thread_id
-    | _, _, _ ->
-        None )
-
-let rec make_tree event other_events =
-  let children =
-    Belt.Array.keep other_events (fun other ->
-        match get_parent other with
-        | Some parent ->
-            parent = event##getId ()
-        | None ->
-            false )
-    |. Belt.Array.map (fun child -> make_tree child other_events)
-  in
-  {event; children}
-
-let build_tree events =
-  let rest, first_level =
-    Belt.Array.partition events (fun event ->
-        Belt.Option.isSome @@ get_parent event )
-  in
-  (* Js.log rest ; *)
-  (* Js.log first_level ; *)
-  Belt.Array.map first_level (fun event -> make_tree event rest)
-  |> Belt.Array.reverse
-
 let init room =
-  let events = get_messages room |> build_tree in
-  {new_message= ""; scrolled_position= Down; display= Chat; events}
+  { new_message= ""
+  ; scrolled_position= Down
+  ; display= Chat
+  ; events= Event.init room }
 
 let paginate_backwards_cmd room =
   let live_timeline = room##getLiveTimeline () in

@@ -5,7 +5,7 @@ let message_body matrix_event =
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
 let comment_view event =
-  let matrix_event = event.event in
+  let matrix_event = event.Event.event in
   let open Tea.Html in
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
@@ -23,7 +23,7 @@ let comment_view event =
       (* |> Belt.List.fromArray) *) ]
 
 let message_view event =
-  let matrix_event = event.event in
+  let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
   (* Js.log @@ matrix_event##getRelation () ; *)
   let open Tea.Html in
