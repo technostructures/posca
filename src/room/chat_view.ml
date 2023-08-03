@@ -36,7 +36,7 @@ let input_area model room_id =
             "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
              dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
-        ; Html.on_ctrl_enter sendMessage
+        ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button

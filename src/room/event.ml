@@ -1,13 +1,33 @@
 type model =
-  {event: Matrix.matrix_event; children: model array; show_children: bool}
+  { event: Matrix.matrix_event
+  ; children: model array
+  ; show_children: bool
+  ; show_reply_box: bool
+  ; new_reply: string }
 
-type msg = ShowChildren | HideChildren
+type msg =
+  | ShowChildren
+  | HideChildren
+  | ShowReplyBox
+  | HideReplyBox
+  | SaveReply of string
+  | SendReply
+[@@bs.deriving {accessors}]
 
 let update event = function
   | ShowChildren ->
       {event with show_children= true}
   | HideChildren ->
       {event with show_children= false}
+  | ShowReplyBox ->
+      {event with show_reply_box= true}
+  | HideReplyBox ->
+      {event with show_reply_box= false}
+  | SaveReply message ->
+      {event with new_reply= message}
+  | SendReply ->
+      (* let cmd = send_message_cmd message room in *)
+      {event with new_reply= ""}
 
 let rec maybe_update_event event matrix_event msg =
   if event.event##getId () = matrix_event##getId () then update event msg
@@ -52,7 +72,7 @@ let rec make_tree event other_events =
             false )
     |. Belt.Array.map (fun child -> make_tree child other_events)
   in
-  {event; children; show_children= false}
+  {event; children; show_children= false; show_reply_box= false; new_reply= ""}
 
 let build_tree events =
   let rest, first_level =
