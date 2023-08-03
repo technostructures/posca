@@ -56,10 +56,13 @@ let msg_to_string = function
   | GotAccountData (_, _, _) ->
       "GotAccountData"
 
+type event = {event: Matrix.matrix_event; children: event array}
+
 type room_model =
   { new_message: string
   ; scrolled_position: Scroll.scroll_position
-  ; display: display }
+  ; display: display
+  ; events: event array }
 
 type model =
   { (* { new_messages: string Js.Dict.t *)
@@ -70,7 +73,53 @@ type model =
 
 let string_of_option = function Some str -> str | None -> ""
 
-let init_room = {new_message= ""; scrolled_position= Down; display= Chat}
+let get_messages room =
+  (room##getLiveTimeline ())##getEvents ()
+  |. Belt.Array.keep (fun _matrix_event ->
+         [%raw {|_matrix_event.event.type|}] = "m.room.message" )
+
+let get_parent event =
+  match event##getRelation () |> Js.Nullable.toOption with
+  | None ->
+      None
+  | Some relation -> (
+    match
+      ( Js.Undefined.toOption relation.Matrix_sdk.Event_relation.rel_type
+      , Js.Undefined.toOption relation.subthread
+      , Js.Undefined.toOption relation.event_id )
+    with
+    | Some "m.thread", Some subthread_part, _ ->
+        Some subthread_part.event_id
+    | Some "m.thread", None, Some thread_id ->
+        Some thread_id
+    | _, _, _ ->
+        None )
+
+let rec make_tree event other_events =
+  let children =
+    Belt.Array.keep other_events (fun other ->
+        match get_parent other with
+        | Some parent ->
+            parent = event##getId ()
+        | None ->
+            false )
+    |. Belt.Array.map (fun child -> make_tree child other_events)
+  in
+  {event; children}
+
+let build_tree events =
+  let rest, first_level =
+    Belt.Array.partition events (fun event ->
+        Belt.Option.isSome @@ get_parent event )
+  in
+  (* Js.log rest ; *)
+  (* Js.log first_level ; *)
+  Belt.Array.map first_level (fun event -> make_tree event rest)
+  |> Belt.Array.reverse
+
+let init_room room =
+  let events = get_messages room |> build_tree in
+  {new_message= ""; scrolled_position= Down; display= Chat; events}
 
 let init () = {current_room= None; rooms= Js.Dict.empty ()}
 (* ; current_display= Js.Dict.empty () *)
@@ -222,16 +271,17 @@ let update model = function
       let room_in_store =
         Matrix.client##getRoom room_id |> Js.Nullable.toOption
       in
-      let room_model =
-        match Js.Dict.get model.rooms room_id with
-        | Some room_model ->
-            room_model
-        | None ->
-            Js.Dict.set model.rooms room_id init_room ;
-            init_room
-      in
       match room_in_store with
       | Some room ->
+          let room_model =
+            match Js.Dict.get model.rooms room_id with
+            | Some room_model ->
+                room_model
+            | None ->
+                let room_model = init_room room in
+                Js.Dict.set model.rooms room_id room_model ;
+                room_model
+          in
           ( {model with current_room= Some room}
           , first_scroll_down room_model room )
       | None ->
@@ -247,7 +297,9 @@ let update model = function
         | Some room_model ->
             room_model
         | None ->
-            init_room
+            let room_model = init_room room in
+            Js.Dict.set model.rooms room##roomId room_model ;
+            room_model
       in
       ({model with current_room= Some room}, first_scroll_down room_model room)
   | Peeked (Tea.Result.Error err) ->

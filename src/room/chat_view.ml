@@ -1,15 +1,11 @@
 open Room
 
-let get_messages room =
-  (room##getLiveTimeline ())##getEvents ()
-  |. Belt.Array.keep (fun _matrix_event ->
-         [%raw {|_matrix_event.event.type|}] = "m.room.message" )
-
 let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let message_view matrix_event =
+let message_view event =
+  let matrix_event = event.event in
   (* Js.log matrix_event; *)
   let open Tea.Html in
   (* let message_display = *)
@@ -51,7 +47,7 @@ let input_area model room_id =
 
 let view model room =
   let message_list =
-    get_messages room |. Belt.Array.map message_view |> Belt.List.fromArray
+    model.events |. Belt.Array.map message_view |> Belt.List.fromArray
   in
   let open Tea.Html in
   div []

@@ -54,7 +54,9 @@ let view model =
         | Some room_model ->
             room_model
         | None ->
-            init_room
+            let room_model = init_room room in
+            Js.Dict.set model.rooms room##roomId room_model ;
+            room_model
       in
       view_room room_model room |> Vdom.map (roomMsg room)
   | None ->
