@@ -1,11 +1,11 @@
-open Rooms
+open Room
 
 let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
 let message_view event =
-  let matrix_event = event.event in
+  let matrix_event = event.Room.event in
   (* Js.log matrix_event; *)
   let open Tea.Html in
   (* let message_display = *)

@@ -1,4 +1,4 @@
-open Rooms
+open Room
 
 let message_body matrix_event =
   let content = matrix_event##getContent () in

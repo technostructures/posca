@@ -69,7 +69,7 @@ let view (route : Router.route) model =
       | Logout ->
           div [] []
       | Room _room_address ->
-          Room_view.view model.rooms |> Vdom.map roomsMsg
+          Rooms_view.view model.rooms |> Vdom.map roomsMsg
       | CreateRoom maybe_group ->
           Create_room.view model.create_chat maybe_group
           |> Vdom.map createRoomMsg ) ]
