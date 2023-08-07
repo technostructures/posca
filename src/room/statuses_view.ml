@@ -26,6 +26,10 @@ let rec comment_view event parent =
   let open Tea.Html in
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
+  let replies_count =
+    div []
+      [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
+  in
   let reply_box =
     if event.show_reply_box then
       div []
@@ -92,6 +96,7 @@ let rec comment_view event parent =
     ; time
         [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
         [text (T.chat_message_date {date})]
+    ; replies_count
     ; reply_box
     ; comment_part () ]
 
@@ -108,6 +113,10 @@ let message_view event parent =
   (* in *)
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
+  let replies_count =
+    div []
+      [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
+  in
   let reply_box =
     if event.show_reply_box then
       div []
@@ -181,6 +190,7 @@ let message_view event parent =
     ; time
         [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
         [text (T.chat_message_date {date})]
+    ; replies_count
     ; reply_box
     ; comment_part () ]
 (**)
