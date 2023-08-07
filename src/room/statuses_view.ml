@@ -1,6 +1,6 @@
 open Room
 
-let input_area key current_input =
+let input_area event key current_input =
   let open Tea.Html in
   div []
     [ textarea
@@ -8,20 +8,20 @@ let input_area key current_input =
             "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
              dark:text-cardboard-gray"
         ; value current_input
-        ; Html.on_ctrl_enter Event.sendReply
-        ; onInput ~key Event.saveReply ]
+        ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
+        ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
         [text ""]
     ; button
         [ class' "border p-4 mt-4 mr-8 float-right w-1/12"
         ; type' "submit"
-        ; onClick Event.sendReply ]
+        ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
 
 let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let comment_view event =
+let rec comment_view event =
   let matrix_event = event.Event.event in
   let open Tea.Html in
   let date = matrix_event##getDate () in
@@ -29,9 +29,34 @@ let comment_view event =
   let reply_box =
     if event.show_reply_box then
       div []
-        [ a [onClick Event.HideReplyBox] [text "cancel"]
-        ; input_area (matrix_event##getId ()) event.new_reply ]
-    else div [] [a [onClick Event.ShowReplyBox] [text "reply"]]
+        [ a [onClick @@ eventMsg event.event Event.HideReplyBox] [text "cancel"]
+        ; input_area event.event (matrix_event##getId ()) event.new_reply ]
+    else
+      div []
+        [a [onClick @@ eventMsg event.event Event.ShowReplyBox] [text "reply"]]
+  in
+  let comment_part () =
+    match Belt.Array.length event.children with
+    | n when n > 0 ->
+        if event.show_children then
+          div []
+            [ a
+                [onClick @@ eventMsg event.event HideChildren]
+                [text "hide replies"]
+            ; div
+                [class' "ml-5"]
+                ( Belt.Array.map event.children (fun child ->
+                      (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
+                      comment_view child )
+                |> Belt.List.fromArray ) ]
+        else
+          div []
+            [ span [] [text ("there are " ^ string_of_int n ^ " replies / ")]
+            ; a
+                [onClick @@ eventMsg event.event ShowChildren]
+                [text "show replies"] ]
+    | _ ->
+        div [] []
   in
   div
     [class' "message block my-2"; id (matrix_event##getId ())]
@@ -42,7 +67,8 @@ let comment_view event =
     ; time
         [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
         [text (T.chat_message_date {date})]
-    ; reply_box ]
+    ; reply_box
+    ; comment_part () ]
 
 let message_view event =
   let matrix_event = event.Event.event in
@@ -61,8 +87,7 @@ let message_view event =
     if event.show_reply_box then
       div []
         [ a [onClick @@ eventMsg event.event HideReplyBox] [text "cancel"]
-        ; input_area (matrix_event##getId ()) event.new_reply
-          |> Vdom.map (eventMsg event.event) ]
+        ; input_area event.event (matrix_event##getId ()) event.new_reply ]
     else div [] [a [onClick @@ eventMsg event.event ShowReplyBox] [text "reply"]]
   in
   let comment_part () =
@@ -76,7 +101,8 @@ let message_view event =
             ; div
                 [class' "ml-5"]
                 ( Belt.Array.map event.children (fun child ->
-                      comment_view child |> Vdom.map (eventMsg child.event) )
+                      (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
+                      comment_view child )
                 |> Belt.List.fromArray ) ]
         else
           div []

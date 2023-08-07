@@ -1,5 +1,7 @@
 type model =
   { event: Matrix.matrix_event
+  ; level: int
+  ; thread: Matrix.matrix_event option
   ; children: model array
   ; show_children: bool
   ; show_reply_box: bool
@@ -12,7 +14,43 @@ type msg =
   | HideReplyBox
   | SaveReply of string
   | SendReply
+  | SentReply of (< event_id: string > Js.t, string) Tea.Result.t
 [@@bs.deriving {accessors}]
+
+let send_reply_cmd message event =
+  let matrix_event = event.event in
+  let room_id = matrix_event##getRoomId () in
+  let thread_id =
+    match event.thread with
+    | Some t ->
+        t##getId ()
+    | None ->
+        "" (* THIS SHOULD BE HANDLED - reply not in thread *)
+  in
+  let parent_id = matrix_event##getId () in
+  let last_event_id =
+    match Belt.Array.get (Belt.Array.reverse event.children) 0 with
+    | Some e ->
+        e.event##getId ()
+    | None ->
+        parent_id
+  in
+  (* in statuses view replies in subthread should still reply to the replied message and not the last in subthread *)
+  let content =
+    { Matrix.body= message
+    ; msgtype= "m.text"
+    ; relationship=
+        Js.Undefined.return {Matrix.rel_type= "m.reference"; event_id= parent_id}
+    ; relates_to=
+        Js.Undefined.return
+          { Matrix.rel_type= "m.thread"
+          ; event_id= thread_id
+          ; is_falling_back= false (* true if not subthread? *)
+          ; in_reply_to= {event_id= last_event_id} } }
+  in
+  Tea_promise.result
+    (Matrix.ThreadMessage.send_message Matrix.client room_id content)
+    sentReply
 
 let update event = function
   | ShowChildren ->
@@ -26,8 +64,15 @@ let update event = function
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
   | SendReply ->
-      (* let cmd = send_message_cmd message room in *)
-      ({event with new_reply= ""}, Tea.Cmd.none)
+      let cmd = send_reply_cmd event.new_reply event in
+      ({event with new_reply= ""}, cmd)
+      (* (event, Tea.Cmd.none) *)
+  | SentReply (Tea.Result.Ok res) ->
+      let () = Js.log res in
+      (event, Tea.Cmd.none)
+  | SentReply (Tea.Result.Error err) ->
+      let () = Js.log err in
+      (event, Tea.Cmd.none)
 
 let rec maybe_update_event event matrix_event msg =
   if event.event##getId () = matrix_event##getId () then
@@ -50,28 +95,25 @@ let update_events events matrix_event msg =
   (events, Tea.Cmd.batch @@ Belt.List.fromArray cmds)
 
 let get_messages room =
+  (* TODO: use getType *)
   (room##getLiveTimeline ())##getEvents ()
   |. Belt.Array.keep (fun _matrix_event ->
          [%raw {|_matrix_event.event.type|}] = "m.room.message" )
 
 let get_parent event =
-  match event##getRelation () |> Js.Nullable.toOption with
-  | None ->
-      None
-  | Some relation -> (
-    match
-      ( Js.Undefined.toOption relation.Matrix_sdk.Event_relation.rel_type
-      , Js.Undefined.toOption relation.subthread
-      , Js.Undefined.toOption relation.event_id )
-    with
-    | Some "m.thread", Some subthread_part, _ ->
-        Some subthread_part.event_id
-    | Some "m.thread", None, Some thread_id ->
+  let content = Matrix.ThreadMessage.get_content event in
+  match content.relationship |> Js.Undefined.toOption with
+  | Some {rel_type= "m.reference"; event_id= parent_id} ->
+      Some parent_id
+  | _ -> (
+    match content.relates_to |> Js.Undefined.toOption with
+    | Some {rel_type= "m.thread"; event_id= thread_id; _} ->
         Some thread_id
-    | _, _, _ ->
+    | _ ->
         None )
 
-let rec make_tree event other_events =
+let rec make_tree event thread level other_events =
+  let thread = match thread with Some t -> Some t | None -> Some event in
   let children =
     Belt.Array.keep other_events (fun other ->
         match get_parent other with
@@ -79,18 +121,25 @@ let rec make_tree event other_events =
             parent = event##getId ()
         | None ->
             false )
-    |. Belt.Array.map (fun child -> make_tree child other_events)
+    |. Belt.Array.map (fun child ->
+           make_tree child thread (level + 1) other_events )
   in
-  {event; children; show_children= false; show_reply_box= false; new_reply= ""}
+  { event
+  ; children
+  ; thread
+  ; level
+  ; show_children= false
+  ; show_reply_box= false
+  ; new_reply= "" }
 
 let build_tree events =
   let rest, first_level =
     Belt.Array.partition events (fun event ->
-        Belt.Option.isSome @@ get_parent event )
+        get_parent event |> Belt.Option.isSome )
   in
   (* Js.log rest ; *)
   (* Js.log first_level ; *)
-  Belt.Array.map first_level (fun event -> make_tree event rest)
+  Belt.Array.map first_level (fun event -> make_tree event None 0 rest)
   |> Belt.Array.reverse
 
 let init room = get_messages room |> build_tree

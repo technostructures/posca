@@ -24,15 +24,15 @@ let send_group_events_cmd model room_id maybe_group =
   let maybe_have_group =
     match maybe_group with
     | Some group ->
-        [| Matrix.IdState.send Matrix.client room_id "pm.imago.group"
-             [%bs.obj {id= group}] "" |]
+        [| Matrix.IdState.send_state_event Matrix.client room_id
+             "pm.imago.group" [%bs.obj {id= group}] "" |]
     | None ->
         [||]
   in
   maybe_have_group
   |. Belt.Array.concat
-       [| Matrix.TypeState.send Matrix.client room_id "pm.imago.type"
-            [%bs.obj {_type= "chat"}] "" |]
+       [| Matrix.TypeState.send_state_event Matrix.client room_id
+            "pm.imago.type" [%bs.obj {_type= "chat"}] "" |]
   |> Js.Promise.all
   |. Tea_promise.result sentRoomEvents
 

@@ -108,4 +108,4 @@ let update room model = function
       let events, cmd =
         Event.update_events model.events matrix_event event_msg
       in
-      ({model with events}, cmd)
+      ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)

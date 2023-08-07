@@ -160,18 +160,41 @@ let subscribe_once_logged_out tagger =
   in
   Tea_sub.registration "sync" enableCall
 
-module TypeState = Client.MakeStateAccessors (struct
+module TypeState = Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
 end)
 
-module IdState = Client.MakeStateAccessors (struct
+module IdState = Client.MakeEventAccessors (struct
   type t = < id: Matrix_sdk.Common.room_id > Js.t
 end)
 
-module SpaceParentState = Client.MakeStateAccessors (struct
+module SpaceParentState = Client.MakeEventAccessors (struct
   type t = < canonical: bool ; via: string array > Js.t
 end)
 
-module SpaceChildState = Client.MakeStateAccessors (struct
+module SpaceChildState = Client.MakeEventAccessors (struct
   type t = < suggested: bool ; via: string array > Js.t
+end)
+
+(* https://github.com/matrix-org/matrix-spec-proposals/blob/kegan/msc/threading/proposals/2836-threading.md *)
+
+type thread_message_relationship = {rel_type: string; event_id: string}
+
+type thread_message_in_reply_to = {event_id: string}
+
+type thread_message_relates_to =
+  { event_id: Matrix_sdk.Common.event_id
+  ; is_falling_back: bool (* ; key: string Js.Undefined.t *)
+  ; in_reply_to: thread_message_in_reply_to [@bs.as "m.in_reply_to"]
+  ; rel_type: string }
+
+type thread_message_content =
+  { body: string
+  ; relationship: thread_message_relationship Js.Undefined.t
+        [@bs.as "m.relationship"]
+  ; relates_to: thread_message_relates_to Js.Undefined.t [@bs.as "m.relates_to"]
+  ; msgtype: string }
+
+module ThreadMessage = Client.MakeEventAccessors (struct
+  type t = thread_message_content
 end)

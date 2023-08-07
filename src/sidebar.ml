@@ -43,12 +43,16 @@ let equal_to_room room (route : Router.route) =
 
 let get_parents room =
   let room_state = room##currentState in
-  let parent_states = Matrix.SpaceParentState.get room_state "m.space.parent" in
+  let parent_states =
+    Matrix.SpaceParentState.get_state_events room_state "m.space.parent"
+  in
   Belt.Array.map parent_states (fun state -> state##getStateKey ())
 
 let get_children room =
   let room_state = room##currentState in
-  let child_states = Matrix.SpaceChildState.get room_state "m.space.child" in
+  let child_states =
+    Matrix.SpaceChildState.get_state_events room_state "m.space.child"
+  in
   Belt.Array.map child_states (fun state -> state##getStateKey ())
 
 type rooms = Room of Matrix.room | Space of Matrix.room * rooms array

@@ -24,7 +24,7 @@ type matrix_event =
   ; getSender: unit -> Common.user_id [@bs.meth]
   ; getType: unit -> string [@bs.meth]
   ; getWireType: unit -> string [@bs.meth]
-  ; getRoomId: unit -> Common.room_id Js.Undefined.t [@bs.meth]
+  ; getRoomId: unit -> Common.room_id [@bs.meth]
   ; getTs: unit -> int [@bs.meth]
   ; getDate: unit -> Js.Date.t [@bs.meth]
   ; getOriginalContent: unit -> event_content [@bs.meth]

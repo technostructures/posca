@@ -178,28 +178,36 @@ external create_client_params :
   = "createClient"
 [@@bs.module "matrix-js-sdk"]
 
-module type CustomStateEvent = sig
+module type CustomEventContent = sig
   type t
 end
 
-module MakeStateAccessors (S : CustomStateEvent) = struct
+module MakeEventAccessors (S : CustomEventContent) = struct
   type event =
     < getStateKey: unit -> string [@bs.meth]
     ; getContent: unit -> S.t [@bs.meth] >
     Js.t
 
-  external get : Room_state.t -> string -> event array = "getStateEvents"
+  external send_message :
+    client -> string -> S.t -> < event_id: string > Js.t Js.Promise.t
+    = "sendMessage"
   [@@bs.send]
 
-  external get_one : Room_state.t -> string -> string -> event Js.Nullable.t
+  external get_content : Event.matrix_event -> S.t = "getContent" [@@bs.send]
+
+  external get_state_events : Room_state.t -> string -> event array
     = "getStateEvents"
   [@@bs.send]
 
-  let get_one_exn event type_ state_key =
-    get_one event type_ state_key
+  external get_state_event :
+    Room_state.t -> string -> string -> event Js.Nullable.t = "getStateEvents"
+  [@@bs.send]
+
+  let get_state_event_exn event type_ state_key =
+    get_state_event event type_ state_key
     |> Js.Nullable.toOption |> Tablecloth.Option.unwrap_unsafe
 
-  external send :
+  external send_state_event :
        client
     -> Common.room_id
     -> string (* event type *)
