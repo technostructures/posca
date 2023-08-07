@@ -21,7 +21,7 @@ let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let rec comment_view event =
+let rec comment_view event parent =
   let matrix_event = event.Event.event in
   let open Tea.Html in
   let date = matrix_event##getDate () in
@@ -35,42 +35,67 @@ let rec comment_view event =
       div []
         [a [onClick @@ eventMsg event.event Event.ShowReplyBox] [text "reply"]]
   in
-  let comment_part () =
-    match Belt.Array.length event.children with
-    | n when n > 0 ->
-        if event.show_children then
-          div []
-            [ a
-                [onClick @@ eventMsg event.event HideChildren]
-                [text "hide replies"]
-            ; div
-                [class' "ml-5"]
-                ( Belt.Array.map event.children (fun child ->
-                      (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                      comment_view child )
-                |> Belt.List.fromArray ) ]
-        else
-          div []
-            [ span [] [text ("there are " ^ string_of_int n ^ " replies / ")]
-            ; a
-                [onClick @@ eventMsg event.event ShowChildren]
-                [text "show replies"] ]
-    | _ ->
-        div [] []
+  let children_to_show =
+    match event.show_children with
+    | None ->
+        [||]
+    | One child ->
+        Belt.Array.keep event.children (fun e ->
+            e.event##getId () = child##getId () )
+    | All Breadth ->
+        event.children
+    | All Depth -> (
+      match Belt.Array.get event.children 0 with Some e -> [|e|] | None -> [||]
+      )
   in
+  let comment_part () =
+    div
+      [class' "ml-5"]
+      ( Belt.Array.map children_to_show (fun child ->
+            (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
+            comment_view child (Some event) )
+      |> Belt.List.fromArray )
+  in
+  (* let comment_part () = *)
+  (*   match Belt.Array.length event.children with *)
+  (*   | n when n > 0 -> *)
+  (*       if event.show_children then *)
+  (*         div [] *)
+  (*           [ a *)
+  (*               [onClick @@ eventMsg event.event HideChildren] *)
+  (*               [text "hide replies"] *)
+  (*           ; div *)
+  (*               [class' "ml-5"] *)
+  (*               ( Belt.Array.map event.children (fun child -> *)
+  (*                     (* comment_view child |> Vdom.map (eventMsg child.event) ) *) *)
+  (*                     comment_view child ) *)
+  (*               |> Belt.List.fromArray ) ] *)
+  (*       else *)
+  (*         div [] *)
+  (*           [ span [] [text ("there are " ^ string_of_int n ^ " replies / ")] *)
+  (*           ; a *)
+  (*               [onClick @@ eventMsg event.event ShowChildren] *)
+  (*               [text "show replies"] ] *)
+  (*   | _ -> *)
+  (*       div [] [] *)
+  (* in *)
   div
     [class' "message block my-2"; id (matrix_event##getId ())]
     [ div
         [class' "message-sender font-bold flex-auto mr-2"]
         [text matrix_event##sender##rawDisplayName]
-    ; div [class' "message-body"] [text @@ message_body matrix_event]
+    ; div
+        [class' "message-body"]
+        [ a
+            [onClick @@ eventMsg event.event (Event.focus parent)]
+            [text @@ message_body matrix_event] ]
     ; time
         [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
         [text (T.chat_message_date {date})]
     ; reply_box
     ; comment_part () ]
 
-let message_view event =
+let message_view event parent =
   let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
   (* Js.log @@ matrix_event##getRelation () ; *)
@@ -90,29 +115,56 @@ let message_view event =
         ; input_area event.event (matrix_event##getId ()) event.new_reply ]
     else div [] [a [onClick @@ eventMsg event.event ShowReplyBox] [text "reply"]]
   in
-  let comment_part () =
-    match Belt.Array.length event.children with
-    | n when n > 0 ->
-        if event.show_children then
-          div []
-            [ a
-                [onClick @@ eventMsg event.event HideChildren]
-                [text "hide replies"]
-            ; div
-                [class' "ml-5"]
-                ( Belt.Array.map event.children (fun child ->
-                      (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                      comment_view child )
-                |> Belt.List.fromArray ) ]
-        else
-          div []
-            [ span [] [text ("there are " ^ string_of_int n ^ " replies / ")]
-            ; a
-                [onClick @@ eventMsg event.event ShowChildren]
-                [text "show replies"] ]
-    | _ ->
-        div [] []
+  let children_to_show =
+    match event.show_children with
+    | None ->
+        Js.log "none" ; [||]
+    | One child ->
+        Js.log "one" ;
+        Belt.Array.keep event.children (fun e ->
+            e.event##getId () = child##getId () )
+    | All Breadth ->
+        Js.log "breadth" ; event.children
+    | All Depth -> (
+        Js.log "depth" ;
+        match Belt.Array.get event.children 0 with
+        | Some e ->
+            [|e|]
+        | None ->
+            [||] )
   in
+  let comment_part () =
+    div
+      [class' "ml-5"]
+      ( Belt.Array.map children_to_show (fun child ->
+            (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
+            comment_view child (Some event) )
+      |> Belt.List.fromArray )
+  in
+  (*   match event.show_children with *)
+  (*   | None -> div [] [] *)
+  (*   match Belt.Array.length event.children with *)
+  (*   | n when n > 0 -> *)
+  (*       if event.show_children then *)
+  (*         div [] *)
+  (*           [ a *)
+  (*               [onClick @@ eventMsg event.event HideChildren] *)
+  (*               [text "hide replies"] *)
+  (*           ; div *)
+  (*               [class' "ml-5"] *)
+  (*               ( Belt.Array.map event.children (fun child -> *)
+  (*                     (* comment_view child |> Vdom.map (eventMsg child.event) ) *) *)
+  (*                     comment_view child ) *)
+  (*               |> Belt.List.fromArray ) ] *)
+  (*       else *)
+  (*         div [] *)
+  (*           [ span [] [text ("there are " ^ string_of_int n ^ " replies / ")] *)
+  (*           ; a *)
+  (*               [onClick @@ eventMsg event.event ShowChildren] *)
+  (*               [text "show replies"] ] *)
+  (*   | _ -> *)
+  (*       div [] [] *)
+  (* in *)
   div
     [ class'
         "message block max-w-screen-md mx-auto m-5 p-5 border \
@@ -121,7 +173,11 @@ let message_view event =
     [ div
         [class' "message-sender font-bold flex-auto mr-2"]
         [text matrix_event##sender##rawDisplayName]
-    ; div [class' "message-body"] [text @@ message_body matrix_event]
+    ; div
+        [class' "message-body"]
+        [ a
+            [onClick @@ eventMsg event.event (Event.focus parent)]
+            [text @@ message_body matrix_event] ]
     ; time
         [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
         [text (T.chat_message_date {date})]
@@ -151,7 +207,7 @@ let view model room =
     model.events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           message_view event )
+           message_view event None )
     |> Belt.List.fromArray
   in
   let open Tea.Html in

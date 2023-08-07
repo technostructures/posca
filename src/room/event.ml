@@ -1,13 +1,25 @@
+type traversal = Breadth | Depth
+
+(* type order = Time | Likes *)
+
+type children_display =
+  | None
+  | One of Matrix.matrix_event
+  (* | All of traversal * order *)
+  | All of traversal
+
 type model =
   { event: Matrix.matrix_event
   ; level: int
   ; thread: Matrix.matrix_event option
   ; children: model array
-  ; show_children: bool
+  ; show_children: children_display
   ; show_reply_box: bool
   ; new_reply: string }
 
 type msg =
+  | Focus of model option
+  | FocusChild of Matrix.matrix_event * Matrix.matrix_event
   | ShowChildren
   | HideChildren
   | ShowReplyBox
@@ -54,9 +66,9 @@ let send_reply_cmd message event =
 
 let update event = function
   | ShowChildren ->
-      ({event with show_children= true}, Tea.Cmd.none)
+      ({event with show_children= All Breadth}, Tea.Cmd.none)
   | HideChildren ->
-      ({event with show_children= false}, Tea.Cmd.none)
+      ({event with show_children= None}, Tea.Cmd.none)
   | ShowReplyBox ->
       ({event with show_reply_box= true}, Tea.Cmd.none)
   | HideReplyBox ->
@@ -73,6 +85,24 @@ let update event = function
   | SentReply (Tea.Result.Error err) ->
       let () = Js.log err in
       (event, Tea.Cmd.none)
+  | Focus parent ->
+      (* let () = Js.log res in *)
+      let children =
+        Belt.Array.map event.children (fun child ->
+            {child with show_children= None} )
+      in
+      let cmd =
+        match parent with
+        | Some p ->
+            Tea.Cmd.msg (FocusChild (p.event, event.event))
+        | None ->
+            Tea.Cmd.none
+      in
+      ({event with children; show_children= All Breadth}, cmd)
+  | FocusChild (_parent, child) ->
+      (* let () = Js.log res in *)
+      (* (event, Tea.Cmd.none) *)
+      ({event with show_children= One child}, Tea.Cmd.none)
 
 let rec maybe_update_event event matrix_event msg =
   if event.event##getId () = matrix_event##getId () then
@@ -128,7 +158,7 @@ let rec make_tree event thread level other_events =
   ; children
   ; thread
   ; level
-  ; show_children= false
+  ; show_children= None
   ; show_reply_box= false
   ; new_reply= "" }
 

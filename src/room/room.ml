@@ -104,6 +104,12 @@ let update room model = function
   | PaginatedBackwards (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
+  | EventMsg (matrix_event, FocusChild (parent, event)) ->
+      (* (model, Tea.Cmd.msg (EventMsg (parent, FocusChild (parent, event)))) *)
+      let events, cmd =
+        Event.update_events model.events parent @@ FocusChild (parent, event)
+      in
+      ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)
   | EventMsg (matrix_event, event_msg) ->
       let events, cmd =
         Event.update_events model.events matrix_event event_msg
