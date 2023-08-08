@@ -38,9 +38,10 @@ let dispatch_display model room = function
 let view model room =
   let open Tea.Html in
   div ~unique:"chat"
-    [id "chat-view"; class' "h-full flex flex-col"]
-    [ div
-        [id "chat-header"; class' "flex p-4 font-bold items-center"]
-        [h3 [class' "mr-4"] [text room##name]; Icons.icon "ellipsis-vertical"]
-    ; display_selector model room
-    ; dispatch_display model room model.display ]
+    [class' "h-full flex flex-col"]
+    ( [ div
+          [class' "flex p-4 font-bold justify-between items-center"]
+          [ h3 [class' "text-xl mr-4"] [text room##name]
+          ; Icons.icon "ellipsis-vertical" ]
+      ; display_selector model room ]
+    @ dispatch_display model room model.display )

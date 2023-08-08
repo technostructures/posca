@@ -50,12 +50,11 @@ let view model room =
     model.events |. Belt.Array.map message_view |> Belt.List.fromArray
   in
   let open Tea.Html in
-  div []
-    [ div ~unique:room##roomId
-        [ id "message-list"
-        ; class' "pl-4 grow overflow-y-scroll"
-        ; Scroll.on_scroll_up scrolled ]
-        message_list
-    ; div ~unique:room##roomId
-        [id "input-area"; class' "shrink-0"]
-        [input_area model room##roomId] ]
+  [ div ~unique:room##roomId
+      [ id "message-list"
+      ; class' "pl-4 grow overflow-y-scroll"
+      ; Scroll.on_scroll_up scrolled ]
+      message_list
+  ; div ~unique:room##roomId
+      [id "input-area"; class' "shrink-0"]
+      [input_area model room##roomId] ]
