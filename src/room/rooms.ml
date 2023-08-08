@@ -120,18 +120,19 @@ let update model = function
   | GotMessage (event, nullable_room) ->
       (* let () = Js.log event in *)
       let cmd =
-        match
-          ( model.current_room
-          , nullable_room |> Js.Nullable.toOption
-          , event##getType () )
-        with
-        | Some current_room, Some event_room, "m.room.message"
-          when current_room = event_room -> (
-          match Js.Dict.get model.rooms current_room##roomId with
-          | Some room_model when room_model.scrolled_position = Down ->
-              scroll_down_cmd
-          | _ ->
-              Tea.Cmd.none )
+        match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
+        (* | Some current_room, Some event_room, "m.room.message" *)
+        (*   when current_room = event_room -> *)
+        (*     Tea.Cmd.batch *)
+        (*     ( *)
+        (*   match Js.Dict.get model.rooms current_room##roomId with *)
+        (*   | Some room_model when room_model.scrolled_position = Down -> *)
+        (*       scroll_down_cmd *)
+        (*   | _ -> *)
+        (*       Tea.Cmd.none ) *)
+        | Some event_room, "m.room.message" ->
+            let is_current = model.current_room = Some event_room in
+            Tea.Cmd.msg (RoomMsg (event_room, Room.GotEvent (event, is_current)))
         | _ ->
             Tea.Cmd.none
       in

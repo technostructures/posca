@@ -9,6 +9,7 @@ type msg =
   | PaginatedBackwards of (bool, string) Tea.Result.t
   | ChangedDisplay of (bool, string) Tea.Result.t
   | EventMsg of Matrix.matrix_event * Event.msg
+  | GotEvent of Matrix.matrix_event * bool
 [@@bs.deriving {accessors}]
 
 type model =
@@ -71,6 +72,11 @@ let send_message_cmd message room =
     (Matrix.client##sendMessage room##roomId content)
     sentMessage
 
+let scroll_down_cmd =
+  Tea_cmd.call (fun _enqueue ->
+      let _ = Scroll.timeout_scroll_down () in
+      () )
+
 let update room model = function
   | SaveMessage message ->
       ({model with new_message= message}, Tea.Cmd.none)
@@ -115,3 +121,10 @@ let update room model = function
         Event.update_events model.events matrix_event event_msg
       in
       ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)
+  | GotEvent (matrix_event, is_current) ->
+      let events = Event.add_event model.events matrix_event in
+      let cmd =
+        if is_current && model.scrolled_position = Down then scroll_down_cmd
+        else Tea.Cmd.none
+      in
+      ({model with events}, cmd)

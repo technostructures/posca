@@ -172,4 +172,29 @@ let build_tree events =
   Belt.Array.map first_level (fun event -> make_tree event None 0 rest)
   |> Belt.Array.reverse
 
+let add_event events event =
+  let new_model =
+    { event
+    ; children= [||]
+    ; thread= None
+    ; level= 0
+    ; show_children= None
+    ; show_reply_box= false
+    ; new_reply= "" }
+  in
+  let rec add_child current parent_id child =
+    if current.event##getId () = parent_id then
+      {current with children= Belt.Array.concat current.children [|child|]}
+    else
+      { current with
+        children=
+          Belt.Array.map current.children (fun c -> add_child c parent_id child)
+      }
+  in
+  match get_parent event with
+  | Some parent_id ->
+      Belt.Array.map events (fun e -> add_child e parent_id new_model)
+  | None ->
+      Belt.Array.concat events [|new_model|]
+
 let init room = get_messages room |> build_tree
