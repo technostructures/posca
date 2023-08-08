@@ -172,6 +172,18 @@ let build_tree events =
   Belt.Array.map first_level (fun event -> make_tree event None 0 rest)
   |> Belt.Array.reverse
 
+let sort events =
+  let () =
+    Belt.SortArray.stableSortInPlaceBy events (fun e1 e2 ->
+        (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
+        (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
+        (* e1_time < e2_time *)
+        (* let e1_time = e1.event##getDate () in *)
+        (* let e2_time = e2.event##getDate () in *)
+        [%raw {|e1.event.getDate() - e2.event.getDate()|}] )
+  in
+  events
+
 let add_event events event =
   let new_model =
     { event
@@ -184,7 +196,8 @@ let add_event events event =
   in
   let rec add_child current parent_id child =
     if current.event##getId () = parent_id then
-      {current with children= Belt.Array.concat current.children [|child|]}
+      { current with
+        children= Belt.Array.concat current.children [|child|] |> sort }
     else
       { current with
         children=
@@ -195,6 +208,6 @@ let add_event events event =
   | Some parent_id ->
       Belt.Array.map events (fun e -> add_child e parent_id new_model)
   | None ->
-      Belt.Array.concat events [|new_model|]
+      Belt.Array.concat events [|new_model|] |> sort
 
 let init room = get_messages room |> build_tree
