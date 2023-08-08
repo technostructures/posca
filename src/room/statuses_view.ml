@@ -12,7 +12,7 @@ let input_area event key current_input =
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
         [text ""]
     ; button
-        [ class' "border p-4 mt-4 mr-8 float-right w-1/12"
+        [ class' "border p-4 mt-4 mr-8 float-right w-1/12 cursor-pointer"
         ; type' "submit"
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
@@ -33,11 +33,17 @@ let rec comment_view event parent =
   let reply_box =
     if event.show_reply_box then
       div []
-        [ a [onClick @@ eventMsg event.event Event.HideReplyBox] [text "cancel"]
+        [ a
+            [ class' "cursor-pointer"
+            ; onClick @@ eventMsg event.event Event.HideReplyBox ]
+            [text "cancel"]
         ; input_area event.event (matrix_event##getId ()) event.new_reply ]
     else
       div []
-        [a [onClick @@ eventMsg event.event Event.ShowReplyBox] [text "reply"]]
+        [ a
+            [ class' "cursor-pointer"
+            ; onClick @@ eventMsg event.event Event.ShowReplyBox ]
+            [text "reply"] ]
   in
   let children_to_show =
     match event.show_children with
@@ -91,7 +97,8 @@ let rec comment_view event parent =
     ; div
         [class' "message-body"]
         [ a
-            [onClick @@ eventMsg event.event (Event.focus parent)]
+            [ class' "cursor-pointer"
+            ; onClick @@ eventMsg event.event (Event.focus parent) ]
             [text @@ message_body matrix_event] ]
     ; time
         [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
@@ -120,9 +127,17 @@ let message_view event parent =
   let reply_box =
     if event.show_reply_box then
       div []
-        [ a [onClick @@ eventMsg event.event HideReplyBox] [text "cancel"]
+        [ a
+            [ class' "cursor-pointer"
+            ; onClick @@ eventMsg event.event HideReplyBox ]
+            [text "cancel"]
         ; input_area event.event (matrix_event##getId ()) event.new_reply ]
-    else div [] [a [onClick @@ eventMsg event.event ShowReplyBox] [text "reply"]]
+    else
+      div []
+        [ a
+            [ class' "cursor-pointer"
+            ; onClick @@ eventMsg event.event ShowReplyBox ]
+            [text "reply"] ]
   in
   let children_to_show =
     match event.show_children with
@@ -185,7 +200,8 @@ let message_view event parent =
     ; div
         [class' "message-body"]
         [ a
-            [onClick @@ eventMsg event.event (Event.focus parent)]
+            [ class' "cursor-pointer"
+            ; onClick @@ eventMsg event.event (Event.focus parent) ]
             [text @@ message_body matrix_event] ]
     ; time
         [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
