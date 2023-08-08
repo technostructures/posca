@@ -77,7 +77,7 @@ let update event = function
       ({event with new_reply= reply}, Tea.Cmd.none)
   | SendReply ->
       let cmd = send_reply_cmd event.new_reply event in
-      ({event with new_reply= ""}, cmd)
+      ({event with new_reply= ""; show_reply_box= false}, cmd)
       (* (event, Tea.Cmd.none) *)
   | SentReply (Tea.Result.Ok res) ->
       let () = Js.log res in
