@@ -1,13 +1,45 @@
 # Posca
 
-## Quick Start
+[![Latest Release](https://gitlab.com/technostructures/posca/posca/-/badges/release.svg)](https://gitlab.com/technostructures/posca/posca/-/releases)
+[![Matrix room](https://img.shields.io/matrix/posca:matrix.asso-fare.fr)](https://matrix.to/#/#posca:matrix.asso-fare.fr)
+[![Gitlab pipeline status](https://img.shields.io/gitlab/pipeline-status/technostructures/posca/posca?branch=main)](https://gitlab.com/technostructures/posca/posca/-/pipelines)
+
+Posca is an experimental social network based on Matrix.
+
+## Features
+
+- [ ] Typed rooms (using [MSC1840](https://github.com/matrix-org/matrix-spec-proposals/pull/1840))
+- [ ] Guest mode
+- [x] Twitter-style threading (using [MSC2836](https://github.com/matrix-org/matrix-spec-proposals/pull/2836))
+- [ ] Chat rooms
+    - [x] Basic implementation
+- [ ] Microblogging rooms
+    - [x] Basic implementation
+    - [x] Display replies in a breadth-first way
+    - [ ] Display replies in a depth-first way
+    - [ ] Sort replies by likes
+- [ ] Forum rooms
+- [ ] Media rooms
+- [ ] Extensible profile rooms (using [MSC1769](https://github.com/matrix-org/matrix-spec-proposals/pull/1769))
+- [ ] Wall rooms (using [MSC1769](https://github.com/matrix-org/matrix-spec-proposals/pull/1769))
+- [ ] Feed rooms with filters (including user activity rooms)
+- [ ] Search with filters
+- [ ] Event forwarding (using [MSC2730](https://github.com/matrix-org/matrix-spec-proposals/pull/2730))
+- [ ] Moderation tools
+- [ ] E2EE
+
+See the [development board](https://gitlab.com/technostructures/posca/posca/-/boards/5918980).
+
+## Developer setup
+
+### Quick Start
 
 ```shell
 make init
 make dev
 ```
 
-## Commands
+### Commands
 
 You can see all available commands by running `make help` or just `make`. Here
 are a few of the most useful ones:
