@@ -98,17 +98,16 @@ let rec room_view route = function
   | Room room ->
       let open Tea.Html in
       li ~unique:room##roomId
-        [ class'
-            "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
-             hover:bg-abyss-blue transition duration-500" ]
+        [ classList
+            [ ( "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
+                 hover:bg-abyss-blue transition duration-500"
+              , true )
+            ; ("bg-plasma-blue/25", equal_to_room room route) ] ]
         [ Router.link
             ~props:
-              [ classList
-                  [ ( "flex-grow flex items-center p-1 whitespace-nowrap \
-                       overflow-hidden overflow-ellipsis"
-                    , true )
-                  ; ("pl-6", true)
-                  ; ("active", equal_to_room room route) ] ]
+              [ class'
+                  "flex-grow flex items-center p-1 whitespace-nowrap \
+                   overflow-hidden overflow-ellipsis pl-6" ]
             goTo
             (Room (Id room##roomId)) (* XXX *)
             [span [class' "room-name"] [text room##name]]
@@ -127,24 +126,24 @@ let room_list_view route model =
   let rooms = Js.Dict.values Matrix.client##store##rooms in
   let tree = build_tree rooms in
   let open Tea.Html in
-  let chat_view room =
-    li ~unique:room##roomId
-      [ class'
-          "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
-           hover:bg-abyss-blue transition duration-500" ]
-      [ Router.link
-          ~props:
-            [ classList
-                [ ( "flex-grow flex items-center p-1 whitespace-nowrap \
-                     overflow-hidden overflow-ellipsis"
-                  , true )
-                ; ("pl-6", true)
-                ; ("active", equal_to_room room route) ] ]
-          goTo
-          (Room (Id room##roomId)) (* XXX *)
-          [span [class' "room-name"] [text room##name]]
-      ; chat_dropdown room ]
-  in
+  (* let chat_view room = *)
+  (*   li ~unique:room##roomId *)
+  (*     [ class' *)
+  (* "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \ *)
+     (*          hover:bg-abyss-blue transition duration-500" ] *)
+  (*     [ Router.link *)
+  (*         ~props: *)
+  (*           [ classList *)
+  (* [ ( "flex-grow flex items-center p-1 whitespace-nowrap \ *)
+     (*                    overflow-hidden overflow-ellipsis" *)
+  (*                 , true ) *)
+  (*               ; ("pl-6", true) *)
+  (*               ; ("bg-plasma-blue", equal_to_room room route) ] ] *)
+  (*         goTo *)
+  (*         (Room (Id room##roomId)) (* XXX *) *)
+  (*         [span [class' "room-name"] [text room##name]] *)
+  (*     ; chat_dropdown room ] *)
+  (* in *)
   ul
     [class' "sidebar-list sidebar-group-list"]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
