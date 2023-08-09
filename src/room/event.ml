@@ -20,7 +20,8 @@ type model =
 
 type msg =
   | Focus of model option
-  | FocusChild of Matrix.matrix_event * Matrix.matrix_event
+  | FocusChild of Matrix.matrix_event * int
+  | ShowChild of int
   | ChangeTraversal of traversal
   | ShowChildren
   | HideChildren
@@ -66,11 +67,36 @@ let send_reply_cmd message event =
     (Matrix.ThreadMessage.send_message Matrix.client room_id content)
     sentReply
 
+let rec set_depth e =
+  { e with
+    show_children= One 0
+  ; traversal= Depth
+  ; children= Belt.Array.map e.children set_depth }
+
+let rec set_breadth level e =
+  let show_children = if level = 0 then All else None in
+  { e with
+    show_children
+  ; traversal= Breadth
+  ; children= Belt.Array.map e.children @@ set_breadth (level + 1) }
+
+let set_traversal = function Breadth -> set_breadth 0 | Depth -> set_depth
+
 let update event = function
   | ShowChildren ->
       ({event with show_children= All}, Tea.Cmd.none)
   | HideChildren ->
       ({event with show_children= None}, Tea.Cmd.none)
+  | ShowChild index ->
+      (* ({event with show_children= One index}, Tea.Cmd.none) *)
+      (* (event, Tea.Cmd.msg (Focus (Belt.Array.get event.children index))) *)
+      (* (set_traversal event.traversal event, Tea.Cmd.none) *)
+      let children =
+        Belt.Array.mapWithIndex event.children (fun i e ->
+            if i = index then set_traversal event.traversal e else e )
+      in
+      (* (set_traversal event.traversal event, Tea.Cmd.msg (FocusChild (event.event, index))) *)
+      ({event with children; show_children= One index}, Tea.Cmd.none)
   | ShowReplyBox ->
       ({event with show_reply_box= true}, Tea.Cmd.none)
   | HideReplyBox ->
@@ -95,26 +121,23 @@ let update event = function
       in
       let cmd =
         match parent with
-        | Some p ->
-            Tea.Cmd.msg (FocusChild (p.event, event.event))
+        | Some p -> (
+          match
+            Belt.Array.getIndexBy p.children (fun e -> e.event = event.event)
+          with
+          | Some index ->
+              Tea.Cmd.msg (FocusChild (p.event, index))
+          | None ->
+              Tea.Cmd.none )
         | None ->
             Tea.Cmd.none
       in
       ({event with children; show_children= All; traversal= Breadth}, cmd)
-  | FocusChild (_parent, child) ->
-      let show_children =
-        match
-          Belt.Array.getIndexBy event.children (fun e -> e.event = child)
-        with
-        | Some index ->
-            One index
-        | None ->
-            All
-      in
-      ({event with show_children}, Tea.Cmd.none)
+  | FocusChild (_parent, index) ->
+      ({event with show_children= One index}, Tea.Cmd.none)
   | ChangeTraversal Depth ->
       let rec set_depth index e =
-        let show_children = if index = 0 then One 0 else None in
+        let show_children = One 0 in
         { e with
           show_children
         ; traversal= Depth

@@ -21,7 +21,7 @@ let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let rec message_view event parent =
+let rec message_view event parent left right =
   let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
   (* Js.log @@ matrix_event##getRelation () ; *)
@@ -68,50 +68,80 @@ let rec message_view event parent =
     | _ ->
         div [] []
   in
-  let children_to_show =
+  (* let children_to_show = *)
+  (*   match event.show_children with *)
+  (*   | None -> *)
+  (*       [||] *)
+  (*   | One index -> ( *)
+  (*     match Belt.Array.get event.children index with *)
+  (*     | Some e -> *)
+  (*         [|e|] *)
+  (*     | None -> *)
+  (*         [||] ) *)
+  (*   | All -> *)
+  (*       event.children *)
+  (* in *)
+  (* let comment_part () = *)
+  (*   div *)
+  (*     [class' "ml-5"] *)
+  (*     ( Belt.Array.map children_to_show (fun child -> *)
+  (*           (* comment_view child |> Vdom.map (eventMsg child.event) ) *) *)
+  (*           message_view child (Some event) ) *)
+  (*     |> Belt.List.fromArray ) *)
+  (* in *)
+  let maybe_sibling_button side index =
+    match Belt.Array.get event.children index with
+    | Some e ->
+        div []
+          [ a
+              [ class' "cursor-pointer"
+              ; onClick @@ eventMsg event.event (Event.showChild index) ]
+              [text side] ]
+    | None ->
+        div [] []
+  in
+  let replies =
     match event.show_children with
     | None ->
-        [||]
+        []
     | One index -> (
       match Belt.Array.get event.children index with
       | Some e ->
-          [|e|]
+          [ message_view e (Some event)
+              (maybe_sibling_button "left" (index - 1))
+              (maybe_sibling_button "right" (index + 1)) ]
       | None ->
-          [||] )
+          [] )
     | All ->
-        event.children
-  in
-  let comment_part () =
-    div
-      [class' "ml-5"]
-      ( Belt.Array.map children_to_show (fun child ->
+        Belt.Array.map event.children (fun child ->
             (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-            message_view child (Some event) )
-      |> Belt.List.fromArray )
+            message_view child (Some event) (div [] []) (div [] []) )
+        |> Belt.List.fromArray
   in
   div
     [ classList
-        [ ( "message block max-w-screen-md mx-auto m-5 p-5 border \
-             border-coastal-fog/50"
+        [ ( "block max-w-screen-md mx-auto m-5 p-5 border border-coastal-fog/50"
           , event.level = 0 )
-        ; ("message block my-2", event.level != 0) ]
+        ; ("block my-2", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
-    [ div
-        [class' "message-sender font-bold flex-auto mr-2"]
-        [text matrix_event##sender##rawDisplayName]
-    ; div
-        [class' "message-body"]
-        [ a
-            [ class' "cursor-pointer"
-            ; onClick @@ eventMsg event.event (Event.focus parent) ]
-            [text @@ message_body matrix_event] ]
-    ; time
-        [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
-        [text (T.chat_message_date {date})]
-    ; replies_count
-    ; reply_box
-    ; change_traversal_button
-    ; comment_part () ]
+    [ left
+    ; div []
+        [ div
+            [class' "font-bold flex-auto mr-2"]
+            [text matrix_event##sender##rawDisplayName]
+        ; div []
+            [ a
+                [ class' "cursor-pointer"
+                ; onClick @@ eventMsg event.event (Event.focus parent) ]
+                [text @@ message_body matrix_event] ]
+        ; time
+            [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
+            [text (T.chat_message_date {date})]
+        ; replies_count
+        ; reply_box
+        ; change_traversal_button ]
+    ; right
+    ; div [class' "ml-5"] replies ]
 (**)
 (* let input_area model room_id = *)
 (*   let open Tea.Html in *)
@@ -132,14 +162,14 @@ let rec message_view event parent =
 (*         [text "Send"] ] *)
 
 let view model room =
+  let open Tea.Html in
   let message_list =
     model.events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           message_view event None )
+           message_view event None (div [] []) (div [] []) )
     |> Belt.List.fromArray
   in
-  let open Tea.Html in
   [ div ~unique:room##roomId
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"
