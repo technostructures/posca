@@ -4,9 +4,9 @@ type traversal = Breadth | Depth
 
 type children_display =
   | None
-  | One of Matrix.matrix_event
+  | One of int
   (* | All of traversal * order *)
-  | All of traversal
+  | All
 
 type model =
   { event: Matrix.matrix_event
@@ -14,12 +14,14 @@ type model =
   ; thread: Matrix.matrix_event option
   ; children: model array
   ; show_children: children_display
+  ; traversal: traversal
   ; show_reply_box: bool
   ; new_reply: string }
 
 type msg =
   | Focus of model option
   | FocusChild of Matrix.matrix_event * Matrix.matrix_event
+  | ChangeTraversal of traversal
   | ShowChildren
   | HideChildren
   | ShowReplyBox
@@ -66,7 +68,7 @@ let send_reply_cmd message event =
 
 let update event = function
   | ShowChildren ->
-      ({event with show_children= All Breadth}, Tea.Cmd.none)
+      ({event with show_children= All}, Tea.Cmd.none)
   | HideChildren ->
       ({event with show_children= None}, Tea.Cmd.none)
   | ShowReplyBox ->
@@ -98,11 +100,29 @@ let update event = function
         | None ->
             Tea.Cmd.none
       in
-      ({event with children; show_children= All Breadth}, cmd)
+      ({event with children; show_children= All; traversal= Breadth}, cmd)
   | FocusChild (_parent, child) ->
-      (* let () = Js.log res in *)
-      (* (event, Tea.Cmd.none) *)
-      ({event with show_children= One child}, Tea.Cmd.none)
+      let show_children =
+        match
+          Belt.Array.getIndexBy event.children (fun e -> e.event = child)
+        with
+        | Some index ->
+            One index
+        | None ->
+            All
+      in
+      ({event with show_children}, Tea.Cmd.none)
+  | ChangeTraversal Depth ->
+      let rec set_depth index e =
+        let show_children = if index = 0 then One 0 else None in
+        { e with
+          show_children
+        ; traversal= Depth
+        ; children= Belt.Array.mapWithIndex e.children set_depth }
+      in
+      (set_depth 0 event, Tea.Cmd.none)
+  | ChangeTraversal Breadth ->
+      (event, Tea.Cmd.none)
 
 let rec maybe_update_event event matrix_event msg =
   if event.event##getId () = matrix_event##getId () then
@@ -159,6 +179,7 @@ let rec make_tree event thread level other_events =
   ; thread
   ; level
   ; show_children= None
+  ; traversal= Breadth
   ; show_reply_box= false
   ; new_reply= "" }
 
@@ -191,6 +212,7 @@ let add_event events event =
     ; thread= None
     ; level= 0
     ; show_children= None
+    ; traversal= Breadth
     ; show_reply_box= false
     ; new_reply= "" }
   in

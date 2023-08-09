@@ -45,18 +45,33 @@ let rec comment_view event parent =
             ; onClick @@ eventMsg event.event Event.ShowReplyBox ]
             [text "reply"] ]
   in
+  let change_traversal_button =
+    match (event.show_children, event.traversal) with
+    | All, Breadth ->
+        a
+          [ class' "cursor-pointer"
+          ; onClick @@ eventMsg event.event (ChangeTraversal Depth) ]
+          [text "traverse depth-first"]
+    | All, Depth ->
+        a
+          [ class' "cursor-pointer"
+          ; onClick @@ eventMsg event.event (ChangeTraversal Breadth) ]
+          [text "traverse breadth-first"]
+    | _ ->
+        div [] []
+  in
   let children_to_show =
     match event.show_children with
     | None ->
         [||]
-    | One child ->
-        Belt.Array.keep event.children (fun e ->
-            e.event##getId () = child##getId () )
-    | All Breadth ->
+    | One index -> (
+      match Belt.Array.get event.children index with
+      | Some e ->
+          [|e|]
+      | None ->
+          [||] )
+    | All ->
         event.children
-    | All Depth -> (
-      match Belt.Array.get event.children 0 with Some e -> [|e|] | None -> [||]
-      )
   in
   let comment_part () =
     div
@@ -66,29 +81,6 @@ let rec comment_view event parent =
             comment_view child (Some event) )
       |> Belt.List.fromArray )
   in
-  (* let comment_part () = *)
-  (*   match Belt.Array.length event.children with *)
-  (*   | n when n > 0 -> *)
-  (*       if event.show_children then *)
-  (*         div [] *)
-  (*           [ a *)
-  (*               [onClick @@ eventMsg event.event HideChildren] *)
-  (*               [text "hide replies"] *)
-  (*           ; div *)
-  (*               [class' "ml-5"] *)
-  (*               ( Belt.Array.map event.children (fun child -> *)
-  (*                     (* comment_view child |> Vdom.map (eventMsg child.event) ) *) *)
-  (*                     comment_view child ) *)
-  (*               |> Belt.List.fromArray ) ] *)
-  (*       else *)
-  (*         div [] *)
-  (*           [ span [] [text ("there are " ^ string_of_int n ^ " replies / ")] *)
-  (*           ; a *)
-  (*               [onClick @@ eventMsg event.event ShowChildren] *)
-  (*               [text "show replies"] ] *)
-  (*   | _ -> *)
-  (*       div [] [] *)
-  (* in *)
   div
     [class' "message block my-2"; id (matrix_event##getId ())]
     [ div
@@ -105,6 +97,7 @@ let rec comment_view event parent =
         [text (T.chat_message_date {date})]
     ; replies_count
     ; reply_box
+    ; change_traversal_button
     ; comment_part () ]
 
 let message_view event parent =
@@ -139,23 +132,33 @@ let message_view event parent =
             ; onClick @@ eventMsg event.event ShowReplyBox ]
             [text "reply"] ]
   in
+  let change_traversal_button =
+    match (event.show_children, event.traversal) with
+    | All, Breadth ->
+        a
+          [ class' "cursor-pointer"
+          ; onClick @@ eventMsg event.event (ChangeTraversal Depth) ]
+          [text "traverse depth-first"]
+    | All, Depth ->
+        a
+          [ class' "cursor-pointer"
+          ; onClick @@ eventMsg event.event (ChangeTraversal Breadth) ]
+          [text "traverse breadth-first"]
+    | _ ->
+        div [] []
+  in
   let children_to_show =
     match event.show_children with
     | None ->
-        Js.log "none" ; [||]
-    | One child ->
-        Js.log "one" ;
-        Belt.Array.keep event.children (fun e ->
-            e.event##getId () = child##getId () )
-    | All Breadth ->
-        Js.log "breadth" ; event.children
-    | All Depth -> (
-        Js.log "depth" ;
-        match Belt.Array.get event.children 0 with
-        | Some e ->
-            [|e|]
-        | None ->
-            [||] )
+        [||]
+    | One index -> (
+      match Belt.Array.get event.children index with
+      | Some e ->
+          [|e|]
+      | None ->
+          [||] )
+    | All ->
+        event.children
   in
   let comment_part () =
     div
@@ -165,30 +168,6 @@ let message_view event parent =
             comment_view child (Some event) )
       |> Belt.List.fromArray )
   in
-  (*   match event.show_children with *)
-  (*   | None -> div [] [] *)
-  (*   match Belt.Array.length event.children with *)
-  (*   | n when n > 0 -> *)
-  (*       if event.show_children then *)
-  (*         div [] *)
-  (*           [ a *)
-  (*               [onClick @@ eventMsg event.event HideChildren] *)
-  (*               [text "hide replies"] *)
-  (*           ; div *)
-  (*               [class' "ml-5"] *)
-  (*               ( Belt.Array.map event.children (fun child -> *)
-  (*                     (* comment_view child |> Vdom.map (eventMsg child.event) ) *) *)
-  (*                     comment_view child ) *)
-  (*               |> Belt.List.fromArray ) ] *)
-  (*       else *)
-  (*         div [] *)
-  (*           [ span [] [text ("there are " ^ string_of_int n ^ " replies / ")] *)
-  (*           ; a *)
-  (*               [onClick @@ eventMsg event.event ShowChildren] *)
-  (*               [text "show replies"] ] *)
-  (*   | _ -> *)
-  (*       div [] [] *)
-  (* in *)
   div
     [ class'
         "message block max-w-screen-md mx-auto m-5 p-5 border \
@@ -208,6 +187,7 @@ let message_view event parent =
         [text (T.chat_message_date {date})]
     ; replies_count
     ; reply_box
+    ; change_traversal_button
     ; comment_part () ]
 (**)
 (* let input_area model room_id = *)
