@@ -21,86 +21,7 @@ let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let rec comment_view event parent =
-  let matrix_event = event.Event.event in
-  let open Tea.Html in
-  let date = matrix_event##getDate () in
-  let iso_date = Js.Date.toISOString date in
-  let replies_count =
-    div []
-      [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
-  in
-  let reply_box =
-    if event.show_reply_box then
-      div []
-        [ a
-            [ class' "cursor-pointer"
-            ; onClick @@ eventMsg event.event Event.HideReplyBox ]
-            [text "cancel"]
-        ; input_area event.event (matrix_event##getId ()) event.new_reply ]
-    else
-      div []
-        [ a
-            [ class' "cursor-pointer"
-            ; onClick @@ eventMsg event.event Event.ShowReplyBox ]
-            [text "reply"] ]
-  in
-  let change_traversal_button =
-    match (event.show_children, event.traversal) with
-    | All, Breadth ->
-        a
-          [ class' "cursor-pointer"
-          ; onClick @@ eventMsg event.event (ChangeTraversal Depth) ]
-          [text "traverse depth-first"]
-    | All, Depth ->
-        a
-          [ class' "cursor-pointer"
-          ; onClick @@ eventMsg event.event (ChangeTraversal Breadth) ]
-          [text "traverse breadth-first"]
-    | _ ->
-        div [] []
-  in
-  let children_to_show =
-    match event.show_children with
-    | None ->
-        [||]
-    | One index -> (
-      match Belt.Array.get event.children index with
-      | Some e ->
-          [|e|]
-      | None ->
-          [||] )
-    | All ->
-        event.children
-  in
-  let comment_part () =
-    div
-      [class' "ml-5"]
-      ( Belt.Array.map children_to_show (fun child ->
-            (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-            comment_view child (Some event) )
-      |> Belt.List.fromArray )
-  in
-  div
-    [class' "message block my-2"; id (matrix_event##getId ())]
-    [ div
-        [class' "message-sender font-bold flex-auto mr-2"]
-        [text matrix_event##sender##rawDisplayName]
-    ; div
-        [class' "message-body"]
-        [ a
-            [ class' "cursor-pointer"
-            ; onClick @@ eventMsg event.event (Event.focus parent) ]
-            [text @@ message_body matrix_event] ]
-    ; time
-        [class' "message-date font-light mr-2"; Vdom.prop "datetime" iso_date]
-        [text (T.chat_message_date {date})]
-    ; replies_count
-    ; reply_box
-    ; change_traversal_button
-    ; comment_part () ]
-
-let message_view event parent =
+let rec message_view event parent =
   let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
   (* Js.log @@ matrix_event##getRelation () ; *)
@@ -165,13 +86,15 @@ let message_view event parent =
       [class' "ml-5"]
       ( Belt.Array.map children_to_show (fun child ->
             (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-            comment_view child (Some event) )
+            message_view child (Some event) )
       |> Belt.List.fromArray )
   in
   div
-    [ class'
-        "message block max-w-screen-md mx-auto m-5 p-5 border \
-         border-coastal-fog/50"
+    [ classList
+        [ ( "message block max-w-screen-md mx-auto m-5 p-5 border \
+             border-coastal-fog/50"
+          , event.level = 0 )
+        ; ("message block my-2", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
     [ div
         [class' "message-sender font-bold flex-auto mr-2"]
