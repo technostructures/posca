@@ -89,59 +89,68 @@ let rec message_view event parent left right =
   (*           message_view child (Some event) ) *)
   (*     |> Belt.List.fromArray ) *)
   (* in *)
-  let maybe_sibling_button side index =
+  let maybe_sibling_button icon index =
     match Belt.Array.get event.children index with
     | Some e ->
-        div []
+        div
+          [class' "flex flex-row items-center w-5"]
           [ a
               [ class' "cursor-pointer"
               ; onClick @@ eventMsg event.event (Event.showChild index) ]
-              [text side] ]
+              [Icons.icon icon] ]
     | None ->
-        div [] []
+        div [class' "w-5"] []
   in
   let replies =
     match event.show_children with
     | None ->
-        []
+        noNode
     | One index -> (
       match Belt.Array.get event.children index with
       | Some e ->
-          [ message_view e (Some event)
-              (maybe_sibling_button "left" (index - 1))
-              (maybe_sibling_button "right" (index + 1)) ]
+          div []
+            [ message_view e (Some event)
+                (maybe_sibling_button "chevron-left" (index - 1))
+                (maybe_sibling_button "chevron-right" (index + 1)) ]
       | None ->
-          [] )
+          noNode )
     | All ->
-        Belt.Array.map event.children (fun child ->
-            (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-            message_view child (Some event) (div [] []) (div [] []) )
-        |> Belt.List.fromArray
+        div
+          [class' "ml-10"]
+          ( Belt.Array.map event.children (fun child ->
+                (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
+                message_view child (Some event) (div [] []) (div [] []) )
+          |> Belt.List.fromArray )
   in
+  let is_focused = match event.show_children with All -> true | _ -> false in
   div
     [ classList
-        [ ( "block max-w-screen-md mx-auto m-5 p-5 border border-coastal-fog/50"
-          , event.level = 0 )
-        ; ("block my-2", event.level != 0) ]
+        [("block my-20", event.level = 0); ("block my-5", event.level != 0)]
     ; id (matrix_event##getId ()) ]
-    [ left
-    ; div []
-        [ div
-            [class' "font-bold flex-auto mr-2"]
-            [text matrix_event##sender##rawDisplayName]
-        ; div []
-            [ a
-                [ class' "cursor-pointer"
-                ; onClick @@ eventMsg event.event (Event.focus parent) ]
-                [text @@ message_body matrix_event] ]
-        ; time
-            [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
-            [text (T.chat_message_date {date})]
-        ; replies_count
-        ; reply_box
-        ; change_traversal_button ]
-    ; right
-    ; div [class' "ml-5"] replies ]
+    [ div
+        [class' "flex flex-row items-stretch"]
+        [ left
+        ; div
+            [ classList
+                [ ("p-5 grow border border-coastal-fog/50", true)
+                ; ("bg-beware-orange", is_focused)
+                ; ("mx-5", event.level = 0) ] ]
+            [ div
+                [class' "font-bold flex-auto mr-2"]
+                [text matrix_event##sender##rawDisplayName]
+            ; div []
+                [ a
+                    [ class' "cursor-pointer"
+                    ; onClick @@ eventMsg event.event (Event.focus parent) ]
+                    [text @@ message_body matrix_event] ]
+            ; time
+                [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
+                [text (T.chat_message_date {date})]
+            ; replies_count
+            ; reply_box
+            ; change_traversal_button ]
+        ; right ]
+    ; replies ]
 (**)
 (* let input_area model room_id = *)
 (*   let open Tea.Html in *)
@@ -174,7 +183,7 @@ let view model room =
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"
       ; Scroll.on_scroll_up scrolled ]
-      message_list
+      [div [class' " max-w-screen-md mx-auto"] message_list]
   ; div ~unique:room##roomId
       [id "input-area"; class' "shrink-0"]
       (* [input_area model room##roomId] ] *)
