@@ -34,24 +34,22 @@ let route_of_location location =
   in
   (* Js.log location; *)
   (* Js.log (parse_params location.Web.Location.search); *)
-  let route =
-    Js.String.split "/"
-      (location.Web.Location.pathname ^ location.Web.Location.hash)
-  in
+  let route = Js.String.split "/" location.Web.Location.hash in
   (* let () = Js.log (Js.String.split "/" location.Web.Location.pathname) in *)
+  Js.log route ;
   match route with
-  | [|""; "login"|] ->
+  | [|"#"; "login"|] ->
       Login
-  | [|""; "signup"|] ->
+  | [|"#"; "signup"|] ->
       Signup
-  | [|""; "logout"|] ->
+  | [|"#"; "logout"|] ->
       Logout
-  | [|""; "room"; "new"|] ->
+  | [|"#"; "room"; "new"|] ->
       let group =
         parse_params location.Web.Location.search |. Belt.Map.get "group"
       in
       CreateRoom group
-  | [|""; "room"; room_address|] -> (
+  | [|"#"; "room"; room_address|] -> (
     match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
     | "!" ->
         Room (Id room_address)
@@ -90,21 +88,21 @@ let set_title_for_route = function
 
 let location_of_route = function
   | Index ->
-      "/"
+      "#/"
   | Login ->
-      "/login"
+      "#/login"
   | Signup ->
-      "/signup"
+      "#/signup"
   | Logout ->
-      "/logout"
+      "#/logout"
   | CreateRoom None ->
-      "/chat/new"
+      "#/chat/new"
   | CreateRoom (Some group_id) ->
-      "/chat/new?group=" ^ group_id
+      "#/chat/new?group=" ^ group_id
   | Room (Id room_id) ->
-      Printf.sprintf "/room/%s" room_id
+      Printf.sprintf "#/room/%s" room_id
   | Room (Alias room_alias) ->
-      Printf.sprintf "/room/%s" room_alias
+      Printf.sprintf "#/room/%s" room_alias
 
 let link_props msg route =
   [ Tea.Html.href (location_of_route route)
