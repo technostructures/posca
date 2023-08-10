@@ -104,8 +104,8 @@ let update model = function
       in
       (* ( {model with current_room= Some room} *)
       (* , first_scroll_down room_model.scrolled_position room ) *)
-          ( {model with current_room= Some room}
-          , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrentRoom)) )
+      ( {model with current_room= Some room}
+      , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrentRoom)) )
   | Peeked (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)

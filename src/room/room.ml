@@ -7,7 +7,7 @@ type msg =
   | SendMessage of string
   | Scrolled of Scroll.scroll_position
   | SentMessage of (< event_id: string > Js.t, string) Tea.Result.t
-  | PaginatedBackwards of (bool, string) Tea.Result.t
+  | PaginatedBackwards of int option * (bool, string) Tea.Result.t
   | ChangedDisplay of (bool, string) Tea.Result.t
   | EventMsg of Matrix.matrix_event * Event.msg
   | GotEvent of Matrix.matrix_event * bool
@@ -45,16 +45,16 @@ let init room =
   ; display= Chat
   ; events= Event.init room }
 
-let paginate_backwards_cmd room =
+let paginate_backwards_cmd room msg =
   let live_timeline = room##getLiveTimeline () in
   let opts = [%bs.obj {backwards= true; limit= 20}] in
   Matrix.client##paginateEventTimeline live_timeline opts
-  |> Js.Promise.then_ (fun result ->
-         let _ =
-           Scroll.timeout_scroll_down ~offset:(Scroll.current_height ()) ()
-         in
-         Js.Promise.resolve result )
-  |. Tea_promise.result paginatedBackwards
+  (* |> Js.Promise.then_ (fun result -> *)
+  (*        let _ = *)
+  (*          Scroll.timeout_scroll_down ~offset:(Scroll.current_height ()) () *)
+  (*        in *)
+  (*        Js.Promise.resolve result ) *)
+  |. Tea_promise.result msg
 
 let change_display_cmd display room =
   let content : string Js.Dict.t = Js.Dict.fromList [("display", display)] in
@@ -73,22 +73,56 @@ let send_message_cmd message room =
     (Matrix.client##sendMessage room##roomId content)
     sentMessage
 
-let scroll_down_cmd =
+let scroll_down_cmd ?offset () =
   Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.timeout_scroll_down () in
+      let _ = Scroll.timeout_scroll_down ?offset () in
       () )
 
-let first_scroll_down scrolled_position =
+let keep_scrolled_down scrolled_position =
   match scrolled_position with
   | Scroll.Down ->
-      scroll_down_cmd
+      scroll_down_cmd ()
+  | _ ->
+      Tea.Cmd.none
+
+let init_scroll_cmd scrolled_position = function
+  | Chat ->
+      keep_scrolled_down scrolled_position
+  | Forum ->
+      keep_scrolled_down scrolled_position
+  | Statuses ->
+      Tea.Cmd.none
+  | Media ->
+      Tea.Cmd.none
+
+let new_event_scroll_cmd scrolled_position = function
+  | Chat ->
+      keep_scrolled_down scrolled_position
+  | Forum ->
+      keep_scrolled_down scrolled_position
+  | Statuses ->
+      Tea.Cmd.none
+  | Media ->
+      Tea.Cmd.none
+
+let scrolled_cmd display direction room =
+  let scroll_height = Scroll.current_height () in
+  match (display, direction) with
+  | Chat, Scroll.Up ->
+      paginate_backwards_cmd room @@ paginatedBackwards scroll_height
+  | Forum, Up ->
+      paginate_backwards_cmd room @@ paginatedBackwards scroll_height
+  | Statuses, Down ->
+      paginate_backwards_cmd room @@ paginatedBackwards scroll_height
+  | Media, Down ->
+      paginate_backwards_cmd room @@ paginatedBackwards scroll_height
   | _ ->
       Tea.Cmd.none
 
 let update room model = function
   | SetCurrentRoom ->
       (* (model, Tea.Cmd.none) *)
-      (model, first_scroll_down model.scrolled_position)
+      (model, init_scroll_cmd model.scrolled_position model.display)
   | SaveMessage message ->
       ({model with new_message= message}, Tea.Cmd.none)
   | ChangeDisplay display ->
@@ -98,11 +132,9 @@ let update room model = function
   | SendMessage message ->
       let cmd = send_message_cmd message room in
       ({model with new_message= ""}, cmd)
-  | Scrolled b ->
-      let cmd =
-        match b with Up -> paginate_backwards_cmd room | _ -> Tea.Cmd.none
-      in
-      ({model with scrolled_position= b}, cmd)
+  | Scrolled direction ->
+      let cmd = scrolled_cmd model.display direction room in
+      ({model with scrolled_position= direction}, cmd)
   | ChangedDisplay (Tea.Result.Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
@@ -115,10 +147,10 @@ let update room model = function
   | SentMessage (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | PaginatedBackwards (Tea.Result.Ok res) ->
+  | PaginatedBackwards (offset, Tea.Result.Ok res) ->
       let () = Js.log res in
-      (model, Tea.Cmd.none)
-  | PaginatedBackwards (Tea.Result.Error err) ->
+      (model, scroll_down_cmd ~offset ())
+  | PaginatedBackwards (_, Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | EventMsg (matrix_event, FocusChild (parent, event)) ->
@@ -134,8 +166,5 @@ let update room model = function
       ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)
   | GotEvent (matrix_event, is_current) ->
       let events = Event.add_event model.events matrix_event in
-      let cmd =
-        if is_current && model.scrolled_position = Down then scroll_down_cmd
-        else Tea.Cmd.none
-      in
+      let cmd = new_event_scroll_cmd model.scrolled_position model.display in
       ({model with events}, cmd)

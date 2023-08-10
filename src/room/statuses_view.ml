@@ -182,7 +182,7 @@ let view model room =
   [ div ~unique:room##roomId
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"
-      ; Scroll.on_scroll_up scrolled ]
+      ; Scroll.on_scroll scrolled ]
       [div [class' " max-w-screen-md mx-auto"] message_list]
   ; div ~unique:room##roomId
       [id "input-area"; class' "shrink-0"]

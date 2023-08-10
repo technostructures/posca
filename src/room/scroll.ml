@@ -12,7 +12,7 @@ let scrolled_position_element element =
   | _ ->
       Middle
 
-let on_scroll_up ?(key = "") msg =
+let on_scroll ?(key = "") msg =
   let open Tea.Html in
   onCB "scroll" key (fun ev ->
       match Js.Undefined.toOption ev##target with
