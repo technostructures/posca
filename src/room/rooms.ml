@@ -63,18 +63,6 @@ let set_chat_room model = function
   | Alias room_alias ->
       resolve_alias_cmd model room_alias
 
-let scroll_down_cmd =
-  Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.timeout_scroll_down () in
-      () )
-
-let first_scroll_down scrolled_position room =
-  match scrolled_position with
-  | Scroll.Down ->
-      scroll_down_cmd
-  | _ ->
-      Tea.Cmd.none
-
 let update model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -93,8 +81,10 @@ let update model = function
                 Js.Dict.set model.rooms room_id room_model ;
                 room_model
           in
+          (* ( {model with current_room= Some room} *)
+          (* , first_scroll_down room_model.scrolled_position room ) *)
           ( {model with current_room= Some room}
-          , first_scroll_down room_model.scrolled_position room )
+          , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrentRoom)) )
       | None ->
           (model, peek_room_cmd model room_id) )
   | GotRoomId (Tea.Result.Ok res) ->
@@ -112,8 +102,10 @@ let update model = function
             Js.Dict.set model.rooms room##roomId room_model ;
             room_model
       in
-      ( {model with current_room= Some room}
-      , first_scroll_down room_model.scrolled_position room )
+      (* ( {model with current_room= Some room} *)
+      (* , first_scroll_down room_model.scrolled_position room ) *)
+          ( {model with current_room= Some room}
+          , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrentRoom)) )
   | Peeked (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)

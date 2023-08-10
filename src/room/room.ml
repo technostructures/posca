@@ -1,6 +1,7 @@
 type display = Chat | Forum | Statuses | Media
 
 type msg =
+  | SetCurrentRoom
   | SaveMessage of string
   | ChangeDisplay of string
   | SendMessage of string
@@ -77,7 +78,17 @@ let scroll_down_cmd =
       let _ = Scroll.timeout_scroll_down () in
       () )
 
+let first_scroll_down scrolled_position =
+  match scrolled_position with
+  | Scroll.Down ->
+      scroll_down_cmd
+  | _ ->
+      Tea.Cmd.none
+
 let update room model = function
+  | SetCurrentRoom ->
+      (* (model, Tea.Cmd.none) *)
+      (model, first_scroll_down model.scrolled_position)
   | SaveMessage message ->
       ({model with new_message= message}, Tea.Cmd.none)
   | ChangeDisplay display ->
