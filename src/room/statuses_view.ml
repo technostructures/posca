@@ -5,7 +5,7 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
+            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-bleu-marine \
              dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
@@ -147,14 +147,14 @@ let rec message_view room event parent left right =
   div
     (* ~key:(matrix_event##getId ()) *)
     [ classList
-        [("block my-20", event.level = 0); ("block my-5", event.level != 0)]
+        [("block my-5 ", event.level = 0); ("block my-5", event.level != 0)]
     ; id (matrix_event##getId ()) ]
     [ div
         [class' "flex flex-row items-stretch"]
         [ left
         ; div
             [ classList
-                [ ("p-5 grow border border-coastal-fog/50", true)
+                [ ("p-5 grow bg-bleu-marine-clair", true)
                 ; ("bg-beware-orange", is_focused)
                 ; ("mx-5", event.level = 0) ] ]
             [ avatar_view

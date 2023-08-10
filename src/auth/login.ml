@@ -115,7 +115,7 @@ let view model =
             [text (T.login_username_label ())]
         ; input'
             [ type' "text"
-            ; class' "bg-cardboard-gray dark:bg-charcoal-gray border"
+            ; class' "bg-cardboard-gray dark:bg-bleu-marine border"
             ; id "username-field"
             ; onInput saveUserName ]
             [text model.username]
@@ -125,7 +125,7 @@ let view model =
         ; input'
             [ type' "password"
             ; id "password-field"
-            ; class' "bg-cardboard-gray dark:bg-charcoal-gray border"
+            ; class' "bg-cardboard-gray dark:bg-bleu-marine border"
             ; onInput savePassword ]
             [text model.password]
         ; button

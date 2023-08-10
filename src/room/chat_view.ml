@@ -33,7 +33,7 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
+            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-bleu-marine \
              dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage

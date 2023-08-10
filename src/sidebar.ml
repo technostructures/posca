@@ -138,6 +138,9 @@ let rec room_view route = function
             [class' "group flex align-stretch justify-between"]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
+        (* Old design *)
+        (* [class' "rounded-lg bg-bleu-metal sidebar-item m-0 px-0 align-stretch justify-between"] *)
+        (* [ span [class' "rounded-t-lg room-name bg-bleu-gris block"] [text room##name] *)
         ; ul
             [class' "ml-4"]
             (children |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
@@ -182,8 +185,8 @@ let view route model =
           ; input'
               [ type' "text"
               ; class'
-                  "inline w-48 border-coastal-fog/50 dark:bg-shade-black \
-                   dark:text-cardboard-gray text-color-main-text border \
+                  "inline w-48 dark:bg-bleu-marine-clair \
+                   dark:text-cardboard-gray text-color-main-text \
                    rounded-md shadow-none h-12 pl-8 w-full \
                    focus:border-plasma-blue focus-visible:border-plasma-blue \
                    hover:border-plasma-blue outline-none"
@@ -196,7 +199,7 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 border-r border-coastal-fog/50 shrink-0 overflow-x-hidden \
+        ; ( "p-0 border-r-4 border-white shrink-0 overflow-x-hidden \
              overflow-y-auto whitespace-nowrap flex flex-col  duration-500 \
              ease-in-out"
           , true ) ] ]
