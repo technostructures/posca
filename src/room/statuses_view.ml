@@ -100,6 +100,20 @@ let rec message_view event parent left right =
                 message_view child (Some event) (div [] []) (div [] []) )
           |> Belt.List.fromArray )
   in
+  let avatar_view =
+    let homeserver_url = Matrix.client##getHomeserverUrl () in
+    let img =
+      match
+        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+        |> Js.Nullable.toOption
+      with
+      | Some url ->
+          img [class' "rounded-full"; src url] []
+      | None ->
+          noNode
+    in
+    div [class' "w-10 h-10"] [img]
+  in
   let user_name_view =
     div
       [class' "font-bold flex-auto mr-2"]
@@ -131,7 +145,8 @@ let rec message_view event parent left right =
                 [ ("p-5 grow border border-coastal-fog/50", true)
                 ; ("bg-beware-orange", is_focused)
                 ; ("mx-5", event.level = 0) ] ]
-            [ user_name_view
+            [ avatar_view
+            ; user_name_view
             ; message_body_view
             ; time_view
             ; replies_count_view

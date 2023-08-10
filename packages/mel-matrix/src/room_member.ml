@@ -7,6 +7,8 @@ type t =
   ; powerLevel: int
   ; powerLevelNorm: int
   ; rawDisplayName: string
+  ; getAvatarUrl: string -> int -> int -> string -> string Js.Nullable.t [@bs.meth]
+  (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
   ; roomId: Common.room_id
   ; typing: bool
   ; user: string Js.Null.t

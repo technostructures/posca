@@ -51,6 +51,7 @@ type paginate_opts = < backwards: bool ; limit: int > Js.t
 type client =
   < credentials: < userId: user_id > Js.t
   ; clientRunning: bool
+  ; getHomeserverUrl: unit -> string [@bs.meth]
   ; getAccessToken: unit -> access_token [@bs.meth]
   ; startClient: unit -> unit [@bs.meth]
   ; stopClient: unit -> unit [@bs.meth]
