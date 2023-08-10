@@ -22,19 +22,18 @@ let message_body matrix_event =
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
 let rec message_view event parent left right =
+  let open Tea.Html in
   let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
   (* Js.log @@ matrix_event##getRelation () ; *)
-  let open Tea.Html in
   (* let message_display = *)
   (*   Printf.sprintf *)
   (*     "<%s> %s" *)
   (*     matrix_event##sender##rawDisplayName *)
   (*     matrix_event##event##content##body *)
   (* in *)
-  let date = matrix_event##getDate () in
-  let iso_date = Js.Date.toISOString date in
-  let replies_count =
+  let is_focused = match event.show_children with All -> true | _ -> false in
+  let replies_count_view =
     div []
       [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
   in
@@ -68,27 +67,6 @@ let rec message_view event parent left right =
     | _ ->
         div [] []
   in
-  (* let children_to_show = *)
-  (*   match event.show_children with *)
-  (*   | None -> *)
-  (*       [||] *)
-  (*   | One index -> ( *)
-  (*     match Belt.Array.get event.children index with *)
-  (*     | Some e -> *)
-  (*         [|e|] *)
-  (*     | None -> *)
-  (*         [||] ) *)
-  (*   | All -> *)
-  (*       event.children *)
-  (* in *)
-  (* let comment_part () = *)
-  (*   div *)
-  (*     [class' "ml-5"] *)
-  (*     ( Belt.Array.map children_to_show (fun child -> *)
-  (*           (* comment_view child |> Vdom.map (eventMsg child.event) ) *) *)
-  (*           message_view child (Some event) ) *)
-  (*     |> Belt.List.fromArray ) *)
-  (* in *)
   let maybe_sibling_button icon index =
     match Belt.Array.get event.children index with
     | Some e ->
@@ -101,7 +79,7 @@ let rec message_view event parent left right =
     | None ->
         div [class' "w-5"] []
   in
-  let replies =
+  let replies_view =
     match event.show_children with
     | None ->
         noNode
@@ -116,13 +94,31 @@ let rec message_view event parent left right =
           noNode )
     | All ->
         div
-          [class' "ml-10"]
+          [class' "ml-10 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
                 message_view child (Some event) (div [] []) (div [] []) )
           |> Belt.List.fromArray )
   in
-  let is_focused = match event.show_children with All -> true | _ -> false in
+  let user_name_view =
+    div
+      [class' "font-bold flex-auto mr-2"]
+      [text matrix_event##sender##rawDisplayName]
+  in
+  let message_body_view =
+    div []
+      [ a
+          [ class' "cursor-pointer"
+          ; onClick @@ eventMsg event.event (Event.focus parent) ]
+          [text @@ message_body matrix_event] ]
+  in
+  let time_view =
+    let date = matrix_event##getDate () in
+    let iso_date = Js.Date.toISOString date in
+    time
+      [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
+      [text (T.chat_message_date {date})]
+  in
   div
     [ classList
         [("block my-20", event.level = 0); ("block my-5", event.level != 0)]
@@ -135,22 +131,14 @@ let rec message_view event parent left right =
                 [ ("p-5 grow border border-coastal-fog/50", true)
                 ; ("bg-beware-orange", is_focused)
                 ; ("mx-5", event.level = 0) ] ]
-            [ div
-                [class' "font-bold flex-auto mr-2"]
-                [text matrix_event##sender##rawDisplayName]
-            ; div []
-                [ a
-                    [ class' "cursor-pointer"
-                    ; onClick @@ eventMsg event.event (Event.focus parent) ]
-                    [text @@ message_body matrix_event] ]
-            ; time
-                [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
-                [text (T.chat_message_date {date})]
-            ; replies_count
+            [ user_name_view
+            ; message_body_view
+            ; time_view
+            ; replies_count_view
             ; reply_box
             ; change_traversal_button ]
         ; right ]
-    ; replies ]
+    ; replies_view ]
 (**)
 (* let input_area model room_id = *)
 (*   let open Tea.Html in *)
