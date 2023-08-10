@@ -8,15 +8,15 @@ Posca is an experimental social network based on Matrix.
 
 ## Features
 
-- [ ] Typed rooms (using [MSC1840](https://github.com/matrix-org/matrix-spec-proposals/pull/1840))
+- [ ] Typed rooms (using [MSC1772](https://github.com/matrix-org/matrix-spec-proposals/pull/1772))
 - [ ] Guest mode
 - [x] Twitter-style threading (using [MSC2836](https://github.com/matrix-org/matrix-spec-proposals/pull/2836))
 - [ ] Chat rooms
     - [x] Basic implementation
-- [ ] Microblogging rooms
+- [ ] Statuses rooms
     - [x] Basic implementation
     - [x] Display replies in a breadth-first way
-    - [ ] Display replies in a depth-first way
+    - [x] Display replies in a depth-first way
     - [ ] Sort replies by likes
 - [ ] Forum rooms
 - [ ] Media rooms
@@ -34,10 +34,14 @@ See the [development board](https://gitlab.com/technostructures/posca/posca/-/bo
 
 ### Quick Start
 
+You need [opam](https://opam.ocaml.org/doc/Install.html) (on Windows, use the [DkML installer](https://diskuv.com/dkmlbook/#how-to-install), [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) and GNU make (on Windows, you can get it from [Chocolatey](https://community.chocolatey.org/packages/make).
+
 ```shell
 make init
 make dev
 ```
+
+If dependencies have been updated afterwards, run `make install`.
 
 ### Commands
 
