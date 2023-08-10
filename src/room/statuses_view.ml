@@ -161,7 +161,7 @@ let rec message_view event parent left right =
 let view model room =
   let open Tea.Html in
   let message_list =
-    model.events
+    model.events |> Belt.Array.reverse
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
            message_view event None (div [] []) (div [] []) )
