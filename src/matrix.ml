@@ -4,6 +4,8 @@ type room_id = Matrix_sdk.Common.room_id
 
 type room_alias = Matrix_sdk.Common.room_alias
 
+type event_id = Matrix_sdk.Common.event_id
+
 type client = Matrix_sdk.Client.client
 
 type room = Matrix_sdk.Room.t

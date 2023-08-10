@@ -68,7 +68,7 @@ let view (route : Router.route) model =
           Signup.view model.signup |> Vdom.map signupMsg
       | Logout ->
           div [] []
-      | Room _room_address ->
+      | Room (_room_address, maybe_event) ->
           Rooms_view.view model.rooms |> Vdom.map roomsMsg
       | CreateRoom maybe_group ->
           Create_room.view model.create_chat maybe_group

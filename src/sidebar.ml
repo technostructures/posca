@@ -17,9 +17,9 @@ let room_aliases room =
 
 let equal_to_room room (route : Router.route) =
   match route with
-  | Room (Id room_id) ->
+  | Room (Id room_id, _) ->
       room_id = room##roomId
-  | Room (Alias room_alias) ->
+  | Room (Alias room_alias, _) ->
       Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
   | _ ->
       false
@@ -109,7 +109,7 @@ let rec room_view route = function
                   "flex-grow flex items-center p-1 whitespace-nowrap \
                    overflow-hidden overflow-ellipsis pl-6" ]
             goTo
-            (Room (Id room##roomId)) (* XXX *)
+            (Room (Id room##roomId, None)) (* XXX *)
             [span [class' "room-name"] [text room##name]]
         ; chat_dropdown room ]
   | Space (room, children) ->

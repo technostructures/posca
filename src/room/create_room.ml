@@ -53,7 +53,7 @@ let update model = function
       ( model
       , Tea.Cmd.batch
           [ send_group_events_cmd model res##room_id maybe_group
-          ; Tea.Cmd.msg (goTo (Room (Id res##room_id))) ] )
+          ; Tea.Cmd.msg (goTo (Room (Id res##room_id, None))) ] )
   | CreatedRoom (_maybe_group, Tea.Result.Error err) ->
       Js.Exn.raiseError "erreur" |> ignore ;
       let () = Js.log ("create group failed: " ^ err) in

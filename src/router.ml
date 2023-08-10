@@ -4,7 +4,7 @@ type route =
   | Signup
   | Logout
   | CreateRoom of Matrix.room_id option
-  | Room of Matrix.room_address
+  | Room of Matrix.room_address * Matrix.event_id option
 
 module StringCmp = Belt.Id.MakeComparable (struct
   type t = string
@@ -52,9 +52,17 @@ let route_of_location location =
   | [|"#"; "room"; room_address|] -> (
     match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
     | "!" ->
-        Room (Id room_address)
+        Room (Id room_address, None)
     | "#" ->
-        Room (Alias room_address)
+        Room (Alias room_address, None)
+    | _ ->
+        Index )
+  | [|"#"; "room"; room_address; event_id|] -> (
+    match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
+    | "!" ->
+        Room (Id room_address, Some event_id)
+    | "#" ->
+        Room (Alias room_address, Some event_id)
     | _ ->
         Index )
   | _ ->
@@ -81,9 +89,9 @@ let set_title_for_route = function
       set_title (T.router_title {page= "create-chat"})
   | CreateRoom (Some group_id) ->
       set_title (T.router_title {page= "create-chat"})
-  | Room (Id room_id) ->
+  | Room (Id room_id, _) ->
       set_title (T.router_title {page= "room"})
-  | Room (Alias room_alias) ->
+  | Room (Alias room_alias, _) ->
       set_title (T.router_title {page= "room"})
 
 let location_of_route = function
@@ -99,10 +107,14 @@ let location_of_route = function
       "#/chat/new"
   | CreateRoom (Some group_id) ->
       "#/chat/new?group=" ^ group_id
-  | Room (Id room_id) ->
+  | Room (Id room_id, None) ->
       Printf.sprintf "#/room/%s" room_id
-  | Room (Alias room_alias) ->
+  | Room (Alias room_alias, None) ->
       Printf.sprintf "#/room/%s" room_alias
+  | Room (Id room_id, Some event_id) ->
+      Printf.sprintf "#/room/%s/%s" room_id event_id
+  | Room (Alias room_alias, Some event_id) ->
+      Printf.sprintf "#/room/%s/%s" room_alias event_id
 
 let link_props msg route =
   [ Tea.Html.href (location_of_route route)
