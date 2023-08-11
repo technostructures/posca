@@ -8,6 +8,9 @@ let display_selector model room =
   let is_current_display display =
     current_display = string_to_display display
   in
+  let is_default_display display =
+    Matrix.room_type room = string_to_display display
+  in
   let radio_input display =
     input'
       [ type' "radio"
@@ -17,15 +20,18 @@ let display_selector model room =
       ; checked (is_current_display display) ]
       []
   in
+  let radio_and_label display input_value label_text =
+    let full_label_text =
+      if is_default_display input_value then label_text ^ " (default)"
+      else label_text
+    in
+    label [] [radio_input input_value; text full_label_text]
+  in
   div []
-    [ radio_input "chat"
-    ; label [] [text "Chat"]
-    ; radio_input "forum"
-    ; label [] [text "Forum"]
-    ; radio_input "statuses"
-    ; label [] [text "Statuses"]
-    ; radio_input "media"
-    ; label [] [text "Media"] ]
+    [ radio_and_label Matrix.Chat "chat" "Chat"
+    ; radio_and_label Matrix.Forum "forum" "Forum"
+    ; radio_and_label Matrix.Statuses "statuses" "Statuses"
+    ; radio_and_label Matrix.Media "media" "Media" ]
 
 let dispatch_display model room = function
   | Matrix.Chat ->
