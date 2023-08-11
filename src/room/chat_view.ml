@@ -47,7 +47,9 @@ let input_area model room_id =
 
 let view model room =
   let message_list =
-    model.events |. Belt.Array.map message_view |> Belt.List.fromArray
+    model.events |> Belt.Array.reverse
+    |. Belt.Array.map message_view
+    |> Belt.List.fromArray
   in
   let open Tea.Html in
   [ div ~unique:room##roomId
