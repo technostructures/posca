@@ -104,9 +104,9 @@ let location_of_route = function
   | Logout ->
       "#/logout"
   | CreateRoom None ->
-      "#/chat/new"
+      "#/room/new"
   | CreateRoom (Some group_id) ->
-      "#/chat/new?group=" ^ group_id
+      "#/room/new?group=" ^ group_id
   | Room (Id room_id, None) ->
       Printf.sprintf "#/room/%s" room_id
   | Room (Alias room_alias, None) ->

@@ -1,42 +1,71 @@
-type model = {name: string; topic: string; group: Matrix.room_id option}
+type model =
+  { name: string
+  ; topic: string
+  ; display: Matrix.room_type
+  ; space: Matrix.room_id option }
 
-let init () = {name= ""; topic= ""; group= None}
+let init () = {name= ""; topic= ""; display= Chat; space= None}
 
 type msg =
   | GoTo of Router.route
   | SaveName of string
   | SaveTopic of string
+  | ChangeDisplay of string
   | CreateRoom of Matrix.room_id option
   | CreatedRoom of
       Matrix.room_id option * (Matrix.create_room_response, string) Tea.Result.t
   | SentRoomEvents of (string array, string) Tea.Result.t
 [@@bs.deriving {accessors}]
 
-let create_group_cmd model maybe_group =
-  (* let group = Group.create_group model.statements in *)
-  (* Tea.Cmd.msg (GoTo group) *)
+let create_room_cmd model maybe_space =
+  (* let space = Space.create_space model.statements in *)
+  (* Tea.Cmd.msg (GoTo space) *)
   (* Tea.Cmd.msg (GoTo Index) *)
-  Js.log (Belt.Option.getWithDefault maybe_group "no parent group") ;
-  Matrix.create_room model.name ~topic:model.topic
-  |. Tea_promise.result (createdRoom maybe_group)
+  Js.log (Belt.Option.getWithDefault maybe_space "no parent space") ;
+  Matrix.create_room model.name ~topic:model.topic ~display:model.display
+  |. Tea_promise.result (createdRoom maybe_space)
 
-let send_group_events_cmd model room_id maybe_group =
-  let maybe_have_group =
-    match maybe_group with
-    | Some group ->
+let send_space_events_cmd model room_id maybe_space =
+  let maybe_have_space =
+    match maybe_space with
+    | Some space ->
         [| Matrix.IdState.send_state_event Matrix.client room_id
-             "pm.imago.group" [%bs.obj {id= group}] "" |]
+             "pm.imago.space" [%bs.obj {id= space}] "" |]
     | None ->
         [||]
   in
-  maybe_have_group
+  maybe_have_space
   |. Belt.Array.concat
        [| Matrix.TypeState.send_state_event Matrix.client room_id
             "pm.imago.type" [%bs.obj {_type= "chat"}] "" |]
   |> Js.Promise.all
   |. Tea_promise.result sentRoomEvents
 
-(* TODO: add related group *)
+(* TODO: add related space *)
+
+let display_to_string = function
+  | Matrix.Chat ->
+      "chat"
+  | Forum ->
+      "forum"
+  | Statuses ->
+      "statuses"
+  | Media ->
+      "media"
+  | Space ->
+      "space"
+
+let string_to_display = function
+  | "forum" ->
+      Matrix.Forum
+  | "statuses" ->
+      Statuses
+  | "media" ->
+      Media
+  | "space" ->
+      Space
+  | _ ->
+      Chat
 
 let update model = function
   | GoTo _ ->
@@ -45,38 +74,69 @@ let update model = function
       ({model with name}, Tea.Cmd.none)
   | SaveTopic topic ->
       ({model with topic}, Tea.Cmd.none)
-  | CreateRoom maybe_group ->
-      (* {model with group = maybe_group}, *)
-      (model, create_group_cmd model maybe_group)
+  | ChangeDisplay display ->
+      ({model with display= string_to_display display}, Tea.Cmd.none)
+  | CreateRoom maybe_space ->
+      (* {model with space = maybe_space}, *)
+      (model, create_room_cmd model maybe_space)
       (* TODO: add room_id in state to use for edit chat *)
-  | CreatedRoom (maybe_group, Tea.Result.Ok res) ->
+  | CreatedRoom (maybe_space, Tea.Result.Ok res) ->
       ( model
       , Tea.Cmd.batch
-          [ send_group_events_cmd model res##room_id maybe_group
+          [ send_space_events_cmd model res##room_id maybe_space
           ; Tea.Cmd.msg (goTo (Room (Id res##room_id, None))) ] )
-  | CreatedRoom (_maybe_group, Tea.Result.Error err) ->
+  | CreatedRoom (_maybe_space, Tea.Result.Error err) ->
       Js.Exn.raiseError "erreur" |> ignore ;
-      let () = Js.log ("create group failed: " ^ err) in
+      let () = Js.log ("create space failed: " ^ err) in
       (model, Tea.Cmd.none)
   | SentRoomEvents (Tea.Result.Ok res) ->
       Js.log res ; (model, Tea.Cmd.none)
   | SentRoomEvents (Tea.Result.Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
 
-let form_view model maybe_group =
-  let group = Belt.Option.getWithDefault maybe_group "" in
-  let () = Js.log group in
+let display_selector model =
+  let open Tea.Html in
+  let current_display = model.display in
+  Js.log current_display ;
+  let is_current_display display =
+    current_display = string_to_display display
+  in
+  let radio_input display =
+    input'
+      [ type' "radio"
+      ; name "display"
+      ; value display
+      ; onChange ~key:"create_room" changeDisplay
+      ; checked (is_current_display display) ]
+      []
+  in
+  div []
+    [ radio_input "space"
+    ; label [] [text "Space"]
+    ; radio_input "chat"
+    ; label [] [text "Chat"]
+    ; radio_input "forum"
+    ; label [] [text "Forum"]
+    ; radio_input "statuses"
+    ; label [] [text "Statuses"]
+    ; radio_input "media"
+    ; label [] [text "Media"] ]
+
+let form_view model maybe_space =
+  let space = Belt.Option.getWithDefault maybe_space "" in
+  let () = Js.log space in
   let open Tea.Html in
   let onSubmit ?(key = "") msg =
     Tea.Html2.Events.preventDefaultOn ~key "submit"
       (Tea_json.Decoder.succeed msg)
   in
   form
-    ~unique:(Belt.Option.getWithDefault maybe_group "")
-    [onSubmit (createRoom maybe_group); class' "m-4"]
+    ~unique:(Belt.Option.getWithDefault maybe_space "")
+    [onSubmit (createRoom maybe_space); class' "m-4"]
     [ fieldset
         [class' "grid w-24"]
-        [ label [for' "name-field"] [text (T.create_chat_name_label ())]
+        [ display_selector model
+        ; label [for' "name-field"] [text (T.create_chat_name_label ())]
         ; input'
             [type' "text"; id "name-field"; onInput saveName]
             [text model.name]
@@ -88,8 +148,8 @@ let form_view model maybe_group =
             [class' "border mt-4 mb-4"; type' "submit"]
             [text (T.create_chat_submit ())] ] ]
 
-let view model maybe_group =
+let view model maybe_space =
   let open Tea.Html in
   div ~unique:"create_chat"
     [id "create-chat"; class' "grid place-items-center h-full"]
-    [form_view model maybe_group]
+    [form_view model maybe_space]

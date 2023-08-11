@@ -97,10 +97,44 @@ let register username password session_id auth =
 
 let logout () = client##logout ()
 
+type room_type = Space | Chat | Forum | Statuses | Media
+
 let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
-    ?(topic = "") name =
+    ?(topic = "") ?space ?(display = Chat) name =
+  let type' =
+    match display with
+    | Space ->
+        Some ("type", "m.space")
+    | Chat ->
+        None
+    | Statuses ->
+        Some ("type", "org.technostructures.posca.statuses")
+    | Forum ->
+        Some ("type", "org.technostructures.posca.forum")
+    | Media ->
+        Some ("type", "org.technostructures.posca.media")
+  in
+  let creation_content =
+    Belt.Option.map type' (fun tup -> Js.Dict.fromList [tup])
+    |> Js.Undefined.fromOption
+  in
+  (* let initial_state = match space with *)
+  (* | Some space_id -> [| *)
+  (*   { state_key = space_id *)
+  (*   ; type' = "m.space.parent" *)
+  (*   ;  *)
+  (* |] *)
+  (* | None -> [||] *)
+  (* in *)
   let options : Matrix_sdk.Client.create_room_options =
-    [%bs.obj {invite; name; room_alias_name= alias; topic; visibility}]
+    { invite
+    ; name
+    ; topic
+    ; visibility
+    ; creation_content
+    ; room_alias_name= Js.Undefined.fromOption alias
+    ; initial_state= [||] }
+    (* [%bs.obj {invite; name; room_alias_name= alias; topic; visibility}] *)
   in
   client##createRoom options
 

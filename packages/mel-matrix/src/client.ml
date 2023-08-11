@@ -24,13 +24,14 @@ type login_response =
   Js.t
 
 type create_room_options =
-  < room_alias_name: string option
+  { room_alias_name: string Js.Undefined.t
   ; visibility: string
   ; (* either public or private *)
-  invite: user_id array
+    invite: user_id array
   ; name: string
-  ; topic: string >
-  Js.t
+  ; topic: string
+  ; creation_content: string Js.Dict.t Js.Undefined.t
+  ; initial_state: Event.dict_event array }
 
 type create_room_response =
   < room_id: Common.room_id ; room_alias: string option > Js.t

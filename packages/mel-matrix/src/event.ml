@@ -9,6 +9,8 @@ type event =
   ; sender: Common.user_id >
   Js.t
 
+type dict_event = {content: string Js.Dict.t; state_key: string; type': string}
+
 type matrix_event =
   < error:
       string Js.Nullable.t

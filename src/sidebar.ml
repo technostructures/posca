@@ -86,21 +86,53 @@ let header_dropdown =
     ~items:[(Router.CreateRoom None, "plus", T.sidebar_new_chat ())]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
-let chat_dropdown _chat =
-  Components.ClickDropdown.element "sidebar-item__dropdown mr-2" goTo ~items:[]
+let space_dropdown space =
+  Components.ClickDropdown.element
+    "sidebar-item__dropdown mr-2 hidden group-hover:block" goTo
+    ~items:
+      [(Router.CreateRoom (Some space##roomId), "plus", T.sidebar_new_chat ())]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
-let outside_groups_dropdown =
-  Components.ClickDropdown.element "sidebar-item__dropdown mr-2" goTo ~items:[]
+let chat_dropdown _chat =
+  Components.ClickDropdown.element
+    "sidebar-item__dropdown mr-2 hidden group-hover:block" goTo ~items:[]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
+
+let room_type room =
+  match room##getType () |> Js.Undefined.toOption with
+  | Some "m.space" ->
+      Matrix.Space
+  | Some "org.technostructures.posca.statuses" ->
+      Statuses
+  | Some "org.technostructures.posca.forum" ->
+      Forum
+  | Some "org.technostructures.posca.media" ->
+      Media
+  | _ ->
+      Chat
+
+let room_type_info room =
+  let open Tea.Html in
+  match room_type room with
+  | Space ->
+      span [] [text "(S) "]
+  | Chat ->
+      span [] [text "(C) "]
+  | Statuses ->
+      span [] [text "(S) "]
+  | Forum ->
+      span [] [text "(F) "]
+  | Media ->
+      span [] [text "(M) "]
 
 let rec room_view route = function
   | Room room ->
       let open Tea.Html in
+      Js.log @@ room_type room ;
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
-                 hover:bg-abyss-blue transition duration-500"
+                 hover:bg-abyss-blue transition duration-500 group"
               , true )
             ; ("bg-plasma-blue/25", equal_to_room room route) ] ]
         [ Router.link
@@ -110,13 +142,17 @@ let rec room_view route = function
                    overflow-hidden overflow-ellipsis pl-6" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
-            [span [class' "room-name"] [text room##name]]
+            [span [class' "room-name"] [room_type_info room; text room##name]]
         ; chat_dropdown room ]
   | Space (room, children) ->
       let open Tea.Html in
+      Js.log @@ room_type room ;
       li ~unique:room##roomId
-        [class' "sidebar-item m-0 px-0 py-1 align-stretch justify-between"]
-        [ span [class' "room-name"] [text room##name]
+        [class' "sidebar-item m-0 px-0 py-1"]
+        [ div
+            [class' "group flex align-stretch justify-between"]
+            [ span [class' "room-name p-1"] [text room##name]
+            ; space_dropdown room ]
         ; ul
             [class' "ml-4"]
             (children |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
