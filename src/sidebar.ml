@@ -98,22 +98,9 @@ let chat_dropdown _chat =
     "sidebar-item__dropdown mr-2 hidden group-hover:block" goTo ~items:[]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
-let room_type room =
-  match room##getType () |> Js.Undefined.toOption with
-  | Some "m.space" ->
-      Matrix.Space
-  | Some "org.technostructures.posca.statuses" ->
-      Statuses
-  | Some "org.technostructures.posca.forum" ->
-      Forum
-  | Some "org.technostructures.posca.media" ->
-      Media
-  | _ ->
-      Chat
-
 let room_type_info room =
   let open Tea.Html in
-  match room_type room with
+  match Matrix.room_type room with
   | Space ->
       span [] [text "(S) "]
   | Chat ->
@@ -128,7 +115,6 @@ let room_type_info room =
 let rec room_view route = function
   | Room room ->
       let open Tea.Html in
-      Js.log @@ room_type room ;
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
@@ -146,7 +132,6 @@ let rec room_view route = function
         ; chat_dropdown room ]
   | Space (room, children) ->
       let open Tea.Html in
-      Js.log @@ room_type room ;
       li ~unique:room##roomId
         [class' "sidebar-item m-0 px-0 py-1"]
         [ div

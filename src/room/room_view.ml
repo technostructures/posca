@@ -28,7 +28,7 @@ let display_selector model room =
     ; label [] [text "Media"] ]
 
 let dispatch_display model room = function
-  | Chat ->
+  | Matrix.Chat ->
       Chat_view.view model room
   | Statuses ->
       Statuses_view.view model room

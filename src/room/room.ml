@@ -1,5 +1,3 @@
-type display = Chat | Forum | Statuses | Media
-
 type msg =
   | SetCurrentRoom
   | SaveMessage of string
@@ -16,11 +14,11 @@ type msg =
 type model =
   { new_message: string
   ; scrolled_position: Scroll.scroll_position
-  ; display: display
+  ; display: Matrix.room_type
   ; events: Event.model array }
 
 let display_to_string = function
-  | Chat ->
+  | Matrix.Chat ->
       "chat"
   | Forum ->
       "forum"
@@ -28,10 +26,12 @@ let display_to_string = function
       "statuses"
   | Media ->
       "media"
+  | Space ->
+      "space"
 
 let string_to_display = function
   | "forum" ->
-      Forum
+      Matrix.Forum
   | "statuses" ->
       Statuses
   | "media" ->
@@ -42,7 +42,7 @@ let string_to_display = function
 let init room =
   { new_message= ""
   ; scrolled_position= Down
-  ; display= Chat
+  ; display= Matrix.room_type room
   ; events= Event.init room }
 
 let paginate_backwards_cmd room scroll_height =
@@ -86,39 +86,45 @@ let keep_scrolled_down scrolled_position =
       Tea.Cmd.none
 
 let init_scroll_cmd scrolled_position = function
-  | Chat ->
+  | Matrix.Chat ->
       keep_scrolled_down scrolled_position
   | Forum ->
       keep_scrolled_down scrolled_position
   | Statuses ->
       Tea.Cmd.none
   | Media ->
+      Tea.Cmd.none
+  | Space ->
       Tea.Cmd.none
 
 let new_event_scroll_cmd scrolled_position = function
-  | Chat ->
+  | Matrix.Chat ->
       keep_scrolled_down scrolled_position
   | Forum ->
       keep_scrolled_down scrolled_position
   | Statuses ->
       Tea.Cmd.none
   | Media ->
+      Tea.Cmd.none
+  | Space ->
       Tea.Cmd.none
 
 let paginated_scroll_cmd offset = function
-  | Chat ->
+  | Matrix.Chat ->
       scroll_down_cmd ~offset ()
   | Forum ->
       scroll_down_cmd ~offset ()
   | Statuses ->
       Tea.Cmd.none
   | Media ->
+      Tea.Cmd.none
+  | Space ->
       Tea.Cmd.none
 
 let scrolled_cmd display direction room =
   let scroll_height = Scroll.current_height () in
   match (display, direction) with
-  | Chat, Scroll.Up ->
+  | Matrix.Chat, Scroll.Up ->
       paginate_backwards_cmd room scroll_height
   | Forum, Up ->
       paginate_backwards_cmd room scroll_height

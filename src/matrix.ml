@@ -99,6 +99,19 @@ let logout () = client##logout ()
 
 type room_type = Space | Chat | Forum | Statuses | Media
 
+let room_type room =
+  match room##getType () |> Js.Undefined.toOption with
+  | Some "m.space" ->
+      Space
+  | Some "org.technostructures.posca.statuses" ->
+      Statuses
+  | Some "org.technostructures.posca.forum" ->
+      Forum
+  | Some "org.technostructures.posca.media" ->
+      Media
+  | _ ->
+      Chat
+
 let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
     ?(topic = "") ?space ?(display = Chat) name =
   let type' =
