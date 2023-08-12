@@ -28,7 +28,7 @@ let display_selector model room =
     in
     label [class' "m-5"] [radio_input input_value; text full_label_text]
   in
-  div [class' "p-5 bg-bleu-marine-clair w-fit rounded-3xl ml-5 mb-2"]
+  div [class' "p-5 bg-bleu-marine-clair w-fit rounded-2xl ml-5 mb-2"]
     [ radio_and_label Matrix.Chat "chat" "Chat"
     ; radio_and_label Matrix.Forum "forum" "Forum"
     ; radio_and_label Matrix.Statuses "statuses" "Statuses"
