@@ -47,7 +47,7 @@ let header_button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "")
     | None ->
         [link_text]
     | Some icon ->
-        [Icons.icon ~class':"h-5 w-5" icon; link_text]
+        [Icons.icon ~class':"h-10 w-10" icon; link_text]
   in
   a
     (Belt.List.concat
@@ -89,7 +89,7 @@ let view model =
       [class' "m-0 flex flex-col justify-center relative grow"]
       [ Router.link goTo Index
           ~props:[class' "p-0 flex flex-row"]
-          [h1 [class' "uppercase text-2xl m-0"] [text "Posca"]] ]
+          [h1 [class' "text-7xl ml-5 m-0 font-bold"] [text "Posca"]] ]
   in
   let change_theme_button =
     let msg =
@@ -137,7 +137,7 @@ let view model =
       | None ->
           T.header_profile ()
     in
-    header_button_link ~icon:"user" button_text
+    header_button_link ~icon:"user" ~classes:"font-bold" button_text
   in
   let settings_dropdown_button =
     header_button_link ~icon:"options" (T.header_settings ())
@@ -159,7 +159,7 @@ let view model =
   in
   header
     [ class'
-        "border-b-4 border-white h-14 items-center text-lg shrink-0 \
+        "border-b-4 border-white h-24 items-center text-lg shrink-0 \
          bg-cardboard-gray text-bleu-marine dark:bg-bleu-marine \
          dark:text-cardboard-gray" ]
     [ nav
