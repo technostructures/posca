@@ -34,8 +34,10 @@ let rec message_view room event parent left right =
   (* in *)
   let is_focused = match event.show_children with All -> true | _ -> false in
   let replies_count_view =
-    div []
-      [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
+    div [class' "rounded-3xl h-fit bg-bleu-marine flex"]
+      [Icons.icon ~class':"w-8 h-8 rounded-full border-4 l-0 p-1 border-bleu-marine-clair " "reply"
+      ;span [class' "py-1 pl-2 pr-5"][
+      text (string_of_int @@ Belt.Array.length event.children)]]
   in
   let reply_box =
     if event.show_reply_box then
@@ -80,7 +82,7 @@ let rec message_view room event parent left right =
               ~key:(matrix_event##getId ())
               [ class' "cursor-pointer"
               ; onClick @@ eventMsg event.event (Event.showChild index) ]
-              [Icons.icon icon] ]
+              [Icons.icon ~class':"h-5 w-5" icon] ]
     | None ->
         div [class' "w-5"] []
   in
@@ -117,7 +119,7 @@ let rec message_view room event parent left right =
       | None ->
           noNode
     in
-    div [class' "w-10 h-10"] [img]
+    div [class' "w-10 h-10 mr-5"] [img]
   in
   let user_name_view =
     div
@@ -152,16 +154,17 @@ let rec message_view room event parent left right =
     [ div
         [class' "flex flex-row items-stretch"]
         [ left
-        ; div
+        ; div [class' "bg-bleu-marine-clair"] [div
             [ classList
-                [ ("p-5 grow bg-bleu-marine-clair", true)
+                [ ("py-5 grow flex", true)
                 ; ("bg-beware-orange", is_focused)
                 ; ("mx-5", event.level = 0) ] ]
             [ avatar_view
             ; user_name_view
-            ; message_body_view
             ; time_view
             ; replies_count_view
+             ]
+             ; message_body_view
             ; reply_box
             ; change_traversal_button ]
         ; right ]

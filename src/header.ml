@@ -47,7 +47,7 @@ let header_button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "")
     | None ->
         [link_text]
     | Some icon ->
-        [Icons.icon icon; link_text]
+        [Icons.icon ~class':"h-5 w-5" icon; link_text]
   in
   a
     (Belt.List.concat

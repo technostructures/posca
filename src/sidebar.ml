@@ -180,7 +180,7 @@ let view route model =
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
-              ~class':"absolute top-1/2 left-2 transform -translate-y-1/2"
+              ~class':"w-5 h-5 absolute top-1/2 left-2 transform -translate-y-1/2"
               "search"
           ; input'
               [ type' "text"
