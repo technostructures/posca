@@ -79,19 +79,26 @@ type client =
   ; getJoinedRooms:
       unit -> < joined_rooms: Common.room_id array > Js.t Js.Promise.t
         [@bs.meth]
+  ; getEventTimeline:
+      Event_timeline_set.t -> Common.event_id -> Event_timeline.t Js.Promise.t
+        [@bs.meth]
+        (* ; getEventTimeline : Event_timeline_set.t -> Common.event_id -> (Event_timeline.t Js.Undefined.t) Js.Promise.t [@bs.meth] *)
   ; sendMessage:
          Common.room_id
       -> Event.event_content
       -> < event_id: string > Js.t Js.Promise.t
         [@bs.meth]
   ; store: Store.t
-  ; getRoom: Common.room_id -> Room.t Js.Nullable.t [@bs.meth]
-  ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t
+  ; getRoom: Common.room_id -> Room.t Js.Nullable.t
+        [@bs.meth]
+        (* ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t *)
+        (*       [@bs.meth] *)
+  ; getRoomIdForAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t
         [@bs.meth]
   ; peekInRoom: Common.room_id -> Room.t Js.Promise.t [@bs.meth]
   ; _AutoDiscovery: auto_discovery
   ; paginateEventTimeline:
-      Room.event_timeline -> paginate_opts -> bool Js.Promise.t
+      Event_timeline.t -> paginate_opts -> bool Js.Promise.t
         [@bs.meth] >
   Js.t
 
@@ -172,12 +179,17 @@ external once :
   -> event_emitter = "once"
 [@@bs.send]
 
-external create_client : < baseUrl: string > Js.t -> client = "createClient"
+external create_client :
+  < baseUrl: string ; timelineSupport: bool > Js.t -> client = "createClient"
 [@@bs.module "matrix-js-sdk"]
 
 external create_client_params :
-  < baseUrl: string ; userId: string ; accessToken: string > Js.t -> client
-  = "createClient"
+     < baseUrl: string
+     ; userId: string
+     ; accessToken: string
+     ; timelineSupport: bool >
+     Js.t
+  -> client = "createClient"
 [@@bs.module "matrix-js-sdk"]
 
 module type CustomEventContent = sig

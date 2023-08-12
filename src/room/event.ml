@@ -167,9 +167,9 @@ let update_events events matrix_event msg =
   in
   (events, Tea.Cmd.batch @@ Belt.List.fromArray cmds)
 
-let get_messages room =
+let get_messages room timeline =
   (* TODO: use getType *)
-  (room##getLiveTimeline ())##getEvents ()
+  timeline##getEvents ()
   |. Belt.Array.keep (fun _matrix_event ->
          [%raw {|_matrix_event.event.type|}] = "m.room.message" )
 
@@ -255,4 +255,32 @@ let add_event events event =
   | None ->
       Belt.Array.concat events [|new_model|] |> sort
 
-let init room = get_messages room |> build_tree
+let init room timeline = get_messages room timeline |> build_tree
+
+let rec map event f =
+  let children = Belt.Array.map event.children (fun e -> map e f) in
+  f event
+
+let filter_for focused_event events =
+  let rec filter_event focused_event e =
+    (* match filter_event event e.childre *)
+    if e.event = focused_event then
+      let children =
+        Belt.Array.map e.children (fun child ->
+            {child with show_children= None} )
+      in
+      Some {e with children; show_children= All}
+    else
+      let children =
+        Tablecloth.Array.filter_map e.children ~f:(fun child ->
+            filter_event focused_event child )
+      in
+      match children with
+      | [||] ->
+          None
+      | [|child|] ->
+          Some {e with children; show_children= One 0}
+      | _ ->
+          None
+  in
+  Tablecloth.Array.filter_map events ~f:(fun e -> filter_event focused_event e)

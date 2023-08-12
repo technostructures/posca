@@ -1,5 +1,6 @@
 type msg =
-  | SetCurrentRoom
+  | GoTo of Router.route
+  | SetCurrent of Matrix.event_id option
   | SaveMessage of string
   | ChangeDisplay of string
   | SendMessage of string
@@ -9,13 +10,16 @@ type msg =
   | ChangedDisplay of (bool, string) Tea.Result.t
   | EventMsg of Matrix.matrix_event * Event.msg
   | GotEvent of Matrix.matrix_event * bool
+  | GotEventTimeline of
+      (Matrix.event_timeline * Matrix.matrix_event, string) Tea.Result.t
 [@@bs.deriving {accessors}]
 
 type model =
   { new_message: string
   ; scrolled_position: Scroll.scroll_position
   ; display: Matrix.room_type
-  ; events: Event.model array }
+  ; events: Event.model array
+  ; timeline: Matrix.event_timeline }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -40,10 +44,12 @@ let string_to_display = function
       Chat
 
 let init room =
+  let live_timeline = room##getLiveTimeline () in
   { new_message= ""
   ; scrolled_position= Down
   ; display= Matrix.room_type room
-  ; events= Event.init room }
+  ; events= Event.init room live_timeline
+  ; timeline= live_timeline }
 
 let paginate_backwards_cmd room scroll_height =
   let live_timeline = room##getLiveTimeline () in
@@ -55,6 +61,13 @@ let paginate_backwards_cmd room scroll_height =
   (*        in *)
   (*        Js.Promise.resolve result ) *)
   |. Tea_promise.result (paginatedBackwards scroll_height)
+
+let get_event_timeline_cmd room event_id =
+  Matrix.client##getEventTimeline (room##getUnfilteredTimelineSet ()) event_id
+  |> Js.Promise.then_ (fun timeline ->
+         let event = room##findEventById event_id in
+         Js.Promise.resolve (timeline, event) )
+  |. Tea_promise.result gotEventTimeline
 
 let change_display_cmd display room =
   let content : string Js.Dict.t = Js.Dict.fromList [("display", display)] in
@@ -136,12 +149,20 @@ let scrolled_cmd display direction room =
       Tea.Cmd.none
 
 let update room model = function
-  | SetCurrentRoom ->
+  | GoTo _ ->
+      (model, Tea.Cmd.none)
+  | SetCurrent maybe_event ->
       (* (model, Tea.Cmd.none) *)
-      ( model
-      , Tea.Cmd.batch
-          [ paginate_backwards_cmd room None
-          ; init_scroll_cmd model.scrolled_position model.display ] )
+      let cmd =
+        match maybe_event with
+        | None ->
+            Tea.Cmd.batch
+              [ paginate_backwards_cmd room None
+              ; init_scroll_cmd model.scrolled_position model.display ]
+        | Some event_id ->
+            get_event_timeline_cmd room event_id
+      in
+      (model, cmd)
   | SaveMessage message ->
       ({model with new_message= message}, Tea.Cmd.none)
   | ChangeDisplay display ->
@@ -185,7 +206,17 @@ let update room model = function
       ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)
   | GotEvent (matrix_event, is_current) ->
       (* let events = Event.add_event model.events matrix_event in *)
-      let events = Event.init room in
+      let events = Event.init room model.timeline in
       (* temporary hack *)
       let cmd = new_event_scroll_cmd model.scrolled_position model.display in
       ({model with events}, cmd)
+  | GotEventTimeline (Tea.Result.Ok (timeline, matrix_event)) ->
+      (* let () = Js.log res in *)
+      (* ({model with timeline}, Tea.Cmd.none) *)
+      (* let parent_event = Event.get_parent matrix_event |. Belt.Option.map (fun parent_id -> room##findEventById parent_id) in *)
+      (* ({model with timeline}, Tea.Cmd.msg (EventMsg (matrix_event, Focus parent_event))) *)
+      let events = Event.init room timeline |> Event.filter_for matrix_event in
+      ({model with timeline; events}, Tea.Cmd.none)
+  | GotEventTimeline (Tea.Result.Error err) ->
+      let () = Js.log err in
+      (model, Tea.Cmd.none)

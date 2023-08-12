@@ -24,6 +24,8 @@ type login_response = Matrix_sdk.Client.login_response
 
 type client_config = Matrix_sdk.Client.client_config
 
+type event_timeline = Matrix_sdk.Event_timeline.t
+
 (* let matrixcs = Matrix_sdk.matrixcs *)
 
 (* let matrixcs =  *)
@@ -40,11 +42,15 @@ let default_server = Config.matrix_url
 
 let create_client () =
   let _ = Js.log default_server in
-  Matrix_sdk.Client.create_client [%bs.obj {baseUrl= default_server}]
+  Matrix_sdk.Client.create_client
+    [%bs.obj {baseUrl= default_server; timelineSupport= true}]
 
 let create_client_to_server server =
   let _ = Js.log server in
-  let s = Matrix_sdk.Client.create_client [%bs.obj {baseUrl= server}] in
+  let s =
+    Matrix_sdk.Client.create_client
+      [%bs.obj {baseUrl= server; timelineSupport= true}]
+  in
   Js.log s ; s
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
@@ -73,7 +79,11 @@ let get_joined_rooms client =
 
 let new_client_params ?(base_url = default_server) user_id access_token =
   let login_map =
-    [%bs.obj {baseUrl= base_url; accessToken= access_token; userId= user_id}]
+    [%bs.obj
+      { baseUrl= base_url
+      ; accessToken= access_token
+      ; userId= user_id
+      ; timelineSupport= true }]
   in
   Matrix_sdk.Client.create_client_params login_map
 

@@ -1,6 +1,6 @@
 open Room
 
-let input_area event key current_input =
+let new_reply_area event key current_input =
   let open Tea.Html in
   div []
     [ textarea
@@ -21,7 +21,7 @@ let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let rec message_view event parent left right =
+let rec message_view room event parent left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
@@ -44,7 +44,7 @@ let rec message_view event parent left right =
             [ class' "cursor-pointer"
             ; onClick @@ eventMsg event.event HideReplyBox ]
             [text "cancel"]
-        ; input_area event.event (matrix_event##getId ()) event.new_reply ]
+        ; new_reply_area event.event (matrix_event##getId ()) event.new_reply ]
     else
       div []
         [ a
@@ -87,7 +87,7 @@ let rec message_view event parent left right =
       match Belt.Array.get event.children index with
       | Some e ->
           div []
-            [ message_view e (Some event)
+            [ message_view room e (Some event)
                 (maybe_sibling_button "chevron-left" (index - 1))
                 (maybe_sibling_button "chevron-right" (index + 1)) ]
       | None ->
@@ -97,7 +97,7 @@ let rec message_view event parent left right =
           [class' "ml-10 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                message_view child (Some event) (div [] []) (div [] []) )
+                message_view room child (Some event) (div [] []) (div [] []) )
           |> Belt.List.fromArray )
   in
   let avatar_view =
@@ -129,9 +129,11 @@ let rec message_view event parent left right =
   let time_view =
     let date = matrix_event##getDate () in
     let iso_date = Js.Date.toISOString date in
-    time
-      [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
-      [text (T.chat_message_date {date})]
+    Router.link goTo
+      (Room (Id room##roomId, Some (matrix_event##getId ())))
+      [ time
+          [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
+          [text (T.chat_message_date {date})] ]
   in
   div
     [ classList
@@ -154,24 +156,24 @@ let rec message_view event parent left right =
             ; change_traversal_button ]
         ; right ]
     ; replies_view ]
-(**)
-(* let input_area model room_id = *)
-(*   let open Tea.Html in *)
-(*   let new_message_value _model _room_id = model.new_message in *)
-(*   div [] *)
-(*     [ textarea *)
-(*         [ class' *)
-(* "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \ *)
-   (*              dark:text-cardboard-gray" *)
-(*         ; value (new_message_value model room_id) *)
-(*         ; Html.on_ctrl_enter sendMessage *)
-(*         ; onInput ~key:room_id saveMessage ] *)
-(*         [text ""] *)
-(*     ; button *)
-(*         [ class' "border p-4 mt-4 mr-8 float-right w-1/12" *)
-(*         ; type' "submit" *)
-(*         ; onClick (sendMessage (new_message_value model room_id)) ] *)
-(*         [text "Send"] ] *)
+
+let input_area model room_id =
+  let open Tea.Html in
+  let new_message_value _model _room_id = model.new_message in
+  div []
+    [ textarea
+        [ class'
+            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
+             dark:text-cardboard-gray"
+        ; value (new_message_value model room_id)
+        ; Html.on_ctrl_enter_value sendMessage
+        ; onInput ~key:room_id saveMessage ]
+        [text ""]
+    ; button
+        [ class' "border p-4 mt-4 mr-8 float-right w-1/12"
+        ; type' "submit"
+        ; onClick (sendMessage (new_message_value model room_id)) ]
+        [text "Send"] ]
 
 let view model room =
   let open Tea.Html in
@@ -179,15 +181,14 @@ let view model room =
     model.events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           message_view event None (div [] []) (div [] []) )
+           message_view room event None (div [] []) (div [] []) )
     |> Belt.List.fromArray
   in
   [ div ~unique:room##roomId
+      [id "input-area"; class' "shrink-0"]
+      [input_area model room##roomId]
+  ; div ~unique:room##roomId
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
-      [div [class' " max-w-screen-md mx-auto"] message_list]
-  ; div ~unique:room##roomId
-      [id "input-area"; class' "shrink-0"]
-      (* [input_area model room##roomId] ] *)
-      [] ]
+      [div [class' " max-w-screen-md mx-auto"] message_list] ]

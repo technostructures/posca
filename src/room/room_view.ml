@@ -4,7 +4,7 @@ let display_selector model room =
   let room_id = room##roomId in
   let open Tea.Html in
   let current_display = model.display in
-  Js.log current_display ;
+  (* Js.log current_display ; *)
   let is_current_display display =
     current_display = string_to_display display
   in
@@ -38,6 +38,8 @@ let dispatch_display model room = function
       Chat_view.view model room
   | Statuses ->
       Statuses_view.view model room
+  | Forum ->
+      Forum_view.view model room
   | _ ->
       Chat_view.view model room
 

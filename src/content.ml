@@ -31,6 +31,8 @@ let init () =
   ; create_chat= Create_room.init () }
 
 let update model = function
+  | RoomsMsg (GoTo route) ->
+      (model, Tea.Cmd.msg (GoTo route))
   | RoomsMsg chat_msg ->
       let rooms, rooms_cmd = Rooms.update model.rooms chat_msg in
       ({model with rooms}, Tea.Cmd.map roomsMsg rooms_cmd)
@@ -68,7 +70,7 @@ let view (route : Router.route) model =
           Signup.view model.signup |> Vdom.map signupMsg
       | Logout ->
           div [] []
-      | Room (_room_address, maybe_event) ->
+      | Room (_room_address, _maybe_event) ->
           Rooms_view.view model.rooms |> Vdom.map roomsMsg
       | CreateRoom maybe_group ->
           Create_room.view model.create_chat maybe_group

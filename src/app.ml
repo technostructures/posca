@@ -41,20 +41,25 @@ let update_route model = function
   (*     {auth; route}, location_of_route route |> Tea.Navigation.newUrl *)
   | Room (room_address, maybe_event) as route ->
       Js.log "updating route group" ;
-      Router.set_title_for_route route ;
-      let chat_cmd = Rooms.set_chat_room model.content.rooms room_address in
+      let chat_cmd =
+        Rooms.set_route model.content.rooms (room_address, maybe_event)
+      in
       ( {model with route}
-      , Tea.Cmd.batch
-          [ Tea.Cmd.map (fun m -> contentMsg (Content.roomsMsg m)) chat_cmd
-          ; location_of_route route |> Tea.Navigation.newUrl ] )
+      , Tea.Cmd.map (fun m -> contentMsg (Content.roomsMsg m)) chat_cmd )
   | Logout ->
       let auth_cmd = Auth.logout () in
-      ( model
-      , Tea.Cmd.batch [Tea.Cmd.map authMsg auth_cmd; Tea.Cmd.msg (GoTo Index)]
-      )
+      (model, Tea.Cmd.map authMsg auth_cmd)
+  | route ->
+      ({model with route}, Tea.Cmd.none)
+
+let update_route_and_navigate model = function
+  | route when model.route = route ->
+      (model, Tea.Cmd.none)
   | route ->
       Router.set_title_for_route route ;
-      ({model with route}, location_of_route route |> Tea.Navigation.newUrl)
+      let updated_model, cmd = update_route model route in
+      ( updated_model
+      , Tea.Cmd.batch [cmd; location_of_route route |> Tea.Navigation.newUrl] )
 
 let init () location =
   Matrix.set_client @@ Matrix.create_client () ;
@@ -75,16 +80,18 @@ let update model = function
   (* | Logout -> *)
   (*     {model with auth = Auth.logout model.auth}, Tea.Cmd.none *)
   | LocationChanged location ->
-      ({model with route= route_of_location location}, Tea.Cmd.none)
-      (* route_of_location location |> update_route model *)
+      Js.log "LocationChanged" ;
+      (* ({model with route= route_of_location location}, Tea.Cmd.none) *)
+      route_of_location location |> update_route model
   | GoTo route ->
-      update_route model route
+      Js.log "GoTo" ;
+      update_route_and_navigate model route
   | AuthMsg (GoTo route) ->
-      update_route model route
+      update_route_and_navigate model route
   | SidebarMsg (GoTo route) ->
-      update_route model route
+      update_route_and_navigate model route
   | HeaderMsg (GoTo route) ->
-      update_route model route
+      update_route_and_navigate model route
   | HeaderMsg ToggleMenu ->
       let model =
         {model with sidebar= {show_menu= not model.sidebar.show_menu}}
@@ -94,7 +101,7 @@ let update model = function
       let header, header_cmd = Header.update model.header header_msg in
       ({model with header}, Tea.Cmd.map headerMsg header_cmd)
   | ContentMsg (GoTo route) ->
-      update_route model route
+      update_route_and_navigate model route
   | ContentMsg content_msg ->
       let content, content_cmd = Content.update model.content content_msg in
       ({model with content}, Tea.Cmd.map contentMsg content_cmd)
