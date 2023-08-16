@@ -29,9 +29,16 @@ module.exports = {
       'shade-black': '#232629',
       'sunbeam-yellow': '#c9ce3b',
       'verdant-green': '#11d116',
-      'bleu-marine': "#122149",
-      'bleu-marine-clair': "#1d2f56",
-      'white': "#ffffff",
+      'dominant': {
+        'dark': '#122149',
+        'light': '#ffffff',
+        'soft-dark': '#1d2f56',
+        'soft-light': '#ffffff'
+      },
+      'contrast': {
+        'dark': '#ffffff',
+        'light': '#000000'
+      }
     }
   },
   plugins: [],

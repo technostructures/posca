@@ -75,11 +75,12 @@ let dropdown outer_button inside_buttons =
     ; ul
         [ class'
             "dropdown invisible opacity-0 absolute top-14 mt-[-1px] left-0 \
-             hidden border-white border-t-0 hover:visible hover:opacity-100 \
-             hover:block group-hover:visible group-hover:opacity-100 \
-             group-hover:block group-focus-within:visible \
-             group-focus-within:opacity-100 group-focus-within:block \
-             bg-bleu-marine-clair text-cardboard-gray" ]
+             hidden border-contrast-dark border-t-0 hover:visible \
+             hover:opacity-100 hover:block group-hover:visible \
+             group-hover:opacity-100 group-hover:block \
+             group-focus-within:visible group-focus-within:opacity-100 \
+             group-focus-within:block bg-dominant-soft-dark \
+             text-cardboard-gray" ]
         inside_buttons ]
 
 let view model =
@@ -159,8 +160,8 @@ let view model =
   in
   header
     [ class'
-        "border-b-4 border-white h-24 items-center text-lg shrink-0 \
-         bg-cardboard-gray text-bleu-marine dark:bg-bleu-marine \
+        "border-b-4 border-contrast-dark h-24 items-center text-lg shrink-0 \
+         bg-cardboard-gray text-dominant-dark dark:bg-dominant-dark \
          dark:text-cardboard-gray" ]
     [ nav
         [class' "h-full"]

@@ -5,7 +5,7 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-bleu-marine \
+            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
              dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
@@ -35,11 +35,11 @@ let rec message_view room event parent left right =
   let is_focused = match event.show_children with All -> true | _ -> false in
   let replies_count_view =
     a
-      [ class' "cursor-pointer rounded-3xl h-fit bg-bleu-marine flex"
+      [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
       ; onClick @@ eventMsg event.event ShowReplyBox ]
       [ Icons.icon
           ~class':
-            "w-8 h-8 rounded-full border-4 l-0 p-1 border-bleu-marine-clair "
+            "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark "
           "reply"
       ; span
           [class' "py-1 pl-2 pr-5"]
@@ -162,7 +162,7 @@ let rec message_view room event parent left right =
         [class' "flex flex-row items-stretch"]
         [ left
         ; div
-            [class' "bg-bleu-marine-clair rounded-2xl min-w-full"]
+            [class' "bg-dominant-soft-dark rounded-2xl min-w-full"]
             [ div
                 [ classList
                     [ ("py-5 grow flex", true)
