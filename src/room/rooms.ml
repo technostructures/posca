@@ -29,12 +29,11 @@ type model =
     (* ; scrolled_positions: scroll_position Js.Dict.t *)
     (* ; current_display: string Js.Dict.t *)
     rooms: Room.model Js.Dict.t
-  ; current_room: Matrix.room option
-  ; current_event: Matrix.event option }
+  ; current_room: Matrix.room option }
 
 let string_of_option = function Some str -> str | None -> ""
 
-let init () = {current_room= None; current_event= None; rooms= Js.Dict.empty ()}
+let init () = {current_room= None; rooms= Js.Dict.empty ()}
 (* ; current_display= Js.Dict.empty () *)
 (* ; new_messages= Js.Dict.empty () *)
 (* ; scrolled_positions= Js.Dict.empty () } *)

@@ -19,7 +19,8 @@ type model =
   ; scrolled_position: Scroll.scroll_position
   ; display: Matrix.room_type
   ; events: Event.model array
-  ; timeline: Matrix.event_timeline }
+  ; timeline: Matrix.event_timeline
+  ; current_event: Matrix.matrix_event option }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -49,7 +50,8 @@ let init room =
   ; scrolled_position= Down
   ; display= Matrix.room_type room
   ; events= Event.init room live_timeline
-  ; timeline= live_timeline }
+  ; timeline= live_timeline
+  ; current_event= None }
 
 let paginate_backwards_cmd room scroll_height =
   let live_timeline = room##getLiveTimeline () in
@@ -173,7 +175,14 @@ let update room model = function
       let cmd = send_message_cmd message room in
       ({model with new_message= ""}, cmd)
   | Scrolled direction ->
-      let cmd = scrolled_cmd model.display direction room in
+      (* let cmd = scrolled_cmd model.display direction room in *)
+      let cmd =
+        match model.current_event with
+        | None ->
+            scrolled_cmd model.display direction room
+        | Some _ ->
+            Tea.Cmd.none
+      in
       ({model with scrolled_position= direction}, cmd)
   | ChangedDisplay (Tea.Result.Ok res) ->
       let () = Js.log res in
@@ -216,7 +225,8 @@ let update room model = function
       (* let parent_event = Event.get_parent matrix_event |. Belt.Option.map (fun parent_id -> room##findEventById parent_id) in *)
       (* ({model with timeline}, Tea.Cmd.msg (EventMsg (matrix_event, Focus parent_event))) *)
       let events = Event.init room timeline |> Event.filter_for matrix_event in
-      ({model with timeline; events}, Tea.Cmd.none)
+      ( {model with timeline; events; current_event= Some matrix_event}
+      , Tea.Cmd.none )
   | GotEventTimeline (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
