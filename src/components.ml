@@ -114,9 +114,9 @@ module ClickDropdown = struct
       [ button
           [ class'
               "click-dropdown__button button_round items-center border \
-               border-white rounded-full text-center flex \
-               justify-center self-center p-1 w-8 h-8 hover:border-plasma-blue \
-               bg-bleu-marine focus:border-plasma-blue duration-300"
+               border-white rounded-full text-center flex justify-center \
+               self-center p-1 w-8 h-8 hover:border-plasma-blue bg-bleu-marine \
+               focus:border-plasma-blue duration-300"
           ; Icons.aria_label button_label
           ; title button_label
             (* ; Tea.Html.onCB "click" "" (fun event -> *)

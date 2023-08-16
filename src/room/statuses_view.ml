@@ -34,11 +34,16 @@ let rec message_view room event parent left right =
   (* in *)
   let is_focused = match event.show_children with All -> true | _ -> false in
   let replies_count_view =
-    a [class' "cursor-pointer rounded-3xl h-fit bg-bleu-marine flex"
-    ; onClick @@ eventMsg event.event ShowReplyBox ]
-      [Icons.icon ~class':"w-8 h-8 rounded-full border-4 l-0 p-1 border-bleu-marine-clair " "reply"
-      ;span [class' "py-1 pl-2 pr-5"][
-      text (string_of_int @@ Belt.Array.length event.children)]]
+    a
+      [ class' "cursor-pointer rounded-3xl h-fit bg-bleu-marine flex"
+      ; onClick @@ eventMsg event.event ShowReplyBox ]
+      [ Icons.icon
+          ~class':
+            "w-8 h-8 rounded-full border-4 l-0 p-1 border-bleu-marine-clair "
+          "reply"
+      ; span
+          [class' "py-1 pl-2 pr-5"]
+          [text (string_of_int @@ Belt.Array.length event.children)] ]
   in
   let reply_box =
     if event.show_reply_box then
@@ -143,7 +148,8 @@ let rec message_view room event parent left right =
       goTo
       (Room (Id room##roomId, Some (matrix_event##getId ())))
       [ time
-          [class' "mr-2 italic text-xl text-alternate-gray"; Vdom.prop "datetime" iso_date]
+          [ class' "mr-2 italic text-xl text-alternate-gray"
+          ; Vdom.prop "datetime" iso_date ]
           [text (T.chat_message_date {date})] ]
   in
   Js.log @@ matrix_event##getId () ;
@@ -155,19 +161,21 @@ let rec message_view room event parent left right =
     [ div
         [class' "flex flex-row items-stretch"]
         [ left
-        ; div [class' "bg-bleu-marine-clair rounded-2xl min-w-full"] [div
-            [ classList
-                [ ("py-5 grow flex", true)
-                ; ("bg-beware-orange", is_focused)
-                ; ("mx-5", event.level = 0) ] ]
-            [ avatar_view
-            ; div [class' "grow mr-10"][ div [class' "w-full mb-5 flex items-end"][user_name_view
-            ; time_view ]
-            ; message_body_view
-            ]
-            ; div [class' "flex flex-col my-auto"]
-            [ replies_count_view]
-             ]
+        ; div
+            [class' "bg-bleu-marine-clair rounded-2xl min-w-full"]
+            [ div
+                [ classList
+                    [ ("py-5 grow flex", true)
+                    ; ("bg-beware-orange", is_focused)
+                    ; ("mx-5", event.level = 0) ] ]
+                [ avatar_view
+                ; div
+                    [class' "grow mr-10"]
+                    [ div
+                        [class' "w-full mb-5 flex items-end"]
+                        [user_name_view; time_view]
+                    ; message_body_view ]
+                ; div [class' "flex flex-col my-auto"] [replies_count_view] ]
             ; reply_box
             ; change_traversal_button ]
         ; right ]

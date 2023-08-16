@@ -75,11 +75,11 @@ let dropdown outer_button inside_buttons =
     ; ul
         [ class'
             "dropdown invisible opacity-0 absolute top-14 mt-[-1px] left-0 \
-             hidden border-white border-t-0 hover:visible \
-             hover:opacity-100 hover:block group-hover:visible \
-             group-hover:opacity-100 group-hover:block \
-             group-focus-within:visible group-focus-within:opacity-100 \
-             group-focus-within:block bg-bleu-marine-clair text-cardboard-gray" ]
+             hidden border-white border-t-0 hover:visible hover:opacity-100 \
+             hover:block group-hover:visible group-hover:opacity-100 \
+             group-hover:block group-focus-within:visible \
+             group-focus-within:opacity-100 group-focus-within:block \
+             bg-bleu-marine-clair text-cardboard-gray" ]
         inside_buttons ]
 
 let view model =
