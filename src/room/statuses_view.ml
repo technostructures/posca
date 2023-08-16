@@ -136,6 +136,7 @@ let rec message_view room event parent left right =
           [text (T.chat_message_date {date})] ]
   in
   div
+    ~key:(matrix_event##getId ())
     [ classList
         [("block my-20", event.level = 0); ("block my-5", event.level != 0)]
     ; id (matrix_event##getId ()) ]
