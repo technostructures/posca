@@ -179,7 +179,10 @@ let rec message_view room event parent is_indented left right =
         ; ( "before:border-l-4 before:absolute before:left-5 before:top-5 \
              before:bottom-0"
           , event.level = 0 && shows_children )
-        ; ("ml-20", is_indented)
+        ; ( "before:absolute before:left-[22px] before:mt-5 before:w-0 \
+             before:h-0 before:border-y-[10px] before:border-l-[10px] \
+             before:border-l-contrast-dark before:border-y-[transparent]"
+          , is_indented )
         ; ("block my-5", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
     [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
