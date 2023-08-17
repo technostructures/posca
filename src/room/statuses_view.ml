@@ -11,7 +11,7 @@ let new_reply_area event key current_input =
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
         [text ""]
-    ; button
+    ; button ~key
         [ class' "border p-4 mt-4 mr-8 float-right w-1/12 cursor-pointer"
         ; type' "submit"
         ; onClick @@ eventMsg event Event.sendReply ]
@@ -41,6 +41,7 @@ let rec message_view room event parent left right =
     if event.show_reply_box then
       div []
         [ a
+            ~key:("hide" ^ matrix_event##getId ())
             [ class' "cursor-pointer"
             ; onClick @@ eventMsg event.event HideReplyBox ]
             [text "cancel"]
@@ -48,6 +49,7 @@ let rec message_view room event parent left right =
     else
       div []
         [ a
+            ~key:("open" ^ matrix_event##getId ())
             [ class' "cursor-pointer"
             ; onClick @@ eventMsg event.event ShowReplyBox ]
             [text "reply"] ]
@@ -56,11 +58,13 @@ let rec message_view room event parent left right =
     match (event.show_children, event.traversal) with
     | All, Breadth ->
         a
+          ~key:(matrix_event##getId ())
           [ class' "cursor-pointer"
           ; onClick @@ eventMsg event.event (ChangeTraversal Depth) ]
           [text "traverse depth-first"]
     | All, Depth ->
         a
+          ~key:(matrix_event##getId ())
           [ class' "cursor-pointer"
           ; onClick @@ eventMsg event.event (ChangeTraversal Breadth) ]
           [text "traverse breadth-first"]
@@ -73,6 +77,7 @@ let rec message_view room event parent left right =
         div
           [class' "flex flex-row items-center w-5"]
           [ a
+              ~key:(matrix_event##getId ())
               [ class' "cursor-pointer"
               ; onClick @@ eventMsg event.event (Event.showChild index) ]
               [Icons.icon icon] ]
@@ -122,6 +127,7 @@ let rec message_view room event parent left right =
   let message_body_view =
     div []
       [ a
+          ~key:(matrix_event##getId ())
           [ class' "cursor-pointer"
           ; onClick @@ eventMsg event.event (Event.focus parent) ]
           [text @@ message_body matrix_event] ]
@@ -129,14 +135,17 @@ let rec message_view room event parent left right =
   let time_view =
     let date = matrix_event##getDate () in
     let iso_date = Js.Date.toISOString date in
-    Router.link goTo
+    Router.link
+      ~key:(matrix_event##getId ())
+      goTo
       (Room (Id room##roomId, Some (matrix_event##getId ())))
       [ time
           [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
           [text (T.chat_message_date {date})] ]
   in
+  Js.log @@ matrix_event##getId () ;
   div
-    ~key:(matrix_event##getId ())
+    (* ~key:(matrix_event##getId ()) *)
     [ classList
         [("block my-20", event.level = 0); ("block my-5", event.level != 0)]
     ; id (matrix_event##getId ()) ]
