@@ -5,14 +5,14 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
+            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
              dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
         [text ""]
     ; button ~key
-        [ class' "border p-4 mt-4 mr-8 float-right w-1/12 cursor-pointer"
+        [ class' "border h-14 p-4 mt-4 mr-8 float-right w-1/12 cursor-pointer"
         ; type' "submit"
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
@@ -50,9 +50,9 @@ let rec message_view room event parent left right =
       div []
         [ a
             ~key:("hide" ^ matrix_event##getId ())
-            [ class' "cursor-pointer"
+            [ class' "cursor-pointer p-5"
             ; onClick @@ eventMsg event.event HideReplyBox ]
-            [text "cancel"]
+            [text "close"]
         ; new_reply_area event.event (matrix_event##getId ()) event.new_reply ]
     else
       div []
@@ -162,12 +162,13 @@ let rec message_view room event parent left right =
         [class' "flex flex-row items-stretch"]
         [ left
         ; div
-            [class' "bg-dominant-soft-dark rounded-2xl min-w-full"]
+        [ classList
+        [ ("p-5 grow rounded-2xl min-w-full bg-dominant-soft-dark", true)
+        ; ("border-2 border-cardboard-gray", is_focused)
+        ; ("", event.level = 0) ] ]
+            (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
             [ div
-                [ classList
-                    [ ("py-5 grow flex", true)
-                    ; ("bg-beware-orange", is_focused)
-                    ; ("mx-5", event.level = 0) ] ]
+                [ class' "py-5 grow flex" ]
                 [ avatar_view
                 ; div
                     [class' "grow mr-10"]
@@ -187,14 +188,14 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
+            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
              dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
-        [ class' "border p-4 mt-4 mr-8 float-right w-1/12"
+        [ class' "h-14 border p-4 mt-4 mr-8 float-right w-1/12"
         ; type' "submit"
         ; onClick (sendMessage (new_message_value model room_id)) ]
         [text "Send"] ]
