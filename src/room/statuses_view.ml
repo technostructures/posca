@@ -21,7 +21,7 @@ let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let rec message_view room event parent left right =
+let rec message_view room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
@@ -103,7 +103,7 @@ let rec message_view room event parent left right =
       match Belt.Array.get event.children index with
       | Some e ->
           div []
-            [ message_view room e (Some event)
+            [ message_view room e (Some event) false
                 (maybe_sibling_button "chevron-left" (index - 1))
                 (maybe_sibling_button "chevron-right" (index + 1)) ]
       | None ->
@@ -113,7 +113,8 @@ let rec message_view room event parent left right =
           [class' "ml-10 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                message_view room child (Some event) (div [] []) (div [] []) )
+                message_view room child (Some event) true (div [] [])
+                  (div [] []) )
           |> Belt.List.fromArray )
   in
   let avatar_view =
@@ -185,6 +186,7 @@ let rec message_view room event parent left right =
         ; ( "before:border-l-4 before:absolute before:left-5 before:top-5 \
              before:bottom-0"
           , event.level = 0 && shows_children )
+        ; ("ml-20", is_indented)
         ; ("block my-5", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
     [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
@@ -214,7 +216,7 @@ let view model room =
     model.events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           message_view room event None (div [] []) (div [] []) )
+           message_view room event None false (div [] []) (div [] []) )
     |> Belt.List.fromArray
   in
   [ div ~unique:room##roomId
