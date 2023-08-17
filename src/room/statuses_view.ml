@@ -37,9 +37,14 @@ let rec message_view room event parent is_indented left right =
     match event.show_children with None -> false | _ -> true
   in
   let replies_count_view =
+    let key_prefix, msg =
+      if event.show_reply_box then ("hide", eventMsg event.event HideReplyBox)
+      else ("close", eventMsg event.event ShowReplyBox)
+    in
     a
+      ~key:(key_prefix ^ matrix_event##getId ())
       [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
-      ; onClick @@ eventMsg event.event ShowReplyBox ]
+      ; onClick msg ]
       [ Icons.icon
           ~class':
             "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark "
@@ -50,20 +55,8 @@ let rec message_view room event parent is_indented left right =
   in
   let reply_box =
     if event.show_reply_box then
-      div []
-        [ a
-            ~key:("hide" ^ matrix_event##getId ())
-            [ class' "cursor-pointer p-5"
-            ; onClick @@ eventMsg event.event HideReplyBox ]
-            [text "close"]
-        ; new_reply_area event.event (matrix_event##getId ()) event.new_reply ]
-    else
-      div []
-        [ a
-            ~key:("open" ^ matrix_event##getId ())
-            [ class' "cursor-pointer"
-            ; onClick @@ eventMsg event.event ShowReplyBox ]
-            [text "reply"] ]
+      new_reply_area event.event (matrix_event##getId ()) event.new_reply
+    else noNode
   in
   let change_traversal_button =
     match (event.show_children, event.traversal) with
