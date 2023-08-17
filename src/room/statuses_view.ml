@@ -156,14 +156,14 @@ let rec message_view room event parent left right =
   div
     (* ~key:(matrix_event##getId ()) *)
     [ classList
-        [("block my-5 ", event.level = 0); ("block my-5", event.level != 0)]
+        [("block my-5 relative -left-4", event.level = 0); ("block my-5", event.level != 0)]
     ; id (matrix_event##getId ()) ]
     [ div
         [class' "flex flex-row items-stretch"]
         [ left
         ; div
         [ classList
-        [ ("p-5 grow border-2 border-dominant-soft-dark rounded-2xl min-w-full bg-dominant-soft-dark", true)
+        [ ("p-5 grow border-4 border-dominant-soft-dark rounded-2xl min-w-full bg-dominant-soft-dark", true)
         ; ("border-cardboard-gray", is_focused)
         ; ("", event.level = 0) ] ]
             (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
@@ -216,4 +216,4 @@ let view model room =
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
-      [div [class' " max-w-screen-md mx-auto"] message_list] ]
+      [div [class' "border-l-8 max-w-screen-md mx-auto relative"] message_list] ]
