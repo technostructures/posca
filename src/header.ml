@@ -160,7 +160,7 @@ let view model =
   in
   header
     [ class'
-        "border-b-4 border-contrast-dark h-24 items-center text-lg shrink-0 \
+        "border-b-8 border-contrast-dark h-24 items-center text-lg shrink-0 \
          bg-cardboard-gray text-dominant-dark dark:bg-dominant-dark \
          dark:text-cardboard-gray" ]
     [ nav

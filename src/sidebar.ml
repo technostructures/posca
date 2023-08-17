@@ -118,9 +118,9 @@ let rec room_view route = function
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
-                 hover:bg-abyss-blue transition duration-500 group"
+                 hover:bg-abyss-blue transition duration-500 group border-r-8"
               , true )
-            ; ("bg-plasma-blue/25", equal_to_room room route) ] ]
+            ; ("bg-plasma-blue/25 border-r-8 border-dominant-dark", equal_to_room room route) ] ]
         [ Router.link
             ~props:
               [ class'
@@ -133,9 +133,9 @@ let rec room_view route = function
   | Space (room, children) ->
       let open Tea.Html in
       li ~unique:room##roomId
-        [class' "sidebar-item m-0 px-0 py-1"]
+        [class' "sidebar-item m-0 px-0"]
         [ div
-            [class' "group flex align-stretch justify-between"]
+            [class' "group flex align-stretch justify-between  border-r-8"]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
           (* Old design *)
@@ -176,7 +176,7 @@ let view route model =
   let open Tea.Html in
   let header =
     div
-      [id "sidebar-header"; class' "flex items-center justify-between"]
+      [id "sidebar-header"; class' "flex items-center justify-between border-r-8 border-white"]
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
@@ -200,7 +200,7 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 border-r-4 border-contrast-dark shrink-0 overflow-x-hidden \
+        ; ( "p-0 border-contrast-dark shrink-0 overflow-x-hidden \
              overflow-y-auto whitespace-nowrap flex flex-col  duration-500 \
              ease-in-out"
           , true ) ] ]
