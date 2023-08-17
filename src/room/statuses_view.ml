@@ -5,8 +5,8 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
-             dark:text-cardboard-gray"
+            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray \
+             dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
@@ -156,19 +156,23 @@ let rec message_view room event parent left right =
   div
     (* ~key:(matrix_event##getId ()) *)
     [ classList
-        [("block my-5 relative -left-4", event.level = 0); ("block my-5", event.level != 0)]
+        [ ("border-l-8 block my-5 relative -left-4", event.level = 0)
+        ; ("block my-5", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
     [ div
         [class' "flex flex-row items-stretch"]
         [ left
         ; div
-        [ classList
-        [ ("p-5 grow border-4 border-dominant-soft-dark rounded-2xl min-w-full bg-dominant-soft-dark", true)
-        ; ("border-cardboard-gray", is_focused)
-        ; ("", event.level = 0) ] ]
+            [ classList
+                [ ("p-5 grow border-4 rounded-2xl min-w-full ", true)
+                ; ( "bg-dominant-soft-dark border-dominant-soft-dark"
+                  , not is_focused )
+                ; ( "border-cardboard-gray bg-dominant-dark border-contrast-dark"
+                  , is_focused )
+                ; ("", event.level = 0) ] ]
             (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
             [ div
-                [ class' "py-5 grow flex" ]
+                [class' "py-5 grow flex"]
                 [ avatar_view
                 ; div
                     [class' "grow mr-10"]
@@ -188,8 +192,8 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
-             dark:text-cardboard-gray"
+            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray \
+             dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
@@ -216,4 +220,4 @@ let view model room =
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
-      [div [class' "border-l-8 max-w-screen-md mx-auto relative"] message_list] ]
+      [div [class' "max-w-screen-md mx-auto relative"] message_list] ]
