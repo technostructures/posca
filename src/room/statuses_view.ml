@@ -163,8 +163,8 @@ let rec message_view room event parent left right =
         [ left
         ; div
         [ classList
-        [ ("p-5 grow rounded-2xl min-w-full bg-dominant-soft-dark", true)
-        ; ("border-2 border-cardboard-gray", is_focused)
+        [ ("p-5 grow border-2 border-dominant-soft-dark rounded-2xl min-w-full bg-dominant-soft-dark", true)
+        ; ("border-cardboard-gray", is_focused)
         ; ("", event.level = 0) ] ]
             (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
             [ div
