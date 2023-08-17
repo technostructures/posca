@@ -33,6 +33,9 @@ let rec message_view room event parent left right =
   (*     matrix_event##event##content##body *)
   (* in *)
   let is_focused = match event.show_children with All -> true | _ -> false in
+  let shows_children =
+    match event.show_children with None -> false | _ -> true
+  in
   let replies_count_view =
     a
       [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
@@ -152,38 +155,39 @@ let rec message_view room event parent left right =
           ; Vdom.prop "datetime" iso_date ]
           [text (T.chat_message_date {date})] ]
   in
+  let message_card =
+    div
+      [ classList
+          [ ("p-5 grow border-4 rounded-2xl", true)
+          ; ("bg-dominant-soft-dark border-dominant-soft-dark", not is_focused)
+          ; ( "border-cardboard-gray bg-dominant-dark border-contrast-dark"
+            , is_focused )
+          ; ("mx-5", event.level = 0) ] ]
+      (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
+      [ div
+          [class' "grow flex"]
+          [ avatar_view
+          ; div
+              [class' "grow mr-10"]
+              [ div
+                  [class' "w-full mb-5 flex items-end"]
+                  [user_name_view; time_view]
+              ; message_body_view ]
+          ; div [class' "flex flex-col my-auto"] [replies_count_view] ]
+      ; reply_box
+      ; change_traversal_button ]
+  in
   Js.log @@ matrix_event##getId () ;
   div
     (* ~key:(matrix_event##getId ()) *)
     [ classList
-        [ ("border-l-8 block my-5 relative -left-4", event.level = 0)
+        [ ("block my-20 relative", event.level = 0)
+        ; ( "before:border-l-4 before:absolute before:left-5 before:top-5 \
+             before:bottom-0"
+          , event.level = 0 && shows_children )
         ; ("block my-5", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
-    [ div
-        [class' "flex flex-row items-stretch"]
-        [ left
-        ; div
-            [ classList
-                [ ("p-5 grow border-4 rounded-2xl min-w-full ", true)
-                ; ( "bg-dominant-soft-dark border-dominant-soft-dark"
-                  , not is_focused )
-                ; ( "border-cardboard-gray bg-dominant-dark border-contrast-dark"
-                  , is_focused )
-                ; ("", event.level = 0) ] ]
-            (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
-            [ div
-                [class' "py-5 grow flex"]
-                [ avatar_view
-                ; div
-                    [class' "grow mr-10"]
-                    [ div
-                        [class' "w-full mb-5 flex items-end"]
-                        [user_name_view; time_view]
-                    ; message_body_view ]
-                ; div [class' "flex flex-col my-auto"] [replies_count_view] ]
-            ; reply_box
-            ; change_traversal_button ]
-        ; right ]
+    [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
     ; replies_view ]
 
 let input_area model room_id =
