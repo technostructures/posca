@@ -38,6 +38,13 @@ module.exports = {
       'contrast': {
         'dark': '#ffffff',
         'light': '#000000'
+      },
+      'room': {
+        'space': '#efa437',
+        'statuses': '#4e8384',
+        'chat': '#0f5932',
+        'forum': '#f4cd51',
+        'media': '#ce6a42',
       }
     }
   },

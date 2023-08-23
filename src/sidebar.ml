@@ -112,6 +112,19 @@ let room_type_info room =
   | Media ->
       span [] [text "(M) "]
 
+let room_type_color room =
+  match Matrix.room_type room with
+  | Space ->
+      "space"
+  | Chat ->
+      "chat"
+  | Statuses ->
+      "statuses"
+  | Forum ->
+      "forum"
+  | Media ->
+      "media"
+
 let rec room_view route = function
   | Room room ->
       let open Tea.Html in
