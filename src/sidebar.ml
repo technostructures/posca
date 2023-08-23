@@ -117,14 +117,16 @@ let rec room_view route = function
       let open Tea.Html in
       li ~unique:room##roomId
         [ classList
-            [ ( "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
-                 hover:bg-abyss-blue transition duration-500 group border-r-8"
+            [ ( "sidebar-item m-0 px-0 flex align-stretch justify-between \
+                 hover:bg-abyss-blue transition duration-500 group"
               , true )
-            ; ("bg-plasma-blue/25 border-r-8 border-dominant-dark", equal_to_room room route) ] ]
+            ; ( "bg-plasma-blue/25 after:w-2 after:bg-dominant-dark \
+                 after:fixed after:h-10 after:left-[248px]"
+              , equal_to_room room route ) ] ]
         [ Router.link
             ~props:
               [ class'
-                  "flex-grow flex items-center p-1 whitespace-nowrap \
+                  "flex-grow flex items-center p-1 my-1 whitespace-nowrap \
                    overflow-hidden overflow-ellipsis pl-6" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
@@ -135,7 +137,7 @@ let rec room_view route = function
       li ~unique:room##roomId
         [class' "sidebar-item m-0 px-0"]
         [ div
-            [class' "group flex align-stretch justify-between  border-r-8"]
+            [class' "group flex align-stretch justify-between"]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
           (* Old design *)
@@ -176,7 +178,7 @@ let view route model =
   let open Tea.Html in
   let header =
     div
-      [id "sidebar-header"; class' "flex items-center justify-between border-r-8 border-white"]
+      [id "sidebar-header"; class' "flex items-center justify-between"]
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
@@ -200,7 +202,7 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 border-contrast-dark shrink-0 overflow-x-hidden \
+        ; ( "p-0 border-r-8 border-contrast-dark shrink-0 overflow-x-hidden \
              overflow-y-auto whitespace-nowrap flex flex-col  duration-500 \
              ease-in-out"
           , true ) ] ]
