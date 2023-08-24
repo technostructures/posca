@@ -103,7 +103,7 @@ let rec message_view room event parent is_indented left right =
           noNode )
     | All ->
         div
-          [class' "ml-10 mr-5"]
+          [class' "ml-14 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
                 message_view room child (Some event) true (div [] [])
@@ -152,9 +152,10 @@ let rec message_view room event parent is_indented left right =
   let message_card =
     div
       [ classList
-          [ ("p-5 grow border-4 rounded-2xl", true)
-          ; ("bg-dominant-soft-dark border-dominant-soft-dark", not is_focused)
-          ; ( "border-cardboard-gray bg-dominant-dark border-contrast-dark"
+          [ ("p-5 grow", true)
+          ; ("bg-dominant-soft-dark cut-corners", not is_focused)
+          ; ( "border-cardboard-gray cut-corners-borders bg-dominant-dark \
+               border-contrast-dark"
             , is_focused )
           ; ("mx-5", event.level = 0) ] ]
       (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
@@ -176,10 +177,11 @@ let rec message_view room event parent is_indented left right =
     (* ~key:(matrix_event##getId ()) *)
     [ classList
         [ ("block my-20 relative", event.level = 0)
-        ; ( "before:border-l-4 before:absolute before:left-5 before:top-5 \
+        ; ( "before:border-l-4 before:absolute before:left-6 before:top-5 \
              before:bottom-0"
-          , event.level = 0 && shows_children )
-        ; ( "before:absolute before:left-[22px] before:mt-5 before:w-0 \
+          , event.level = 0 && shows_children
+            && Belt.Array.length event.children != 0 )
+        ; ( "before:absolute before:left-[28px] before:mt-5 before:w-0 \
              before:h-0 before:border-y-[10px] before:border-l-[10px] \
              before:border-l-contrast-dark before:border-y-[transparent]"
           , is_indented )
