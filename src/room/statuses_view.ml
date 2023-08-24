@@ -172,7 +172,6 @@ let rec message_view room event parent is_indented left right =
       ; reply_box
       ; change_traversal_button ]
   in
-  Js.log @@ matrix_event##getId () ;
   div
     (* ~key:(matrix_event##getId ()) *)
     [ classList

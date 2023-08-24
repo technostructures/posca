@@ -153,18 +153,18 @@ let scrolled_cmd display direction room =
 let update room model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
-  | SetCurrent maybe_event ->
-      (* (model, Tea.Cmd.none) *)
-      let cmd =
-        match maybe_event with
-        | None ->
-            Tea.Cmd.batch
-              [ paginate_backwards_cmd room None
-              ; init_scroll_cmd model.scrolled_position model.display ]
-        | Some event_id ->
-            get_event_timeline_cmd room event_id
-      in
-      (model, cmd)
+  | SetCurrent maybe_event -> (
+    (* (model, Tea.Cmd.none) *)
+    match maybe_event with
+    | None ->
+        let timeline = room##getLiveTimeline () in
+        let events = Event.init room timeline in
+        ( {model with timeline; events; current_event= None}
+        , Tea.Cmd.batch
+            [ paginate_backwards_cmd room None
+            ; init_scroll_cmd model.scrolled_position model.display ] )
+    | Some event_id ->
+        (model, get_event_timeline_cmd room event_id) )
   | SaveMessage message ->
       ({model with new_message= message}, Tea.Cmd.none)
   | ChangeDisplay display ->
