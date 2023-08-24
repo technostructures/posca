@@ -49,6 +49,9 @@ type auto_discovery =
 
 type paginate_opts = < backwards: bool ; limit: int > Js.t
 
+type guest_params =
+  {user_id: string; device_id: string; access_token: string; home_server: string}
+
 type client =
   < credentials: < userId: user_id > Js.t
   ; clientRunning: bool
@@ -56,6 +59,8 @@ type client =
   ; getAccessToken: unit -> access_token [@bs.meth]
   ; startClient: unit -> unit [@bs.meth]
   ; stopClient: unit -> unit [@bs.meth]
+  ; registerGuest: unit -> guest_params Js.Promise.t [@bs.meth]
+  ; setGuest: bool -> unit [@bs.meth]
   ; login: string -> string Js.Dict.t -> login_response Js.Promise.t [@bs.meth]
   ; loginWithPassword: string -> string -> login_response Js.Promise.t
         [@bs.meth]

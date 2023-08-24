@@ -52,6 +52,7 @@ let subscriptions model =
     ; Matrix.subscribe_to_room_accountdata gotAccountData ]
 
 let peek_room_cmd room_id maybe_event msg =
+  (* if Matrix.client##isLoggedIn () then *)
   Matrix.client##peekInRoom room_id
   |> Js.Promise.then_ (fun room -> Js.Promise.resolve (room, maybe_event))
   |. Tea_promise.result msg
@@ -105,7 +106,12 @@ let update model = function
           ( {model with current_room= Some room}
           , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrent maybe_event)) )
       | None ->
-          (model, peek_room_cmd room_id maybe_event peeked) )
+          if Matrix.client##isLoggedIn () then
+            let _ = Js.log "logged" in
+            (model, peek_room_cmd room_id maybe_event peeked)
+          else
+            let _ = Js.log "not logged" in
+            (model, Tea_time.delay 1000.0 (SetCurrent (room_id, maybe_event))) )
   | GotRoomId (Tea.Result.Ok (room_id, maybe_event)) ->
       (model, Tea.Cmd.msg (SetCurrent (room_id, maybe_event)))
   | GotRoomId (Tea.Result.Error err) ->
