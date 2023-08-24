@@ -14,6 +14,7 @@ let display_selector model room =
   let radio_input display =
     input'
       [ type' "radio"
+      ; class' "mr-2"
       ; name "display"
       ; value display
       ; onChange ~key:room_id changeDisplay
@@ -25,9 +26,10 @@ let display_selector model room =
       if is_default_display input_value then label_text ^ " (default)"
       else label_text
     in
-    label [] [radio_input input_value; text full_label_text]
+    label [class' "m-5"] [radio_input input_value; text full_label_text]
   in
-  div []
+  div
+    [class' "p-5 bg-dominant-soft-dark w-fit rounded-2xl ml-5 mb-2"]
     [ radio_and_label Matrix.Chat "chat" "Chat"
     ; radio_and_label Matrix.Forum "forum" "Forum"
     ; radio_and_label Matrix.Statuses "statuses" "Statuses"
@@ -49,7 +51,7 @@ let view model room =
     [class' "h-full flex flex-col"]
     ( [ div
           [class' "flex p-4 font-bold justify-between items-center"]
-          [ h3 [class' "text-xl mr-4"] [text room##name]
-          ; Icons.icon "ellipsis-vertical" ]
+          [ h3 [class' "text-4xl mr-4 font-normal"] [text room##name]
+          ; Icons.icon ~class':" h-5 w-5" "ellipsis-vertical" ]
       ; display_selector model room ]
     @ dispatch_display model room model.display )

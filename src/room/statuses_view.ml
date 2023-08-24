@@ -5,14 +5,14 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
-             dark:text-cardboard-gray"
+            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray \
+             dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
         [text ""]
     ; button ~key
-        [ class' "border p-4 mt-4 mr-8 float-right w-1/12 cursor-pointer"
+        [ class' "border h-14 p-4 mt-4 mr-8 float-right w-1/12 cursor-pointer"
         ; type' "submit"
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
@@ -21,7 +21,7 @@ let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let rec message_view room event parent left right =
+let rec message_view room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
@@ -33,26 +33,30 @@ let rec message_view room event parent left right =
   (*     matrix_event##event##content##body *)
   (* in *)
   let is_focused = match event.show_children with All -> true | _ -> false in
+  let shows_children =
+    match event.show_children with None -> false | _ -> true
+  in
   let replies_count_view =
-    div []
-      [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
+    let key_prefix, msg =
+      if event.show_reply_box then ("hide", eventMsg event.event HideReplyBox)
+      else ("close", eventMsg event.event ShowReplyBox)
+    in
+    a
+      ~key:(key_prefix ^ matrix_event##getId ())
+      [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
+      ; onClick msg ]
+      [ Icons.icon
+          ~class':
+            "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark "
+          "reply"
+      ; span
+          [class' "py-1 pl-2 pr-5"]
+          [text (string_of_int @@ Belt.Array.length event.children)] ]
   in
   let reply_box =
     if event.show_reply_box then
-      div []
-        [ a
-            ~key:("hide" ^ matrix_event##getId ())
-            [ class' "cursor-pointer"
-            ; onClick @@ eventMsg event.event HideReplyBox ]
-            [text "cancel"]
-        ; new_reply_area event.event (matrix_event##getId ()) event.new_reply ]
-    else
-      div []
-        [ a
-            ~key:("open" ^ matrix_event##getId ())
-            [ class' "cursor-pointer"
-            ; onClick @@ eventMsg event.event ShowReplyBox ]
-            [text "reply"] ]
+      new_reply_area event.event (matrix_event##getId ()) event.new_reply
+    else noNode
   in
   let change_traversal_button =
     match (event.show_children, event.traversal) with
@@ -80,7 +84,7 @@ let rec message_view room event parent left right =
               ~key:(matrix_event##getId ())
               [ class' "cursor-pointer"
               ; onClick @@ eventMsg event.event (Event.showChild index) ]
-              [Icons.icon icon] ]
+              [Icons.icon ~class':"h-5 w-5" icon] ]
     | None ->
         div [class' "w-5"] []
   in
@@ -92,17 +96,18 @@ let rec message_view room event parent left right =
       match Belt.Array.get event.children index with
       | Some e ->
           div []
-            [ message_view room e (Some event)
+            [ message_view room e (Some event) false
                 (maybe_sibling_button "chevron-left" (index - 1))
                 (maybe_sibling_button "chevron-right" (index + 1)) ]
       | None ->
           noNode )
     | All ->
         div
-          [class' "ml-10 mr-5"]
+          [class' "ml-14 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                message_view room child (Some event) (div [] []) (div [] []) )
+                message_view room child (Some event) true (div [] [])
+                  (div [] []) )
           |> Belt.List.fromArray )
   in
   let avatar_view =
@@ -117,11 +122,11 @@ let rec message_view room event parent left right =
       | None ->
           noNode
     in
-    div [class' "w-10 h-10"] [img]
+    div [class' "w-10 h-10 mr-5"] [img]
   in
   let user_name_view =
     div
-      [class' "font-bold flex-auto mr-2"]
+      [class' "font-bold text-3xl flex-auto mr-2"]
       [text matrix_event##sender##rawDisplayName]
   in
   let message_body_view =
@@ -140,31 +145,49 @@ let rec message_view room event parent left right =
       goTo
       (Room (Id room##roomId, Some (matrix_event##getId ())))
       [ time
-          [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
+          [ class' "mr-2 italic text-xl text-alternate-gray"
+          ; Vdom.prop "datetime" iso_date ]
           [text (T.chat_message_date {date})] ]
+  in
+  let message_card =
+    div
+      [ classList
+          [ ("p-5 grow", true)
+          ; ("bg-dominant-soft-dark cut-corners", not is_focused)
+          ; ( "border-cardboard-gray cut-corners-borders bg-dominant-dark \
+               border-contrast-dark"
+            , is_focused )
+          ; ("mx-5", event.level = 0) ] ]
+      (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
+      [ div
+          [class' "grow flex"]
+          [ avatar_view
+          ; div
+              [class' "grow mr-10"]
+              [ div
+                  [class' "w-full mb-5 flex items-end"]
+                  [user_name_view; time_view]
+              ; message_body_view ]
+          ; div [class' "flex flex-col my-auto"] [replies_count_view] ]
+      ; reply_box
+      ; change_traversal_button ]
   in
   Js.log @@ matrix_event##getId () ;
   div
     (* ~key:(matrix_event##getId ()) *)
     [ classList
-        [("block my-20", event.level = 0); ("block my-5", event.level != 0)]
+        [ ("block my-20 relative", event.level = 0)
+        ; ( "before:border-l-4 before:absolute before:left-6 before:top-5 \
+             before:bottom-0"
+          , event.level = 0 && shows_children
+            && Belt.Array.length event.children != 0 )
+        ; ( "before:absolute before:left-[28px] before:mt-5 before:w-0 \
+             before:h-0 before:border-y-[10px] before:border-l-[10px] \
+             before:border-l-contrast-dark before:border-y-[transparent]"
+          , is_indented )
+        ; ("block my-5", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
-    [ div
-        [class' "flex flex-row items-stretch"]
-        [ left
-        ; div
-            [ classList
-                [ ("p-5 grow border border-coastal-fog/50", true)
-                ; ("bg-beware-orange", is_focused)
-                ; ("mx-5", event.level = 0) ] ]
-            [ avatar_view
-            ; user_name_view
-            ; message_body_view
-            ; time_view
-            ; replies_count_view
-            ; reply_box
-            ; change_traversal_button ]
-        ; right ]
+    [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
     ; replies_view ]
 
 let input_area model room_id =
@@ -173,14 +196,14 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
-             dark:text-cardboard-gray"
+            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray \
+             dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
-        [ class' "border p-4 mt-4 mr-8 float-right w-1/12"
+        [ class' "h-14 border p-4 mt-4 mr-8 float-right w-1/12"
         ; type' "submit"
         ; onClick (sendMessage (new_message_value model room_id)) ]
         [text "Send"] ]
@@ -191,7 +214,7 @@ let view model room =
     model.events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           message_view room event None (div [] []) (div [] []) )
+           message_view room event None false (div [] []) (div [] []) )
     |> Belt.List.fromArray
   in
   [ div ~unique:room##roomId
@@ -201,4 +224,4 @@ let view model room =
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
-      [div [class' " max-w-screen-md mx-auto"] message_list] ]
+      [div [class' "max-w-screen-md mx-auto relative"] message_list] ]

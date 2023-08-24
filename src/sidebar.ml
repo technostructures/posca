@@ -112,19 +112,34 @@ let room_type_info room =
   | Media ->
       span [] [text "(M) "]
 
+let room_type_color room =
+  match Matrix.room_type room with
+  | Space ->
+      "space"
+  | Chat ->
+      "chat"
+  | Statuses ->
+      "statuses"
+  | Forum ->
+      "forum"
+  | Media ->
+      "media"
+
 let rec room_view route = function
   | Room room ->
       let open Tea.Html in
       li ~unique:room##roomId
         [ classList
-            [ ( "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \
+            [ ( "sidebar-item m-0 px-0 flex align-stretch justify-between \
                  hover:bg-abyss-blue transition duration-500 group"
               , true )
-            ; ("bg-plasma-blue/25", equal_to_room room route) ] ]
+            ; ( "bg-plasma-blue/25 after:w-2 after:bg-dominant-dark \
+                 after:fixed after:h-10 after:left-[248px]"
+              , equal_to_room room route ) ] ]
         [ Router.link
             ~props:
               [ class'
-                  "flex-grow flex items-center p-1 whitespace-nowrap \
+                  "flex-grow flex items-center p-1 my-1 whitespace-nowrap \
                    overflow-hidden overflow-ellipsis pl-6" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
@@ -133,11 +148,14 @@ let rec room_view route = function
   | Space (room, children) ->
       let open Tea.Html in
       li ~unique:room##roomId
-        [class' "sidebar-item m-0 px-0 py-1"]
+        [class' "sidebar-item m-0 px-0"]
         [ div
             [class' "group flex align-stretch justify-between"]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
+          (* Old design *)
+          (* [class' "rounded-lg bg-bleu-metal sidebar-item m-0 px-0 align-stretch justify-between"] *)
+          (* [ span [class' "rounded-t-lg room-name bg-bleu-gris block"] [text room##name] *)
         ; ul
             [class' "ml-4"]
             (children |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
@@ -177,16 +195,17 @@ let view route model =
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
-              ~class':"absolute top-1/2 left-2 transform -translate-y-1/2"
+              ~class':
+                "w-5 h-5 absolute top-1/2 left-2 transform -translate-y-1/2"
               "search"
           ; input'
               [ type' "text"
               ; class'
-                  "inline w-48 border-coastal-fog/50 dark:bg-shade-black \
-                   dark:text-cardboard-gray text-color-main-text border \
-                   rounded-md shadow-none h-12 pl-8 w-full \
-                   focus:border-plasma-blue focus-visible:border-plasma-blue \
-                   hover:border-plasma-blue outline-none"
+                  "inline w-48 dark:bg-dominant-soft-dark \
+                   dark:text-cardboard-gray text-color-main-text rounded-md \
+                   shadow-none h-12 pl-8 w-full focus:border-plasma-blue \
+                   focus-visible:border-plasma-blue hover:border-plasma-blue \
+                   outline-none"
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
       ; header_dropdown ]
@@ -196,7 +215,7 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 border-r border-coastal-fog/50 shrink-0 overflow-x-hidden \
+        ; ( "p-0 border-r-8 border-contrast-dark shrink-0 overflow-x-hidden \
              overflow-y-auto whitespace-nowrap flex flex-col  duration-500 \
              ease-in-out"
           , true ) ] ]

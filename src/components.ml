@@ -2,14 +2,14 @@ let rpill_button msg icon label' =
   let open Tea.Html in
   button
     [onClick msg; Icons.aria_label label'; title label'; class' "icon rpill"]
-    [Icons.icon icon; span [] [text label']]
+    [Icons.icon ~class':"h-5 w-5" icon; span [] [text label']]
 
 let rpill_link msg route icon label' =
   let open Tea.Html in
   Router.link
     ~props:[Icons.aria_label label'; class' "button icon rpill"; title label']
     msg route
-    [Icons.icon icon; span [] [text label']]
+    [Icons.icon ~class':"h-5 w-5" icon; span [] [text label']]
 
 module ClickDropdown = struct
   type dom_rect =
@@ -113,10 +113,10 @@ module ClickDropdown = struct
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
-              "click-dropdown__button button_round items-center border \
-               border-coastal-fog/50 rounded-full text-center flex \
+              "click-dropdown__button button_round items-center border-4 \
+               border-contrast-dark rounded-full text-center flex \
                justify-center self-center p-1 w-8 h-8 hover:border-plasma-blue \
-               bg-charcoal-gray focus:border-plasma-blue duration-300"
+               bg-dominant-dark focus:border-plasma-blue duration-300"
           ; Icons.aria_label button_label
           ; title button_label
             (* ; Tea.Html.onCB "click" "" (fun event -> *)

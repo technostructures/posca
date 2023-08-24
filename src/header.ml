@@ -47,7 +47,7 @@ let header_button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "")
     | None ->
         [link_text]
     | Some icon ->
-        [Icons.icon icon; link_text]
+        [Icons.icon ~class':"h-10 w-10" icon; link_text]
   in
   a
     (Belt.List.concat
@@ -75,11 +75,12 @@ let dropdown outer_button inside_buttons =
     ; ul
         [ class'
             "dropdown invisible opacity-0 absolute top-14 mt-[-1px] left-0 \
-             hidden border border-coastal-fog/50 border-t-0 hover:visible \
+             hidden border-contrast-dark border-t-0 hover:visible \
              hover:opacity-100 hover:block group-hover:visible \
              group-hover:opacity-100 group-hover:block \
              group-focus-within:visible group-focus-within:opacity-100 \
-             group-focus-within:block bg-shade-black text-cardboard-gray" ]
+             group-focus-within:block bg-dominant-soft-dark \
+             text-cardboard-gray" ]
         inside_buttons ]
 
 let view model =
@@ -89,7 +90,7 @@ let view model =
       [class' "m-0 flex flex-col justify-center relative grow"]
       [ Router.link goTo Index
           ~props:[class' "p-0 flex flex-row"]
-          [h1 [class' "uppercase text-2xl m-0"] [text "Posca"]] ]
+          [h1 [class' "text-7xl ml-5 m-0 font-bold"] [text "Posca"]] ]
   in
   let change_theme_button =
     let msg =
@@ -137,7 +138,7 @@ let view model =
       | None ->
           T.header_profile ()
     in
-    header_button_link ~icon:"user" button_text
+    header_button_link ~icon:"user" ~classes:"font-bold" button_text
   in
   let settings_dropdown_button =
     header_button_link ~icon:"options" (T.header_settings ())
@@ -159,8 +160,8 @@ let view model =
   in
   header
     [ class'
-        "border-b border-coastal-fog/50 h-14 items-center text-lg shrink-0 \
-         bg-cardboard-gray text-charcoal-gray dark:bg-charcoal-gray \
+        "border-b-8 border-contrast-dark h-24 items-center text-lg shrink-0 \
+         bg-cardboard-gray text-dominant-dark dark:bg-dominant-dark \
          dark:text-cardboard-gray" ]
     [ nav
         [class' "h-full"]
