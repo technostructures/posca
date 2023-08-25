@@ -112,18 +112,18 @@ let room_type_info room =
   | Media ->
       span [] [text "(M) "]
 
-let room_type_color room =
+let room_type_gradient_from room =
   match Matrix.room_type room with
   | Space ->
-      "space"
+      "from-room-space"
   | Chat ->
-      "chat"
+      "from-room-chat"
   | Statuses ->
-      "statuses"
+      "from-room-statuses"
   | Forum ->
-      "forum"
+      "from-room-forum"
   | Media ->
-      "media"
+      "from-room-media"
 
 let rec room_view route = function
   | Room room ->
@@ -133,8 +133,10 @@ let rec room_view route = function
             [ ( "sidebar-item m-0 px-0 flex align-stretch justify-between \
                  hover:bg-abyss-blue transition duration-500 group"
               , true )
-            ; ( "bg-plasma-blue/25 after:w-2 after:bg-dominant-dark \
-                 after:fixed after:h-10 after:left-[248px]"
+            ; ( "after:w-2 after:bg-dominant-dark after:fixed after:h-14 \
+                 after:left-[248px] after:mt-[-8px] after:bezeled-border-hole \
+                 bg-gradient-to-r to-transparent "
+                ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ Router.link
             ~props:
