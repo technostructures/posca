@@ -36,7 +36,7 @@ See the [development board](https://gitlab.com/technostructures/posca/posca/-/bo
 
 ### Quick Start
 
-You need [opam](https://opam.ocaml.org/doc/Install.html) (on Windows, use the [DkML installer](https://diskuv.com/dkmlbook/#how-to-install), [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) and GNU make (on Windows, you can get it from [Chocolatey](https://community.chocolatey.org/packages/make).
+You need [opam](https://opam.ocaml.org/doc/Install.html) (on Windows, use the [DkML installer](https://diskuv.com/dkmlbook/#how-to-install)), [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) and GNU make (on Windows, you can get it from [Chocolatey](https://community.chocolatey.org/packages/make)).
 
 ```shell
 make init
