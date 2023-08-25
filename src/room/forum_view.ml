@@ -185,9 +185,11 @@ let view model room =
            message_view room event None (div [] []) (div [] []) )
     |> Belt.List.fromArray
   in
-  [ div ~unique:room##roomId
-      [id "input-area"; class' "shrink-0"]
-      [input_area model room##roomId]
+  [ ( if room##maySendMessage () then
+        div ~unique:room##roomId
+          [id "input-area"; class' "shrink-0"]
+          [input_area model room##roomId]
+      else noNode )
   ; div ~unique:room##roomId
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"

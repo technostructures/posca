@@ -54,7 +54,7 @@ let rec message_view room event parent is_indented left right =
           [text (string_of_int @@ Belt.Array.length event.children)] ]
   in
   let reply_box =
-    if event.show_reply_box then
+    if event.show_reply_box && room##maySendMessage () then
       new_reply_area event.event (matrix_event##getId ()) event.new_reply
     else noNode
   in
@@ -216,9 +216,11 @@ let view model room =
            message_view room event None false (div [] []) (div [] []) )
     |> Belt.List.fromArray
   in
-  [ div ~unique:room##roomId
-      [id "input-area"; class' "shrink-0"]
-      [input_area model room##roomId]
+  [ ( if room##maySendMessage () then
+        div ~unique:room##roomId
+          [id "input-area"; class' "shrink-0"]
+          [input_area model room##roomId]
+      else noNode )
   ; div ~unique:room##roomId
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"

@@ -57,6 +57,8 @@ let view model room =
       ; class' "pl-4 grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
       message_list
-  ; div ~unique:room##roomId
-      [id "input-area"; class' "shrink-0"]
-      [input_area model room##roomId] ]
+  ; ( if room##maySendMessage () then
+        div ~unique:room##roomId
+          [id "input-area"; class' "shrink-0"]
+          [input_area model room##roomId]
+      else noNode ) ]

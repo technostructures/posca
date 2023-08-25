@@ -20,6 +20,7 @@ type t =
   ; storageToken: string Js.Undefined.t
   ; summary: room_summary
   ; tags: tag Js.Dict.t
+  ; maySendMessage: unit -> bool [@bs.meth]
   ; timeline: Event.matrix_event array
   ; getUnfilteredTimelineSet: unit -> Event_timeline_set.t [@bs.meth]
   ; getLiveTimeline: unit -> Event_timeline.t [@bs.meth]
