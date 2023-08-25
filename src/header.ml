@@ -144,7 +144,7 @@ let view model =
     header_button_link ~icon:"options" (T.header_settings ())
   in
   let items_list =
-    if Auth.is_logged_in () then
+    if Auth.is_logged_in () && not (Auth.is_guest ()) then
       [ hamburger_button
       ; logo
       ; dropdown locale_dropdown_button [locale_button "en"; locale_button "fr"]

@@ -29,6 +29,7 @@ let save_cmd login_response homeserver =
   [ Tea.Ex.LocalStorage.setItem "access_token" login_response##access_token
   ; Tea.Ex.LocalStorage.setItem "matrix_id" login_response##user_id
   ; Tea.Ex.LocalStorage.setItem "home_server" homeserver
+  ; Tea.Ex.LocalStorage.setItem "is_guest" "false"
     (* login_response##home_server *)
     (* can't do that because synapse strips the port from the homeserver url *)
   ]

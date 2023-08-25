@@ -108,6 +108,8 @@ let logout () =
 
 let is_logged_in () = Matrix.client##isLoggedIn ()
 
+let is_guest () = Matrix.client##isGuest ()
+
 let user_id () = Matrix.client##credentials##userId
 
 (* let init_cmd = restore_cmd *)
