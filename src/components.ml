@@ -117,7 +117,7 @@ module ClickDropdown = struct
                border-contrast-dark rounded-full text-center flex \
                justify-center self-center p-1 w-8 h-8 \
                hover:text-contrast-dark/50 hover:border-contrast-dark/50 \
-               bg-dominant-dark focus:border-contrast-dark/50 duration-300"
+               bg-[transparent] focus:border-contrast-dark/50 duration-300 "
           ; Icons.aria_label button_label
           ; title button_label
             (* ; Tea.Html.onCB "click" "" (fun event -> *)

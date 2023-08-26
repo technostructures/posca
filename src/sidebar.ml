@@ -95,22 +95,8 @@ let space_dropdown space =
 
 let chat_dropdown _chat =
   Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 mt-1 hidden group-hover:block" goTo ~items:[]
+    "sidebar-item__dropdown mr-2 hidden group-hover:block" goTo ~items:[]
     ~button_icon:"room-menu" ~button_label:"More"
-
-let room_type_info room =
-  let open Tea.Html in
-  match Matrix.room_type room with
-  | Space ->
-      span [] [text "(S) "]
-  | Chat ->
-      span [] [text "(C) "]
-  | Statuses ->
-      span [] [text "(S) "]
-  | Forum ->
-      span [] [text "(F) "]
-  | Media ->
-      span [] [text "(M) "]
 
 let room_type_gradient_from room =
   match Matrix.room_type room with
@@ -125,19 +111,35 @@ let room_type_gradient_from room =
   | Media ->
       "from-room-media"
 
+let room_type_border_left room =
+  match Matrix.room_type room with
+  | Space ->
+      "border-l-room-space"
+  | Chat ->
+      "border-l-room-chat"
+  | Statuses ->
+      "border-l-room-statuses"
+  | Forum ->
+      "border-l-room-forum"
+  | Media ->
+      "border-l-room-media"
+
 let rec room_view route = function
   | Room room ->
       let open Tea.Html in
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item m-0 px-0 flex align-stretch justify-between \
-                 hover:bg-contrast-dark/10 transition duration-100 group"
+                 hover:bg-contrast-dark/10 transition duration-100 group \
+                 max-h-10 border-l-4 border-y-4 border-y-[transparent] "
+                ^ room_type_border_left room
               , true )
             ; ( "after:w-2 after:bg-dominant-dark after:absolute after:h-14 \
-                 after:left-[248px] after:mt-[-8px] after:border-y-[8px] \
+                 after:left-[248px] after:mt-[-10px] after:border-y-[8px] \
                  after:border-r-[8px] after:border-r-[transparent] \
                  after:border-y-contrast-dark bg-gradient-to-r \
-                 to-transparentbg-gradient-to-r to-transparent "
+                 to-transparentbg-gradient-to-r to-transparent border-y-0 \
+                 transition duration-300 "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ Router.link
@@ -147,16 +149,17 @@ let rec room_view route = function
                    overflow-hidden overflow-ellipsis pl-6" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
-            [span [class' "room-name"] [room_type_info room; text room##name]]
+            [span [class' "room-name"] [text room##name]]
         ; chat_dropdown room ]
   | Space (room, children) ->
       let open Tea.Html in
       li ~unique:room##roomId
-        [class' "sidebar-item m-0 px-0 border-l-2 border-contrast-dark/50"]
+        [class' "sidebar-item m-0 px-0 border-l-2 border-[transparent]"]
         [ div
             [ class'
-                "group flex align-stretch justify-between bg-contrast-dark/50 \
-                 text-dominant-dark font-bold ml-1" ]
+                "group flex align-stretch justify-between  text-contrast-dark \
+                 font-bold ml-1 border-2 border-contrast-dark/50 rounded m-1 \
+                 p-1" ]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
           (* Old design *)
