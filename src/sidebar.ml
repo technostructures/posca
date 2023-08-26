@@ -129,11 +129,12 @@ let rec room_view route = function
       let open Tea.Html in
       li ~unique:room##roomId
         [ classList
-            [ ( "sidebar-item m-0 px-0 flex align-stretch justify-between \
+            [ ( "sidebar-item m-0 px-0 flex items-center justify-between \
                  hover:bg-contrast-dark/10 transition duration-100 group \
-                 max-h-10 border-l-4 border-y-4 border-y-[transparent] "
+                 max-h-10 border-l-4 border-y-[transparent] "
                 ^ room_type_border_left room
               , true )
+            ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "after:w-2 after:bg-dominant-dark after:absolute after:h-14 \
                  after:left-[248px] after:mt-[-10px] after:border-y-[8px] \
                  after:border-r-[8px] after:border-r-[transparent] \
