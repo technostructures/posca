@@ -113,10 +113,11 @@ module ClickDropdown = struct
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
-              "click-dropdown__button button_round items-center border-4 \
+              "click-dropdown__button button_round items-center border-2 \
                border-contrast-dark rounded-full text-center flex \
-               justify-center self-center p-1 w-8 h-8 hover:border-plasma-blue \
-               bg-dominant-dark focus:border-plasma-blue duration-300"
+               justify-center self-center p-1 w-8 h-8 \
+               hover:text-contrast-dark/50 hover:border-contrast-dark/50 \
+               bg-dominant-dark focus:border-contrast-dark/50 duration-300"
           ; Icons.aria_label button_label
           ; title button_label
             (* ; Tea.Html.onCB "click" "" (fun event -> *)

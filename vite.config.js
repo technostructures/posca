@@ -94,7 +94,7 @@ export default defineConfig({
     }),
     createSvgIconsPlugin({
       // Specify the icon folder to be cached
-      iconDirs: [path.resolve(process.cwd(), 'node_modules/bytesize-icons/dist/icons')],
+      iconDirs: [path.resolve(process.cwd(), 'node_modules/bytesize-icons/dist/icons'), path.resolve(process.cwd(), 'icons')],
       // Specify symbolId format
       symbolId: 'icon-[name]',
 

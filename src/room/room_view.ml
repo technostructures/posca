@@ -52,6 +52,6 @@ let view model room =
     ( [ div
           [class' "flex p-4 font-bold justify-between items-center"]
           [ h3 [class' "text-4xl mr-4 font-normal"] [text room##name]
-          ; Icons.icon ~class':" h-5 w-5" "ellipsis-vertical" ]
+          ; Icons.icon ~class':" h-5 w-5" "room-menu" ]
       ; display_selector model room ]
     @ dispatch_display model room model.display )

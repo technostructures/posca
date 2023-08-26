@@ -55,7 +55,7 @@ let header_button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "")
        ; class'
            ( classes
            ^ " flex flex-row align-center h-full items-center px-5 py-2.5 \
-              hover:bg-plasma-blue/25" )
+              hover:bg-contrast-dark/50/25" )
        ; title label' ]
        additional_link_props )
     link_inner
@@ -125,7 +125,7 @@ let view model =
     header_button ~route:(goTo, Index) ~icon:"settings" (T.header_settings ())
   in
   let hamburger_button =
-    header_button ~icon_only:true ~msg:ToggleMenu ~icon:"menu"
+    header_button ~icon_only:true ~msg:ToggleMenu ~icon:"main-menu"
       (T.header_toggle_menu ())
   in
   let locale_dropdown_button = header_button_link !(model.current_locale) in

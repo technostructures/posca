@@ -84,19 +84,19 @@ let header_dropdown =
   Components.ClickDropdown.element
     "sidebar-header__dropdown text-lg font-light mr-2" goTo
     ~items:[(Router.CreateRoom None, "plus", T.sidebar_new_chat ())]
-    ~button_icon:"ellipsis-vertical" ~button_label:"More"
+    ~button_icon:"room-menu" ~button_label:"More"
 
 let space_dropdown space =
   Components.ClickDropdown.element
     "sidebar-item__dropdown mr-2 hidden group-hover:block" goTo
     ~items:
       [(Router.CreateRoom (Some space##roomId), "plus", T.sidebar_new_chat ())]
-    ~button_icon:"ellipsis-vertical" ~button_label:"More"
+    ~button_icon:"room-menu" ~button_label:"More"
 
 let chat_dropdown _chat =
   Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 hidden group-hover:block" goTo ~items:[]
-    ~button_icon:"ellipsis-vertical" ~button_label:"More"
+    "sidebar-item__dropdown mr-2 mt-1 hidden group-hover:block" goTo ~items:[]
+    ~button_icon:"room-menu" ~button_label:"More"
 
 let room_type_info room =
   let open Tea.Html in
@@ -131,11 +131,13 @@ let rec room_view route = function
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item m-0 px-0 flex align-stretch justify-between \
-                 hover:bg-abyss-blue transition duration-500 group"
+                 hover:bg-contrast-dark/10 transition duration-100 group"
               , true )
-            ; ( "after:w-2 after:bg-dominant-dark after:fixed after:h-14 \
-                 after:left-[248px] after:mt-[-8px] after:bezeled-border-hole \
-                 bg-gradient-to-r to-transparent "
+            ; ( "after:w-2 after:bg-dominant-dark after:absolute after:h-14 \
+                 after:left-[248px] after:mt-[-8px] after:border-y-[8px] \
+                 after:border-r-[8px] after:border-r-[transparent] \
+                 after:border-y-contrast-dark bg-gradient-to-r \
+                 to-transparentbg-gradient-to-r to-transparent "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ Router.link
@@ -150,16 +152,18 @@ let rec room_view route = function
   | Space (room, children) ->
       let open Tea.Html in
       li ~unique:room##roomId
-        [class' "sidebar-item m-0 px-0"]
+        [class' "sidebar-item m-0 px-0 border-l-2 border-contrast-dark/50"]
         [ div
-            [class' "group flex align-stretch justify-between"]
+            [ class'
+                "group flex align-stretch justify-between bg-contrast-dark/50 \
+                 text-dominant-dark font-bold ml-1" ]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
           (* Old design *)
           (* [class' "rounded-lg bg-bleu-metal sidebar-item m-0 px-0 align-stretch justify-between"] *)
           (* [ span [class' "rounded-t-lg room-name bg-bleu-gris block"] [text room##name] *)
         ; ul
-            [class' "ml-4"]
+            [class' "ml-1"]
             (children |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
         ]
 
@@ -171,7 +175,7 @@ let room_list_view route model =
   (*   li ~unique:room##roomId *)
   (*     [ class' *)
   (* "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \ *)
-     (*          hover:bg-abyss-blue transition duration-500" ] *)
+     (*          hover:bg-contrast-dark/10 transition duration-500" ] *)
   (*     [ Router.link *)
   (*         ~props: *)
   (*           [ classList *)
@@ -179,7 +183,7 @@ let room_list_view route model =
      (*                    overflow-hidden overflow-ellipsis" *)
   (*                 , true ) *)
   (*               ; ("pl-6", true) *)
-  (*               ; ("bg-plasma-blue", equal_to_room room route) ] ] *)
+  (*               ; ("bg-contrast-dark/50", equal_to_room room route) ] ] *)
   (*         goTo *)
   (*         (Room (Id room##roomId)) (* XXX *) *)
   (*         [span [class' "room-name"] [text room##name]] *)
@@ -205,9 +209,9 @@ let view route model =
               ; class'
                   "inline w-48 dark:bg-dominant-soft-dark \
                    dark:text-cardboard-gray text-color-main-text rounded-md \
-                   shadow-none h-12 pl-8 w-full focus:border-plasma-blue \
-                   focus-visible:border-plasma-blue hover:border-plasma-blue \
-                   outline-none"
+                   shadow-none h-12 pl-8 w-full focus:border-contrast-dark/50 \
+                   focus-visible:border-contrast-dark/50 \
+                   hover:border-contrast-dark/50 outline-none"
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
       ; header_dropdown ]
