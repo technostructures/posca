@@ -3,10 +3,10 @@ open Room
 let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "formatted_body" with
-  | Some x -> x
-  | None -> match Js.Dict.get content "body" with
-    | Some body -> body
-    | None -> ""
+  | Some x ->
+      x
+  | None -> (
+    match Js.Dict.get content "body" with Some body -> body | None -> "" )
 
 let message_view event =
   let matrix_event = event.Event.event in
@@ -29,7 +29,10 @@ let message_view event =
         [ class' "message-date float-right font-light mr-2"
         ; Vdom.prop "datetime" iso_date ]
         [text (T.chat_message_date {date})]
-    ; div [class' "message-body" ; Vdom.prop "innerHTML" @@ message_body matrix_event] [] ]
+    ; div
+        [ class' "message-body"
+        ; Vdom.prop "innerHTML" @@ message_body matrix_event ]
+        [] ]
 
 let input_area model room_id =
   let open Tea.Html in

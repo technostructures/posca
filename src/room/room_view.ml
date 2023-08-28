@@ -35,6 +35,53 @@ let display_selector model room =
     ; radio_and_label Matrix.Statuses "statuses" "Statuses"
     ; radio_and_label Matrix.Media "media" "Media" ]
 
+let display_to_icon = function
+  | Matrix.Space ->
+      "plus"
+  | Chat ->
+      "plus"
+  | Forum ->
+      "plus"
+  | Statuses ->
+      "plus"
+  | Media ->
+      "plus"
+
+let display_selectorr model room =
+  let room_id = room##roomId in
+  (* let open Tea.Html in *)
+  let current_display = model.display in
+  Js.log current_display ;
+  let is_current_display display =
+    current_display = string_to_display display
+  in
+  let default_display = Matrix.room_type room in
+  let other_displays =
+    Tablecloth.List.filter [Matrix.Chat; Forum; Statuses; Media]
+      ~f:(fun display -> display != current_display )
+  in
+  let button_text =
+    if current_display = default_display then display_to_string current_display
+    else
+      display_to_string default_display
+      ^ " displayed as "
+      ^ display_to_string current_display
+  in
+  let other_buttons =
+    Tablecloth.List.map other_displays ~f:(fun display ->
+        ( None
+        , Some (ChangeDisplay (display_to_string display))
+        , display_to_icon display
+        , ( if default_display = display then
+              "display as " ^ display_to_string display ^ " (as intended)"
+            else "display as " ^ display_to_string display )
+        , if default_display = display then "font-bold" else "" ) )
+  in
+  Components.ClickDropdown.element "text-lg font-light mr-2"
+    ~items:other_buttons
+    ~button_text:(display_to_string current_display)
+    ~button_label:(display_to_string current_display)
+
 let dispatch_display model room = function
   | Matrix.Chat ->
       Chat_view.view model room
@@ -52,6 +99,6 @@ let view model room =
     ( [ div
           [class' "flex p-4 font-bold justify-between items-center"]
           [ h3 [class' "text-4xl mr-4 font-normal"] [text room##name]
-          ; Icons.icon ~class':" h-5 w-5" "room-menu" ]
-      ; display_selector model room ]
+          ; display_selectorr model room
+          ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
     @ dispatch_display model room model.display )

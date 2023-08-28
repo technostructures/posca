@@ -81,21 +81,29 @@ let build_tree rooms =
   Belt.Array.map first_level (fun room -> make_tree room rest)
 
 let header_dropdown =
-  Components.ClickDropdown.element
-    "sidebar-header__dropdown font-light mr-2" goTo
-    ~items:[(Router.CreateRoom None, "plus", T.sidebar_new_chat ())]
+  Components.ClickDropdown.element "sidebar-header__dropdown font-light mr-2"
+    ~items:
+      [ ( Some (goTo, Router.CreateRoom None)
+        , None
+        , "plus"
+        , T.sidebar_new_chat ()
+        , "" ) ]
     ~button_icon:"room-menu" ~button_label:"More"
 
 let space_dropdown space =
   Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 pl-3 hidden group-hover:block" goTo
+    "sidebar-item__dropdown mr-2 pl-3 hidden group-hover:block"
     ~items:
-      [(Router.CreateRoom (Some space##roomId), "plus", T.sidebar_new_chat ())]
+      [ ( Some (goTo, Router.CreateRoom (Some space##roomId))
+        , None
+        , "plus"
+        , T.sidebar_new_chat ()
+        , "" ) ]
     ~button_icon:"room-menu" ~button_label:"More"
 
 let chat_dropdown _chat =
   Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 pl-3 hidden group-hover:block" goTo ~items:[]
+    "sidebar-item__dropdown mr-2 pl-3 hidden group-hover:block" ~items:[]
     ~button_icon:"room-menu" ~button_label:"More"
 
 let room_type_gradient_from room =
@@ -136,11 +144,10 @@ let rec room_view route = function
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "after:w-2 after:bg-dominant-dark after:absolute after:h-14 \
-                 after:right-[-8px] after:border-y-[8px] \
-                 after:border-r-[8px] after:border-r-[transparent] \
-                 after:border-y-contrast-dark bg-gradient-to-r \
-                 to-transparentbg-gradient-to-r to-transparent border-y-0 \
-                 transition duration-300 "
+                 after:right-[-8px] after:border-y-[8px] after:border-r-[8px] \
+                 after:border-r-[transparent] after:border-y-contrast-dark \
+                 bg-gradient-to-r to-transparentbg-gradient-to-r \
+                 to-transparent border-y-0 transition duration-300 "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ Router.link
@@ -159,8 +166,7 @@ let rec room_view route = function
         [ div
             [ class'
                 "group flex align-stretch justify-between  text-contrast-dark \
-                 font-bold ml-1 rounded m-1 \
-                 p-1" ]
+                 font-bold ml-1 rounded m-1 p-1" ]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
           (* Old design *)
@@ -194,14 +200,19 @@ let room_list_view route model =
   (*     ; chat_dropdown room ] *)
   (* in *)
   ul
-    [class' "sidebar-list sidebar-group-list border-r-8 border-contrast-dark min-h-full pt-12"]
+    [ class'
+        "sidebar-list sidebar-group-list border-r-8 border-contrast-dark \
+         min-h-full pt-12" ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
   let open Tea.Html in
   let header =
     div
-      [id "sidebar-header"; class' "flex items-center justify-between h-12 bg-dominant-dark absolute w-56 z-10"]
+      [ id "sidebar-header"
+      ; class'
+          "flex items-center justify-between h-12 bg-dominant-dark absolute \
+           w-56 z-10" ]
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
@@ -225,7 +236,7 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 shrink-0 whitespace-nowrap flex flex-col scroll-px-1 duration-500 overflow-y-scroll overflow-x-hidden \
-             ease-in-out pr-1"
+        ; ( "p-0 shrink-0 whitespace-nowrap flex flex-col scroll-px-1 \
+             duration-500 overflow-y-scroll overflow-x-hidden ease-in-out pr-1"
           , true ) ] ]
     (if Auth.is_logged_in () then [header; room_list_view route model] else [])

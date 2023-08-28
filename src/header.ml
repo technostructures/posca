@@ -25,47 +25,12 @@ let update model = function
       (* should not happen *)
       (model, Tea.Cmd.none)
 
-let header_button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "")
-    label' =
-  let open Tea.Html in
-  let additional_link_props =
-    match (msg, route) with
-    | None, None ->
-        [href "#"]
-    | Some msg, _ ->
-        [href "#"; onClick msg]
-    | _, Some (route_msg, route) ->
-        Router.link_props route_msg route
-  in
-  let link_text =
-    span
-      [classList [("hidden", icon_only); ("ml-2.5", Belt.Option.isSome icon)]]
-      [text label']
-  in
-  let link_inner =
-    match icon with
-    | None ->
-        [link_text]
-    | Some icon ->
-        [Icons.icon ~class':"h-10 w-10" icon; link_text]
-  in
-  a
-    (Belt.List.concat
-       [ Icons.aria_label label'
-       ; class'
-           ( classes
-           ^ " flex flex-row align-center h-full items-center px-5 py-2.5 \
-              hover:bg-contrast-dark/50/25" )
-       ; title label' ]
-       additional_link_props )
-    link_inner
-
 let header_button ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label'
     =
   let open Tea.Html in
   li
     [class' "clear-both m-0"]
-    [header_button_link ?msg ?route ?icon ~icon_only ~classes label']
+    [Components.button_link ?msg ?route ?icon ~icon_only ~classes label']
 
 let dropdown outer_button inside_buttons =
   let open Tea.Html in
@@ -128,7 +93,7 @@ let view model =
     header_button ~icon_only:true ~msg:ToggleMenu ~icon:"main-menu"
       (T.header_toggle_menu ())
   in
-  let locale_dropdown_button = header_button_link !(model.current_locale) in
+  let locale_dropdown_button = Components.button_link !(model.current_locale) in
   let locale_button locale = header_button ~msg:(ChangeLocale locale) locale in
   let profile_dropdown_button =
     let button_text =
@@ -138,10 +103,10 @@ let view model =
       | None ->
           T.header_profile ()
     in
-    header_button_link ~icon:"user" ~classes:"font-bold" button_text
+    Components.button_link ~icon:"user" ~classes:"font-bold" button_text
   in
   let settings_dropdown_button =
-    header_button_link ~icon:"options" (T.header_settings ())
+    Components.button_link ~icon:"options" (T.header_settings ())
   in
   let items_list =
     if Auth.is_logged_in () && not (Auth.is_guest ()) then

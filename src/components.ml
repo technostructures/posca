@@ -11,6 +11,40 @@ let rpill_link msg route icon label' =
     msg route
     [Icons.icon ~class':"h-5 w-5" icon; span [] [text label']]
 
+let button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label' =
+  let open Tea.Html in
+  let additional_link_props =
+    match (msg, route) with
+    | None, None ->
+        [href "#"]
+    | Some msg, _ ->
+        [onClick msg]
+    | _, Some (route_msg, route) ->
+        Router.link_props route_msg route
+  in
+  let link_text =
+    span
+      [classList [("hidden", icon_only); ("ml-2.5", Belt.Option.isSome icon)]]
+      [text label']
+  in
+  let link_inner =
+    match icon with
+    | None ->
+        [link_text]
+    | Some icon ->
+        [Icons.icon ~class':"h-10 w-10" icon; link_text]
+  in
+  a
+    (Belt.List.concat
+       [ Icons.aria_label label'
+       ; class'
+           ( classes
+           ^ " flex flex-row align-center h-full items-center px-5 py-2.5 \
+              hover:bg-contrast-dark/50/25" )
+       ; title label' ]
+       additional_link_props )
+    link_inner
+
 module ClickDropdown = struct
   type dom_rect =
     < height: int
@@ -101,23 +135,26 @@ module ClickDropdown = struct
     let document = Web_node.document_node in
     document##addEventListener "click" handle_click false
 
-  let element classes goTo ~button_icon ~button_label ~items =
+  let element ?button_text ?button_icon classes ~button_label ~items =
     let open Tea.Html in
-    let item_view (route, icon, label) =
+    let item_view (route, msg, icon, label, classes) =
       li
-        [class' "click-dropdown__item"]
-        [Header.header_button_link ~route:(goTo, route) ~icon label]
+        [class' ("click-dropdown__item " ^ classes)]
+        [button_link ?route ?msg ~icon label]
+    in
+    let button_classes =
+      match button_text with None -> "rounded-full w-8 h-8" | Some _ -> ""
     in
     div
       [class' (classes ^ " click-dropdown")]
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
-              "click-dropdown__button button_round items-center \
-                text-center flex \
-               justify-center self-center p-1 w-8 h-8 \
-               hover:text-contrast-dark/50 hover:border-contrast-dark/50 \
-               bg-[transparent] focus:border-contrast-dark/50 duration-300 "
+              ( "click-dropdown__button button_round items-center text-center \
+                 flex justify-center self-center p-1 \
+                 hover:text-contrast-dark/50 hover:border-contrast-dark/50 \
+                 bg-[transparent] focus:border-contrast-dark/50 duration-300 "
+              ^ button_classes )
           ; Icons.aria_label button_label
           ; title button_label
             (* ; Tea.Html.onCB "click" "" (fun event -> *)
@@ -125,11 +162,16 @@ module ClickDropdown = struct
             (*   event##preventDefault () |> ignore; *)
             (*   None *)
             (*   ) *) ]
-          [Icons.icon button_icon]
+          [ ( match button_icon with
+            | Some icon ->
+                Icons.icon icon
+            | None ->
+                noNode )
+          ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu hidden w-auto mt-3 rounded-2xl bg-dominant-soft-dark \
-               absolute z-10 border-2 \n\
+              "click-dropdown__menu hidden w-auto mt-3 rounded-2xl \
+               bg-dominant-soft-dark absolute z-10 border-2 \n\
               \          " ]
           (Tablecloth.List.map items ~f:item_view) ]
 end
