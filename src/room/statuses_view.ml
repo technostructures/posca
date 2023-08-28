@@ -5,14 +5,16 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 h-14 mt-4 border rounded-xl bg-cardboard-gray \
+            "w-10/12 h-10 mt-4 border rounded-2xl bg-cardboard-gray \
              dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
         [text ""]
     ; button ~key
-        [ class' "border h-14 py-0 px-4 mt-4 rounded-xl float-right w-1/16 cursor-pointer"
+        [ class'
+            "border h-10 py-0 px-4 mt-4 rounded-2xl float-right w-1/16 \
+             cursor-pointer"
         ; type' "submit"
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
@@ -47,7 +49,8 @@ let rec message_view room event parent is_indented left right =
       ; onClick msg ]
       [ Icons.icon
           ~class':
-            "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark w8 "
+            "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark \
+             w8 "
           "reply"
       ; span
           [class' "py-1 pl-2 pr-5"]
@@ -118,7 +121,10 @@ let rec message_view room event parent is_indented left right =
         |> Js.Nullable.toOption
       with
       | Some url ->
-          img [class' "rounded-full w-10 h-10 border-2 border-contrast-dark"; src url] []
+          img
+            [ class' "rounded-full w-10 h-10 border-2 border-contrast-dark"
+            ; src url ]
+            []
       | None ->
           noNode
     in
@@ -195,14 +201,15 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray \
-             dark:bg-dominant-dark dark:text-cardboard-gray"
+            "w-10/12 h-10 mt-4 mx-4 border rounded-2xl dark:bg-dominant-dark"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
-        [ class' "h-14 border p-4 mt-4 mr-8 float-right w-1/12"
+        [ class'
+            "border h-10 py-0 px-4 mt-4 rounded-2xl float-right w-1/16 \
+             cursor-pointer mr-24"
         ; type' "submit"
         ; onClick (sendMessage (new_message_value model room_id)) ]
         [text "Send"] ]
