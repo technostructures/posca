@@ -113,8 +113,8 @@ module ClickDropdown = struct
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
-              "click-dropdown__button button_round items-center border-2 \
-               border-contrast-dark rounded-full text-center flex \
+              "click-dropdown__button button_round items-center \
+                text-center flex \
                justify-center self-center p-1 w-8 h-8 \
                hover:text-contrast-dark/50 hover:border-contrast-dark/50 \
                bg-[transparent] focus:border-contrast-dark/50 duration-300 "
@@ -128,8 +128,8 @@ module ClickDropdown = struct
           [Icons.icon button_icon]
       ; ul
           [ class'
-              "click-dropdown__menu hidden w-auto mt-3 py-2 rounded-md \
-               absolute z-10 border\n\
+              "click-dropdown__menu hidden w-auto mt-3 rounded-2xl bg-dominant-soft-dark \
+               absolute z-10 border-2 \n\
               \          " ]
           (Tablecloth.List.map items ~f:item_view) ]
 end

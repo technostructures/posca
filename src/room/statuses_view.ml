@@ -5,14 +5,14 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 h-14 ml-4 mt-4 border bg-cardboard-gray \
+            "w-10/12 h-14 mt-4 border rounded-xl bg-cardboard-gray \
              dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
         [text ""]
     ; button ~key
-        [ class' "border h-14 p-4 mt-4 mr-8 float-right w-1/12 cursor-pointer"
+        [ class' "border h-14 py-0 px-4 mt-4 rounded-xl float-right w-1/16 cursor-pointer"
         ; type' "submit"
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
@@ -47,7 +47,7 @@ let rec message_view room event parent is_indented left right =
       ; onClick msg ]
       [ Icons.icon
           ~class':
-            "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark "
+            "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark w8 "
           "reply"
       ; span
           [class' "py-1 pl-2 pr-5"]
@@ -118,15 +118,15 @@ let rec message_view room event parent is_indented left right =
         |> Js.Nullable.toOption
       with
       | Some url ->
-          img [class' "rounded-full"; src url] []
+          img [class' "rounded-full w-10 h-10 border-2 border-contrast-dark"; src url] []
       | None ->
           noNode
     in
-    div [class' "w-10 h-10 mr-5"] [img]
+    div [class' "w-10 h-10 mr-5 shrink-0"] [img]
   in
   let user_name_view =
     div
-      [class' "font-bold text-3xl flex-auto mr-2"]
+      [class' "font-bold text-xl flex-auto mr-2"]
       [text matrix_event##sender##rawDisplayName]
   in
   let message_body_view =
@@ -145,7 +145,7 @@ let rec message_view room event parent is_indented left right =
       goTo
       (Room (Id room##roomId, Some (matrix_event##getId ())))
       [ time
-          [ class' "mr-2 italic text-xl text-alternate-gray"
+          [ class' "mr-2 italic text-base text-alternate-gray"
           ; Vdom.prop "datetime" iso_date ]
           [text (T.chat_message_date {date})] ]
   in

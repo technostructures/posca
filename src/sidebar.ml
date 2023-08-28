@@ -82,7 +82,7 @@ let build_tree rooms =
 
 let header_dropdown =
   Components.ClickDropdown.element
-    "sidebar-header__dropdown text-lg font-light mr-2" goTo
+    "sidebar-header__dropdown font-light mr-2" goTo
     ~items:[(Router.CreateRoom None, "plus", T.sidebar_new_chat ())]
     ~button_icon:"room-menu" ~button_label:"More"
 
@@ -159,7 +159,7 @@ let rec room_view route = function
         [ div
             [ class'
                 "group flex align-stretch justify-between  text-contrast-dark \
-                 font-bold ml-1 border-2 border-contrast-dark/50 rounded m-1 \
+                 font-bold ml-1 rounded m-1 \
                  p-1" ]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
@@ -194,14 +194,14 @@ let room_list_view route model =
   (*     ; chat_dropdown room ] *)
   (* in *)
   ul
-    [class' "sidebar-list sidebar-group-list border-r-8 border-contrast-dark"]
+    [class' "sidebar-list sidebar-group-list border-r-8 border-contrast-dark min-h-full pt-12"]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
   let open Tea.Html in
   let header =
     div
-      [id "sidebar-header"; class' "flex items-center justify-between border-r-8 border-contrast-dark bg-dominant-dark"]
+      [id "sidebar-header"; class' "flex items-center justify-between h-12 bg-dominant-dark absolute w-56 z-10"]
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
@@ -212,8 +212,8 @@ let view route model =
               [ type' "text"
               ; class'
                   "inline w-48 dark:bg-dominant-soft-dark \
-                   dark:text-cardboard-gray text-color-main-text rounded-md \
-                   shadow-none h-12 pl-8 w-full focus:border-contrast-dark/50 \
+                   dark:text-cardboard-gray text-color-main-text rounded-full \
+                   shadow-none h-8 pl-8 w-full focus:border-contrast-dark/50 \
                    focus-visible:border-contrast-dark/50 \
                    hover:border-contrast-dark/50 outline-none"
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
