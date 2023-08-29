@@ -97,7 +97,9 @@ let view model room =
   div ~unique:"chat"
     [class' "h-full flex flex-col"]
     ( [ div
-          [class' "flex p-4 font-bold justify-between items-center"]
+          [ class'
+              "flex pt-4 pb-2 mx-4 mb-2 border-b-2 border-dominant-soft-dark \
+               font-bold justify-between items-center" ]
           [ h3 [class' "text-4xl mr-4 font-normal"] [text room##name]
           ; display_selectorr model room
           ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]

@@ -34,7 +34,7 @@ let rec message_view room event parent left right =
   (* in *)
   let is_focused = match event.show_children with All -> true | _ -> false in
   let replies_count_view =
-    div []
+    div [ class' "w-[10%] m-2 pl-2 border-l-2 border-dominant-soft-dark"]
       [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
   in
   let reply_box =
@@ -108,11 +108,11 @@ let rec message_view room event parent left right =
         |> Js.Nullable.toOption
       with
       | Some url ->
-          img [class' "rounded-full"; src url] []
+          img [class' "rounded-full w-14 h-14"; src url] []
       | None ->
           noNode
     in
-    div [class' "w-10 h-10"] [img]
+    div [class' "w-14 h-14 m-auto"] [img]
   in
   let user_name_view =
     div
@@ -120,7 +120,7 @@ let rec message_view room event parent left right =
       [text matrix_event##sender##rawDisplayName]
   in
   let message_body_view =
-    div []
+    div [class' "message-body w-[70%] my-2 p-2"]
       [ Router.link
           ~props:[class' "cursor-pointer"]
           (* ; onClick @@ eventMsg event.event (Event.focus parent) ] *)
@@ -134,25 +134,27 @@ let rec message_view room event parent left right =
     Router.link goTo
       (Room (Id room##roomId, Some (matrix_event##getId ())))
       [ time
-          [class' "font-light mr-2"; Vdom.prop "datetime" iso_date]
+          [class' "font-light mr-2 text-xs"; Vdom.prop "datetime" iso_date]
           [text (T.chat_message_date {date})] ]
   in
+  let metadata_view = div [class' "w-[20%] m-2 pr-2 border-r-2 border-dominant-soft-dark text-center flex flex-col"] [avatar_view; user_name_view; time_view] in
   div
     [ classList
-        [("block my-20", event.level = 0); ("block my-5", event.level != 0)]
+        [ ("block my-20", event.level = 0)
+        ; ("border-y-2", not is_focused && event.level = 0)
+        ; ("block my-5", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
     [ div
-        [class' "flex flex-row items-stretch"]
+        [class' "mx-5 flex px-5 py-3 w-full"]
         [ left
         ; div
             [ classList
                 [ (* ("p-5 grow border border-coastal-fog/50", true) *)
-                  ("bg-beware-orange", is_focused)
-                ; ("mx-5", event.level = 0) ] ]
-            [ avatar_view
-            ; user_name_view
+                  ("border-2", is_focused)
+                ; ("mx-5 flex px-5 py-3 w-full", event.level = 0)
+                ; ("mx-5 flex px-5 py-3 w-full border-b-2 border-b-dominant-soft-dark", event.level != 0) ] ]
+            [ metadata_view
             ; message_body_view
-            ; time_view
             ; replies_count_view (* ; reply_box *)
             ; change_traversal_button ]
         ; right ]
@@ -192,6 +194,6 @@ let view model room =
       else noNode )
   ; div ~unique:room##roomId
       [ id "message-list"
-      ; class' "pl-4 grow overflow-y-scroll"
+      ; class' "grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
       [div [class' ""] message_list] ]

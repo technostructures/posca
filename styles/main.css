@@ -42,3 +42,14 @@
     clip-path: polygon(0 8.00px,8.00px 0,100% 0,100% 100%,8.00px 100%,0 calc(100% - 8.00px));
   }
 }
+#sidebar {
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+  scroll-margin-left:0.5em;
+}
+#sidebar::-webkit-scrollbar-thumb {
+  border-radius: 100%;
+}
+#sidebar:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
