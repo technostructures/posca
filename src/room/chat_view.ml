@@ -21,7 +21,7 @@ let message_view event =
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
   div
-    [class' "message block h-8 "; id (matrix_event##getId ())]
+    [class' "message block"; id (matrix_event##getId ())]
     [ span
         [class' "message-sender font-bold float-left flex-auto mr-2"]
         [text matrix_event##sender##rawDisplayName]
