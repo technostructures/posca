@@ -8,6 +8,7 @@ type msg =
   | HideDisplayModal
   | SendMessage
   | Scrolled of Scroll.scroll_position
+  | Navigated of Arrowkeys.pressed_arrowkey
   | SentMessage of (< event_id: string > Js.t, string) Tea.Result.t
   | PaginatedBackwards of int option * (bool, string) Tea.Result.t
   | ChangedDisplay of (bool, string) Tea.Result.t
@@ -30,6 +31,7 @@ type timeline_view =
 type model =
   { new_message: string
   ; scrolled_position: Scroll.scroll_position
+  ; pressed_arrowkey: Arrowkeys.pressed_arrowkey
   ; display: Matrix.room_type
   ; timeline_views: timeline_view Js.Dict.t
   ; current_event: Matrix.matrix_event option }
@@ -105,6 +107,8 @@ let msg_to_string = function
       "LoadedTimelineWindow"
   | FetchedEvent _ ->
       "FetchedEvent"
+  | Navigated _ ->
+      "Navigated"
 
 let init_room_cmd room maybe_event_id =
   room##createThreadsTimelineSets ()
@@ -139,7 +143,8 @@ let init room ?timeline_set maybe_event_id =
     ; scrolled_position= Down
     ; display= Matrix.room_type room
     ; timeline_views= Js.Dict.empty ()
-    ; current_event= None }
+    ; current_event= None
+    ; pressed_arrowkey= None }
   , init_room_cmd room maybe_event_id )
 
 let paginate_backwards_cmd timeline_window scroll_height =
@@ -150,6 +155,19 @@ let paginate_backwards_cmd timeline_window scroll_height =
   (*        in *)
   (*        Js.Promise.resolve result ) *)
   |. Tea_promise.result (paginatedBackwards scroll_height)
+(* paginate_backwards_cmd *)
+
+let navigate_up_cmd =
+  (* let navigate_up_cmd room current_status = *)
+  let _ = Js.log "GOT KEYUP EVENT" in
+  (* let live_timeline = room##getLiveTimeline () in *)
+  (* let opts = [%bs.obj {backwards= true; limit= 20}] in *)
+  (* Matrix.client##navigateEventTimeline live_timeline  *)
+  (* Matrix.client## live_timeline  *)
+  (* Matrix.client##navigateEventTimeline live_timeline opts *)
+  (* |. Tea_promise.result (navigated current_status) *)
+  (* FIXME: command to select parent status *)
+  Tea_cmd.none
 
 let change_display_cmd display room =
   let content : string Js.Dict.t = Js.Dict.fromList [("display", display)] in
@@ -347,6 +365,20 @@ let maybe_thread_event room event = function
     | None ->
         room##createThread (event##getId ()) event [||] |> ignore )
 
+let navigated_cmd display direction room status =
+  (* let scroll_height = Scroll.current_height () in *)
+  match (display, direction) with
+  (* | Matrix.Chat, Scroll.Up ->
+         paginate_backwards_cmd room scroll_height
+     | Forum, Up ->
+         paginate_backwards_cmd room scroll_height *)
+  | Matrix.Statuses, Some Arrowkeys.Up ->
+      navigate_up_cmd room (Some status)
+  (* | Media, Down ->
+      paginate_backwards_cmd room None *)
+  | _ ->
+      Tea.Cmd.none
+
 let update room model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -432,6 +464,12 @@ let update room model = function
       let () = Js.log "EVENT NOT FOUND" in
       let () = Js.log err in
       (model, Tea.Cmd.none)
+  | Navigated direction ->
+      let cmd =
+        navigated_cmd model.display direction room model.current_event
+      in
+      (* FIXME: update current event to [direction] of (current_event) *)
+      ({model with pressed_arrowkey= direction}, cmd)
   | ChangedDisplay (Tea.Result.Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)

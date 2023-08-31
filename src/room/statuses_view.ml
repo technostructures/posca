@@ -21,5 +21,6 @@ let view model room events =
       ~unique:(room##roomId ^ "statuses")
       [ id "message-list"
       ; class' "grow overflow-y-scroll"
-      ; Scroll.on_scroll scrolled ]
+      ; Scroll.on_scroll scrolled
+      ; Arrowkeys.on_pressed_arrowkey navigate ]
       [div [class' ""] message_list] ]
