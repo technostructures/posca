@@ -8,20 +8,16 @@ Posca is an experimental social network based on Matrix.
 
 ## Features
 
-- [x] Typed rooms (using [MSC1772](https://github.com/matrix-org/matrix-spec-proposals/pull/1772))
+- [x] Guest mode
 - [x] Twitter-style threading (using [MSC2836](https://github.com/matrix-org/matrix-spec-proposals/pull/2836))
-- [ ] Chat rooms
-    - [x] Basic implementation
-- [ ] Statuses rooms
-    - [x] Basic implementation
     - [x] Display replies in a breadth-first way
     - [x] Display replies in a depth-first way
     - [ ] Sort replies by likes
-- [ ] Forum rooms
-    - [ ] Basic implementation
+- [x] Typed rooms (using [MSC1772](https://github.com/matrix-org/matrix-spec-proposals/pull/1772))
+- [x] Chat rooms
+- [x] Statuses rooms
+- [x] Forum rooms
 - [ ] Media rooms
-    - [ ] Basic implementation
-- [ ] Guest mode
 - [ ] Extensible profile rooms (using [MSC1769](https://github.com/matrix-org/matrix-spec-proposals/pull/1769))
 - [ ] Wall rooms (using [MSC1769](https://github.com/matrix-org/matrix-spec-proposals/pull/1769))
 - [ ] Feed rooms with filters (including user activity rooms)
