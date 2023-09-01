@@ -103,7 +103,7 @@ type client =
         [@bs.meth]
   ; peekInRoom: Common.room_id -> Room.t Js.Promise.t [@bs.meth]
   ; _AutoDiscovery: auto_discovery
-  ; getHttpUriForMxc: unit -> string [@bs.meth]
+  ; getHttpUriForMxc: string -> string [@bs.meth]
   ; paginateEventTimeline:
       Event_timeline.t -> paginate_opts -> bool Js.Promise.t
         [@bs.meth] >
