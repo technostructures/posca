@@ -4,7 +4,7 @@ type msg = GoTo of Router.route [@@bs.deriving {accessors}]
 
 let msg_to_string _msg = "content msg"
 
-let init () = {show_menu= true}
+let init () = {show_menu= false}
 
 let equal_to_option value = function None -> false | Some v -> v = value
 
@@ -211,8 +211,7 @@ let view route model =
     div
       [ id "sidebar-header"
       ; class'
-          "flex items-center justify-between h-12 bg-dominant-dark absolute \
-           w-56 z-10" ]
+          "flex items-center justify-between h-12 bg-dominant-dark z-10" ]
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
@@ -234,7 +233,7 @@ let view route model =
   div
     [ id "sidebar"
     ; classList
-        [ ("w-64", model.show_menu)
+        [ ("w-full md:w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
         ; ( "p-0 shrink-0 whitespace-nowrap flex flex-col scroll-px-1 \
              duration-500 overflow-y-scroll overflow-x-hidden ease-in-out pr-1"
