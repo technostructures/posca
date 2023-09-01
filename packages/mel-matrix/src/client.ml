@@ -103,9 +103,11 @@ type client =
         [@bs.meth]
   ; peekInRoom: Common.room_id -> Room.t Js.Promise.t [@bs.meth]
   ; _AutoDiscovery: auto_discovery
+  ; getHttpUriForMxc: unit -> string [@bs.meth]
   ; paginateEventTimeline:
       Event_timeline.t -> paginate_opts -> bool Js.Promise.t
         [@bs.meth] >
+        
   Js.t
 
 (* external matrixcs : client = "matrixcs" [@@bs.val] *)
@@ -188,6 +190,12 @@ external once :
 external create_client :
   < baseUrl: string ; timelineSupport: bool > Js.t -> client = "createClient"
 [@@bs.module "matrix-js-sdk"]
+
+
+external get_http_uri_for_mxc :
+< baseUrl: string ; mxc: string> Js.t -> string = "getHttpUriForMxc"
+[@@bs.module "matrix-js-sdk"]
+
 
 external create_client_params :
      < baseUrl: string
