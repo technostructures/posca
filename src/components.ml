@@ -1,8 +1,16 @@
-let rpill_button msg icon label' =
+let rpill_button ?key ?(icon_only = false) msg icon label' =
   let open Tea.Html in
-  button
-    [onClick msg; Icons.aria_label label'; title label'; class' "icon rpill"]
-    [Icons.icon ~class':"h-5 w-5" icon; span [] [text label']]
+  let button_text = if icon_only then noNode else text label' in
+  let button_other_class = if icon_only then "rounded-full" else "" in
+  button ?key
+    [ onClick msg
+    ; Icons.aria_label label'
+    ; title label'
+    ; class'
+        ( "hover:text-contrast-dark/50 hover:border-contrast-dark/50 \
+           bg-[transparent] focus:border-contrast-dark/50 duration-300 p-2 "
+        ^ button_other_class ) ]
+    [Icons.icon ~class':"h-5 w-5" icon; span [] [button_text]]
 
 let rpill_link msg route icon label' =
   let open Tea.Html in

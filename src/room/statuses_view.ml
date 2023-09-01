@@ -23,7 +23,7 @@ let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "body" with Some body -> body | None -> ""
 
-let rec message_view room event parent is_indented left right =
+let rec message_view model room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   (* Js.log @@ message_body matrix_event ; *)
@@ -61,23 +61,6 @@ let rec message_view room event parent is_indented left right =
       new_reply_area event.event (matrix_event##getId ()) event.new_reply
     else noNode
   in
-  let change_traversal_button =
-    match (event.show_children, event.traversal) with
-    | All, Breadth ->
-        a
-          ~key:(matrix_event##getId ())
-          [ class' "cursor-pointer"
-          ; onClick @@ eventMsg event.event (ChangeTraversal Depth) ]
-          [text "traverse depth-first"]
-    | All, Depth ->
-        a
-          ~key:(matrix_event##getId ())
-          [ class' "cursor-pointer"
-          ; onClick @@ eventMsg event.event (ChangeTraversal Breadth) ]
-          [text "traverse breadth-first"]
-    | _ ->
-        div [] []
-  in
   let maybe_sibling_button icon index =
     match Belt.Array.get event.children index with
     | Some e ->
@@ -99,7 +82,7 @@ let rec message_view room event parent is_indented left right =
       match Belt.Array.get event.children index with
       | Some e ->
           div []
-            [ message_view room e (Some event) false
+            [ message_view model room e (Some event) false
                 (maybe_sibling_button "chevron-left" (index - 1))
                 (maybe_sibling_button "chevron-right" (index + 1)) ]
       | None ->
@@ -109,7 +92,7 @@ let rec message_view room event parent is_indented left right =
           [class' "ml-14 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                message_view room child (Some event) true (div [] [])
+                message_view model room child (Some event) true (div [] [])
                   (div [] []) )
           |> Belt.List.fromArray )
   in
@@ -175,25 +158,86 @@ let rec message_view room event parent is_indented left right =
                   [user_name_view; time_view]
               ; message_body_view ]
           ; div [class' "flex flex-col my-auto"] [replies_count_view] ]
-      ; reply_box
-      ; change_traversal_button ]
+      ; reply_box ]
   in
-  div
-    (* ~key:(matrix_event##getId ()) *)
-    [ classList
-        [ ("block my-20 relative", event.level = 0)
-        ; ( "before:border-l-4 before:absolute before:left-6 before:top-5 \
-             before:bottom-0"
-          , event.level = 0 && shows_children
-            && Belt.Array.length event.children != 0 )
-        ; ( "before:absolute before:left-[28px] before:mt-5 before:w-0 \
-             before:h-0 before:border-y-[10px] before:border-l-[10px] \
-             before:border-l-contrast-dark before:border-y-[transparent]"
-          , is_indented )
-        ; ("block my-5", event.level != 0) ]
-    ; id (matrix_event##getId ()) ]
-    [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
-    ; replies_view ]
+  let sticky_buttons =
+    let collapse_thread_button =
+      match model.current_event with
+      | None ->
+          Components.rpill_button ~icon_only:true
+            (eventMsg event.event (ChangeTraversal Depth))
+            "chevron-left" "collapse thread (NOT IMPLEMENTED)"
+      | Some _ ->
+          noNode
+    in
+    let back_to_room_button =
+      match model.current_event with
+      | Some _ ->
+          Components.rpill_button ~icon_only:true
+            (goTo (Room (Id room##roomId, None)))
+            "arrow-left" "back to room"
+      | None ->
+          noNode
+    in
+    let collapse_one_button =
+      match event.traversal with
+      | Breadth ->
+          Components.rpill_button ~icon_only:true
+            (eventMsg event.event (ChangeTraversal Depth))
+            "chevron-top" "collapse one level (NOT IMPLEMENTED)"
+      | Depth ->
+          noNode
+    in
+    let change_order_button =
+      Components.rpill_button ~icon_only:true
+        (eventMsg event.event (ChangeTraversal Depth))
+        "heart" "sort by likes (NOT IMPLEMENTED)"
+    in
+    let change_traversal_button =
+      match event.traversal with
+      | Breadth ->
+          Components.rpill_button (* ~key:("depth-" ^ matrix_event##getId ()) *)
+            ~icon_only:true
+            (eventMsg event.event (ChangeTraversal Depth))
+            "room-menu" "traverse depth-first"
+      | Depth ->
+          Components.rpill_button
+          (* ~key:("breadth-" ^ matrix_event##getId ()) *)
+            ~icon_only:true
+            (eventMsg event.event (ChangeTraversal Breadth))
+            "room-menu" "traverse breadth-first"
+    in
+    if
+      event.level = 0 && shows_children && Belt.Array.length event.children != 0
+    then
+      div
+        [class' "sticky float-left top-12 left-8 flex flex-row"]
+        [ collapse_thread_button
+        ; back_to_room_button
+        ; collapse_one_button
+        ; change_order_button
+        ; change_traversal_button ]
+    else noNode
+  in
+  div []
+    [ sticky_buttons
+    ; div
+        (* ~key:(matrix_event##getId ()) *)
+        [ classList
+            [ ("max-w-screen-md mx-auto", true)
+            ; ("block my-20 relative", event.level = 0)
+            ; ( "before:border-l-4 before:absolute before:left-6 before:top-5 \
+                 before:bottom-0"
+              , event.level = 0 && shows_children
+                && Belt.Array.length event.children != 0 )
+            ; ( "before:absolute before:left-[28px] before:mt-5 before:w-0 \
+                 before:h-0 before:border-y-[10px] before:border-l-[10px] \
+                 before:border-l-contrast-dark before:border-y-[transparent]"
+              , is_indented )
+            ; ("block my-5", event.level != 0) ]
+        ; id (matrix_event##getId ()) ]
+        [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
+        ; replies_view ] ]
 
 let input_area model room_id =
   let open Tea.Html in
@@ -220,7 +264,7 @@ let view model room =
     model.events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           message_view room event None false (div [] []) (div [] []) )
+           message_view model room event None false (div [] []) (div [] []) )
     |> Belt.List.fromArray
   in
   [ ( if room##maySendMessage () then
@@ -232,4 +276,4 @@ let view model room =
       [ id "message-list"
       ; class' "pl-4 grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
-      [div [class' "max-w-screen-md mx-auto relative"] message_list] ]
+      [div [class' ""] message_list] ]
