@@ -1,5 +1,20 @@
 open Room
 
+let message_mxc matrix_event =
+  let content = matrix_event##getContent () in
+  match Js.Dict.get content "mxc" with
+  | Some x ->
+      x
+  | None ->  ""
+
+let message_media matrix_event =
+  let open Tea.Html in
+  (* let uri = matrix_event##get_http_uri_for_mxc (message_mxc matrix_event) in *)
+  let uri = Matrix.client##getHttpUriForMxc (message_mxc matrix_event) in
+img [src uri] []
+
+
+
 let new_reply_area event key current_input =
   let open Tea.Html in
   div []
@@ -173,7 +188,10 @@ let rec message_view room event parent is_indented left right =
               [ div
                   [class' "w-full mb-5 flex items-end"]
                   [user_name_view; time_view]
-              ; message_body_view ]
+              ;
+              message_media matrix_event
+              ; 
+              message_body_view ]
           ; div [class' "flex flex-col my-auto"] [replies_count_view] ]
       ; reply_box
       ; change_traversal_button ]

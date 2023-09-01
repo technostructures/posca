@@ -1,5 +1,19 @@
 open Room
 
+let message_mxc matrix_event =
+  let content = matrix_event##getContent () in
+  match Js.Dict.get content "mxc" with
+  | Some x ->
+      x
+  | None ->  ""
+
+let message_media matrix_event =
+let open Tea.Html in
+(* let uri = matrix_event##get_http_uri_for_mxc (message_mxc matrix_event) in *)
+let uri = Matrix.client##getHttpUriForMxc (message_mxc matrix_event) in
+img [src uri] []
+
+
 let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "formatted_body" with
@@ -32,7 +46,8 @@ let message_view event =
     ; div
         [ class' "message-body"
         ; Vdom.prop "innerHTML" @@ message_body matrix_event ]
-        [] ]
+        [];
+        message_media matrix_event ]
 
 let input_area model room_id =
   let open Tea.Html in

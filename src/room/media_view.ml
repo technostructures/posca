@@ -17,7 +17,7 @@ let message_mxc matrix_event =
     
 let message_media matrix_event =
   let open Tea.Html in
-  (* let uri = matrix_event##get_http_uri_for_mxc () in *)
+  (* let uri = matrix_event##get_http_uri_for_mxc (message_mxc matrix_event) in *)
   let uri = Matrix.client##getHttpUriForMxc (message_mxc matrix_event) in
   img [src uri] []
 
