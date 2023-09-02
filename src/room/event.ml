@@ -121,7 +121,9 @@ let update event = function
       (event, Tea.Cmd.none)
   | ChangeTraversal Depth ->
       let rec set_depth index e =
-        let show_children = One 0 in
+        let show_children =
+          match e.show_children with One i -> One i | _ -> One 0
+        in
         { e with
           show_children
         ; traversal= Depth
