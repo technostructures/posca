@@ -26,6 +26,8 @@ let message_body matrix_event =
 let rec message_view model room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
+  let event_id = matrix_event##getId () in
+  (* let () = Js.log matrix_event in *)
   (* Js.log @@ message_body matrix_event ; *)
   (* Js.log @@ matrix_event##getRelation () ; *)
   (* let message_display = *)
@@ -43,8 +45,7 @@ let rec message_view model room event parent is_indented left right =
       if event.show_reply_box then ("hide", eventMsg event.event HideReplyBox)
       else ("close", eventMsg event.event ShowReplyBox)
     in
-    a
-      ~key:(key_prefix ^ matrix_event##getId ())
+    a ~key:(key_prefix ^ event_id)
       [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
       ; onClick msg ]
       [ Icons.icon
@@ -58,7 +59,7 @@ let rec message_view model room event parent is_indented left right =
   in
   let reply_box =
     if event.show_reply_box && room##maySendMessage () then
-      new_reply_area event.event (matrix_event##getId ()) event.new_reply
+      new_reply_area event.event event_id event.new_reply
     else noNode
   in
   let maybe_sibling_button icon index =
@@ -66,8 +67,7 @@ let rec message_view model room event parent is_indented left right =
     | Some e ->
         div
           [class' "flex flex-row items-center w-5"]
-          [ a
-              ~key:(matrix_event##getId ())
+          [ a ~key:event_id
               [ class' "cursor-pointer"
               ; onClick @@ eventMsg event.event (Event.showChild index) ]
               [Icons.icon ~class':"h-5 w-5" icon] ]
@@ -82,7 +82,7 @@ let rec message_view model room event parent is_indented left right =
       match Belt.Array.get event.children index with
       | Some e ->
           div []
-            [ message_view model room e (Some event) false
+            [ message_view model room e (Some event_id) false
                 (maybe_sibling_button "chevron-left" (index - 1))
                 (maybe_sibling_button "chevron-right" (index + 1)) ]
       | None ->
@@ -92,7 +92,7 @@ let rec message_view model room event parent is_indented left right =
           [class' "ml-14 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                message_view model room child (Some event) true (div [] [])
+                message_view model room child (Some event_id) true (div [] [])
                   (div [] []) )
           |> Belt.List.fromArray )
   in
@@ -120,19 +120,15 @@ let rec message_view model room event parent is_indented left right =
   in
   let message_body_view =
     div []
-      [ a
-          ~key:(matrix_event##getId ())
-          [ class' "cursor-pointer"
-          ; onClick @@ eventMsg event.event (Event.focus parent) ]
+      [ a ~key:event_id
+          [class' "cursor-pointer"; onClick @@ focus event_id parent]
           [text @@ message_body matrix_event] ]
   in
   let time_view =
     let date = matrix_event##getDate () in
     let iso_date = Js.Date.toISOString date in
-    Router.link
-      ~key:(matrix_event##getId ())
-      goTo
-      (Room (Id room##roomId, Some (matrix_event##getId ())))
+    Router.link ~key:event_id goTo
+      (Room (Id room##roomId, Some event_id))
       [ time
           [ class' "mr-2 italic text-base text-alternate-gray"
           ; Vdom.prop "datetime" iso_date ]
@@ -235,7 +231,7 @@ let rec message_view model room event parent is_indented left right =
                  before:border-l-contrast-dark before:border-y-[transparent]"
               , is_indented )
             ; ("block my-5", event.level != 0) ]
-        ; id (matrix_event##getId ()) ]
+        ; id event_id ]
         [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
         ; replies_view ] ]
 

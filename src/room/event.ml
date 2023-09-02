@@ -19,8 +19,6 @@ type model =
   ; new_reply: string }
 
 type msg =
-  | Focus of model option
-  | FocusChild of Matrix.matrix_event * int
   | ShowChild of int
   | ChangeTraversal of traversal
   | ShowChildren
@@ -113,28 +111,6 @@ let update event = function
   | SentReply (Tea.Result.Error err) ->
       let () = Js.log err in
       (event, Tea.Cmd.none)
-  | Focus parent ->
-      (* let () = Js.log res in *)
-      let children =
-        Belt.Array.map event.children (fun child ->
-            {child with show_children= None} )
-      in
-      let cmd =
-        match parent with
-        | Some p -> (
-          match
-            Belt.Array.getIndexBy p.children (fun e -> e.event = event.event)
-          with
-          | Some index ->
-              Tea.Cmd.msg (FocusChild (p.event, index))
-          | None ->
-              Tea.Cmd.none )
-        | None ->
-            Tea.Cmd.none
-      in
-      ({event with children; show_children= All; traversal= Breadth}, cmd)
-  | FocusChild (_parent, index) ->
-      ({event with show_children= One index}, Tea.Cmd.none)
   | ChangeTraversal Depth ->
       let rec set_depth index e =
         let show_children = One 0 in
@@ -259,7 +235,33 @@ let init room timeline = get_messages room timeline |> build_tree
 
 let rec map event f =
   let children = Belt.Array.map event.children (fun e -> map e f) in
-  f event
+  f {event with children}
+
+let map_list events f = Belt.Array.map events (fun e -> map e f)
+
+let hide_children_rec event = map event (fun e -> {e with show_children= None})
+
+let rec focus event event_id parent_id =
+  let current_id = event.event##getId () in
+  if current_id = event_id then
+    { event with
+      show_children= All
+    ; children= Belt.Array.map event.children hide_children_rec }
+  else
+    let children =
+      Belt.Array.map event.children (fun e -> focus e event_id parent_id)
+    in
+    match
+      Belt.Array.getIndexBy children (fun c ->
+          match c.show_children with All -> true | One _ -> true | _ -> false )
+    with
+    | Some index ->
+        {event with children; show_children= One index; traversal= Breadth}
+    | None ->
+        {event with children; show_children= None}
+
+let focus_list events event_id parent_id =
+  Belt.Array.map events (fun e -> focus e event_id parent_id)
 
 let filter_for focused_event events =
   let rec filter_event focused_event e =

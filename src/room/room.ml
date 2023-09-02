@@ -8,6 +8,7 @@ type msg =
   | SentMessage of (< event_id: string > Js.t, string) Tea.Result.t
   | PaginatedBackwards of int option * (bool, string) Tea.Result.t
   | ChangedDisplay of (bool, string) Tea.Result.t
+  | Focus of Matrix.event_id * Matrix.event_id option
   | EventMsg of Matrix.matrix_event * Event.msg
   | GotEvent of Matrix.matrix_event * bool
   | GotEventTimeline of
@@ -202,12 +203,9 @@ let update room model = function
   | PaginatedBackwards (_, Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | EventMsg (matrix_event, FocusChild (parent, event)) ->
-      (* (model, Tea.Cmd.msg (EventMsg (parent, FocusChild (parent, event)))) *)
-      let events, cmd =
-        Event.update_events model.events parent @@ FocusChild (parent, event)
-      in
-      ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)
+  | Focus (event_id, parent_id) ->
+      let events = Event.focus_list model.events event_id parent_id in
+      ({model with events}, Tea.Cmd.none)
   | EventMsg (matrix_event, event_msg) ->
       let events, cmd =
         Event.update_events model.events matrix_event event_msg
