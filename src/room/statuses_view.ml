@@ -159,11 +159,11 @@ let rec message_view model room event parent is_indented left right =
   let sticky_buttons =
     let collapse_thread_button =
       match model.current_event with
-      | None ->
+      | None when shows_children && Belt.Array.length event.children != 0 ->
           Components.rpill_button ~icon_only:true
-            (eventMsg event.event (ChangeTraversal Depth))
-            "chevron-left" "collapse thread (NOT IMPLEMENTED)"
-      | Some _ ->
+            (eventMsg event.event HideChildren)
+            "chevron-left" "collapse thread"
+      | _ ->
           noNode
     in
     let back_to_room_button =
@@ -177,35 +177,40 @@ let rec message_view model room event parent is_indented left right =
     in
     let collapse_one_button =
       match event.traversal with
-      | Breadth ->
+      | Breadth
+        when shows_children
+             && Belt.Array.some event.children (fun e ->
+                    match e.show_children with None -> false | _ -> true ) ->
           Components.rpill_button ~icon_only:true
             (eventMsg event.event (ChangeTraversal Depth))
             "chevron-top" "collapse one level (NOT IMPLEMENTED)"
-      | Depth ->
+      | _ ->
           noNode
     in
     let change_order_button =
-      Components.rpill_button ~icon_only:true
-        (eventMsg event.event (ChangeTraversal Depth))
-        "heart" "sort by likes (NOT IMPLEMENTED)"
+      if shows_children && Belt.Array.length event.children != 0 then
+        Components.rpill_button ~icon_only:true
+          (eventMsg event.event (ChangeTraversal Depth))
+          "heart" "sort by likes (NOT IMPLEMENTED)"
+      else noNode
     in
     let change_traversal_button =
       match event.traversal with
-      | Breadth ->
+      | Breadth when shows_children && Belt.Array.length event.children != 0 ->
           Components.rpill_button (* ~key:("depth-" ^ matrix_event##getId ()) *)
             ~icon_only:true
             (eventMsg event.event (ChangeTraversal Depth))
             "room-menu" "traverse depth-first"
-      | Depth ->
-          Components.rpill_button
-          (* ~key:("breadth-" ^ matrix_event##getId ()) *)
-            ~icon_only:true
-            (eventMsg event.event (ChangeTraversal Breadth))
-            "room-menu" "traverse breadth-first"
+      (* | Depth when shows_children && Belt.Array.length event.children != 0 -> *)
+      (*     Components.rpill_button *)
+      (*     (* ~key:("breadth-" ^ matrix_event##getId ()) *) *)
+      (*       ~icon_only:true *)
+      (*       (eventMsg event.event (ChangeTraversal Breadth)) *)
+      (*       "room-menu" "traverse breadth-first" *)
+      | _ ->
+          noNode
     in
-    if
-      event.level = 0 && shows_children && Belt.Array.length event.children != 0
-    then
+    if event.level = 0 then
       div
         [class' "sticky float-left top-12 left-8 flex flex-row"]
         [ collapse_thread_button

@@ -80,11 +80,19 @@ let rec set_breadth level e =
 
 let set_traversal = function Breadth -> set_breadth 0 | Depth -> set_depth
 
+let rec map event f =
+  let children = Belt.Array.map event.children (fun e -> map e f) in
+  f {event with children}
+
+let map_list events f = Belt.Array.map events (fun e -> map e f)
+
+let hide_children_rec event = map event (fun e -> {e with show_children= None})
+
 let update event = function
   | ShowChildren ->
       ({event with show_children= All}, Tea.Cmd.none)
   | HideChildren ->
-      ({event with show_children= None}, Tea.Cmd.none)
+      (hide_children_rec event, Tea.Cmd.none)
   | ShowChild index ->
       (* ({event with show_children= One index}, Tea.Cmd.none) *)
       (* (event, Tea.Cmd.msg (Focus (Belt.Array.get event.children index))) *)
@@ -232,14 +240,6 @@ let add_event events event =
       Belt.Array.concat events [|new_model|] |> sort
 
 let init room timeline = get_messages room timeline |> build_tree
-
-let rec map event f =
-  let children = Belt.Array.map event.children (fun e -> map e f) in
-  f {event with children}
-
-let map_list events f = Belt.Array.map events (fun e -> map e f)
-
-let hide_children_rec event = map event (fun e -> {e with show_children= None})
 
 let rec focus event event_id parent_id =
   let current_id = event.event##getId () in
