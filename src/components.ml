@@ -47,7 +47,8 @@ let button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label' =
        [ Icons.aria_label label'
        ; class'
            ( classes
-           ^ " align-center hover:bg-contrast-dark/50/25 flex h-full flex-row \
+           ^ " align-center hover:bg-contrast-light/50/25 \
+              dark:hover:bg-contrast-dark/50/25 flex h-full flex-row \
               items-center px-5 py-2.5" )
        ; title label' ]
        additional_link_props )
@@ -178,7 +179,8 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu absolute z-10 mt-3 hidden w-auto \
-               rounded-2xl border-2 bg-dominant-soft-dark" ]
+              "click-dropdown__menu \n\
+              \ absolute z-10 mt-3 hidden w-auto rounded-2xl border-2 \
+               bg-dominant-soft-light dark:bg-dominant-soft-dark" ]
           (Tablecloth.List.map items ~f:item_view) ]
 end

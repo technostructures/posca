@@ -119,14 +119,14 @@ let view model =
     [ Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex min-h-0 grow flex-row bg-cardboard-gray text-dominant-dark \
-             dark:bg-dominant-dark dark:text-cardboard-gray" ]
+            "flex min-h-0 grow flex-row bg-dominant-light text-dominant-dark \
+             dark:bg-dominant-dark dark:text-dominant-light" ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'
-            "hidden shrink-0 bg-cardboard-gray p-4 text-dominant-dark \
-             dark:bg-dominant-dark dark:text-cardboard-gray" ]
+            "hidden shrink-0 bg-dominant-soft-light p-4 text-dominant-dark \
+             dark:bg-dominant-dark dark:text-dominant-soft-light" ]
         [text "Posca 2023"] ]
 
 let subscriptions model =

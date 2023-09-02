@@ -5,8 +5,8 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "mt-4 h-10 w-10/12 rounded-2xl border bg-cardboard-gray \
-             dark:bg-dominant-dark dark:text-cardboard-gray"
+            "mt-4 h-10 w-10/12 rounded-2xl border bg-dominant-soft-light \
+             dark:bg-dominant-dark dark:text-dominant-soft-light"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
@@ -70,7 +70,7 @@ let rec message_view model room event parent is_indented left right =
       Router.link ~key:event_id goTo
         (Room (Id room##roomId, Some event_id))
         [ time
-            [ class' "mr-2 text-base italic text-alternate-gray"
+            [ class' "mr-2 text-base italic text-dominant-soft-dark"
             ; Vdom.prop "datetime" iso_date ]
             [text (T.chat_message_date {date})] ]
     in
@@ -84,8 +84,8 @@ let rec message_view model room event parent is_indented left right =
       let content =
         [ Icons.icon
             ~class':
-              "l-0 w8 h-8 w-8 rounded-full border-4 border-dominant-soft-dark \
-               p-1 "
+              "l-0 h-8 w-8 rounded-full border-4 border-dominant-soft-light \
+               p-1 dark:border-dominant-soft-dark"
             "reply"
         ; span
             [class' "py-1 pl-2 pr-5"]
@@ -97,12 +97,16 @@ let rec message_view model room event parent is_indented left right =
       in
       if room##maySendMessage () then
         a ~unique:(key_prefix ^ event_id)
-          [ class' "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark"
+          [ class'
+              "flex h-fit cursor-pointer rounded-3xl bg-dominant-light \
+               dark:bg-dominant-dark"
           ; onClick msg ]
           content
       else
         div
-          [class' "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark"]
+          [ class'
+              "flex h-fit cursor-pointer rounded-3xl bg-dominant-light \
+               dark:bg-dominant-dark" ]
           content
     in
     let likes_count_view =
@@ -110,8 +114,8 @@ let rec message_view model room event parent is_indented left right =
       let content =
         [ Icons.icon
             ~class':
-              "l-0 w8 h-8 w-8 rounded-full border-4 border-dominant-soft-dark \
-               p-1 "
+              "l-0 h-8 w-8 rounded-full border-4 border-dominant-soft-light \
+               p-1 dark:border-dominant-soft-dark"
             "heart"
         ; span
             [class' "py-1 pl-2 pr-5"]
@@ -133,14 +137,16 @@ let rec message_view model room event parent is_indented left right =
       in
       if room##maySendMessage () then
         a ~unique:(key_prefix ^ event_id)
-          [ class' @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark "
-            ^ additional_classes
+          [ class'
+            @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-light \
+                dark:bg-dominant-dark " ^ additional_classes
           ; onClick msg ]
           content
       else
         div
-          [ class' @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark "
-            ^ additional_classes ]
+          [ class'
+            @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-light \
+                dark:bg-dominant-dark " ^ additional_classes ]
           content
     in
     let reply_box =
@@ -151,9 +157,11 @@ let rec message_view model room event parent is_indented left right =
     div
       [ classList
           [ ("grow p-5", true)
-          ; ("cut-corners bg-dominant-soft-dark", not is_focused)
-          ; ( "cut-corners-borders border-cardboard-gray border-contrast-dark \
-               bg-dominant-dark"
+          ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
+            , not is_focused )
+          ; ( "cut-corners-borders border-contrast-light \
+               border-dominant-soft-light bg-dominant-light \
+               dark:border-contrast-dark dark:bg-dominant-dark"
             , is_focused )
           ; ("mx-5", event.level = 0) ] ]
       (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)

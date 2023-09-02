@@ -111,13 +111,13 @@ let room_type_gradient_from room =
   | Space ->
       "from-room-space"
   | Chat ->
-      "from-room-chat"
+      "from-room-chat text-dominant-soft-light dark:text-contrast-dark"
   | Statuses ->
-      "from-room-statuses"
+      "from-room-statuses text-dominant-soft-light dark:text-contrast-dark"
   | Forum ->
       "from-room-forum"
   | Media ->
-      "from-room-media"
+      "from-room-media text-dominant-soft-light dark:text-contrast-dark"
 
 let room_type_border_left room =
   match Matrix.room_type room with
@@ -139,7 +139,7 @@ let rec room_view route = function
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
                  justify-between border-l-4 border-y-[transparent] px-0 \
-                 transition duration-100 hover:bg-contrast-dark/10 "
+                 transition duration-100 hover:bg-contrast-dark/10"
                 ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
@@ -165,8 +165,8 @@ let rec room_view route = function
         [class' "sidebar-item m-0 border-l-2 border-[transparent] px-0"]
         [ div
             [ class'
-                "align-stretch group m-1 ml-1  flex justify-between rounded \
-                 p-1 font-bold text-contrast-dark" ]
+                "align-stretch group m-1 ml-1 flex justify-between rounded p-1 \
+                 font-bold text-contrast-light dark:text-contrast-dark" ]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
           (* Old design *)
@@ -212,7 +212,7 @@ let view route model =
       [ id "sidebar-header"
       ; class'
           "absolute z-10 flex h-12 w-56 items-center justify-between \
-           bg-dominant-dark" ]
+           bg-dominant-light dark:bg-dominant-dark" ]
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
@@ -226,7 +226,7 @@ let view route model =
                    pl-8 shadow-none outline-none hover:border-contrast-dark/50 \
                    focus:border-contrast-dark/50 \
                    focus-visible:border-contrast-dark/50 \
-                   dark:bg-dominant-soft-dark dark:text-cardboard-gray"
+                   dark:bg-dominant-soft-dark dark:text-dominant-soft-light"
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
       ; header_dropdown ]

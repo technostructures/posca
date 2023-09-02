@@ -40,8 +40,8 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-dominant-dark \
-             dark:text-cardboard-gray"
+            "ml-4 mt-4 w-10/12 border bg-dominant-soft-light \
+             dark:bg-dominant-dark dark:text-dominant-soft-light"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]

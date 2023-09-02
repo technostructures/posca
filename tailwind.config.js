@@ -5,11 +5,7 @@ module.exports = {
     extend: {},
     colors: {
       'abyss-blue': '#2980b9',
-      'alternate-gray': '#bdc3c7',
       'beware-orange': '#f67400',
-      'burnt-charcoal': '#3b4045',
-      'cardboard-gray': '#eff0f1',
-      'charcoal-gray': '#31363b',
       'coastal-fog': '#7f8c8d',
       'danger-red': '#ed1515',
       'deco-blue': '#1e92ff',
@@ -21,7 +17,6 @@ module.exports = {
       'icon-red': '#804453',
       'icon-red': '#da4453',
       'icon-yellow': '#fdbc4b',
-      'lazy-gray': '#afb0b3',
       'noble-fir': '#27ae60',
       'paper-white': '#fcfcfc',
       'pimpinella': '#e74c3c',
@@ -33,7 +28,7 @@ module.exports = {
         'dark': '#122149',
         'light': '#ffffff',
         'soft-dark': '#1d2f56',
-        'soft-light': '#ffffff'
+        'soft-light': '#fcfcfc'
       },
       'contrast': {
         'dark': '#ffffff',

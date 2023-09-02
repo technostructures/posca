@@ -5,8 +5,8 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-charcoal-gray \
-             dark:text-cardboard-gray"
+            "ml-4 mt-4 w-10/12 border bg-dominant-soft-light \
+             dark:bg-dominant-soft-dark dark:text-dominant-soft-light"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
@@ -176,8 +176,8 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-charcoal-gray \
-             dark:text-cardboard-gray"
+            "ml-4 mt-4 w-10/12 border bg-dominant-soft-light \
+             dark:bg-dominant-soft-dark dark:text-dominant-soft-light"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
