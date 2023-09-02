@@ -23,6 +23,7 @@ type msg =
   | ChangeTraversal of traversal
   | ShowChildren
   | HideChildren
+  | CollapseOne
   | ShowReplyBox
   | HideReplyBox
   | SaveReply of string
@@ -88,6 +89,18 @@ let map_list events f = Belt.Array.map events (fun e -> map e f)
 
 let hide_children_rec event = map event (fun e -> {e with show_children= None})
 
+let rec collapse_one event =
+  let children = Belt.Array.map event.children collapse_one in
+  match event.show_children with
+  | One _
+    when Belt.Array.some event.children (fun c ->
+             match c.show_children with All -> true | _ -> false ) ->
+      {event with children; show_children= All; traversal= Breadth}
+  | All ->
+      {event with children; show_children= None}
+  | _ ->
+      {event with children}
+
 let update event = function
   | ShowChildren ->
       ({event with show_children= All}, Tea.Cmd.none)
@@ -103,6 +116,8 @@ let update event = function
       in
       (* (set_traversal event.traversal event, Tea.Cmd.msg (FocusChild (event.event, index))) *)
       ({event with children; show_children= One index}, Tea.Cmd.none)
+  | CollapseOne ->
+      (collapse_one event, Tea.Cmd.none)
   | ShowReplyBox ->
       ({event with show_reply_box= true}, Tea.Cmd.none)
   | HideReplyBox ->

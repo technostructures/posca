@@ -182,8 +182,8 @@ let rec message_view model room event parent is_indented left right =
              && Belt.Array.some event.children (fun e ->
                     match e.show_children with None -> false | _ -> true ) ->
           Components.rpill_button ~icon_only:true
-            (eventMsg event.event (ChangeTraversal Depth))
-            "chevron-top" "collapse one level (NOT IMPLEMENTED)"
+            (eventMsg event.event CollapseOne)
+            "chevron-top" "collapse one level"
       | _ ->
           noNode
     in
