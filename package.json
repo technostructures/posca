@@ -16,21 +16,22 @@
   "devDependencies": {
     "autoprefixer": "^10.4.2",
     "buffer": "^6.0.3",
+    "mel-fluent-compiler": "git+https://gitlab.com/technostructures/lib/mel-fluent-compiler.git#main",
     "postcss": "^8.4.26",
     "vite": "^4.3.9",
     "vite-plugin-melange": "^2.2.0",
     "vite-plugin-rewrite-all": "^1.0.1",
-    "vite-plugin-svg-icons-next": "^2.0.1",
-    "mel-fluent-compiler": "git+https://gitlab.com/technostructures/lib/mel-fluent-compiler.git#main"
+    "vite-plugin-svg-icons-next": "^2.0.1"
   },
   "dependencies": {
-    "@esbuild-plugins/node-globals-polyfill": "^0.2.3",
-    "@esbuild-plugins/node-modules-polyfill": "^0.2.2",
     "bucklescript-tea": "^0.15.0",
     "bytesize-icons": "^1.4.0",
+    "esbuild-plugin-polyfill-node": "^0.3.0",
     "matrix-js-sdk": "^27.0.0",
+    "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
+    "rollup-plugin-polyfill-node": "^0.12.0",
     "tablecloth-bucklescript": "git+https://gitlab.com/imago-project/tablecloth.git#fork",
     "tailwindcss": "^3.3.3",
-    "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main"
+    "vite-plugin-node-polyfills": "^0.12.0"
   }
 }
