@@ -81,13 +81,7 @@ let rec message_view model room event parent is_indented left right =
             [text @@ message_body matrix_event] ]
     in
     let replies_count_view =
-      let key_prefix, msg =
-        if event.show_reply_box then ("hide", eventMsg event.event HideReplyBox)
-        else ("close", eventMsg event.event ShowReplyBox)
-      in
-      a ~key:(key_prefix ^ event_id)
-        [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
-        ; onClick msg ]
+      let content =
         [ Icons.icon
             ~class':
               "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark \
@@ -96,6 +90,20 @@ let rec message_view model room event parent is_indented left right =
         ; span
             [class' "py-1 pl-2 pr-5"]
             [text (string_of_int @@ Belt.Array.length event.children)] ]
+      in
+      let key_prefix, msg =
+        if event.show_reply_box then ("hide", eventMsg event.event HideReplyBox)
+        else ("close", eventMsg event.event ShowReplyBox)
+      in
+      if room##maySendMessage () then
+        a ~key:(key_prefix ^ event_id)
+          [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
+          ; onClick msg ]
+          content
+      else
+        div
+          [class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"]
+          content
     in
     let reply_box =
       if event.show_reply_box && room##maySendMessage () then
