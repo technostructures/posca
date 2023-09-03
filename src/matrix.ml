@@ -168,6 +168,21 @@ let current_user_name _client =
   Js.Nullable.toOption user
   |. Belt.Option.map (function user -> user##displayName)
 
+let likes room event_id =
+  match
+    room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
+    |> Js.Undefined.toOption
+  with
+  | None ->
+      0
+  | Some relations -> (
+      let sorted_annotations = relations##getSortedAnnotationsByKey () in
+      match Js.Array.find (fun (a, _) -> a = {js|👍️|js}) sorted_annotations with
+      | Some (_, set) ->
+          set.Matrix_sdk.Set.size
+      | None ->
+          0 )
+
 let subscribe_to_timeline tagger =
   let open Vdom in
   let enableCall callbacks =

@@ -14,6 +14,7 @@ type t =
   ; currentState: Room_state.t
   ; myUserId: Common.user_id
   ; name: string
+  ; relations: Relations_container.t
   ; oldState: Room_state.t
   ; reEmitter: re_emitter
   ; roomId: Common.room_id

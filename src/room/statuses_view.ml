@@ -96,9 +96,30 @@ let rec message_view model room event parent is_indented left right =
         else ("close", eventMsg event.event ShowReplyBox)
       in
       if room##maySendMessage () then
-        a ~key:(key_prefix ^ event_id)
+        a ~unique:(key_prefix ^ event_id)
           [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
           ; onClick msg ]
+          content
+      else
+        div
+          [class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"]
+          content
+    in
+    let likes_count_view =
+      let content =
+        [ Icons.icon
+            ~class':
+              "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark \
+               w8 "
+            "heart"
+        ; span
+            [class' "py-1 pl-2 pr-5"]
+            [text (string_of_int @@ Matrix.likes room event_id)] ]
+      in
+      if room##maySendMessage () then
+        a
+          [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
+          ; onClick @@ eventMsg event.event ShowReplyBox ]
           content
       else
         div
@@ -128,7 +149,9 @@ let rec message_view model room event parent is_indented left right =
                   [class' "w-full mb-5 flex items-end"]
                   [user_name_view; time_view]
               ; message_body_view ]
-          ; div [class' "flex flex-col my-auto"] [replies_count_view] ]
+          ; div
+              [class' "flex flex-col my-auto"]
+              [replies_count_view; likes_count_view] ]
       ; reply_box ]
   in
   let sticky_buttons =
