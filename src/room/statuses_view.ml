@@ -27,6 +27,7 @@ let rec message_view model room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
+  Js.log @@ Matrix.likes room event_id ;
   (* let () = Js.log matrix_event in *)
   (* Js.log @@ message_body matrix_event ; *)
   (* Js.log @@ matrix_event##getRelation () ; *)
@@ -40,101 +41,67 @@ let rec message_view model room event parent is_indented left right =
   let shows_children =
     match event.show_children with None -> false | _ -> true
   in
-  let replies_count_view =
-    let key_prefix, msg =
-      if event.show_reply_box then ("hide", eventMsg event.event HideReplyBox)
-      else ("close", eventMsg event.event ShowReplyBox)
-    in
-    a ~key:(key_prefix ^ event_id)
-      [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
-      ; onClick msg ]
-      [ Icons.icon
-          ~class':
-            "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark \
-             w8 "
-          "reply"
-      ; span
-          [class' "py-1 pl-2 pr-5"]
-          [text (string_of_int @@ Belt.Array.length event.children)] ]
-  in
-  let reply_box =
-    if event.show_reply_box && room##maySendMessage () then
-      new_reply_area event.event event_id event.new_reply
-    else noNode
-  in
-  let maybe_sibling_button icon index =
-    match Belt.Array.get event.children index with
-    | Some e ->
-        div
-          [class' "flex flex-row items-center w-5"]
-          [ a ~key:event_id
-              [ class' "cursor-pointer"
-              ; onClick @@ eventMsg event.event (Event.showChild index) ]
-              [Icons.icon ~class':"h-5 w-5" icon] ]
-    | None ->
-        div [class' "w-5"] []
-  in
-  let replies_view =
-    match event.show_children with
-    | None ->
-        noNode
-    | One index -> (
-      match Belt.Array.get event.children index with
-      | Some e ->
-          div []
-            [ message_view model room e (Some event_id) false
-                (maybe_sibling_button "chevron-left" (index - 1))
-                (maybe_sibling_button "chevron-right" (index + 1)) ]
-      | None ->
-          noNode )
-    | All ->
-        div
-          [class' "ml-14 mr-5"]
-          ( Belt.Array.map event.children (fun child ->
-                (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                message_view model room child (Some event_id) true (div [] [])
-                  (div [] []) )
-          |> Belt.List.fromArray )
-  in
-  let avatar_view =
-    let homeserver_url = Matrix.client##getHomeserverUrl () in
-    let img =
-      match
-        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-        |> Js.Nullable.toOption
-      with
-      | Some url ->
-          img
-            [ class' "rounded-full w-10 h-10 border-2 border-contrast-dark"
-            ; src url ]
-            []
-      | None ->
-          noNode
-    in
-    div [class' "w-10 h-10 mr-5 shrink-0"] [img]
-  in
-  let user_name_view =
-    div
-      [class' "font-bold text-xl flex-auto mr-2"]
-      [text matrix_event##sender##rawDisplayName]
-  in
-  let message_body_view =
-    div []
-      [ a ~key:event_id
-          [class' "cursor-pointer"; onClick @@ focus event_id parent]
-          [text @@ message_body matrix_event] ]
-  in
-  let time_view =
-    let date = matrix_event##getDate () in
-    let iso_date = Js.Date.toISOString date in
-    Router.link ~key:event_id goTo
-      (Room (Id room##roomId, Some event_id))
-      [ time
-          [ class' "mr-2 italic text-base text-alternate-gray"
-          ; Vdom.prop "datetime" iso_date ]
-          [text (T.chat_message_date {date})] ]
-  in
   let message_card =
+    let avatar_view =
+      let homeserver_url = Matrix.client##getHomeserverUrl () in
+      let img =
+        match
+          matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+          |> Js.Nullable.toOption
+        with
+        | Some url ->
+            img
+              [ class' "rounded-full w-10 h-10 border-2 border-contrast-dark"
+              ; src url ]
+              []
+        | None ->
+            noNode
+      in
+      div [class' "w-10 h-10 mr-5 shrink-0"] [img]
+    in
+    let user_name_view =
+      div
+        [class' "font-bold text-xl flex-auto mr-2"]
+        [text matrix_event##sender##rawDisplayName]
+    in
+    let time_view =
+      let date = matrix_event##getDate () in
+      let iso_date = Js.Date.toISOString date in
+      Router.link ~key:event_id goTo
+        (Room (Id room##roomId, Some event_id))
+        [ time
+            [ class' "mr-2 italic text-base text-alternate-gray"
+            ; Vdom.prop "datetime" iso_date ]
+            [text (T.chat_message_date {date})] ]
+    in
+    let message_body_view =
+      div []
+        [ a ~key:event_id
+            [class' "cursor-pointer"; onClick @@ focus event_id parent]
+            [text @@ message_body matrix_event] ]
+    in
+    let replies_count_view =
+      let key_prefix, msg =
+        if event.show_reply_box then ("hide", eventMsg event.event HideReplyBox)
+        else ("close", eventMsg event.event ShowReplyBox)
+      in
+      a ~key:(key_prefix ^ event_id)
+        [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
+        ; onClick msg ]
+        [ Icons.icon
+            ~class':
+              "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark \
+               w8 "
+            "reply"
+        ; span
+            [class' "py-1 pl-2 pr-5"]
+            [text (string_of_int @@ Belt.Array.length event.children)] ]
+    in
+    let reply_box =
+      if event.show_reply_box && room##maySendMessage () then
+        new_reply_area event.event event_id event.new_reply
+      else noNode
+    in
     div
       [ classList
           [ ("p-5 grow", true)
@@ -219,6 +186,40 @@ let rec message_view model room event parent is_indented left right =
         ; change_order_button
         ; change_traversal_button ]
     else noNode
+  in
+  let replies_view =
+    let maybe_sibling_button icon index =
+      match Belt.Array.get event.children index with
+      | Some e ->
+          div
+            [class' "flex flex-row items-center w-5"]
+            [ a ~key:event_id
+                [ class' "cursor-pointer"
+                ; onClick @@ eventMsg event.event (Event.showChild index) ]
+                [Icons.icon ~class':"h-5 w-5" icon] ]
+      | None ->
+          div [class' "w-5"] []
+    in
+    match event.show_children with
+    | None ->
+        noNode
+    | One index -> (
+      match Belt.Array.get event.children index with
+      | Some e ->
+          div []
+            [ message_view model room e (Some event_id) false
+                (maybe_sibling_button "chevron-left" (index - 1))
+                (maybe_sibling_button "chevron-right" (index + 1)) ]
+      | None ->
+          noNode )
+    | All ->
+        div
+          [class' "ml-14 mr-5"]
+          ( Belt.Array.map event.children (fun child ->
+                (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
+                message_view model room child (Some event_id) true (div [] [])
+                  (div [] []) )
+          |> Belt.List.fromArray )
   in
   div []
     [ sticky_buttons
