@@ -9,6 +9,7 @@ type msg =
   | PaginatedBackwards of int option * (bool, string) Tea.Result.t
   | ChangedDisplay of (bool, string) Tea.Result.t
   | Focus of Matrix.event_id * Matrix.event_id option
+  | Redact of Matrix.matrix_event
   | EventMsg of Matrix.matrix_event * Event.msg
   | GotEvent of Matrix.matrix_event * bool
   | GotEventTimeline of
@@ -44,6 +45,36 @@ let string_to_display = function
       Media
   | _ ->
       Chat
+
+let msg_to_string = function
+  | GoTo _ ->
+      "GoTo"
+  | SetCurrent _ ->
+      "SetCurrent"
+  | SaveMessage _ ->
+      "SaveMessage"
+  | ChangeDisplay _ ->
+      "ChangeDisplay"
+  | SendMessage _ ->
+      "SendMessage"
+  | Scrolled _ ->
+      "Scrolled"
+  | SentMessage _ ->
+      "SentMessage"
+  | PaginatedBackwards _ ->
+      "PaginatedBackwards"
+  | ChangedDisplay _ ->
+      "ChangedDisplay"
+  | Focus _ ->
+      "Focus"
+  | Redact _ ->
+      "Redact"
+  | EventMsg _ ->
+      "EventMsg"
+  | GotEvent _ ->
+      "GotEvent"
+  | GotEventTimeline _ ->
+      "GotEventTimeline"
 
 let init room =
   let live_timeline = room##getLiveTimeline () in
@@ -151,6 +182,12 @@ let scrolled_cmd display direction room =
   | _ ->
       Tea.Cmd.none
 
+let redact_cmd matrix_event =
+  let room_id = matrix_event##getRoomId () in
+  Tea_promise.result
+    (Matrix.client##redactEvent room_id (matrix_event##getId ()))
+    sentMessage
+
 let update room model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -206,6 +243,8 @@ let update room model = function
   | Focus (event_id, parent_id) ->
       let events = Event.focus_list model.events event_id parent_id in
       ({model with events}, Tea.Cmd.none)
+  | Redact event ->
+      (model, redact_cmd event)
   | EventMsg (matrix_event, event_msg) ->
       let events, cmd =
         Event.update_events model.events matrix_event event_msg

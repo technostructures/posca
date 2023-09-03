@@ -168,7 +168,9 @@ let current_user_name _client =
   Js.Nullable.toOption user
   |. Belt.Option.map (function user -> user##displayName)
 
-let likes room event_id =
+(* TODO: refacto those 2 functions *)
+
+let like_count room event_id =
   match
     room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
     |> Js.Undefined.toOption
@@ -182,6 +184,23 @@ let likes room event_id =
           set.Matrix_sdk.Set.size
       | None ->
           0 )
+
+let personal_like room event_id =
+  match
+    room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
+    |> Js.Undefined.toOption
+  with
+  | None ->
+      None
+  | Some relations -> (
+      let sorted_annotations = relations##getSortedAnnotationsByKey () in
+      match Js.Array.find (fun (a, _) -> a = {js|👍️|js}) sorted_annotations with
+      | None ->
+          None
+      | Some (_, set) ->
+          Js.Array.find
+            (fun e -> client##getUserId () = e##getSender ())
+            (Matrix_sdk.Set.to_array set) )
 
 let subscribe_to_timeline tagger =
   let open Vdom in
@@ -211,7 +230,20 @@ let subscribe_to_room_accountdata tagger =
       (* let _ = off client args in *)
       ()
   in
-  Tea_sub.registration "Room.timeline" enableCall
+  Tea_sub.registration "Room.accountData" enableCall
+
+let subscribe_to_room_redaction tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let args =
+      `room_redaction (fun event room -> callbacks.enqueue (tagger event room))
+    in
+    let _ = Matrix_sdk.Client.on client args in
+    fun () ->
+      (* let _ = off client args in *)
+      ()
+  in
+  Tea_sub.registration "Room.redaction" enableCall
 
 let subscribe_once_sync tagger =
   let open Vdom in
@@ -272,4 +304,12 @@ type thread_message_content =
 
 module ThreadMessage = Client.MakeEventAccessors (struct
   type t = thread_message_content
+end)
+
+type reaction_relates_to = {event_id: event_id; rel_type: string; key: string}
+
+type reaction_content = {relates_to: reaction_relates_to [@bs.as "m.relates_to"]}
+
+module ReactionMessage = Client.MakeEventAccessors (struct
+  type t = reaction_content
 end)

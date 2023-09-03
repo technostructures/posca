@@ -45,4 +45,6 @@
   (wrapped true)
   (libraries tablecloth_bucklescript)
   (modes melange)
+  (preprocess
+   (pps melange.ppx))
   (flags -w -32-27-26)))

@@ -26,6 +26,7 @@ type msg =
   | CollapseOne
   | ShowReplyBox
   | HideReplyBox
+  | Like
   | SaveReply of string
   | SendReply
   | SentReply of (< event_id: string > Js.t, string) Tea.Result.t
@@ -64,6 +65,20 @@ let send_reply_cmd message event =
   in
   Tea_promise.result
     (Matrix.ThreadMessage.send_message Matrix.client room_id content)
+    sentReply
+
+let like_cmd event =
+  let matrix_event = event.event in
+  let room_id = matrix_event##getRoomId () in
+  let content =
+    { Matrix.relates_to=
+        { event_id= matrix_event##getId ()
+        ; key= {js|👍️|js}
+        ; rel_type= "m.annotation" } }
+  in
+  Tea_promise.result
+    (Matrix.ReactionMessage.send_event Matrix.client room_id "m.reaction"
+       content )
     sentReply
 
 let rec set_depth e =
@@ -118,6 +133,8 @@ let update event = function
       ({event with children; show_children= One index}, Tea.Cmd.none)
   | CollapseOne ->
       (collapse_one event, Tea.Cmd.none)
+  | Like ->
+      (event, like_cmd event)
   | ShowReplyBox ->
       ({event with show_reply_box= true}, Tea.Cmd.none)
   | HideReplyBox ->

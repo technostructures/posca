@@ -6,6 +6,7 @@ type msg =
   | RoomMsg of Matrix.room * Room.msg
   | GotMessage of Matrix.matrix_event * Matrix.room Js.Nullable.t
   | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
+  | GotRedaction of Matrix.matrix_event * Matrix.room
 [@@bs.deriving {accessors}]
 
 let msg_to_string = function
@@ -17,12 +18,14 @@ let msg_to_string = function
       "GotRoomId"
   | Peeked _ ->
       "Peeked"
-  | RoomMsg (_, _) ->
-      "RoomMsg"
+  | RoomMsg (_, room_msg) ->
+      Room.msg_to_string room_msg
   | GotMessage (_, _) ->
       "GotMessage"
   | GotAccountData (_, _, _) ->
       "GotAccountData"
+  | GotRedaction (_, _) ->
+      "GotRedaction"
 
 type model =
   { (* { new_messages: string Js.Dict.t *)
@@ -49,7 +52,8 @@ let init () = {current_room= None; rooms= Js.Dict.empty ()}
 let subscriptions model =
   Tea.Sub.batch
     [ Matrix.subscribe_to_timeline gotMessage
-    ; Matrix.subscribe_to_room_accountdata gotAccountData ]
+    ; Matrix.subscribe_to_room_accountdata gotAccountData
+    ; Matrix.subscribe_to_room_redaction gotRedaction ]
 
 let peek_room_cmd room_id maybe_event msg =
   (* if Matrix.client##isLoggedIn () then *)
@@ -154,6 +158,8 @@ let update model = function
             Tea.Cmd.none
       in
       (model, cmd)
+  | GotRedaction (event, room) ->
+      (model, Tea.Cmd.none)
   | GotAccountData (event, room, previous_event) ->
       let event_type = event##getType () in
       let event_content = event##getContent () in

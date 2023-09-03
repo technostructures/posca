@@ -27,7 +27,7 @@ let rec message_view model room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
-  Js.log @@ Matrix.likes room event_id ;
+  (* Js.log @@ Matrix.likes room event_id ; *)
   (* let () = Js.log matrix_event in *)
   (* Js.log @@ message_body matrix_event ; *)
   (* Js.log @@ matrix_event##getRelation () ; *)
@@ -106,6 +106,7 @@ let rec message_view model room event parent is_indented left right =
           content
     in
     let likes_count_view =
+      let personal_like = Matrix.personal_like room event_id in
       let content =
         [ Icons.icon
             ~class':
@@ -114,16 +115,32 @@ let rec message_view model room event parent is_indented left right =
             "heart"
         ; span
             [class' "py-1 pl-2 pr-5"]
-            [text (string_of_int @@ Matrix.likes room event_id)] ]
+            [text (string_of_int @@ Matrix.like_count room event_id)] ]
+      in
+      let additional_classes =
+        match personal_like with
+        | Some _ ->
+            "border-white border-4"
+        | None ->
+            ""
+      in
+      let key_prefix, msg =
+        match personal_like with
+        | Some reaction ->
+            ("unlike", redact reaction)
+        | None ->
+            ("like", eventMsg event.event Like)
       in
       if room##maySendMessage () then
-        a
-          [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
-          ; onClick @@ eventMsg event.event ShowReplyBox ]
+        a ~unique:(key_prefix ^ event_id)
+          [ class' @@ "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex "
+            ^ additional_classes
+          ; onClick msg ]
           content
       else
         div
-          [class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"]
+          [ class' @@ "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex "
+            ^ additional_classes ]
           content
     in
     let reply_box =

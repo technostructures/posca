@@ -89,6 +89,9 @@ type client =
       Event_timeline_set.t -> Common.event_id -> Event_timeline.t Js.Promise.t
         [@bs.meth]
         (* ; getEventTimeline : Event_timeline_set.t -> Common.event_id -> (Event_timeline.t Js.Undefined.t) Js.Promise.t [@bs.meth] *)
+  ; redactEvent:
+      Common.room_id -> string -> < event_id: string > Js.t Js.Promise.t
+        [@bs.meth]
   ; sendMessage:
          Common.room_id
       -> Event.event_content
@@ -154,7 +157,9 @@ external on :
         [@bs.as "Room.timeline"]
       | `room_accountdata of
         Event.matrix_event -> Room.t -> Event.matrix_event -> unit
-        [@bs.as "Room.accountData"] ]
+        [@bs.as "Room.accountData"]
+      | `room_redaction of Event.matrix_event -> Room.t -> unit
+        [@bs.as "Room.redaction"] ]
      [@bs.string] )
   -> event_emitter = "on"
 [@@bs.send]
@@ -211,6 +216,11 @@ module MakeEventAccessors (S : CustomEventContent) = struct
   external send_message :
     client -> string -> S.t -> < event_id: string > Js.t Js.Promise.t
     = "sendMessage"
+  [@@bs.send]
+
+  external send_event :
+    client -> string -> string -> S.t -> < event_id: string > Js.t Js.Promise.t
+    = "sendEvent"
   [@@bs.send]
 
   external get_content : Event.matrix_event -> S.t = "getContent" [@@bs.send]
