@@ -145,11 +145,11 @@ let form_view model maybe_space =
             [type' "text"; id "topic-field"; onInput saveTopic]
             [text model.topic]
         ; button
-            [class' "border mt-4 mb-4"; type' "submit"]
+            [class' "mb-4 mt-4 border"; type' "submit"]
             [text (T.create_chat_submit ())] ] ]
 
 let view model maybe_space =
   let open Tea.Html in
   div ~unique:"create_chat"
-    [id "create-chat"; class' "grid place-items-center h-full"]
+    [id "create-chat"; class' "grid h-full place-items-center"]
     [form_view model maybe_space]

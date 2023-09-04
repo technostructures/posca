@@ -35,27 +35,26 @@ let header_button ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label'
 let dropdown outer_button inside_buttons =
   let open Tea.Html in
   li
-    [class' "m-0 flex flex-col justify-center relative group"]
+    [class' "group relative m-0 flex flex-col justify-center"]
     [ outer_button
     ; ul
         [ class'
-            "dropdown invisible opacity-0 absolute top-14 mt-[-1px] left-0 \
-             hidden border-contrast-dark border-t-0 hover:visible \
-             hover:opacity-100 hover:block group-hover:visible \
-             group-hover:opacity-100 group-hover:block \
-             group-focus-within:visible group-focus-within:opacity-100 \
-             group-focus-within:block bg-dominant-soft-dark \
-             text-cardboard-gray" ]
+            "dropdown invisible absolute left-0 top-14 mt-[-1px] hidden \
+             border-t-0 border-contrast-dark bg-dominant-soft-dark \
+             text-cardboard-gray opacity-0 hover:visible hover:block \
+             hover:opacity-100 group-focus-within:visible \
+             group-focus-within:block group-focus-within:opacity-100 \
+             group-hover:visible group-hover:block group-hover:opacity-100" ]
         inside_buttons ]
 
 let view model =
   let open Tea.Html in
   let logo =
     li
-      [class' "m-0 flex flex-col justify-center relative grow"]
+      [class' "relative m-0 flex grow flex-col justify-center"]
       [ Router.link goTo Index
-          ~props:[class' "p-0 flex flex-row"]
-          [h1 [class' "text-5xl ml-5 m-0 font-bold"] [text "Posca"]] ]
+          ~props:[class' "flex flex-row p-0"]
+          [h1 [class' "m-0 ml-5 text-5xl font-bold"] [text "Posca"]] ]
   in
   let change_theme_button =
     let msg =
@@ -125,9 +124,9 @@ let view model =
   in
   header
     [ class'
-        "border-b-8 border-contrast-dark h-24 items-center text-lg shrink-0 \
-         bg-cardboard-gray text-dominant-dark dark:bg-dominant-dark \
+        "h-24 shrink-0 items-center border-b-8 border-contrast-dark \
+         bg-cardboard-gray text-lg text-dominant-dark dark:bg-dominant-dark \
          dark:text-cardboard-gray" ]
     [ nav
         [class' "h-full"]
-        [ul [class' "flex flex-row h-full items-stretch m-0 p-0"] items_list] ]
+        [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] items_list] ]

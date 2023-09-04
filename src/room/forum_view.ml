@@ -5,14 +5,14 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
+            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-charcoal-gray \
              dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
         ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
         [text ""]
     ; button
-        [ class' "border p-4 mt-4 mr-8 float-right w-1/12 cursor-pointer"
+        [ class' "float-right mr-8 mt-4 w-1/12 cursor-pointer border p-4"
         ; type' "submit"
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
@@ -35,7 +35,7 @@ let rec message_view room event parent left right =
   let is_focused = match event.show_children with All -> true | _ -> false in
   let replies_count_view =
     div
-      [class' "w-[10%] m-2 pl-2 border-l-2 border-dominant-soft-dark"]
+      [class' "m-2 w-[10%] border-l-2 border-dominant-soft-dark pl-2"]
       [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
   in
   let reply_box =
@@ -72,7 +72,7 @@ let rec message_view room event parent left right =
     match Belt.Array.get event.children index with
     | Some e ->
         div
-          [class' "flex flex-row items-center w-5"]
+          [class' "flex w-5 flex-row items-center"]
           [ a
               [ class' "cursor-pointer"
               ; onClick @@ eventMsg event.event (Event.showChild index) ]
@@ -109,20 +109,20 @@ let rec message_view room event parent left right =
         |> Js.Nullable.toOption
       with
       | Some url ->
-          img [class' "rounded-full w-14 h-14"; src url] []
+          img [class' "h-14 w-14 rounded-full"; src url] []
       | None ->
           noNode
     in
-    div [class' "w-14 h-14 m-auto"] [img]
+    div [class' "m-auto h-14 w-14"] [img]
   in
   let user_name_view =
     div
-      [class' "font-bold flex-auto mr-2"]
+      [class' "mr-2 flex-auto font-bold"]
       [text matrix_event##sender##rawDisplayName]
   in
   let message_body_view =
     div
-      [class' "message-body w-[70%] my-2 p-2"]
+      [class' "message-body my-2 w-[70%] p-2"]
       [ Router.link
           ~props:[class' "cursor-pointer"]
           (* ; onClick @@ eventMsg event.event (Event.focus parent) ] *)
@@ -136,32 +136,32 @@ let rec message_view room event parent left right =
     Router.link goTo
       (Room (Id room##roomId, Some (matrix_event##getId ())))
       [ time
-          [class' "font-light mr-2 text-xs"; Vdom.prop "datetime" iso_date]
+          [class' "mr-2 text-xs font-light"; Vdom.prop "datetime" iso_date]
           [text (T.chat_message_date {date})] ]
   in
   let metadata_view =
     div
       [ class'
-          "w-[20%] m-2 pr-2 border-r-2 border-dominant-soft-dark text-center \
-           flex flex-col" ]
+          "m-2 flex w-[20%] flex-col border-r-2 border-dominant-soft-dark pr-2 \
+           text-center" ]
       [avatar_view; user_name_view; time_view]
   in
   div
     [ classList
-        [ ("block my-20", event.level = 0)
+        [ ("my-20 block", event.level = 0)
         ; ("border-y-2", (not is_focused) && event.level = 0)
-        ; ("block my-5", event.level != 0) ]
+        ; ("my-5 block", event.level != 0) ]
     ; id (matrix_event##getId ()) ]
     [ div
-        [class' "mx-5 flex px-5 py-3 w-full"]
+        [class' "mx-5 flex w-full px-5 py-3"]
         [ left
         ; div
             [ classList
-                [ (* ("p-5 grow border border-coastal-fog/50", true) *)
+                [ (* ("grow border border-coastal-fog/50 p-5", true) *)
                   ("border-2", is_focused)
-                ; ("mx-5 flex px-5 py-3 w-full", event.level = 0)
-                ; ( "mx-5 flex px-5 py-3 w-full border-b-2 \
-                     border-b-dominant-soft-dark"
+                ; ("mx-5 flex w-full px-5 py-3", event.level = 0)
+                ; ( "mx-5 flex w-full border-b-2 border-b-dominant-soft-dark \
+                     px-5 py-3"
                   , event.level != 0 ) ] ]
             [ metadata_view
             ; message_body_view
@@ -176,14 +176,14 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-charcoal-gray \
+            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-charcoal-gray \
              dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
-        [ class' "border p-4 mt-4 mr-8 float-right w-1/12"
+        [ class' "float-right mr-8 mt-4 w-1/12 border p-4"
         ; type' "submit"
         ; onClick (sendMessage (new_message_value model room_id)) ]
         [text "Send"] ]

@@ -115,17 +115,17 @@ let view model =
     ; classList
         [ ("dark", model.header.current_color_theme == Dark)
         ; ("light", model.header.current_color_theme == Light)
-        ; ("h-screen flex flex-col", true) ] ]
+        ; ("flex h-screen flex-col", true) ] ]
     [ Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex flex-row grow min-h-0 bg-cardboard-gray text-dominant-dark \
+            "flex min-h-0 grow flex-row bg-cardboard-gray text-dominant-dark \
              dark:bg-dominant-dark dark:text-cardboard-gray" ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'
-            "p-4 shrink-0 hidden bg-cardboard-gray text-dominant-dark \
+            "hidden shrink-0 bg-cardboard-gray p-4 text-dominant-dark \
              dark:bg-dominant-dark dark:text-cardboard-gray" ]
         [text "Posca 2023"] ]
 

@@ -5,7 +5,7 @@ let new_reply_area event key current_input =
   div []
     [ textarea
         [ class'
-            "w-10/12 h-10 mt-4 border rounded-2xl bg-cardboard-gray \
+            "mt-4 h-10 w-10/12 rounded-2xl border bg-cardboard-gray \
              dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value current_input
         ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
@@ -13,8 +13,8 @@ let new_reply_area event key current_input =
         [text ""]
     ; button ~key
         [ class'
-            "border h-10 py-0 px-4 mt-4 rounded-2xl float-right w-1/16 \
-             cursor-pointer"
+            "w-1/16 float-right mt-4 h-10 cursor-pointer rounded-2xl border \
+             px-4 py-0"
         ; type' "submit"
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
@@ -51,17 +51,17 @@ let rec message_view model room event parent is_indented left right =
         with
         | Some url ->
             img
-              [ class' "rounded-full w-10 h-10 border-2 border-contrast-dark"
+              [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
               ; src url ]
               []
         | None ->
             noNode
       in
-      div [class' "w-10 h-10 mr-5 shrink-0"] [img]
+      div [class' "mr-5 h-10 w-10 shrink-0"] [img]
     in
     let user_name_view =
       div
-        [class' "font-bold text-xl flex-auto mr-2"]
+        [class' "mr-2 flex-auto text-xl font-bold"]
         [text matrix_event##sender##rawDisplayName]
     in
     let time_view =
@@ -70,7 +70,7 @@ let rec message_view model room event parent is_indented left right =
       Router.link ~key:event_id goTo
         (Room (Id room##roomId, Some event_id))
         [ time
-            [ class' "mr-2 italic text-base text-alternate-gray"
+            [ class' "mr-2 text-base italic text-alternate-gray"
             ; Vdom.prop "datetime" iso_date ]
             [text (T.chat_message_date {date})] ]
     in
@@ -84,8 +84,8 @@ let rec message_view model room event parent is_indented left right =
       let content =
         [ Icons.icon
             ~class':
-              "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark \
-               w8 "
+              "l-0 w8 h-8 w-8 rounded-full border-4 border-dominant-soft-dark \
+               p-1 "
             "reply"
         ; span
             [class' "py-1 pl-2 pr-5"]
@@ -97,12 +97,12 @@ let rec message_view model room event parent is_indented left right =
       in
       if room##maySendMessage () then
         a ~unique:(key_prefix ^ event_id)
-          [ class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"
+          [ class' "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark"
           ; onClick msg ]
           content
       else
         div
-          [class' "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex"]
+          [class' "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark"]
           content
     in
     let likes_count_view =
@@ -110,8 +110,8 @@ let rec message_view model room event parent is_indented left right =
       let content =
         [ Icons.icon
             ~class':
-              "w-8 h-8 rounded-full border-4 l-0 p-1 border-dominant-soft-dark \
-               w8 "
+              "l-0 w8 h-8 w-8 rounded-full border-4 border-dominant-soft-dark \
+               p-1 "
             "heart"
         ; span
             [class' "py-1 pl-2 pr-5"]
@@ -133,13 +133,13 @@ let rec message_view model room event parent is_indented left right =
       in
       if room##maySendMessage () then
         a ~unique:(key_prefix ^ event_id)
-          [ class' @@ "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex "
+          [ class' @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark "
             ^ additional_classes
           ; onClick msg ]
           content
       else
         div
-          [ class' @@ "cursor-pointer rounded-3xl h-fit bg-dominant-dark flex "
+          [ class' @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark "
             ^ additional_classes ]
           content
     in
@@ -150,24 +150,24 @@ let rec message_view model room event parent is_indented left right =
     in
     div
       [ classList
-          [ ("p-5 grow", true)
-          ; ("bg-dominant-soft-dark cut-corners", not is_focused)
-          ; ( "border-cardboard-gray cut-corners-borders bg-dominant-dark \
-               border-contrast-dark"
+          [ ("grow p-5", true)
+          ; ("cut-corners bg-dominant-soft-dark", not is_focused)
+          ; ( "cut-corners-borders border-cardboard-gray border-contrast-dark \
+               bg-dominant-dark"
             , is_focused )
           ; ("mx-5", event.level = 0) ] ]
-      (* [class' "bg-dominant-soft-dark rounded-2xl min-w-full"] *)
+      (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
       [ div
-          [class' "grow flex"]
+          [class' "flex grow"]
           [ avatar_view
           ; div
-              [class' "grow mr-10"]
+              [class' "mr-10 grow"]
               [ div
-                  [class' "w-full mb-5 flex items-end"]
+                  [class' "mb-5 flex w-full items-end"]
                   [user_name_view; time_view]
               ; message_body_view ]
           ; div
-              [class' "flex flex-col my-auto"]
+              [class' "my-auto flex flex-col"]
               [replies_count_view; likes_count_view] ]
       ; reply_box ]
   in
@@ -227,7 +227,7 @@ let rec message_view model room event parent is_indented left right =
     in
     if event.level = 0 then
       div
-        [class' "sticky float-left top-12 left-8 flex flex-row"]
+        [class' "sticky left-8 top-12 float-left flex flex-row"]
         [ collapse_thread_button
         ; back_to_room_button
         ; collapse_one_button
@@ -240,7 +240,7 @@ let rec message_view model room event parent is_indented left right =
       match Belt.Array.get event.children index with
       | Some e ->
           div
-            [class' "flex flex-row items-center w-5"]
+            [class' "flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
                 ; onClick @@ eventMsg event.event (Event.showChild index) ]
@@ -274,17 +274,17 @@ let rec message_view model room event parent is_indented left right =
     ; div
         (* ~key:(matrix_event##getId ()) *)
         [ classList
-            [ ("max-w-screen-md mx-auto", true)
-            ; ("block my-20 relative", event.level = 0)
-            ; ( "before:border-l-4 before:absolute before:left-6 before:top-5 \
-                 before:bottom-0"
+            [ ("mx-auto max-w-screen-md", true)
+            ; ("relative my-20 block", event.level = 0)
+            ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
+                 before:border-l-4"
               , event.level = 0 && shows_children
                 && Belt.Array.length event.children != 0 )
-            ; ( "before:absolute before:left-[28px] before:mt-5 before:w-0 \
-                 before:h-0 before:border-y-[10px] before:border-l-[10px] \
-                 before:border-l-contrast-dark before:border-y-[transparent]"
+            ; ( "before:absolute before:left-[28px] before:mt-5 before:h-0 \
+                 before:w-0 before:border-y-[10px] before:border-l-[10px] \
+                 before:border-y-[transparent] before:border-l-contrast-dark"
               , is_indented )
-            ; ("block my-5", event.level != 0) ]
+            ; ("my-5 block", event.level != 0) ]
         ; id event_id ]
         [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
         ; replies_view ] ]
@@ -295,15 +295,15 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "w-10/12 h-10 mt-4 mx-4 border rounded-2xl dark:bg-dominant-dark"
+            "mx-4 mt-4 h-10 w-10/12 rounded-2xl border dark:bg-dominant-dark"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
         [ class'
-            "border h-10 py-0 px-4 mt-4 rounded-2xl float-right w-1/16 \
-             cursor-pointer mr-24"
+            "w-1/16 float-right mr-24 mt-4 h-10 cursor-pointer rounded-2xl \
+             border px-4 py-0"
         ; type' "submit"
         ; onClick (sendMessage (new_message_value model room_id)) ]
         [text "Send"] ]
@@ -324,6 +324,6 @@ let view model room =
       else noNode )
   ; div ~unique:room##roomId
       [ id "message-list"
-      ; class' "pl-4 grow overflow-y-scroll"
+      ; class' "grow overflow-y-scroll pl-4"
       ; Scroll.on_scroll scrolled ]
       [div [class' ""] message_list] ]

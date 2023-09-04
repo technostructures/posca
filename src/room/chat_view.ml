@@ -23,10 +23,10 @@ let message_view event =
   div
     [class' "message block"; id (matrix_event##getId ())]
     [ span
-        [class' "message-sender font-bold float-left flex-auto mr-2"]
+        [class' "message-sender float-left mr-2 flex-auto font-bold"]
         [text matrix_event##sender##rawDisplayName]
     ; time
-        [ class' "message-date float-right font-light mr-2"
+        [ class' "message-date float-right mr-2 font-light"
         ; Vdom.prop "datetime" iso_date ]
         [text (T.chat_message_date {date})]
     ; div
@@ -40,14 +40,14 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
+            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-dominant-dark \
              dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
-        [ class' "border p-4 mt-4 mr-8 float-right w-1/12"
+        [ class' "float-right mr-8 mt-4 w-1/12 border p-4"
         ; type' "submit"
         ; onClick (sendMessage (new_message_value model room_id)) ]
         [text "Send"] ]
@@ -61,7 +61,7 @@ let view model room =
   let open Tea.Html in
   [ div ~unique:room##roomId
       [ id "message-list"
-      ; class' "pl-4 grow overflow-y-scroll"
+      ; class' "grow overflow-y-scroll pl-4"
       ; Scroll.on_scroll scrolled ]
       message_list
   ; ( if room##maySendMessage () then

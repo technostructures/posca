@@ -42,7 +42,7 @@ let display_selector model room =
             else "display as " ^ display_to_string display )
         , if default_display = display then "font-bold" else "" ) )
   in
-  Components.ClickDropdown.element "text-lg font-light mr-2"
+  Components.ClickDropdown.element "mr-2 text-lg font-light"
     ~items:other_buttons
     ~button_text:(display_to_string current_display)
     ~button_label:(display_to_string current_display)
@@ -60,12 +60,12 @@ let dispatch_display model room = function
 let view model room =
   let open Tea.Html in
   div ~unique:"chat"
-    [class' "h-full flex flex-col"]
+    [class' "flex h-full flex-col"]
     ( [ div
           [ class'
-              "flex pt-4 pb-2 mx-4 mb-2 border-b-2 border-dominant-soft-dark \
-               font-bold justify-between items-center" ]
-          [ h3 [class' "text-4xl mr-4 font-normal"] [text room##name]
+              "mx-4 mb-2 flex items-center justify-between border-b-2 \
+               border-dominant-soft-dark pb-2 pt-4 font-bold" ]
+          [ h3 [class' "mr-4 text-4xl font-normal"] [text room##name]
           ; display_selector model room
           ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
     @ dispatch_display model room model.display )

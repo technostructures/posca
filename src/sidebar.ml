@@ -81,7 +81,7 @@ let build_tree rooms =
   Belt.Array.map first_level (fun room -> make_tree room rest)
 
 let header_dropdown =
-  Components.ClickDropdown.element "sidebar-header__dropdown font-light mr-2"
+  Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
     ~items:
       [ ( Some (goTo, Router.CreateRoom None)
         , None
@@ -92,7 +92,7 @@ let header_dropdown =
 
 let space_dropdown space =
   Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 pl-3 hidden group-hover:block"
+    "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block"
     ~items:
       [ ( Some (goTo, Router.CreateRoom (Some space##roomId))
         , None
@@ -103,7 +103,7 @@ let space_dropdown space =
 
 let chat_dropdown _chat =
   Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 pl-3 hidden group-hover:block" ~items:[]
+    "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block" ~items:[]
     ~button_icon:"room-menu" ~button_label:"More"
 
 let room_type_gradient_from room =
@@ -137,24 +137,24 @@ let rec room_view route = function
       let open Tea.Html in
       li ~unique:room##roomId
         [ classList
-            [ ( "sidebar-item m-0 px-0 flex items-center justify-between \
-                 hover:bg-contrast-dark/10 transition duration-100 group \
-                 max-h-10 border-l-4 border-y-[transparent] relative "
+            [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
+                 justify-between border-l-4 border-y-[transparent] px-0 \
+                 transition duration-100 hover:bg-contrast-dark/10 "
                 ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
-            ; ( "after:w-2 after:bg-dominant-dark after:absolute after:h-14 \
-                 after:right-[-8px] after:border-y-[8px] after:border-r-[8px] \
-                 after:border-r-[transparent] after:border-y-contrast-dark \
-                 bg-gradient-to-r to-transparentbg-gradient-to-r \
-                 to-transparent border-y-0 transition duration-300 "
+            ; ( "to-transparentbg-gradient-to-r to-transparent border-y-0 \
+                 bg-gradient-to-r transition duration-300 after:absolute \
+                 after:right-[-8px] after:h-14 after:w-2 after:border-y-[8px] \
+                 after:border-r-[8px] after:border-y-contrast-dark \
+                 after:border-r-[transparent] after:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ Router.link
             ~props:
               [ class'
-                  "flex-grow flex items-center p-1 my-1 whitespace-nowrap \
-                   overflow-hidden overflow-ellipsis pl-6" ]
+                  "my-1 flex flex-grow items-center overflow-hidden \
+                   overflow-ellipsis whitespace-nowrap p-1 pl-6" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
             [span [class' "room-name"] [text room##name]]
@@ -162,16 +162,16 @@ let rec room_view route = function
   | Space (room, children) ->
       let open Tea.Html in
       li ~unique:room##roomId
-        [class' "sidebar-item m-0 px-0 border-l-2 border-[transparent]"]
+        [class' "sidebar-item m-0 border-l-2 border-[transparent] px-0"]
         [ div
             [ class'
-                "group flex align-stretch justify-between  text-contrast-dark \
-                 font-bold ml-1 rounded m-1 p-1" ]
+                "align-stretch group m-1 ml-1  flex justify-between rounded \
+                 p-1 font-bold text-contrast-dark" ]
             [ span [class' "room-name p-1"] [text room##name]
             ; space_dropdown room ]
           (* Old design *)
-          (* [class' "rounded-lg bg-bleu-metal sidebar-item m-0 px-0 align-stretch justify-between"] *)
-          (* [ span [class' "rounded-t-lg room-name bg-bleu-gris block"] [text room##name] *)
+          (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)
+          (* [ span [class' "room-name bg-bleu-gris block rounded-t-lg"] [text room##name] *)
         ; ul
             [class' "ml-1"]
             (children |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
@@ -201,8 +201,8 @@ let room_list_view route model =
   (* in *)
   ul
     [ class'
-        "sidebar-list sidebar-group-list border-r-8 border-contrast-dark \
-         min-h-full pt-12" ]
+        "sidebar-list sidebar-group-list min-h-full border-r-8 \
+         border-contrast-dark pt-12" ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
@@ -211,22 +211,22 @@ let view route model =
     div
       [ id "sidebar-header"
       ; class'
-          "flex items-center justify-between h-12 bg-dominant-dark absolute \
-           w-56 z-10" ]
+          "absolute z-10 flex h-12 w-56 items-center justify-between \
+           bg-dominant-dark" ]
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
               ~class':
-                "w-5 h-5 absolute top-1/2 left-2 transform -translate-y-1/2"
+                "absolute left-2 top-1/2 h-5 w-5 -translate-y-1/2 transform"
               "search"
           ; input'
               [ type' "text"
               ; class'
-                  "inline w-48 dark:bg-dominant-soft-dark \
-                   dark:text-cardboard-gray text-color-main-text rounded-full \
-                   shadow-none h-8 pl-8 w-full focus:border-contrast-dark/50 \
+                  "text-color-main-text inline h-8 w-48 w-full rounded-full \
+                   pl-8 shadow-none outline-none hover:border-contrast-dark/50 \
+                   focus:border-contrast-dark/50 \
                    focus-visible:border-contrast-dark/50 \
-                   hover:border-contrast-dark/50 outline-none"
+                   dark:bg-dominant-soft-dark dark:text-cardboard-gray"
               ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
               [text "Filter"] ]
       ; header_dropdown ]
@@ -236,7 +236,8 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("w-0", Bool.not model.show_menu)
-        ; ( "p-0 shrink-0 whitespace-nowrap flex flex-col scroll-px-1 \
-             duration-500 overflow-y-scroll overflow-x-hidden ease-in-out pr-1"
+        ; ( "flex shrink-0 scroll-px-1 flex-col overflow-x-hidden \
+             overflow-y-scroll whitespace-nowrap p-0 pr-1 duration-500 \
+             ease-in-out"
           , true ) ] ]
     (if Auth.is_logged_in () then [header; room_list_view route model] else [])

@@ -15,4 +15,4 @@ let view model =
       in
       Room_view.view room_model room |> Vdom.map (roomMsg room)
   | None ->
-      div [class' "h-full flex flex-col"] [text (T.chat_room_not_found ())]
+      div [class' "flex h-full flex-col"] [text (T.chat_room_not_found ())]

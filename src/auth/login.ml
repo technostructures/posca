@@ -107,7 +107,7 @@ let view model =
   let open Tea.Html in
   form ~unique:"login"
     [ id "login"
-    ; class' "place-content-center grid"
+    ; class' "grid place-content-center"
     ; Tea.Html2.Events.onSubmit login ]
     [ fieldset
         [class' "grid"]
@@ -116,7 +116,7 @@ let view model =
             [text (T.login_username_label ())]
         ; input'
             [ type' "text"
-            ; class' "bg-cardboard-gray dark:bg-dominant-dark border"
+            ; class' "border bg-cardboard-gray dark:bg-dominant-dark"
             ; id "username-field"
             ; onInput saveUserName ]
             [text model.username]
@@ -126,16 +126,16 @@ let view model =
         ; input'
             [ type' "password"
             ; id "password-field"
-            ; class' "bg-cardboard-gray dark:bg-dominant-dark border"
+            ; class' "border bg-cardboard-gray dark:bg-dominant-dark"
             ; onInput savePassword ]
             [text model.password]
         ; button
-            [type' "submit"; class' "w-100 border p-2 mt-8 mb-4"]
+            [type' "submit"; class' "w-100 mb-4 mt-8 border p-2"]
             [text (T.login_submit ())] ]
     ; div
         [class' "float"]
-        [ p [class' "w-1/2 float-left"] [text (T.login_no_account_yet ())]
+        [ p [class' "float-left w-1/2"] [text (T.login_no_account_yet ())]
         ; Router.link
-            ~props:[class' "border p-2 float-right"]
+            ~props:[class' "float-right border p-2"]
             goTo Signup
             [text (T.login_register_button ())] ] ]

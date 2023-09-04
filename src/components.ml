@@ -7,8 +7,8 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
     ; Icons.aria_label label'
     ; title label'
     ; class'
-        ( "hover:text-contrast-dark/50 hover:border-contrast-dark/50 \
-           bg-[transparent] focus:border-contrast-dark/50 duration-300 p-2 "
+        ( "bg-[transparent] p-2 duration-300 hover:border-contrast-dark/50 \
+           hover:text-contrast-dark/50 focus:border-contrast-dark/50 "
         ^ button_other_class ) ]
     [Icons.icon ~class':"h-5 w-5" icon; span [] [button_text]]
 
@@ -47,8 +47,8 @@ let button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label' =
        [ Icons.aria_label label'
        ; class'
            ( classes
-           ^ " flex flex-row align-center h-full items-center px-5 py-2.5 \
-              hover:bg-contrast-dark/50/25" )
+           ^ " align-center hover:bg-contrast-dark/50/25 flex h-full flex-row \
+              items-center px-5 py-2.5" )
        ; title label' ]
        additional_link_props )
     link_inner
@@ -151,17 +151,17 @@ module ClickDropdown = struct
         [button_link ?route ?msg ~icon label]
     in
     let button_classes =
-      match button_text with None -> "rounded-full w-8 h-8" | Some _ -> ""
+      match button_text with None -> "h-8 w-8 rounded-full" | Some _ -> ""
     in
     div
       [class' (classes ^ " click-dropdown")]
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
-              ( "click-dropdown__button button_round items-center text-center \
-                 flex justify-center self-center p-1 \
-                 hover:text-contrast-dark/50 hover:border-contrast-dark/50 \
-                 bg-[transparent] focus:border-contrast-dark/50 duration-300 "
+              ( "click-dropdown__button button_round flex items-center \
+                 justify-center self-center bg-[transparent] p-1 text-center \
+                 duration-300 hover:border-contrast-dark/50 \
+                 hover:text-contrast-dark/50 focus:border-contrast-dark/50 "
               ^ button_classes )
           ; Icons.aria_label button_label
           ; title button_label
@@ -178,8 +178,7 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu hidden w-auto mt-3 rounded-2xl \
-               bg-dominant-soft-dark absolute z-10 border-2 \n\
-              \          " ]
+              "click-dropdown__menu absolute z-10 mt-3 hidden w-auto \
+               rounded-2xl border-2 bg-dominant-soft-dark" ]
           (Tablecloth.List.map items ~f:item_view) ]
 end
