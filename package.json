@@ -11,7 +11,8 @@
     "preview": "npx vite preview",
     "bundle": "vite build",
     "serve": "vite preview",
-    "dev": "vite"
+    "dev": "vite",
+    "sort_tailwind_classes": "node sort_tailwind_classes.js"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.2",
