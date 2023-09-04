@@ -1,5 +1,9 @@
 type user_id = string
 
+type sync_state =
+  [`CATCHUP | `ERROR | `PREPARED | `RECONNECTING | `STOPPED | `SYNCING]
+[@@deriving jsConverter]
+
 type access_token = string
 
 type home_server = string
@@ -87,6 +91,7 @@ type client =
         [@bs.meth]
         (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@bs.meth] *)
   ; getUserId: unit -> user_id [@bs.meth]
+  ; getSyncState: unit -> string [@bs.meth]
   ; getUser: user_id -> User.t Js.Nullable.t [@bs.meth]
   ; getJoinedRooms:
       unit -> < joined_rooms: Common.room_id array > Js.t Js.Promise.t

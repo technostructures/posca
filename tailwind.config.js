@@ -18,7 +18,7 @@ module.exports = {
       'icon-blue': '#1d99f3',
       'icon-gray': '#4d4d4d',
       'icon-green': '#2ecc71',
-      'icon-red': '#804453',
+      'icon-prune': '#804453',
       'icon-red': '#da4453',
       'icon-yellow': '#fdbc4b',
       'lazy-gray': '#afb0b3',
