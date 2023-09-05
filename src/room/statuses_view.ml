@@ -155,7 +155,8 @@ let rec message_view model room event parent is_indented left right =
           ; ( "cut-corners-borders border-cardboard-gray border-contrast-dark \
                bg-dominant-dark"
             , is_focused )
-          ; ("mx-5", event.level = 0) ] ]
+          ; ("ml-5", (not is_indented) && left = noNode)
+          ; ("mr-5", (not is_indented) && right = noNode) ] ]
       (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
       [ div
           [class' "flex grow"]
@@ -246,7 +247,7 @@ let rec message_view model room event parent is_indented left right =
                 ; onClick @@ eventMsg event.event (Event.showChild index) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
-          div [class' "w-5"] []
+          noNode
     in
     match event.show_children with
     | None ->
@@ -265,8 +266,7 @@ let rec message_view model room event parent is_indented left right =
           [class' "ml-14 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                message_view model room child (Some event_id) true (div [] [])
-                  (div [] []) )
+                message_view model room child (Some event_id) true noNode noNode )
           |> Belt.List.fromArray )
   in
   div []
@@ -314,7 +314,7 @@ let view model room =
     model.events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           message_view model room event None false (div [] []) (div [] []) )
+           message_view model room event None false noNode noNode )
     |> Belt.List.fromArray
   in
   [ ( if room##maySendMessage () then
