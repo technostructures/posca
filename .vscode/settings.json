@@ -1,6 +1,6 @@
 {
   "ocaml.sandbox": {
     "kind": "opam",
-    "template": "${workspaceFolder:melange-opam-template}"
+    "switch": "${workspaceFolder:posca}"
   }
 }
