@@ -120,6 +120,7 @@ type client =
   ; _AutoDiscovery: auto_discovery
   ; setMaxListeners: int -> unit [@bs.meth]
   ; supportsThreads: unit -> bool [@bs.meth]
+  ; getHttpUriForMxc: string -> string [@bs.meth]
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
         [@bs.meth] >
@@ -206,6 +207,17 @@ external once :
 
 external create_client :
   < baseUrl: string ; timelineSupport: bool > Js.t -> client = "createClient"
+[@@bs.module "matrix-js-sdk"]
+
+external get_http_uri_for_mxc :
+     string
+  -> ?mxc:string
+  -> ?width:int
+  -> ?height:int
+  -> ?resize_method:string
+  -> ?allow_direct_links:bool
+  -> unit
+  -> string = "getHttpUriForMxc"
 [@@bs.module "matrix-js-sdk"]
 
 external create_client_params :

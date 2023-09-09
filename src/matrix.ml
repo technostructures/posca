@@ -269,6 +269,19 @@ let subscribe_once_logged_out tagger =
   in
   Tea_sub.registration "sync" enableCall
 
+let message_text content =
+  match Js.Dict.get content "body" with Some body -> body | None -> ""
+
+let message_body content =
+  match Js.Dict.get content "formatted_body" with
+  | Some x ->
+      x
+  | None ->
+      message_text content
+
+let msgtype content =
+  match Js.Dict.get content "msgtype" with Some x -> x | None -> ""
+
 module TypeState = Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
 end)

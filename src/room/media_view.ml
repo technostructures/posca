@@ -1,0 +1,77 @@
+open Room
+let media_view content =
+  let message_mxc =
+    match Js.Dict.get content "url" with Some x -> x | None -> ""
+  in
+  let open Tea.Html in
+  (* let uri = matrix_event##get_http_uri_for_mxc (message_mxc matrix_event) in *)
+  let base_url = Matrix.client##getHomeserverUrl () in
+  let uri =
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:message_mxc ~width:100
+      ~height:100 ~resize_method:"scale" ~allow_direct_links:true ()
+  in
+  img [src uri; title (Matrix.message_text content)] []
+
+let message_view event =
+  let matrix_event = event.Event.event in
+  let content = matrix_event##getContent () in
+  let open Tea.Html in
+  let message_content_view =
+    match Matrix.msgtype content with
+    | "m.image" ->
+        div [class' "message-body"] [media_view content]
+    | _ ->
+        div
+          [ class' "message-body"
+          ; Vdom.prop "innerHTML" @@ Matrix.message_body content ]
+          []
+  in
+  let date = matrix_event##getDate () in
+  let iso_date = Js.Date.toISOString date in
+  div
+    [class' "message block"; id (matrix_event##getId ())]
+    [ span
+        [class' "message-sender font-bold float-left flex-auto mr-2"]
+        [text matrix_event##sender##rawDisplayName]
+      (* ; time
+          [ class' "message-date float-right font-light mr-2"
+          ; Vdom.prop "datetime" iso_date ]
+          [text (T.chat_message_date {date})] *)
+    ; message_content_view ]
+
+let input_area model room_id =
+  let open Tea.Html in
+  let new_message_value _model _room_id = model.new_message in
+  div []
+    [ textarea
+        [ class'
+            "w-10/12 ml-4 mt-4 border bg-cardboard-gray dark:bg-dominant-dark \
+             dark:text-cardboard-gray"
+        ; value (new_message_value model room_id)
+        ; Html.on_ctrl_enter_value sendMessage
+        ; onInput ~key:room_id saveMessage ]
+        [text ""]
+    ; button
+        [ class' "border p-4 mt-4 mr-8 float-right w-1/12"
+        ; type' "submit"
+        ; onClick (sendMessage (new_message_value model room_id)) ]
+        [text "Send"] ]
+
+let view model room =
+  let message_list =
+    model.events |> Belt.Array.reverse
+    |. Belt.Array.map message_view
+    |> Belt.List.fromArray
+  in
+  let open Tea.Html in
+  [ div ~unique:room##roomId
+      [ id "message-list"
+      ; class' "pl-4 grow overflow-y-scroll"
+      ; Scroll.on_scroll scrolled ]
+      message_list
+  ; ( if room##maySendMessage () then
+        div ~unique:room##roomId
+          [id "input-area"; class' "shrink-0"]
+          [input_area model room##roomId]
+      else noNode ) ]
+

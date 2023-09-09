@@ -17,21 +17,9 @@ let new_reply_area event key current_input =
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
 
-let message_body matrix_event =
-  let content = matrix_event##getContent () in
-  match Js.Dict.get content "body" with Some body -> body | None -> ""
-
 let rec message_view room event parent left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
-  (* Js.log @@ message_body matrix_event ; *)
-  (* Js.log @@ matrix_event##getRelation () ; *)
-  (* let message_display = *)
-  (*   Printf.sprintf *)
-  (*     "<%s> %s" *)
-  (*     matrix_event##sender##rawDisplayName *)
-  (*     matrix_event##event##content##body *)
-  (* in *)
   let is_focused = match event.show_children with All -> true | _ -> false in
   let replies_count_view =
     div
@@ -121,6 +109,7 @@ let rec message_view room event parent left right =
       [class' "mr-2 flex-auto font-bold"]
       [text matrix_event##sender##rawDisplayName]
   in
+  let content = matrix_event##getContent () in
   let message_body_view =
     div
       [class' "message-body my-2 w-[70%] p-2"]
@@ -129,7 +118,7 @@ let rec message_view room event parent left right =
           (* ; onClick @@ eventMsg event.event (Event.focus parent) ] *)
           goTo
           (Room (Id (event.event##getRoomId ()), Some (event.event##getId ())))
-          [text @@ message_body matrix_event] ]
+          [text @@ Matrix.message_text content] ]
   in
   let time_view =
     let date = matrix_event##getDate () in
