@@ -2,15 +2,19 @@ open Room
 
 let display_to_icon = function
   | Matrix.Space ->
-      "plus"
+      "folder-open"
   | Chat ->
-      "plus"
+      "message"
+      (* "mail" *)
   | Forum ->
-      "plus"
-  | Statuses ->
-      "plus"
+    "edit"
+    | Statuses ->
+      "heart"
+      (* "twitter" *)
+      (* "microphone" *)
   | Media ->
-      "plus"
+      "video"
+      (* "upload" *)
 
 let display_selector model room =
   let room_id = room##roomId in
@@ -40,12 +44,13 @@ let display_selector model room =
         , ( if default_display = display then
               "display as " ^ display_to_string display ^ " (as intended)"
             else "display as " ^ display_to_string display )
-        , if default_display = display then "font-bold" else "" ) )
+        , "active:bg-deco-blue hover:bg-plasma-blue" ^ if default_display = display then "font-bold" else "" ) )
   in
-  Components.ClickDropdown.element "mr-2 text-lg font-light"
+  let open Tea.Html in
+  div [class' "bg-abyss-blue rounded-lg"] [Components.ClickDropdown.element "cursor-pointer mr-2 text-lg font-light"
     ~items:other_buttons
     ~button_text:(display_to_string current_display)
-    ~button_label:(display_to_string current_display)
+    ~button_label:(display_to_string current_display)]
 
 let dispatch_display model room = function
   | Matrix.Chat ->
