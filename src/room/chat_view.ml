@@ -1,5 +1,34 @@
 open Room
 
+let id_color_hash id =
+  let char_code_sum =
+    Js.String.split "" id
+    |. Belt.Array.reduce 0 (fun acc char ->
+           acc + int_of_float (Js.String.charCodeAt 0 char) )
+  in
+  (char_code_sum mod 8) + 1
+
+let username_color user_id =
+  match id_color_hash user_id with
+  | 1 ->
+      "text-username-1"
+  | 2 ->
+      "text-username-2"
+  | 3 ->
+      "text-username-3"
+  | 4 ->
+      "text-username-4"
+  | 5 ->
+      "text-username-5"
+  | 6 ->
+      "text-username-6"
+  | 7 ->
+      "text-username-7"
+  | 8 ->
+      "text-username-8"
+  | _ ->
+      ""
+
 let message_body matrix_event =
   let content = matrix_event##getContent () in
   match Js.Dict.get content "formatted_body" with
@@ -23,7 +52,8 @@ let message_view event =
   div
     [class' "message block"; id (matrix_event##getId ())]
     [ span
-        [class' "message-sender float-left mr-2 flex-auto font-bold"]
+        [ class' @@ "message-sender float-left mr-2 flex-auto font-bold "
+          ^ username_color matrix_event##sender##userId ]
         [text matrix_event##sender##rawDisplayName]
     ; time
         [ class' "message-date float-right mr-2 font-light"
