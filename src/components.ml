@@ -179,6 +179,6 @@ module ClickDropdown = struct
       ; ul
           [ class'
               "click-dropdown__menu absolute z-10 mt-3 hidden w-auto \
-               rounded-2xl border-2 bg-dominant-soft-dark" ]
+               rounded-xl border-2 bg-dominant-soft-dark" ]
           (Tablecloth.List.map items ~f:item_view) ]
 end
