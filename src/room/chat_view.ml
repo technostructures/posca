@@ -63,18 +63,18 @@ let message_view event =
           ^ username_color matrix_event##sender##userId ]
         [text matrix_event##sender##rawDisplayName]
     in
-    div [class' "w-[14%] mr-[3%] text-right"] [avatar_view; username_view]
+    div [class' "w-[14%] mr-[3%] p-1 text-right"] [avatar_view; username_view]
   in
   let content_view =
     div
-      [class' "w-[65%]"; Vdom.prop "innerHTML" @@ message_body matrix_event]
+      [class' "w-[65%] p-1 rounded-lg group-hover:bg-dominant-soft-dark"; Vdom.prop "innerHTML" @@ message_body matrix_event]
       []
   in
   let time_view =
     let date = matrix_event##getDate () in
     let iso_date = Js.Date.toISOString date in
     time
-      [ class' "w-[14%] ml-[4%] font-light invisible group-hover:visible"
+      [ class' "w-[14%] ml-[4%] p-1 font-light invisible group-hover:visible"
       ; Vdom.prop "datetime" iso_date ]
       [text (T.chat_message_date {date})]
   in
