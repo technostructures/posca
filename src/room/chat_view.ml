@@ -29,15 +29,93 @@ let username_color user_id =
   | _ ->
       ""
 
-let message_body matrix_event =
-  let content = matrix_event##getContent () in
-  match Js.Dict.get content "formatted_body" with
-  | Some x ->
-      x
-  | None -> (
-    match Js.Dict.get content "body" with Some body -> body | None -> "" )
+let reply_border_color user_id =
+  match id_color_hash user_id with
+  | 1 ->
+      "border-username-1"
+  | 2 ->
+      "border-username-2"
+  | 3 ->
+      "border-username-3"
+  | 4 ->
+      "border-username-4"
+  | 5 ->
+      "border-username-5"
+  | 6 ->
+      "border-username-6"
+  | 7 ->
+      "border-username-7"
+  | 8 ->
+      "border-username-8"
+  | _ ->
+      ""
 
-let message_view event =
+let remove_mx_reply formatted_body =
+  let regex =
+    Js.Re.fromStringWithFlags ~flags:"s" "^<mx-reply>.+<\\/mx-reply>"
+  in
+  Js.String.replaceByRe regex "" formatted_body
+
+let message_body content =
+  let open Tea.Html in
+  match Js.Dict.get content "formatted_body" with
+  | Some formatted_body ->
+      div [Vdom.prop "innerHTML" @@ remove_mx_reply formatted_body] []
+  | None -> (
+    match Js.Dict.get content "body" with
+    | Some body ->
+        div [] [text body]
+    | None ->
+        noNode )
+
+let reply_view matrix_event =
+  let open Tea.Html in
+  let sender = matrix_event##sender in
+  let user_id = sender##userId in
+  let sender_view =
+    let avatar_view =
+      let homeserver_url = Matrix.client##getHomeserverUrl () in
+      match
+        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+        |> Js.Nullable.toOption
+      with
+      | Some url ->
+          img
+            [ class'
+                "h-6 w-6 mr-2 float-left inline-block rounded-full border-2 \
+                 border-contrast-dark"
+            ; src url ]
+            []
+      | None ->
+          noNode
+    in
+    let username_view =
+      span
+        [ class' @@ "mr-2 font-bold "
+          ^ username_color matrix_event##sender##userId ]
+        [text matrix_event##sender##rawDisplayName]
+    in
+    div [class' "w-40"] [avatar_view; username_view]
+  in
+  div
+    [class' @@ "border-l-4 " ^ reply_border_color user_id]
+    [sender_view; div [] [message_body @@ matrix_event##getContent ()]]
+
+let message_content room matrix_event =
+  let open Tea.Html in
+  (* Js.log matrix_event ; *)
+  let content = matrix_event##getContent () in
+  let own_body = message_body content in
+  let reply =
+    match matrix_event##replyEventId |> Js.Undefined.toOption with
+    | Some event_id ->
+        reply_view @@ room##findEventById event_id
+    | None ->
+        noNode
+  in
+  div [] [reply; own_body]
+
+let message_view room event =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   let sender_view =
@@ -51,7 +129,7 @@ let message_view event =
           img
             [ class'
                 "h-6 w-6 mr-2 inline-block rounded-full border-[0.1em] \
-                border-dominant-soft-dark text-right"
+                 border-dominant-soft-dark text-right"
             ; src url ]
             []
       | None ->
@@ -67,8 +145,8 @@ let message_view event =
   in
   let content_view =
     div
-      [class' "w-[65%] p-1 rounded-lg group-hover:bg-dominant-soft-dark"; Vdom.prop "innerHTML" @@ message_body matrix_event]
-      []
+      [class' "w-[65%] p-1 rounded-lg group-hover:bg-dominant-soft-dark"]
+      [message_content room matrix_event]
   in
   let time_view =
     let date = matrix_event##getDate () in
@@ -103,7 +181,7 @@ let input_area model room_id =
 let view model room =
   let message_list =
     model.events |> Belt.Array.reverse
-    |. Belt.Array.map message_view
+    |. Belt.Array.map (message_view room)
     |> Belt.List.fromArray
   in
   let open Tea.Html in
