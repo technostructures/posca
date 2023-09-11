@@ -67,8 +67,8 @@ let view model room =
     | Some url ->
         img
           [ class'
-              "h-8 w-8 mr-2 inline-block rounded-full border-2 \
-               border-contrast-dark"
+              "h-10 w-10 mr-2 inline-block rounded-full border-2 \
+              border-dominant-soft-dark"
           ; src url ]
           []
     | None ->
@@ -78,7 +78,7 @@ let view model room =
     [class' "flex h-full flex-col"]
     ( [ div
           [ class'
-              "mx-4 mb-2 flex items-center justify-between border-b-2 \
+              "mx-4 flex items-center justify-between border-b-2 \
                border-dominant-soft-dark pb-2 pt-4 font-bold" ]
           [ h3
               [class' "mr-4 text-4xl font-normal"]

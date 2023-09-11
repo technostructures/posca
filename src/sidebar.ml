@@ -142,7 +142,7 @@ let avatar_view room =
       img
         [ class'
             "h-8 w-8 mr-2 inline-block rounded-full border-2 \
-             border-contrast-dark"
+            border-dominant-soft-dark"
         ; src url ]
         []
   | None ->
