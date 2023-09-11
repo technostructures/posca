@@ -132,6 +132,22 @@ let room_type_border_left room =
   | Media ->
       "border-l-room-media"
 
+let avatar_view room =
+  let open Tea.Html in
+  let homeserver_url = Matrix.client##getHomeserverUrl () in
+  match
+    room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
+  with
+  | Some url ->
+      img
+        [ class'
+            "h-8 w-8 mr-2 inline-block rounded-full border-2 \
+             border-contrast-dark"
+        ; src url ]
+        []
+  | None ->
+      noNode
+
 let rec room_view route = function
   | Room room ->
       let open Tea.Html in
@@ -157,7 +173,7 @@ let rec room_view route = function
                    overflow-ellipsis whitespace-nowrap p-1 pl-6" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
-            [span [class' "room-name"] [text room##name]]
+            [span [class' "room-name"] [avatar_view room; text room##name]]
         ; chat_dropdown room ]
   | Space (room, children) ->
       let open Tea.Html in
@@ -167,7 +183,7 @@ let rec room_view route = function
             [ class'
                 "align-stretch group m-1 ml-1  flex justify-between rounded \
                  p-1 font-bold text-contrast-dark" ]
-            [ span [class' "room-name p-1"] [text room##name]
+            [ span [class' "room-name p-1"] [avatar_view room; text room##name]
             ; space_dropdown room ]
           (* Old design *)
           (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)

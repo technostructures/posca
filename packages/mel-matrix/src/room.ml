@@ -26,6 +26,9 @@ type t =
   ; getUnfilteredTimelineSet: unit -> Event_timeline_set.t [@bs.meth]
   ; getLiveTimeline: unit -> Event_timeline.t [@bs.meth]
   ; findEventById: Common.event_id -> Event.matrix_event [@bs.meth]
+  ; getAvatarUrl: string -> int -> int -> string -> string Js.Nullable.t
+        [@bs.meth]
+        (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
   ; getCanonicalAlias: unit -> Common.room_alias Js.Nullable.t [@bs.meth]
   ; getAltAliases: unit -> Common.room_alias array [@bs.meth] >
   Js.t

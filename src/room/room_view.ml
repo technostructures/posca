@@ -59,13 +59,30 @@ let dispatch_display model room = function
 
 let view model room =
   let open Tea.Html in
+  let avatar_view =
+    let homeserver_url = Matrix.client##getHomeserverUrl () in
+    match
+      room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
+    with
+    | Some url ->
+        img
+          [ class'
+              "h-8 w-8 mr-2 inline-block rounded-full border-2 \
+               border-contrast-dark"
+          ; src url ]
+          []
+    | None ->
+        noNode
+  in
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [ div
           [ class'
               "mx-4 mb-2 flex items-center justify-between border-b-2 \
                border-dominant-soft-dark pb-2 pt-4 font-bold" ]
-          [ h3 [class' "mr-4 text-4xl font-normal"] [text room##name]
+          [ h3
+              [class' "mr-4 text-4xl font-normal"]
+              [avatar_view; text room##name]
           ; display_selector model room
           ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
     @ dispatch_display model room model.display )
