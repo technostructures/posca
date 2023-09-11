@@ -82,8 +82,8 @@ let reply_view matrix_event =
       | Some url ->
           img
             [ class'
-              "h-6 w-6 mr-2 inline-block rounded-full border-[0.1em] \
-              border-dominant-soft-dark text-right"
+                "h-6 w-6 mr-2 inline-block rounded-full border-[0.1em] \
+                 border-dominant-soft-dark text-right"
             ; src url ]
             []
       | None ->
@@ -108,10 +108,14 @@ let message_content room matrix_event =
   let own_body = message_body content in
   let reply =
     match matrix_event##replyEventId |> Js.Undefined.toOption with
-    | Some event_id ->
-        reply_view @@ room##findEventById event_id
     | None ->
         noNode
+    | Some event_id -> (
+      match room##findEventById event_id |> Js.Undefined.toOption with
+      | None ->
+          noNode
+      | Some event ->
+          reply_view event )
   in
   div [] [reply; own_body]
 
@@ -166,8 +170,8 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "m-4 w-[calc(81%)] h-12 p-2 border rounded-lg dark:bg-dominant-dark \
-             dark:text-cardboard-gray"
+            "m-4 w-[calc(81%)] h-12 p-2 border rounded-lg \
+             dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
         ; onInput ~key:room_id saveMessage ]
@@ -192,6 +196,7 @@ let view model room =
       message_list
   ; ( if room##maySendMessage () then
         div ~unique:room##roomId
-          [id "input-area"; class' "shrink-0 mx-4 m-t-2 border-t-2 border-dominant-soft-dark"]
+          [ id "input-area"
+          ; class' "shrink-0 mx-4 m-t-2 border-t-2 border-dominant-soft-dark" ]
           [input_area model room##roomId]
       else noNode ) ]

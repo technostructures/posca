@@ -99,8 +99,11 @@ let paginate_backwards_cmd room scroll_height =
 let get_event_timeline_cmd room event_id =
   Matrix.client##getEventTimeline (room##getUnfilteredTimelineSet ()) event_id
   |> Js.Promise.then_ (fun timeline ->
-         let event = room##findEventById event_id in
-         Js.Promise.resolve (timeline, event) )
+         match room##findEventById event_id |> Js.Undefined.toOption with
+         | Some event ->
+             Js.Promise.resolve (timeline, event)
+         | None ->
+             Js.Promise.reject @@ Js.Exn.raiseError "Cannot find event" )
   |. Tea_promise.result gotEventTimeline
 
 let change_display_cmd display room =
