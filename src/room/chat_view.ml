@@ -50,8 +50,8 @@ let message_view event =
       | Some url ->
           img
             [ class'
-                "h-6 w-6 mr-2 float-left inline-block rounded-full border-2 \
-                 border-contrast-dark"
+                "h-6 w-6 mr-2 inline-block rounded-full border-[0.1em] \
+                border-dominant-soft-dark text-right"
             ; src url ]
             []
       | None ->
@@ -63,23 +63,23 @@ let message_view event =
           ^ username_color matrix_event##sender##userId ]
         [text matrix_event##sender##rawDisplayName]
     in
-    div [class' "w-40"] [avatar_view; username_view]
+    div [class' "w-[14%] mr-[3%] text-right"] [avatar_view; username_view]
   in
   let content_view =
     div
-      [class' "flex-auto"; Vdom.prop "innerHTML" @@ message_body matrix_event]
+      [class' "w-[65%]"; Vdom.prop "innerHTML" @@ message_body matrix_event]
       []
   in
   let time_view =
     let date = matrix_event##getDate () in
     let iso_date = Js.Date.toISOString date in
     time
-      [ class' "mr-2 font-light invisible group-hover:visible"
+      [ class' "w-[14%] ml-[4%] font-light invisible group-hover:visible"
       ; Vdom.prop "datetime" iso_date ]
       [text (T.chat_message_date {date})]
   in
   div
-    [class' "flex flex-row block group"; id (matrix_event##getId ())]
+    [class' "mt-2 flex flex-row block group"; id (matrix_event##getId ())]
     [sender_view; content_view; time_view]
 
 let input_area model room_id =
