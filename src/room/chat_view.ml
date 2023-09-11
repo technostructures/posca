@@ -82,8 +82,8 @@ let reply_view matrix_event =
       | Some url ->
           img
             [ class'
-                "h-6 w-6 mr-2 float-left inline-block rounded-full border-2 \
-                 border-contrast-dark"
+              "h-6 w-6 mr-2 inline-block rounded-full border-[0.1em] \
+              border-dominant-soft-dark text-right"
             ; src url ]
             []
       | None ->
@@ -95,10 +95,10 @@ let reply_view matrix_event =
           ^ username_color matrix_event##sender##userId ]
         [text matrix_event##sender##rawDisplayName]
     in
-    div [class' "w-40"] [avatar_view; username_view]
+    div [class' ""] [avatar_view; username_view]
   in
   div
-    [class' @@ "border-l-4 " ^ reply_border_color user_id]
+    [class' @@ "border-l-4 pl-4 opacity-60 mb-2 " ^ reply_border_color user_id]
     [sender_view; div [] [message_body @@ matrix_event##getContent ()]]
 
 let message_content room matrix_event =
@@ -166,7 +166,7 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-dominant-dark \
+            "m-4 w-[calc(81%)] h-12 p-2 border rounded-lg dark:bg-dominant-dark \
              dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
@@ -192,6 +192,6 @@ let view model room =
       message_list
   ; ( if room##maySendMessage () then
         div ~unique:room##roomId
-          [id "input-area"; class' "shrink-0"]
+          [id "input-area"; class' "shrink-0 mx-4 m-t-2 border-t-2 border-dominant-soft-dark"]
           [input_area model room##roomId]
       else noNode ) ]
