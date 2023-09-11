@@ -81,7 +81,7 @@ let init room =
   { new_message= ""
   ; scrolled_position= Down
   ; display= Matrix.room_type room
-  ; events= Event.init room live_timeline
+  ; events= Event.init live_timeline
   ; timeline= live_timeline
   ; current_event= None }
 
@@ -196,7 +196,7 @@ let update room model = function
     match maybe_event with
     | None ->
         let timeline = room##getLiveTimeline () in
-        let events = Event.init room timeline in
+        let events = Event.init timeline in
         ( {model with timeline; events; current_event= None}
         , Tea.Cmd.batch
             [ paginate_backwards_cmd room None
@@ -252,7 +252,7 @@ let update room model = function
       ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)
   | GotEvent (matrix_event, is_current) ->
       (* let events = Event.add_event model.events matrix_event in *)
-      let events = Event.init room model.timeline in
+      let events = Event.init model.timeline in
       (* temporary hack *)
       let cmd = new_event_scroll_cmd model.scrolled_position model.display in
       ({model with events}, cmd)
@@ -261,7 +261,7 @@ let update room model = function
       (* ({model with timeline}, Tea.Cmd.none) *)
       (* let parent_event = Event.get_parent matrix_event |. Belt.Option.map (fun parent_id -> room##findEventById parent_id) in *)
       (* ({model with timeline}, Tea.Cmd.msg (EventMsg (matrix_event, Focus parent_event))) *)
-      let events = Event.init room timeline |> Event.filter_for matrix_event in
+      let events = Event.init timeline |> Event.filter_for matrix_event in
       ( {model with timeline; events; current_event= Some matrix_event}
       , Tea.Cmd.none )
   | GotEventTimeline (Tea.Result.Error err) ->

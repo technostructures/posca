@@ -185,11 +185,15 @@ let update_events events matrix_event msg =
   in
   (events, Tea.Cmd.batch @@ Belt.List.fromArray cmds)
 
-let get_messages room timeline =
-  (* TODO: use getType *)
-  timeline##getEvents ()
-  |. Belt.Array.keep (fun _matrix_event ->
-         [%raw {|_matrix_event.event.type|}] = "m.room.message" )
+let displayable event =
+  match (event##isRelation (), event##getType ()) with
+  | false, "m.room.message" ->
+      true
+  | _ ->
+      false
+
+let get_messages timeline =
+  timeline##getEvents () |. Belt.Array.keep displayable
 
 let get_parent event =
   let content = Matrix.ThreadMessage.get_content event in
@@ -273,7 +277,7 @@ let add_event events event =
   | None ->
       Belt.Array.concat events [|new_model|] |> sort
 
-let init room timeline = get_messages room timeline |> build_tree
+let init timeline = get_messages timeline |> build_tree
 
 let rec focus event event_id parent_id =
   let current_id = event.event##getId () in

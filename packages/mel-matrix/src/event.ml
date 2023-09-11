@@ -20,6 +20,7 @@ type matrix_event =
   ; sender: Room_member.t
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
+  ; isRelation: unit -> bool [@bs.meth]
   ; getReplyEventId: unit -> Common.event_id [@bs.meth]
   ; getRelation: unit -> Event_relation.event_relation Js.Nullable.t [@bs.meth]
   ; getId: unit -> Common.event_id [@bs.meth]
