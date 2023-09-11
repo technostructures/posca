@@ -113,7 +113,7 @@ let message_content room matrix_event =
     | Some event_id -> (
       match room##findEventById event_id |> Js.Undefined.toOption with
       | None ->
-          noNode
+          div [] [text "Reply not found"]
       | Some event ->
           reply_view event )
   in
