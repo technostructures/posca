@@ -38,48 +38,49 @@ let message_body matrix_event =
     match Js.Dict.get content "body" with Some body -> body | None -> "" )
 
 let message_view event =
-  let matrix_event = event.Event.event in
-  (* Js.log matrix_event; *)
   let open Tea.Html in
-  (* let message_display = *)
-  (*   Printf.sprintf *)
-  (*     "<%s> %s" *)
-  (*     matrix_event##sender##rawDisplayName *)
-  (*     matrix_event##event##content##body *)
-  (* in *)
-  let date = matrix_event##getDate () in
-  let iso_date = Js.Date.toISOString date in
-  let avatar_view =
-    let homeserver_url = Matrix.client##getHomeserverUrl () in
-    match
-      matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-      |> Js.Nullable.toOption
-    with
-    | Some url ->
-        img
-          [ class'
-              "h-6 w-6 mr-2 float-left inline-block rounded-full border-2 \
-               border-contrast-dark"
-          ; src url ]
-          []
-    | None ->
-        noNode
-  in
-  div
-    [class' "message block"; id (matrix_event##getId ())]
-    [ avatar_view
-    ; span
-        [ class' @@ "message-sender float-left mr-2 flex-auto font-bold "
+  let matrix_event = event.Event.event in
+  let sender_view =
+    let avatar_view =
+      let homeserver_url = Matrix.client##getHomeserverUrl () in
+      match
+        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+        |> Js.Nullable.toOption
+      with
+      | Some url ->
+          img
+            [ class'
+                "h-6 w-6 mr-2 float-left inline-block rounded-full border-2 \
+                 border-contrast-dark"
+            ; src url ]
+            []
+      | None ->
+          noNode
+    in
+    let username_view =
+      span
+        [ class' @@ "mr-2 font-bold "
           ^ username_color matrix_event##sender##userId ]
         [text matrix_event##sender##rawDisplayName]
-    ; time
-        [ class' "message-date float-right mr-2 font-light"
-        ; Vdom.prop "datetime" iso_date ]
-        [text (T.chat_message_date {date})]
-    ; div
-        [ class' "message-body"
-        ; Vdom.prop "innerHTML" @@ message_body matrix_event ]
-        [] ]
+    in
+    div [class' "w-40"] [avatar_view; username_view]
+  in
+  let content_view =
+    div
+      [class' "flex-auto"; Vdom.prop "innerHTML" @@ message_body matrix_event]
+      []
+  in
+  let time_view =
+    let date = matrix_event##getDate () in
+    let iso_date = Js.Date.toISOString date in
+    time
+      [ class' "mr-2 font-light invisible group-hover:visible"
+      ; Vdom.prop "datetime" iso_date ]
+      [text (T.chat_message_date {date})]
+  in
+  div
+    [class' "flex flex-row block group"; id (matrix_event##getId ())]
+    [sender_view; content_view; time_view]
 
 let input_area model room_id =
   let open Tea.Html in
