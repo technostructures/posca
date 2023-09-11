@@ -1,1 +1,1 @@
-type t = < truc: string > Js.t
+type t = < getStateEvents: string -> Event.matrix_event array [@bs.meth] > Js.t

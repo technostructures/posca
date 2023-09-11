@@ -68,11 +68,33 @@ let view model room =
         img
           [ class'
               "h-10 w-10 mr-2 inline-block rounded-full border-2 \
-              border-dominant-soft-dark"
+               border-dominant-soft-dark"
           ; src url ]
           []
     | None ->
         noNode
+  in
+  let topic_view =
+    let live_timeline = room##getLiveTimeline () in
+    let live_state = live_timeline##getState "f" in
+    match live_state |> Js.Undefined.toOption with
+    | None ->
+        noNode
+    | Some state -> (
+        let topic_events = state##getStateEvents "m.room.topic" in
+        match Belt.Array.get topic_events 0 with
+        | None ->
+            noNode
+        | Some topic_event -> (
+            let topic_content = topic_event##getContent () in
+            let parsed_content =
+              Matrix_sdk.Content_helpers.parse_topic_content topic_content
+            in
+            match parsed_content##html |> Js.Undefined.toOption with
+            | None ->
+                div [] [text parsed_content##text]
+            | Some s ->
+                div [Vdom.prop "innerHTML" s] [] ) )
   in
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
@@ -80,9 +102,10 @@ let view model room =
           [ class'
               "mx-4 flex items-center justify-between border-b-2 \
                border-dominant-soft-dark pb-2 pt-4 font-bold" ]
-          [ h3
-              [class' "mr-4 text-4xl font-normal"]
-              [avatar_view; text room##name]
+          [ div []
+              [ avatar_view
+              ; h3 [class' "mr-4 text-4xl font-normal"] [text room##name]
+              ; topic_view ]
           ; display_selector model room
           ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
     @ dispatch_display model room model.display )
