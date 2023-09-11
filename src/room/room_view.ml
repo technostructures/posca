@@ -44,10 +44,10 @@ let display_selector model room =
         , ( if default_display = display then
               "display as " ^ display_to_string display ^ " (as intended)"
             else "display as " ^ display_to_string display )
-        , "active:bg-deco-blue hover:bg-plasma-blue" ^ if default_display = display then "font-bold" else "" ) )
+        , "active:bg-deco-blue hover:bg-dominant-dark overflow-hidden" ^ if default_display = display then "font-bold" else "" ) )
   in
   let open Tea.Html in
-  div [class' "bg-abyss-blue rounded-lg"] [Components.ClickDropdown.element "cursor-pointer mr-2 text-lg font-light"
+  div [class' "bg-dominant-soft-dark rounded-lg"] [Components.ClickDropdown.element "cursor-pointer mx-2 font-normal"
     ~items:other_buttons
     ~button_text:(display_to_string current_display)
     ~button_label:(display_to_string current_display)]
