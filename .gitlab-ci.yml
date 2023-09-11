@@ -1,4 +1,5 @@
 stages:
+  - analysis
   - docker
   - deploy
 
@@ -156,6 +157,23 @@ stages:
 #     paths:
 #     - public
 
+format:
+  stage: analysis
+  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  before_script:
+    - make create-switch || true
+    - opam install -y . --deps-only
+    - opam pin -y add posca.dev .
+  script:
+    - make format
+  cache:
+    key: dev
+    when: always
+    policy: pull
+    paths:
+      - _opam
+      - _build
+
 pages:
   stage: deploy
   # needs: ["Build production image"]
@@ -183,7 +201,7 @@ pages:
     - mv dist public
     - cp public/index.html public/404.html
   cache:
-    key: cache-pages
+    key: dev
     when: always
     policy: pull-push
     paths:
