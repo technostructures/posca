@@ -49,9 +49,26 @@ let message_view event =
   (* in *)
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
+  let avatar_view =
+    let homeserver_url = Matrix.client##getHomeserverUrl () in
+    match
+      matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+      |> Js.Nullable.toOption
+    with
+    | Some url ->
+        img
+          [ class'
+              "h-6 w-6 mr-2 float-left inline-block rounded-full border-2 \
+               border-contrast-dark"
+          ; src url ]
+          []
+    | None ->
+        noNode
+  in
   div
     [class' "message block"; id (matrix_event##getId ())]
-    [ span
+    [ avatar_view
+    ; span
         [ class' @@ "message-sender float-left mr-2 flex-auto font-bold "
           ^ username_color matrix_event##sender##userId ]
         [text matrix_event##sender##rawDisplayName]
