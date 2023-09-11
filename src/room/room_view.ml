@@ -4,17 +4,16 @@ let display_to_icon = function
   | Matrix.Space ->
       "folder-open"
   | Chat ->
-      "message"
-      (* "mail" *)
+      "message" (* "mail" *)
   | Forum ->
-    "edit"
-    | Statuses ->
+      "edit"
+  | Statuses ->
       "heart"
       (* "twitter" *)
       (* "microphone" *)
   | Media ->
       "video"
-      (* "upload" *)
+(* "upload" *)
 
 let display_selector model room =
   let room_id = room##roomId in
@@ -44,13 +43,16 @@ let display_selector model room =
         , ( if default_display = display then
               "display as " ^ display_to_string display ^ " (as intended)"
             else "display as " ^ display_to_string display )
-        , "active:bg-deco-blue hover:bg-dominant-dark overflow-hidden" ^ if default_display = display then "font-bold" else "" ) )
+        , "active:bg-deco-blue hover:bg-dominant-dark overflow-hidden"
+          ^ if default_display = display then "font-bold" else "" ) )
   in
   let open Tea.Html in
-  div [class' "bg-dominant-soft-dark rounded-lg"] [Components.ClickDropdown.element "cursor-pointer mx-2 font-normal"
-    ~items:other_buttons
-    ~button_text:(display_to_string current_display)
-    ~button_label:(display_to_string current_display)]
+  div
+    [class' "bg-dominant-soft-dark rounded-lg"]
+    [ Components.ClickDropdown.element "cursor-pointer mx-2 font-normal"
+        ~items:other_buttons
+        ~button_text:(display_to_string current_display)
+        ~button_label:(display_to_string current_display) ]
 
 let dispatch_display model room = function
   | Matrix.Chat ->
@@ -95,21 +97,25 @@ let view model room =
             let parsed_content =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
+            let classes = "" in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
-                div [] [text parsed_content##text]
+                div [class' classes] [text parsed_content##text]
             | Some s ->
-                div [Vdom.prop "innerHTML" s] [] ) )
+                div [class' classes; Vdom.prop "innerHTML" s] [] ) )
   in
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [ div
           [ class'
               "mx-4 flex items-center justify-between border-b-2 \
-               border-dominant-soft-dark pb-2 pt-4 font-bold" ]
-          [ div []
+               border-dominant-soft-dark pb-2 pt-4" ]
+          [ div
+              [class' "w-[84%]"]
               [ avatar_view
-              ; h3 [class' "mr-4 text-4xl font-normal"] [text room##name]
+              ; h3
+                  [class' "mr-4 text-4xl inline-block font-bold"]
+                  [text room##name]
               ; topic_view ]
           ; display_selector model room
           ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
