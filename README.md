@@ -40,6 +40,8 @@ Until we find the means to host a proper infrastructure, those instances use the
 
 Note that it is possible to login using any homeserver, by entering a full Matrix ID (`@username:homeserver`) as username.
 
+[Here is an example of a public thread.](https://posca.pm/#/room/!WwdyqVGLhAqmBvWyBX:matrix.org/$7Jmww5ROZB6ts_iGDQQv5trWBlwI6BqhJLQ-HNCwXmU)
+
 ## Deploy using Docker
 
 We build [a Docker image](https://gitlab.com/technostructures/posca/posca/container_registry/4397972?orderBy=NAME&sort=desc&search[]=) that serves the application using Nginx.
