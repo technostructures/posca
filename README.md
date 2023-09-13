@@ -38,6 +38,18 @@ Until we find the means to host a proper infrastructure, those instances use the
 - guest accounts are created on `matrix.org`;
 - registering does not work, since we don't handle captchas and policies (terms).
 
+## Deploy using Docker
+
+We build [a Docker image](https://gitlab.com/technostructures/posca/posca/container_registry/4397972?orderBy=NAME&sort=desc&search[]=) that serves the application using Nginx.
+The `latest` tag packages the tip of the `main` branch, semver tags match releases.
+
+```bash
+docker run -d --restart=unless-stoped --name posca \
+    -e POSCA_MATRIX_URL=https://matrix.example.com \
+    -e POSCA_MATRIX_DOMAIN=example.com \
+    registry.gitlab.com/technostructures/posca/posca:latest
+```
+
 ## Developer setup
 
 ### Quick Start
