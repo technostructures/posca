@@ -38,6 +38,8 @@ Until we find the means to host a proper infrastructure, those instances use the
 - guest accounts are created on `matrix.org`;
 - registering does not work, since we don't handle captchas and policies (terms).
 
+Note that it is possible to login using any homeserver, by entering a full Matrix ID (`@username:homeserver`) as username.
+
 ## Deploy using Docker
 
 We build [a Docker image](https://gitlab.com/technostructures/posca/posca/container_registry/4397972?orderBy=NAME&sort=desc&search[]=) that serves the application using Nginx.
