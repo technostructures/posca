@@ -88,6 +88,8 @@ Build production image:
 
 Tag latest production image:
   extends: .docker_tag
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
   needs: ["Build production image"]
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
@@ -97,7 +99,7 @@ Tag tagged production image:
   extends: .docker_tag
   needs: ["Build production image"]
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_TAG
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:CI_COMMIT_REF_NAME
