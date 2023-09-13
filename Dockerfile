@@ -1,15 +1,53 @@
-FROM node:17
+FROM ocaml/opam:ubuntu-23.04-ocaml-4.14 as build-stage
 
-USER node
+RUN sudo apt-get -y update
 
-RUN mkdir /home/node/app
+RUN sudo apt-get -y install npm
 
-WORKDIR /home/node/app
+COPY --link --chown=opam Makefile /home/opam/
 
-COPY --chown=node package-lock.json package.json esy.json esy.lock packages /home/node/app/
+COPY --link --chown=opam posca.opam /home/opam/
 
-RUN npm run setup
+RUN make create-switch
 
-EXPOSE 3000
+RUN opam update
 
-CMD ["npm", "run", "dev"]
+RUN opam install -y . --deps-only
+
+RUN opam pin -y add posca.dev .
+
+COPY --link --chown=opam package.json package-lock.json /home/opam/
+
+COPY --link --chown=opam packages /home/opam/packages/
+
+RUN npm install --legacy-peer-deps
+
+COPY --link --chown=opam dune dune-project index.html postcss.config.js tailwind.config.js vite.config.js /home/opam/
+
+COPY --link --chown=opam icons /home/opam/icons/
+
+COPY --link --chown=opam locales /home/opam/locales/
+
+COPY --link --chown=opam public /home/opam/public/
+
+COPY --link --chown=opam styles /home/opam/styles/
+
+COPY --link --chown=opam src /home/opam/src/
+
+ENV VITE_MATRIX_URL=POSCA_MATRIX_URL
+
+ENV VITE_MATRIX_DOMAIN=POSCA_MATRIX_DOMAIN
+
+ENV NODE_ENV=production
+
+RUN npm run bundle
+
+
+
+FROM nginx:1.25-alpine
+
+COPY --link nginx-app-config.sh /docker-entrypoint.d/
+
+COPY --link --from=build-stage /home/opam/dist/ /usr/share/nginx/html
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
