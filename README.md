@@ -28,6 +28,16 @@ Posca is an experimental social network based on Matrix.
 
 See the [development board](https://gitlab.com/technostructures/posca/posca/-/boards/5918980).
 
+## Try it
+
+- The `main` branch is deployed on [posca.pm](https://posca.pm)
+- The `develop` branch is deployed on [dev.posca.pm](https://dev.posca.pm)
+
+Until we find the means to host a proper infrastructure, those instances use the `matrix.org` homeserver by default. This means that:
+
+- guest accounts are created on `matrix.org`;
+- registering does not work, since we don't handle captchas and policies (terms).
+
 ## Developer setup
 
 ### Quick Start
