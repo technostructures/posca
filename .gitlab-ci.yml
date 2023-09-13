@@ -3,6 +3,31 @@ stages:
   - docker
   - deploy
 
+
+
+# === Analysis ===
+
+format:
+  stage: analysis
+  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  before_script:
+    - make create-switch || true
+    - opam install -y . --deps-only
+    - opam pin -y add posca.dev .
+  script:
+    - make format
+  cache:
+    key: dev
+    when: always
+    policy: pull
+    paths:
+      - _opam
+      - _build
+
+
+
+# === Docker ===
+
 .docker:
   stage: docker
   image: carlallen/docker:buildx
@@ -49,130 +74,37 @@ stages:
   variables:
     GIT_STRATEGY: none
 
-# build_builder_image:
-#   extends: .docker_build
-#   rules:
-#     - if: $CI_COMMIT_BRANCH == "main"
-#       changes:
-#         - Dockerfile.builder
-#         - package.json
-#         - package-lock.json
-#         - posca.opam
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE/builder:latest
-#     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/builder:latest
-#     IMAGE_TAG_CACHE: $CI_REGISTRY_IMAGE/builder:cache
-#     DOCKERFILE: Dockerfile.builder
-#
-# Build development image:
-#   extends: .docker_build
-#   only:
-#     changes:
-#       - Dockerfile
-#       - package.json
-#       - package-lock.json
-#       - esy.json
-#       - esy.lock
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
-#     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/development:latest
-#     IMAGE_TAG_CACHE: $CI_REGISTRY_IMAGE/development:cache
-#     DOCKERFILE: Dockerfile
-#
-# Build production image:
-#   extends: .docker_build
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-#     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE:latest
-#     DOCKERFILE: Dockerfile.prod
-#     VITE_MATRIX_URL: $VITE_MATRIX_URL
-#     VITE_MATRIX_HOMESERVER: $VITE_MATRIX_HOMESERVER
-#     VITE_API_URL: $VITE_API_URL
-#
-# Tag latest development image:
-#   extends: .docker_tag
-#   needs: ["Build development image"]
-#   only:
-#     refs:
-#       - main
-#     changes:
-#       - Dockerfile
-#       - package.json
-#       - package-lock.json
-#       - esy.json
-#       - esy.lock
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
-#     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE/development:latest
-#
-# Tag latest production image:
-#   extends: .docker_tag
-#   needs: ["Build production image"]
-#   only:
-#     refs:
-#       - main
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-#     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:latest
-#
-# Tag tagged development image:
-#   extends: .docker_tag
-#   needs: ["Build development image"]
-#   only:
-#     refs:
-#       - tags
-#     changes:
-#       - Dockerfile
-#       - package.json
-#       - package-lock.json
-#       - esy.json
-#       - esy.lock
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE/development:$CI_COMMIT_SHA
-#     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE/development:CI_COMMIT_REF_NAME
-#
-# Tag tagged production image:
-#   extends: .docker_tag
-#   needs: ["Build production image"]
-#   only:
-#     refs:
-#       - tags
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-#     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:CI_COMMIT_REF_NAME
-#
-# pages:
-#   stage: deploy
-#   # needs: ["Build production image"]
-#   when: manual
-#   environment:
-#     name: pages
-#     url: https://posca.imago.pm
-#   image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-#   script:
-#     - rm -rf public
-#     - mv /usr/share/nginx/html public
-#     - cp public/index.html public/404.html
-#   artifacts:
-#     paths:
-#     - public
+Build production image:
+  extends: .docker_build
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE:latest
+    DOCKERFILE: Dockerfile
+    VITE_MATRIX_URL: $VITE_MATRIX_URL
+    VITE_MATRIX_HOMESERVER: $VITE_MATRIX_HOMESERVER
+    VITE_API_URL: $VITE_API_URL
 
-format:
-  stage: analysis
-  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
-  before_script:
-    - make create-switch || true
-    - opam install -y . --deps-only
-    - opam pin -y add posca.dev .
-  script:
-    - make format
-  cache:
-    key: dev
-    when: always
-    policy: pull
-    paths:
-      - _opam
-      - _build
+Tag latest production image:
+  extends: .docker_tag
+  needs: ["Build production image"]
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:latest
+
+Tag tagged production image:
+  extends: .docker_tag
+  needs: ["Build production image"]
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:CI_COMMIT_REF_NAME
+
+
+
+# === Deploy ===
 
 pages:
   stage: deploy
@@ -181,10 +113,10 @@ pages:
   #   - job: build_builder_image
   #     optional: true
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"
   environment:
     name: pages
-    url: https://posca.imago.pm
+    url: https://dev.posca.pm
   image: ocaml/opam:ubuntu-23.04-ocaml-4.14
   interruptible: true
   before_script:
