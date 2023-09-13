@@ -38,8 +38,7 @@ type room_address = Id of room_id | Alias of room_alias
 
 external client : client = "matrixc" [@@bs.scope "window"]
 
-(* let default_server = Config.matrix_url *)
-let default_server = "https://matrix-client.matrix.org"
+let default_server = Config.matrix_url
 
 let create_client () =
   let _ = Js.log default_server in
