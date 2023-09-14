@@ -13,6 +13,6 @@ type t =
   ; filters: filter Js.Dict.t
   ; groups: group Js.Dict.t
   ; localStorage: storage
-  ; rooms: Room.t Js.Dict.t
+  ; rooms: Models.room Js.Dict.t
   ; users: user Js.Dict.t >
   Js.t

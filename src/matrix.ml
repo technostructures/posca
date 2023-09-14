@@ -8,13 +8,11 @@ type event_id = Matrix_sdk.Common.event_id
 
 type client = Matrix_sdk.Client.client
 
-type room = Matrix_sdk.Room.t
+type room = Matrix_sdk.Models.room
 
-type matrix_event = Matrix_sdk.Event.matrix_event
+type matrix_event = Matrix_sdk.Models.matrix_event
 
-type event = Matrix_sdk.Event.event
-
-type event_content = Matrix_sdk.Event.event_content
+type event_content = Matrix_sdk.Models.event_content
 
 type event_relation = Matrix_sdk.Event_relation.event_relation
 
@@ -24,7 +22,7 @@ type login_response = Matrix_sdk.Client.login_response
 
 type client_config = Matrix_sdk.Client.client_config
 
-type event_timeline = Matrix_sdk.Event_timeline.t
+type event_timeline = Matrix_sdk.Models.event_timeline
 
 (* let matrixcs = Matrix_sdk.matrixcs *)
 

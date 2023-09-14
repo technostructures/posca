@@ -31,7 +31,7 @@ type create_room_options =
   ; name: string
   ; topic: string
   ; creation_content: string Js.Dict.t Js.Undefined.t
-  ; initial_state: Event.dict_event array }
+  ; initial_state: Models.dict_event array }
 
 type create_room_response =
   < room_id: Common.room_id ; room_alias: string option > Js.t
@@ -74,7 +74,7 @@ type client =
   ; logout: unit -> string Js.Dict.t [@bs.meth]
   ; isLoggedIn: unit -> bool [@bs.meth]
   ; isGuest: unit -> bool [@bs.meth]
-  ; getAccountData: string -> Event.matrix_event [@bs.meth]
+  ; getAccountData: string -> Models.matrix_event [@bs.meth]
   ; setRoomAccountData:
       Common.room_id -> string -> string Js.Dict.t -> bool Js.Promise.t
         [@bs.meth]
@@ -86,7 +86,7 @@ type client =
       unit -> < joined_rooms: Common.room_id array > Js.t Js.Promise.t
         [@bs.meth]
   ; getEventTimeline:
-      Event_timeline_set.t -> Common.event_id -> Event_timeline.t Js.Promise.t
+      Event_timeline_set.t -> Common.event_id -> Models.event_timeline Js.Promise.t
         [@bs.meth]
         (* ; getEventTimeline : Event_timeline_set.t -> Common.event_id -> (Event_timeline.t Js.Undefined.t) Js.Promise.t [@bs.meth] *)
   ; redactEvent:
@@ -94,20 +94,20 @@ type client =
         [@bs.meth]
   ; sendMessage:
          Common.room_id
-      -> Event.event_content
+      -> Models.event_content
       -> < event_id: string > Js.t Js.Promise.t
         [@bs.meth]
   ; store: Store.t
-  ; getRoom: Common.room_id -> Room.t Js.Nullable.t
+  ; getRoom: Common.room_id -> Models.room Js.Nullable.t
         [@bs.meth]
         (* ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t *)
         (*       [@bs.meth] *)
   ; getRoomIdForAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t
         [@bs.meth]
-  ; peekInRoom: Common.room_id -> Room.t Js.Promise.t [@bs.meth]
+  ; peekInRoom: Common.room_id -> Models.room Js.Promise.t [@bs.meth]
   ; _AutoDiscovery: auto_discovery
   ; paginateEventTimeline:
-      Event_timeline.t -> paginate_opts -> bool Js.Promise.t
+      Models.event_timeline -> paginate_opts -> bool Js.Promise.t
         [@bs.meth] >
   Js.t
 
@@ -148,17 +148,17 @@ external find_client_config : string -> client_config Js.Promise.t
 external on :
      client
   -> ([ `timeline of
-           Event.matrix_event
-        -> Room.t Js.Nullable.t
+           Models.matrix_event
+        -> Models.room Js.Nullable.t
         -> bool (* toStartOfTimeLine *)
         -> bool (* removed *)
         -> data
         -> unit
         [@bs.as "Room.timeline"]
       | `room_accountdata of
-        Event.matrix_event -> Room.t -> Event.matrix_event -> unit
+        Models.matrix_event -> Models.room -> Models.matrix_event -> unit
         [@bs.as "Room.accountData"]
-      | `room_redaction of Event.matrix_event -> Room.t -> unit
+      | `room_redaction of Models.matrix_event -> Models.room -> unit
         [@bs.as "Room.redaction"] ]
      [@bs.string] )
   -> event_emitter = "on"
@@ -167,8 +167,8 @@ external on :
 external off :
      client
   -> ([ `timeline of
-           Event.matrix_event
-        -> Room.t Js.Nullable.t
+           Models.matrix_event
+        -> Models.room Js.Nullable.t
         -> bool
         -> bool
         -> data
@@ -223,14 +223,14 @@ module MakeEventAccessors (S : CustomEventContent) = struct
     = "sendEvent"
   [@@bs.send]
 
-  external get_content : Event.matrix_event -> S.t = "getContent" [@@bs.send]
+  external get_content : Models.matrix_event -> S.t = "getContent" [@@bs.send]
 
-  external get_state_events : Room_state.t -> string -> event array
+  external get_state_events : Models.room_state -> string -> event array
     = "getStateEvents"
   [@@bs.send]
 
   external get_state_event :
-    Room_state.t -> string -> string -> event Js.Nullable.t = "getStateEvents"
+    Models.room_state -> string -> string -> event Js.Nullable.t = "getStateEvents"
   [@@bs.send]
 
   let get_state_event_exn event type_ state_key =
