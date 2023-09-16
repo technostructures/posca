@@ -118,6 +118,7 @@ type client =
         [@bs.meth]
   ; peekInRoom: Common.room_id -> Models.room Js.Promise.t [@bs.meth]
   ; _AutoDiscovery: auto_discovery
+  ; supportsThreads: unit -> bool [@bs.meth]
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
         [@bs.meth] >

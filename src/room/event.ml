@@ -233,8 +233,6 @@ let build_tree events =
     Belt.Array.partition events (fun event ->
         get_parent event |> Belt.Option.isSome )
   in
-  (* Js.log rest ; *)
-  (* Js.log first_level ; *)
   Belt.Array.map first_level (fun event -> make_tree event None 0 rest)
   |> Belt.Array.reverse
 

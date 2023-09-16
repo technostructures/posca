@@ -83,6 +83,7 @@ let msg_to_string = function
 let load_timeline_window_cmd room timeline_window maybe_event_id =
   room##createThreadsTimelineSets ()
   |> Js.Promise.then_ (fun _ -> room##fetchRoomThreads ())
+  |> Js.Promise.catch (fun _ -> Js.Promise.resolve ())
   |> Js.Promise.then_ (fun _ ->
          match maybe_event_id with
          | Some event_id -> (
@@ -235,8 +236,10 @@ let filter_context model events =
   | None ->
       events
   | Some event ->
-      if Js.Undefined.testAny model.timeline_window##timelineSet##thread then
-        [|event|]
+      if
+        Matrix.client##supportsThreads ()
+        && Js.Undefined.testAny model.timeline_window##timelineSet##thread
+      then [|event|]
       else events
 
 let filter_displayable model events =
@@ -255,7 +258,9 @@ let build_event_tree model events =
   | Some event ->
       Event.build_tree events |> Event.filter_for event
   | None ->
-      Event.build_tree_from_thread_roots events
+      if Matrix.client##supportsThreads () then
+        Event.build_tree_from_thread_roots events
+      else Event.build_tree events
 
 let init_events room model =
   let events =

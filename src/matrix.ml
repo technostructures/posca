@@ -57,7 +57,9 @@ let create_client_to_server server =
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
-let start_client () = client##startClient {threadSupport= true}
+let start_client () =
+  let threadSupport = not @@ client##isGuest () in
+  client##startClient {threadSupport}
 
 (* external stop_client : client -> unit = "stopClient" [@@bs.send] *)
 
