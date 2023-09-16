@@ -24,6 +24,8 @@ type client_config = Matrix_sdk.Client.client_config
 
 type event_timeline = Matrix_sdk.Models.event_timeline
 
+type timeline_window = Matrix_sdk.Timeline_window.t
+
 (* let matrixcs = Matrix_sdk.matrixcs *)
 
 (* let matrixcs =  *)
@@ -55,7 +57,7 @@ let create_client_to_server server =
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
-let start_client () = client##startClient ()
+let start_client () = client##startClient {threadSupport= true}
 
 (* external stop_client : client -> unit = "stopClient" [@@bs.send] *)
 

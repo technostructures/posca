@@ -52,12 +52,14 @@ type paginate_opts = < backwards: bool ; limit: int > Js.t
 type guest_params =
   {user_id: string; device_id: string; access_token: string; home_server: string}
 
+type start_client_opts = {threadSupport: bool}
+
 type client =
   < credentials: < userId: user_id > Js.t
   ; clientRunning: bool
   ; getHomeserverUrl: unit -> string [@bs.meth]
   ; getAccessToken: unit -> access_token [@bs.meth]
-  ; startClient: unit -> unit [@bs.meth]
+  ; startClient: start_client_opts -> unit [@bs.meth]
   ; stopClient: unit -> unit [@bs.meth]
   ; registerGuest: unit -> guest_params Js.Promise.t [@bs.meth]
   ; setGuest: bool -> unit [@bs.meth]
@@ -80,13 +82,23 @@ type client =
         [@bs.meth]
   ; createRoom: create_room_options -> create_room_response Js.Promise.t
         [@bs.meth]
+  ; fetchRoomEvent: Common.room_id -> Common.event_id -> string Js.Promise.t
+        [@bs.meth]
+        (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@bs.meth] *)
   ; getUserId: unit -> user_id [@bs.meth]
   ; getUser: user_id -> User.t Js.Nullable.t [@bs.meth]
   ; getJoinedRooms:
       unit -> < joined_rooms: Common.room_id array > Js.t Js.Promise.t
         [@bs.meth]
+  ; getThreadTimeline:
+         Models.event_timeline_set
+      -> Common.event_id
+      -> Models.event_timeline Js.Promise.t
+        [@bs.meth]
   ; getEventTimeline:
-      Event_timeline_set.t -> Common.event_id -> Models.event_timeline Js.Promise.t
+         Models.event_timeline_set
+      -> Common.event_id
+      -> Models.event_timeline Js.Promise.t
         [@bs.meth]
         (* ; getEventTimeline : Event_timeline_set.t -> Common.event_id -> (Event_timeline.t Js.Undefined.t) Js.Promise.t [@bs.meth] *)
   ; redactEvent:
@@ -230,7 +242,8 @@ module MakeEventAccessors (S : CustomEventContent) = struct
   [@@bs.send]
 
   external get_state_event :
-    Models.room_state -> string -> string -> event Js.Nullable.t = "getStateEvents"
+    Models.room_state -> string -> string -> event Js.Nullable.t
+    = "getStateEvents"
   [@@bs.send]
 
   let get_state_event_exn event type_ state_key =

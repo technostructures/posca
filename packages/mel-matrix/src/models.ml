@@ -22,7 +22,7 @@ type matrix_event =
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
   ; replyEventId: string Js.Undefined.t
-  ; isRelation: unit -> bool [@bs.meth]
+  ; isRelation: string Js.Undefined.t -> unit -> bool [@bs.meth]
   ; getReplyEventId: unit -> Common.event_id [@bs.meth]
   ; getRelation: unit -> Event_relation.event_relation Js.Nullable.t [@bs.meth]
   ; getThread: unit -> thread Js.Undefined.t [@bs.meth]
@@ -45,7 +45,8 @@ type matrix_event =
 
 and thread =
   < (* lastReply: (Event.event -> bool) -> Event.event Js.Undefined.t [@bs.meth] *)
-  liveTimeline: event_timeline >
+  getUnfilteredTimelineSet: unit -> event_timeline_set [@bs.meth]
+  ; liveTimeline: event_timeline >
   Js.t
 
 and event_timeline =
@@ -55,6 +56,11 @@ and event_timeline =
          string
       -> room_state Js.Undefined.t
         [@bs.meth] >
+  Js.t
+
+and event_timeline_set =
+  < thread: thread Js.Undefined.t
+  ; getLiveTimeline: unit -> event_timeline [@bs.meth] >
   Js.t
 
 and room =
@@ -75,7 +81,7 @@ and room =
   ; tags: tag Js.Dict.t
   ; maySendMessage: unit -> bool [@bs.meth]
   ; timeline: matrix_event array
-  ; getUnfilteredTimelineSet: unit -> Event_timeline_set.t [@bs.meth]
+  ; getUnfilteredTimelineSet: unit -> event_timeline_set [@bs.meth]
   ; getLiveTimeline: unit -> event_timeline [@bs.meth]
   ; findEventById: Common.event_id -> matrix_event Js.Undefined.t [@bs.meth]
   ; getAvatarUrl: string -> int -> int -> string -> string Js.Nullable.t

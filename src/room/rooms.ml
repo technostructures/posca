@@ -55,22 +55,22 @@ let subscriptions model =
     ; Matrix.subscribe_to_room_accountdata gotAccountData
     ; Matrix.subscribe_to_room_redaction gotRedaction ]
 
-let peek_room_cmd room_id maybe_event msg =
+let peek_room_cmd room_id maybe_event_id msg =
   (* if Matrix.client##isLoggedIn () then *)
   Matrix.client##peekInRoom room_id
-  |> Js.Promise.then_ (fun room -> Js.Promise.resolve (room, maybe_event))
+  |> Js.Promise.then_ (fun room -> Js.Promise.resolve (room, maybe_event_id))
   |. Tea_promise.result msg
 
 let resolve_alias_cmd room_alias msg =
   Tea_promise.result (Matrix.client##getRoomIdForAlias room_alias) msg
 
 let set_route model = function
-  | Matrix.Id room_id, maybe_event ->
-      Tea.Cmd.msg (SetCurrent (room_id, maybe_event))
-  | Alias room_alias, maybe_event ->
+  | Matrix.Id room_id, maybe_event_id ->
+      Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id))
+  | Alias room_alias, maybe_event_id ->
       Matrix.client##getRoomIdForAlias room_alias
       |> Js.Promise.then_ (fun room_obj ->
-             Js.Promise.resolve (room_obj##room_id, maybe_event) )
+             Js.Promise.resolve (room_obj##room_id, maybe_event_id) )
       |. Tea_promise.result gotRoomId
 (* | (Matrix.Id room_id, None) -> *)
 (*     Tea.Cmd.msg (SetCurrentRoom room_id) *)
@@ -90,51 +90,42 @@ let set_route model = function
 let update model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
-  | SetCurrent (room_id, maybe_event) -> (
+  | SetCurrent (room_id, maybe_event_id) -> (
       let room_in_store =
         Matrix.client##getRoom room_id |> Js.Nullable.toOption
       in
       match room_in_store with
       | Some room ->
-          let room_model =
+          let room_model, room_cmd =
             match Js.Dict.get model.rooms room_id with
             | Some room_model ->
-                room_model
+                Room.update room room_model @@ Room.SetCurrent maybe_event_id
             | None ->
-                let room_model = Room.init room in
-                Js.Dict.set model.rooms room_id room_model ;
-                room_model
+                Room.init room maybe_event_id
           in
-          (* ( {model with current_room= Some room} *)
-          (* , first_scroll_down room_model.scrolled_position room ) *)
+          Js.Dict.set model.rooms room_id room_model ;
           ( {model with current_room= Some room}
-          , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrent maybe_event)) )
+          , Tea.Cmd.map (roomMsg room) room_cmd )
       | None ->
           if Matrix.client##isLoggedIn () then
             let _ = Js.log "logged" in
-            (model, peek_room_cmd room_id maybe_event peeked)
+            (model, peek_room_cmd room_id maybe_event_id peeked)
           else
             let _ = Js.log "not logged" in
-            (model, Tea_time.delay 1000.0 (SetCurrent (room_id, maybe_event))) )
-  | GotRoomId (Tea.Result.Ok (room_id, maybe_event)) ->
-      (model, Tea.Cmd.msg (SetCurrent (room_id, maybe_event)))
+            (model, Tea_time.delay 1000.0 (SetCurrent (room_id, maybe_event_id)))
+      )
+  | GotRoomId (Tea.Result.Ok (room_id, maybe_event_id)) ->
+      (model, Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id)))
   | GotRoomId (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | Peeked (Tea.Result.Ok (room, maybe_event)) ->
-      let room_model =
-        match Js.Dict.get model.rooms room##roomId with
-        | Some room_model ->
-            room_model
-        | None ->
-            let room_model = Room.init room in
-            Js.Dict.set model.rooms room##roomId room_model ;
-            room_model
-      in
+  | Peeked (Tea.Result.Ok (room, maybe_event_id)) ->
+      let room_model, room_cmd = Room.init room maybe_event_id in
+      Js.Dict.set model.rooms room##roomId room_model ;
       (* ( {model with current_room= Some room} *)
       (* , first_scroll_down room_model.scrolled_position room ) *)
-      ( {model with current_room= Some room}
-      , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrent maybe_event)) )
+      ({model with current_room= Some room}, Tea.Cmd.map (roomMsg room) room_cmd)
+      (* , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrent maybe_event_id)) ) *)
   | Peeked (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
@@ -185,10 +176,12 @@ let update model = function
   | RoomMsg (room, msg) -> (
     match Js.Dict.get model.rooms room##roomId with
     | Some room_model ->
+        (* Js.log @@ Room.msg_to_string msg; *)
         let new_room_model, cmd = Room.update room room_model msg in
         Js.Dict.set model.rooms room##roomId new_room_model ;
         (model, Tea.Cmd.map (roomMsg room) cmd)
     | None ->
+        Js.log "ROOM NOT FOUND (for RoomMsg)" ;
         (model, Tea.Cmd.none) )
 
 (* let view model = function *)

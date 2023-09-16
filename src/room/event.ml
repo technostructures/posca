@@ -238,6 +238,21 @@ let build_tree events =
   Belt.Array.map first_level (fun event -> make_tree event None 0 rest)
   |> Belt.Array.reverse
 
+let build_tree_from_thread_roots roots =
+  (* Js.log rest ; *)
+  (* Js.log first_level ; *)
+  Belt.Array.map roots (fun event ->
+      let descendants =
+        match event##getThread () |> Js.Undefined.toOption with
+        | None ->
+            [||]
+        | Some thread ->
+            ((thread##getUnfilteredTimelineSet ())##getLiveTimeline ())##getEvents
+              ()
+      in
+      make_tree event (Some event) 0 descendants )
+  |> Belt.Array.reverse
+
 let sort events =
   let () =
     Belt.SortArray.stableSortInPlaceBy events (fun e1 e2 ->
@@ -277,7 +292,7 @@ let add_event events event =
   | None ->
       Belt.Array.concat events [|new_model|] |> sort
 
-let init timeline = get_messages timeline |> build_tree
+(* let init timeline = get_messages timeline |> build_tree *)
 
 let rec focus event event_id parent_id =
   let current_id = event.event##getId () in
