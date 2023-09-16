@@ -178,7 +178,7 @@ let rec message_view model room event parent is_indented left right =
       | None when shows_children && Belt.Array.length event.children != 0 ->
           Components.rpill_button ~icon_only:true
             (eventMsg event.event HideChildren)
-            "chevron-left" "collapse thread"
+            "chevron-left" "Collapse thread"
       | _ ->
           noNode
     in
@@ -187,7 +187,7 @@ let rec message_view model room event parent is_indented left right =
       | Some _ ->
           Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
-            "arrow-left" "back to room"
+            "arrow-left" "Back to room"
       | None ->
           noNode
     in
@@ -199,7 +199,7 @@ let rec message_view model room event parent is_indented left right =
                     match e.show_children with None -> false | _ -> true ) ->
           Components.rpill_button ~icon_only:true
             (eventMsg event.event CollapseOne)
-            "chevron-top" "collapse one level"
+            "chevron-top" "Collapse one level"
       | _ ->
           noNode
     in
@@ -207,7 +207,7 @@ let rec message_view model room event parent is_indented left right =
       if shows_children && Belt.Array.length event.children != 0 then
         Components.rpill_button ~icon_only:true
           (eventMsg event.event (ChangeTraversal Depth))
-          "heart" "sort by likes (NOT IMPLEMENTED)"
+          "heart" "Sort by likes (NOT IMPLEMENTED)"
       else noNode
     in
     let change_traversal_button =
@@ -216,7 +216,7 @@ let rec message_view model room event parent is_indented left right =
           Components.rpill_button (* ~key:("depth-" ^ matrix_event##getId ()) *)
             ~icon_only:true
             (eventMsg event.event (ChangeTraversal Depth))
-            "room-menu" "traverse depth-first"
+            "room-menu" "Linear mode"
       (* | Depth when shows_children && Belt.Array.length event.children != 0 -> *)
       (*     Components.rpill_button *)
       (*     (* ~key:("breadth-" ^ matrix_event##getId ()) *) *)

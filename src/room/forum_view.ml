@@ -36,7 +36,8 @@ let rec message_view room event parent left right =
   let replies_count_view =
     div
       [class' "m-2 w-[10%] border-l-2 border-dominant-soft-dark pl-2"]
-      [text ("replies: " ^ string_of_int @@ Belt.Array.length event.children)]
+      (* TODO: show count of all thread events as reply count of threads *)
+      [text ("Replies: " ^ string_of_int @@ Belt.Array.length event.children)]
   in
   let reply_box =
     if event.show_reply_box then
@@ -44,14 +45,14 @@ let rec message_view room event parent left right =
         [ a
             [ class' "cursor-pointer"
             ; onClick @@ eventMsg event.event HideReplyBox ]
-            [text "cancel"]
+            [text "Cancel"]
         ; new_reply_area event.event (matrix_event##getId ()) event.new_reply ]
     else
       div []
         [ a
             [ class' "cursor-pointer"
             ; onClick @@ eventMsg event.event ShowReplyBox ]
-            [text "reply"] ]
+            [text "Reply"] ]
   in
   let change_traversal_button =
     match (event.show_children, event.traversal) with
@@ -59,12 +60,12 @@ let rec message_view room event parent left right =
         a
           [ class' "cursor-pointer"
           ; onClick @@ eventMsg event.event (ChangeTraversal Depth) ]
-          [text "traverse depth-first"]
+          [text "Linear mode"]
     | All, Depth ->
         a
           [ class' "cursor-pointer"
           ; onClick @@ eventMsg event.event (ChangeTraversal Breadth) ]
-          [text "traverse breadth-first"]
+          [text "Default mode"]
     | _ ->
         div [] []
   in
