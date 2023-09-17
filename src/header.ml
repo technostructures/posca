@@ -16,7 +16,8 @@ let header_button ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label'
   let open Tea.Html in
   li
     [class' "clear-both m-0"]
-    [Components.button_link ?msg ?route ?icon ~icon_only ~classes label']
+    [ Components.button_link ?msg ?route ?icon ~icon_only ~mobile_icon_only:true
+        ~classes label' ]
 
 let view model =
   let open Tea.Html in

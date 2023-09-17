@@ -19,7 +19,8 @@ let rpill_link msg route icon label' =
     msg route
     [Icons.icon ~class':"h-5 w-5" icon; span [] [text label']]
 
-let button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label' =
+let button_link ?msg ?route ?icon ?(icon_only = false)
+    ?(mobile_icon_only = false) ?(classes = "") label' =
   let open Tea.Html in
   let additional_link_props =
     match (msg, route) with
@@ -32,7 +33,10 @@ let button_link ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label' =
   in
   let link_text =
     span
-      [classList [("hidden", icon_only); ("ml-2.5", Belt.Option.isSome icon)]]
+      [ classList
+          [ ("hidden", icon_only)
+          ; ("ml-2.5", Belt.Option.isSome icon)
+          ; ("hidden md:inline", mobile_icon_only && not icon_only) ] ]
       [text label']
   in
   let link_inner =
