@@ -152,8 +152,7 @@ let rec message_view model room event parent is_indented left right =
       [ classList
           [ ("grow p-5", true)
           ; ("cut-corners bg-dominant-soft-dark", not is_focused)
-          ; ( "cut-corners-borders border-contrast-dark \
-               bg-dominant-dark"
+          ; ( "cut-corners-borders border-contrast-dark bg-dominant-dark"
             , is_focused )
           ; ("ml-5", (not is_indented) && left = noNode)
           ; ("mr-5", (not is_indented) && right = noNode) ] ]
