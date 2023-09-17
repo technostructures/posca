@@ -55,7 +55,7 @@ let view model =
       [ Router.link goTo Index
           ~props:[class' "flex flex-row p-0"]
           [ img
-              [ class' "m-0 ml-5 h-12"
+              [ class' "m-0 mt-1 h-10"
               ; src "/logo_posca.svg"
               ; Tea.Html2.Attributes.alt "Posca" ]
               [] ] ]
@@ -128,7 +128,7 @@ let view model =
   in
   header
     [ class'
-        "h-24 shrink-0 items-center border-b-8 border-contrast-dark \
+        "h-16 shrink-0 items-center border-b-4 border-contrast-dark \
          bg-cardboard-gray text-lg text-dominant-dark dark:bg-dominant-dark \
          dark:text-cardboard-gray" ]
     [ nav

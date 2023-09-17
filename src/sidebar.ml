@@ -161,8 +161,8 @@ let rec room_view route = function
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "to-transparentbg-gradient-to-r to-transparent border-y-0 \
                  bg-gradient-to-r transition duration-300 after:absolute \
-                 after:right-[-8px] after:h-14 after:w-2 after:border-y-[8px] \
-                 after:border-r-[8px] after:border-y-contrast-dark \
+                 after:right-[-4px] after:h-12 after:w-1 after:border-y-[4px] \
+                 after:border-r-[4px] after:border-y-contrast-dark \
                  after:border-r-[transparent] after:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
@@ -217,7 +217,7 @@ let room_list_view route model =
   (* in *)
   ul
     [ class'
-        "sidebar-list sidebar-group-list min-h-full border-r-8 \
+        "sidebar-list sidebar-group-list min-h-full border-r-4 \
          border-contrast-dark pt-12" ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
