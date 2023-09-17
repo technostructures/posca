@@ -1,4 +1,5 @@
 open Room
+
 let media_view content =
   let message_mxc =
     match Js.Dict.get content "url" with Some x -> x | None -> ""
@@ -10,7 +11,11 @@ let media_view content =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:message_mxc ~width:100
       ~height:100 ~resize_method:"scale" ~allow_direct_links:true ()
   in
-  img [src uri; title (Matrix.message_text content)] []
+  img
+    [ class' "max-h-full min-w-full object-cover align-bottom"
+    ; src uri
+    ; title (Matrix.message_text content) ]
+    []
 
 let message_view event =
   let matrix_event = event.Event.event in
@@ -19,25 +24,38 @@ let message_view event =
   let message_content_view =
     match Matrix.msgtype content with
     | "m.image" ->
-        div [class' "message-body"] [media_view content]
+        div
+          [class' "message-body group relative"]
+          [ media_view content
+          ; span
+              [ class'
+                  "message-sender absolute top-[35vh] right-2 opacity-0 \
+                   group-hover:opacity-100 duration-300 transition-opacity" ]
+              [ text "from "
+              ; span
+                  [class' "font-bold"]
+                  [text matrix_event##sender##rawDisplayName] ] ]
     | _ ->
         div
           [ class' "message-body"
           ; Vdom.prop "innerHTML" @@ Matrix.message_body content ]
-          []
+          [ (* span
+               [class' "message-sender"]
+               [ text "from "
+               ; span
+                   [class' "font-bold"]
+                   [text matrix_event##sender##rawDisplayName] ] *) ]
   in
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
   div
-    [class' "message block"; id (matrix_event##getId ())]
-    [ span
-        [class' "message-sender font-bold float-left flex-auto mr-2"]
-        [text matrix_event##sender##rawDisplayName]
-      (* ; time
+    [class' "message grow h-[40vh]"; id (matrix_event##getId ())]
+    (* [class' "message grow h-[40vh] last:grow-[10]"; id (matrix_event##getId ())] *)
+    [ (* ; time
           [ class' "message-date float-right font-light mr-2"
           ; Vdom.prop "datetime" iso_date ]
           [text (T.chat_message_date {date})] *)
-    ; message_content_view ]
+      message_content_view ]
 
 let input_area model room_id =
   let open Tea.Html in
@@ -65,13 +83,14 @@ let view model room =
   in
   let open Tea.Html in
   [ div ~unique:room##roomId
-      [ id "message-list"
-      ; class' "pl-4 grow overflow-y-scroll"
+      [ id "message-grid"
+      ; class' "grow overflow-y-scroll pl-4 flex flex-wrap"
       ; Scroll.on_scroll scrolled ]
       message_list
   ; ( if room##maySendMessage () then
         div ~unique:room##roomId
           [id "input-area"; class' "shrink-0"]
-          [input_area model room##roomId]
+          [ (*
+            FIXME: add upload form   
+            input_area model room##roomId *) ]
       else noNode ) ]
-
