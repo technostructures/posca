@@ -54,7 +54,11 @@ let view model =
       [class' "relative m-0 flex grow flex-col justify-center"]
       [ Router.link goTo Index
           ~props:[class' "flex flex-row p-0"]
-          [h1 [class' "m-0 ml-5 text-5xl font-bold"] [text "Posca"]] ]
+          [ img
+              [ class' "m-0 ml-5 h-12"
+              ; src "/logo_posca.svg"
+              ; Tea.Html2.Attributes.alt "Posca" ]
+              [] ] ]
   in
   let change_theme_button =
     let msg =
