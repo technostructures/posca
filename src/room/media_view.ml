@@ -50,7 +50,6 @@ let message_view event =
   let iso_date = Js.Date.toISOString date in
   div
     [class' "message grow h-[40vh]"; id (matrix_event##getId ())]
-    (* [class' "message grow h-[40vh] last:grow-[10]"; id (matrix_event##getId ())] *)
     [ (* ; time
           [ class' "message-date float-right font-light mr-2"
           ; Vdom.prop "datetime" iso_date ]
@@ -76,17 +75,17 @@ let input_area model room_id =
         [text "Send"] ]
 
 let view model room =
+  let open Tea.Html in
   let message_list =
     model.events |> Belt.Array.reverse
     |. Belt.Array.map message_view
     |> Belt.List.fromArray
   in
-  let open Tea.Html in
   [ div ~unique:room##roomId
       [ id "message-grid"
-      ; class' "grow overflow-y-scroll pl-4 flex flex-wrap"
+      ; class' "grow overflow-y-scroll flex flex-wrap"
       ; Scroll.on_scroll scrolled ]
-      message_list
+      (message_list @ [div [class' "grow-[10]"] []])
   ; ( if room##maySendMessage () then
         div ~unique:room##roomId
           [id "input-area"; class' "shrink-0"]
