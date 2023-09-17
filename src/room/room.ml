@@ -123,10 +123,8 @@ let init room ?timeline_set maybe_event_id =
     ; current_event= None }
   , load_timeline_window_cmd room timeline_window maybe_event_id )
 
-let paginate_backwards_cmd room scroll_height =
-  let live_timeline = room##getLiveTimeline () in
-  let opts = [%bs.obj {backwards= true; limit= 20}] in
-  Matrix.client##paginateEventTimeline live_timeline opts
+let paginate_backwards_cmd timeline_window scroll_height =
+  timeline_window##paginate "b" 40
   (* |> Js.Promise.then_ (fun result -> *)
   (*        let _ = *)
   (*          Scroll.timeout_scroll_down ~offset:(Scroll.current_height ()) () *)
@@ -209,17 +207,17 @@ let paginated_scroll_cmd offset = function
   | Space ->
       Tea.Cmd.none
 
-let scrolled_cmd display direction room =
+let scrolled_cmd display direction timeline_window =
   let scroll_height = Scroll.current_height () in
   match (display, direction) with
   | Matrix.Chat, Scroll.Up ->
-      paginate_backwards_cmd room scroll_height
+      paginate_backwards_cmd timeline_window scroll_height
   | Forum, Up ->
-      paginate_backwards_cmd room scroll_height
+      paginate_backwards_cmd timeline_window scroll_height
   | Statuses, Down ->
-      paginate_backwards_cmd room None
+      paginate_backwards_cmd timeline_window None
   | Media, Down ->
-      paginate_backwards_cmd room None
+      paginate_backwards_cmd timeline_window None
   | _ ->
       Tea.Cmd.none
 
@@ -291,7 +289,7 @@ let update room model = function
       let cmd =
         match model.current_event with
         | None ->
-            scrolled_cmd model.display direction room
+            scrolled_cmd model.display direction model.timeline_window
         | Some _ ->
             Tea.Cmd.none
       in
