@@ -97,9 +97,9 @@ let update model = function
         {model with sidebar= {show_menu= not model.sidebar.show_menu}}
       in
       (model, Tea.Cmd.none)
-  | HeaderMsg header_msg ->
-      let header, header_cmd = Header.update model.header header_msg in
-      ({model with header}, Tea.Cmd.map headerMsg header_cmd)
+  (* | HeaderMsg header_msg -> *)
+  (*     let header, header_cmd = Header.update model.header header_msg in *)
+  (*     ({model with header}, Tea.Cmd.map headerMsg header_cmd) *)
   | ContentMsg (GoTo route) ->
       update_route_and_navigate model route
   | ContentMsg content_msg ->
