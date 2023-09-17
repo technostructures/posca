@@ -89,9 +89,6 @@ let view model =
   let profile_button =
     header_button ~route:(goTo, Index) ~icon:"user" (T.header_profile ())
   in
-  let settings_button =
-    header_button ~route:(goTo, Index) ~icon:"settings" (T.header_settings ())
-  in
   let hamburger_button =
     header_button ~icon_only:true ~msg:ToggleMenu ~icon:"main-menu"
       (T.header_toggle_menu ())
@@ -111,20 +108,26 @@ let view model =
   let settings_dropdown_button =
     Components.button_link ~icon:"options" (T.header_settings ())
   in
+  let settings_button =
+    header_button ~route:(goTo, Settings) ~icon:"settings"
+      (T.header_settings ())
+  in
   let items_list =
     if Auth.is_logged_in () && not (Auth.is_guest ()) then
       [ hamburger_button
       ; logo
-      ; dropdown locale_dropdown_button [locale_button "en"; locale_button "fr"]
+        (* ; dropdown locale_dropdown_button [locale_button "en"; locale_button "fr"] *)
       ; dropdown profile_dropdown_button [profile_button; logout_button]
-      ; dropdown settings_dropdown_button [settings_button; change_theme_button]
-      ]
+        (* ; dropdown settings_dropdown_button [settings_button; change_theme_button] *)
+      ; settings_button ]
     else
       [ hamburger_button
       ; logo
-      ; dropdown locale_dropdown_button [locale_button "en"; locale_button "fr"]
-      ; login_button (* ; signup_button *)
-      ; change_theme_button ]
+        (* ; dropdown locale_dropdown_button [locale_button "en"; locale_button "fr"] *)
+      ; login_button
+        (* ; signup_button *)
+        (* ; change_theme_button *)
+      ; settings_button ]
   in
   header
     [ class'

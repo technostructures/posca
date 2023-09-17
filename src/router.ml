@@ -3,6 +3,7 @@ type route =
   | Login
   | Signup
   | Logout
+  | Settings
   | CreateRoom of Matrix.room_id option
   | Room of Matrix.room_address * Matrix.event_id option
 
@@ -44,6 +45,8 @@ let route_of_location location =
       Signup
   | [|"#"; "logout"|] ->
       Logout
+  | [|"#"; "settings"|] ->
+      Settings
   | [|"#"; "room"; "new"|] ->
       let group =
         parse_params location.Web.Location.search |. Belt.Map.get "group"
@@ -85,6 +88,8 @@ let set_title_for_route = function
       set_title (T.router_title {page= "signup"})
   | Logout ->
       set_title (T.router_title {page= "logout"})
+  | Settings ->
+      set_title "Settings"
   | CreateRoom None ->
       set_title (T.router_title {page= "create-chat"})
   | CreateRoom (Some group_id) ->
@@ -103,6 +108,8 @@ let location_of_route = function
       "#/signup"
   | Logout ->
       "#/logout"
+  | Settings ->
+      "#/settings"
   | CreateRoom None ->
       "#/room/new"
   | CreateRoom (Some group_id) ->

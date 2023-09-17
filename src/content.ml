@@ -2,12 +2,14 @@ type model =
   { rooms: Rooms.model
   ; login: Login.model
   ; signup: Signup.model
+  ; settings: Settings.model
   ; create_chat: Create_room.model }
 
 type msg =
   | RoomsMsg of Rooms.msg
   | LoginMsg of Login.msg
   | SignupMsg of Signup.msg
+  | SettingsMsg of Settings.msg
   | CreateRoomMsg of Create_room.msg
   | GoTo of Router.route
 [@@bs.deriving {accessors}]
@@ -19,6 +21,8 @@ let msg_to_string = function
       "login msg" (*Login.msg_to_string msg*)
   | SignupMsg msg ->
       Signup.msg_to_string msg
+  | SettingsMsg _msg ->
+      "settings msg"
   | CreateRoomMsg _msg ->
       "create chat msg"
   | GoTo _msg ->
@@ -28,6 +32,7 @@ let init () =
   { rooms= Rooms.init ()
   ; login= Login.init ()
   ; signup= Signup.init ()
+  ; settings= Settings.init ()
   ; create_chat= Create_room.init () }
 
 let update model = function
@@ -49,6 +54,13 @@ let update model = function
   | SignupMsg signup_msg ->
       let signup, signup_cmd = Signup.update model.signup signup_msg in
       ({model with signup}, Tea.Cmd.map signupMsg signup_cmd)
+  | SettingsMsg (GoTo route) ->
+      (model, Tea.Cmd.msg (GoTo route))
+  | SettingsMsg settings_msg ->
+      let settings, settings_cmd =
+        Settings.update model.settings settings_msg
+      in
+      ({model with settings}, Tea.Cmd.map settingsMsg settings_cmd)
   | CreateRoomMsg (GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
   | CreateRoomMsg create_chat_msg ->
@@ -70,6 +82,8 @@ let view (route : Router.route) model =
           Signup.view model.signup |> Vdom.map signupMsg
       | Logout ->
           div [] []
+      | Settings ->
+          Settings.view model.settings |> Vdom.map settingsMsg
       | Room (_room_address, _maybe_event) ->
           Rooms_view.view model.rooms |> Vdom.map roomsMsg
       | CreateRoom maybe_group ->

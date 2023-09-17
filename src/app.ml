@@ -113,8 +113,8 @@ let view model =
   div
     [ id "body"
     ; classList
-        [ ("dark", model.header.current_color_theme == Dark)
-        ; ("light", model.header.current_color_theme == Light)
+        [ ("dark", model.content.settings.color_theme == Dark)
+        ; ("light", model.content.settings.color_theme == Light)
         ; ("flex h-screen flex-col", true) ] ]
     [ Header.view model.header |> Vdom.map headerMsg
     ; main
