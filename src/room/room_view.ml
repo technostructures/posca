@@ -19,7 +19,6 @@ let display_selector model room =
   let room_id = room##roomId in
   (* let open Tea.Html in *)
   let current_display = model.display in
-  Js.log current_display ;
   let is_current_display display =
     current_display = string_to_display display
   in
@@ -41,7 +40,7 @@ let display_selector model room =
         , Some (ChangeDisplay (display_to_string display))
         , display_to_icon display
         , ( if default_display = display then
-              "display as " ^ display_to_string display ^ " (as intended)"
+              "display as " ^ display_to_string display ^ " (default)"
             else "display as " ^ display_to_string display )
         , "active:bg-deco-blue hover:bg-dominant-dark overflow-hidden"
           ^ if default_display = display then "font-bold" else "" ) )
