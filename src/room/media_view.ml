@@ -29,7 +29,7 @@ let message_view event =
           [ media_view content
           ; span
               [ class'
-                  "message-sender absolute top-[35vh] right-2 opacity-0 \
+                  "message-sender absolute top-2 right-2 opacity-0 \
                    group-hover:opacity-100 duration-300 transition-opacity" ]
               [ text "from "
               ; span
@@ -49,7 +49,7 @@ let message_view event =
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
   div
-    [class' "message grow h-[40vh]"; id (matrix_event##getId ())]
+    [class' "message grow h-[20vh]"; id (matrix_event##getId ())]
     [ (* ; time
           [ class' "message-date float-right font-light mr-2"
           ; Vdom.prop "datetime" iso_date ]
