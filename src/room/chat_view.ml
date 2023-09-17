@@ -1,6 +1,5 @@
 open Room
 
-
 let media_view content =
   let message_mxc =
     match Js.Dict.get content "url" with Some x -> x | None -> ""
@@ -76,16 +75,15 @@ let message_body content =
   | Some formatted_body ->
       div [Vdom.prop "innerHTML" @@ remove_mx_reply formatted_body] []
   | None -> (
-
-  match Matrix.msgtype content with
-  | "m.image" ->
-      div [class' "message-body"] [media_view content]
-  | _ -> (
-    match Js.Dict.get content "body" with
-    | Some body ->
-        div [] [text body]
-    | None ->
-        noNode ))
+    match Matrix.msgtype content with
+    | "m.image" ->
+        div [class' "message-body"] [media_view content]
+    | _ -> (
+      match Js.Dict.get content "body" with
+      | Some body ->
+          div [] [text body]
+      | None ->
+          noNode ) )
 
 let reply_view matrix_event =
   let open Tea.Html in
