@@ -1,5 +1,19 @@
 open Room
 
+
+let media_view content =
+  let message_mxc =
+    match Js.Dict.get content "url" with Some x -> x | None -> ""
+  in
+  let open Tea.Html in
+  (* let uri = matrix_event##get_http_uri_for_mxc (message_mxc matrix_event) in *)
+  let base_url = Matrix.client##getHomeserverUrl () in
+  let uri =
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:message_mxc ~width:100
+      ~height:100 ~resize_method:"scale" ~allow_direct_links:true ()
+  in
+  img [src uri; title (Matrix.message_text content)] []
+
 let id_color_hash id =
   let char_code_sum =
     Js.String.split "" id
@@ -62,11 +76,16 @@ let message_body content =
   | Some formatted_body ->
       div [Vdom.prop "innerHTML" @@ remove_mx_reply formatted_body] []
   | None -> (
+
+  match Matrix.msgtype content with
+  | "m.image" ->
+      div [class' "message-body"] [media_view content]
+  | _ -> (
     match Js.Dict.get content "body" with
     | Some body ->
         div [] [text body]
     | None ->
-        noNode )
+        noNode ))
 
 let reply_view matrix_event =
   let open Tea.Html in
