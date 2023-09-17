@@ -225,13 +225,12 @@ let view route model =
   let open Tea.Html in
   let header =
     div
-    [ id "sidebar-header"
-    ; classList
-        [ ("w-56", model.show_menu)
-        ; ("w-0 truncate", Bool.not model.show_menu)
-        ; ("absolute flex h-12 items-center justify-between \
-         duration-500"
-         , true ) ] ]
+      [ id "sidebar-header"
+      ; classList
+          [ ("w-56", model.show_menu)
+          ; ("w-0 truncate", Bool.not model.show_menu)
+          ; ( "absolute flex h-12 items-center justify-between duration-500"
+            , true ) ] ]
       [ label
           [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
           [ Icons.icon
