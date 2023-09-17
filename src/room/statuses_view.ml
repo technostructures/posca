@@ -84,7 +84,7 @@ let rec message_view model room event parent is_indented left right =
       let content =
         [ Icons.icon
             ~class':
-              "l-0 w8 h-8 w-8 rounded-full border-4 border-dominant-soft-dark \
+              "l-0 w8 h-8 w-8 rounded-full border-2 border-dominant-soft-dark \
                p-1 "
             "reply"
         ; span
@@ -97,7 +97,7 @@ let rec message_view model room event parent is_indented left right =
       in
       if room##maySendMessage () then
         a ~unique:(key_prefix ^ event_id)
-          [ class' "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark"
+          [ class' "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark my-2"
           ; onClick msg ]
           content
       else
@@ -110,7 +110,7 @@ let rec message_view model room event parent is_indented left right =
       let content =
         [ Icons.icon
             ~class':
-              "l-0 w8 h-8 w-8 rounded-full border-4 border-dominant-soft-dark \
+              "l-0 w8 h-8 w-8 rounded-full border-2 border-dominant-soft-dark \
                p-1 "
             "heart"
         ; span
@@ -120,7 +120,7 @@ let rec message_view model room event parent is_indented left right =
       let additional_classes =
         match personal_like with
         | Some _ ->
-            "border-white border-4"
+            "border-white border-2"
         | None ->
             ""
       in
@@ -152,7 +152,7 @@ let rec message_view model room event parent is_indented left right =
       [ classList
           [ ("grow p-5", true)
           ; ("cut-corners bg-dominant-soft-dark", not is_focused)
-          ; ( "cut-corners-borders border-cardboard-gray border-contrast-dark \
+          ; ( "cut-corners-borders border-contrast-dark \
                bg-dominant-dark"
             , is_focused )
           ; ("ml-5", (not is_indented) && left = noNode)
@@ -277,11 +277,11 @@ let rec message_view model room event parent is_indented left right =
             [ ("mx-auto max-w-screen-md", true)
             ; ("relative my-20 block", event.level = 0)
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
-                 before:border-l-4"
+                 before:border-l-2"
               , event.level = 0 && shows_children
                 && Belt.Array.length event.children != 0 )
-            ; ( "before:absolute before:left-[28px] before:mt-5 before:h-0 \
-                 before:w-0 before:border-y-[10px] before:border-l-[10px] \
+            ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
+                 before:w-0 before:border-y-[8px] before:border-l-[8px] \
                  before:border-y-[transparent] before:border-l-contrast-dark"
               , is_indented )
             ; ("my-5 block", event.level != 0) ]

@@ -35,11 +35,11 @@
 
     position: absolute;
     inset: 0;
-    clip-path: polygon(0 16.00px,16.00px 0,calc(100% - 16.00px) 0,100% 16.00px,100% calc(100% - 16.00px),calc(100% - 16.00px) 100%,16.00px 100%,0 calc(100% - 16.00px),0 16.00px,4px  calc(16.00px + 1.66px),4px calc(100% - 16.00px - 1.66px),calc(16.00px + 1.66px) calc(100% - 4px),calc(100% - 16.00px - 1.66px) calc(100% - 4px),calc(100% - 4px) calc(100% - 16.00px - 1.66px),calc(100% - 4px) calc(16.00px + 1.66px),calc(100% - 16.00px - 1.66px) 4px,calc(16.00px + 1.66px) 4px,4px calc(16.00px + 1.66px));
+    clip-path: polygon(0 16.00px,16.00px 0,calc(100% - 16.00px) 0,100% 16.00px,100% calc(100% - 16.00px),calc(100% - 16.00px) 100%,16.00px 100%,0 calc(100% - 16.00px),0 16.00px,2px  calc(16.00px + 1.66px),2px calc(100% - 16.00px - 1.66px),calc(16.00px + 1.66px) calc(100% - 2px),calc(100% - 16.00px - 1.66px) calc(100% - 2px),calc(100% - 2px) calc(100% - 16.00px - 1.66px),calc(100% - 2px) calc(16.00px + 1.66px),calc(100% - 16.00px - 1.66px) 2px,calc(16.00px + 1.66px) 2px,2px calc(16.00px + 1.66px));
   }
 
   .bezeled-border-hole {
-    clip-path: polygon(0 8.00px,8.00px 0,100% 0,100% 100%,8.00px 100%,0 calc(100% - 8.00px));
+    /*clip-path: polygon(0 8.00px,8.00px 0,100% 0,100% 100%,8.00px 100%,0 calc(100% - 8.00px));*/
   }
 }
 #sidebar {
