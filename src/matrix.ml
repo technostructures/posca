@@ -58,6 +58,7 @@ let create_client_to_server server =
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
 let start_client () =
+  client##setMaxListeners 500 ;
   let threadSupport = not @@ client##isGuest () in
   client##startClient {threadSupport}
 
