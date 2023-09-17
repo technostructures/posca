@@ -22,39 +22,31 @@ let message_view event =
   let content = matrix_event##getContent () in
   let open Tea.Html in
   let message_content_view =
-    match Matrix.msgtype content with
-    | "m.image" ->
-        div
-          [class' "message-body group relative"]
-          [ media_view content
-          ; span
-              [ class'
-                  "message-sender absolute top-2 right-2 opacity-0 \
-                   group-hover:opacity-100 duration-300 transition-opacity" ]
-              [ text "from "
-              ; span
-                  [class' "font-bold"]
-                  [text matrix_event##sender##rawDisplayName] ] ]
-    | _ ->
-        div
-          [ class' "message-body"
-          ; Vdom.prop "innerHTML" @@ Matrix.message_body content ]
-          [ (* span
-               [class' "message-sender"]
-               [ text "from "
-               ; span
-                   [class' "font-bold"]
-                   [text matrix_event##sender##rawDisplayName] ] *) ]
+    div
+      [class' "message-body group relative"]
+      [ media_view content
+      ; span
+          [ class'
+              "message-sender absolute top-2 right-2 opacity-0 \
+               group-hover:opacity-100 duration-300 transition-opacity" ]
+          [ text "from "
+          ; span [class' "font-bold"] [text matrix_event##sender##rawDisplayName]
+          ] ]
   in
   let date = matrix_event##getDate () in
   let iso_date = Js.Date.toISOString date in
-  div
-    [class' "message grow h-[20vh]"; id (matrix_event##getId ())]
-    [ (* ; time
-          [ class' "message-date float-right font-light mr-2"
-          ; Vdom.prop "datetime" iso_date ]
-          [text (T.chat_message_date {date})] *)
-      message_content_view ]
+  match Matrix.msgtype content with
+  | "m.image" ->
+      div
+        [class' "message grow h-[20vh]"; id (matrix_event##getId ())]
+        [ (* ; time
+              [ class' "message-date float-right font-light mr-2"
+              ; Vdom.prop "datetime" iso_date ]
+              [text (T.chat_message_date {date})] *)
+          message_content_view ]
+  | _ ->
+      (* TODO: text card? *)
+      noNode
 
 let input_area model room_id =
   let open Tea.Html in
