@@ -227,7 +227,7 @@ let view route model =
     div
       [ id "sidebar-header"
       ; classList
-          [ ("w-56", model.show_menu)
+          [ ("w-[15rem] bg-dominant-dark z-10", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
           ; ( "absolute flex h-12 items-center justify-between duration-500"
             , true ) ] ]
