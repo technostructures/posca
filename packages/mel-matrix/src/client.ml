@@ -120,7 +120,6 @@ type client =
   ; _AutoDiscovery: auto_discovery
   ; setMaxListeners: int -> unit [@bs.meth]
   ; supportsThreads: unit -> bool [@bs.meth]
-  ; getHttpUriForMxc: string -> string [@bs.meth]
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
         [@bs.meth] >

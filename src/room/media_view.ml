@@ -1,52 +1,32 @@
 open Room
 
-let media_view content =
-  let message_mxc =
-    match Js.Dict.get content "url" with Some x -> x | None -> ""
-  in
-  let open Tea.Html in
-  (* let uri = matrix_event##get_http_uri_for_mxc (message_mxc matrix_event) in *)
-  let base_url = Matrix.client##getHomeserverUrl () in
-  let uri =
-    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:message_mxc ~width:100
-      ~height:100 ~resize_method:"scale" ~allow_direct_links:true ()
-  in
-  img
-    [ class' "max-h-full min-w-full object-cover align-bottom"
-    ; src uri
-    ; title (Matrix.message_text content) ]
-    []
-
-let message_view event =
+let message_body event =
   let matrix_event = event.Event.event in
-  let content = matrix_event##getContent () in
   let open Tea.Html in
-  let message_content_view =
-    div
-      [class' "message-body group relative"]
-      [ media_view content
-      ; span
-          [ class'
-              "message-sender absolute top-2 right-2 opacity-0 \
-               group-hover:opacity-100 duration-300 transition-opacity" ]
-          [ text "from "
-          ; span [class' "font-bold"] [text matrix_event##sender##rawDisplayName]
-          ] ]
-  in
-  let date = matrix_event##getDate () in
-  let iso_date = Js.Date.toISOString date in
-  match Matrix.msgtype content with
-  | "m.image" ->
+  match Matrix.parse_message matrix_event with
+  | Text (Body body) ->
+      noNode
+  | Text (FormattedBody formatted_body) ->
+      noNode
+  | Image image_params ->
+      let img_tag =
+        Matrix.image_to_html
+          ~classes:"max-h-full min-w-full object-cover align-bottom"
+          image_params
+      in
       div
         [class' "message grow h-[20vh]"; id (matrix_event##getId ())]
-        [ (* ; time
-              [ class' "message-date float-right font-light mr-2"
-              ; Vdom.prop "datetime" iso_date ]
-              [text (T.chat_message_date {date})] *)
-          message_content_view ]
-  | _ ->
-      (* TODO: text card? *)
-      noNode
+        [ div
+            [class' "message-body group relative"]
+            [ img_tag
+            ; span
+                [ class'
+                    "message-sender absolute top-2 right-2 opacity-0 \
+                     group-hover:opacity-100 duration-300 transition-opacity" ]
+                [ text "from "
+                ; span
+                    [class' "font-bold"]
+                    [text matrix_event##sender##rawDisplayName] ] ] ]
 
 let input_area model room_id =
   let open Tea.Html in
@@ -70,7 +50,7 @@ let view model room =
   let open Tea.Html in
   let message_list =
     model.events |> Belt.Array.reverse
-    |. Belt.Array.map message_view
+    |. Belt.Array.map message_body
     |> Belt.List.fromArray
   in
   [ div ~unique:room##roomId
