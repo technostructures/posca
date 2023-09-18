@@ -50,23 +50,15 @@ let reply_border_color user_id =
   | _ ->
       ""
 
-let remove_mx_reply formatted_body =
-  let regex =
-    Js.Re.fromStringWithFlags ~flags:"s" "^<mx-reply>.+<\\/mx-reply>"
-  in
-  Js.String.replaceByRe regex "" formatted_body
-
-let message_body content =
+let message_body event =
   let open Tea.Html in
-  match Js.Dict.get content "formatted_body" with
-  | Some formatted_body ->
-      div [Vdom.prop "innerHTML" @@ remove_mx_reply formatted_body] []
-  | None -> (
-    match Js.Dict.get content "body" with
-    | Some body ->
-        div [] [text body]
-    | None ->
-        noNode )
+  match Matrix.parse_message event with
+  | Text (Body body) ->
+      div [] [text body]
+  | Text (FormattedBody formatted_body) ->
+      div [Vdom.prop "innerHTML" @@ Matrix.remove_mx_reply formatted_body] []
+  | Image image_params ->
+      Matrix.image_to_html image_params
 
 let reply_view matrix_event =
   let open Tea.Html in
@@ -99,13 +91,12 @@ let reply_view matrix_event =
   in
   div
     [class' @@ "border-l-4 pl-4 opacity-60 mb-2 " ^ reply_border_color user_id]
-    [sender_view; div [] [message_body @@ matrix_event##getContent ()]]
+    [sender_view; div [] [message_body matrix_event]]
 
 let message_content room matrix_event =
   let open Tea.Html in
   (* Js.log matrix_event ; *)
-  let content = matrix_event##getContent () in
-  let own_body = message_body content in
+  let own_body = message_body matrix_event in
   let reply =
     match matrix_event##replyEventId |> Js.Undefined.toOption with
     | None ->

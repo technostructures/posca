@@ -208,6 +208,17 @@ external create_client :
   < baseUrl: string ; timelineSupport: bool > Js.t -> client = "createClient"
 [@@bs.module "matrix-js-sdk"]
 
+external get_http_uri_for_mxc :
+     string
+  -> ?mxc:string
+  -> ?width:int
+  -> ?height:int
+  -> ?resize_method:string
+  -> ?allow_direct_links:bool
+  -> unit
+  -> string = "getHttpUriForMxc"
+[@@bs.module "matrix-js-sdk"]
+
 external create_client_params :
      < baseUrl: string
      ; userId: string

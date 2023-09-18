@@ -56,6 +56,8 @@ let display_selector model room =
 let dispatch_display model room = function
   | Matrix.Chat ->
       Chat_view.view model room
+  | Media ->
+      Media_view.view model room
   | Statuses ->
       Statuses_view.view model room
   | Forum ->

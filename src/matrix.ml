@@ -269,6 +269,75 @@ let subscribe_once_logged_out tagger =
   in
   Tea_sub.registration "sync" enableCall
 
+let remove_mx_reply formatted_body =
+  let regex =
+    Js.Re.fromStringWithFlags ~flags:"s" "^<mx-reply>.+<\\/mx-reply>"
+  in
+  Js.String.replaceByRe regex "" formatted_body
+
+(* https://spec.matrix.org/latest/client-server-api/#mroommessage-msgtypes *)
+
+type body = FormattedBody of string | Body of string
+
+(* type thumbnail_info = *)
+(*   { h : int *)
+(*   ; mimetype : string *)
+(*   ; size : int *)
+(*   ; w : int } *)
+(**)
+(* type image_info = *)
+(*   { h : int *)
+(*   ; mimetype: string *)
+(*   ; size : int *)
+(*   ; thumbnail_info : thumbnail_info *)
+(*   ; thumbnail_url : string *)
+(*   ; w : int } *)
+
+type image_params = {body: string; url: string}
+
+(* @TODO: uncomment and implement all message types *)
+type parsed_message = Text of body | Image of image_params
+(* | Emote of body *)
+(* | Notice of body *)
+(* | File of ... *)
+(* | Audio of ... *)
+(* | Location of ... *)
+(* | Video of ... *)
+
+let parse_message event =
+  let content = event##getContent () in
+  match Js.Dict.get content "msgtype" with
+  | None ->
+      Text (Body (Js.Dict.unsafeGet content "body"))
+  | Some "m.text" -> (
+    match Js.Dict.get content "formatted_body" with
+    | Some formatted_body ->
+        Text (FormattedBody formatted_body)
+    | None ->
+        Text (Body (Js.Dict.unsafeGet content "body")) )
+  | Some "m.image" ->
+      let body = Js.Dict.unsafeGet content "body" in
+      let url = Js.Dict.unsafeGet content "url" in
+      Image {body; url}
+  (* | Some "m.emote" -> *)
+  (* | Some "m.notice" -> *)
+  (* | Some "m.file" -> *)
+  (* | Some "m.audio" -> *)
+  (* | Some "m.location" -> *)
+  (* | Some "m.video" -> *)
+  | Some _ ->
+      Text (Body (Js.Dict.unsafeGet content "body"))
+
+let image_to_html ?(width = 100) ?(height = 100) ?(resize_method = "scale")
+    ?(allow_direct_links = true) ?(classes = "") image_params =
+  let base_url = client##getHomeserverUrl () in
+  let uri =
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_params.url ~width
+      ~height ~resize_method ~allow_direct_links ()
+  in
+  let open Tea.Html in
+  img [class' classes; src uri; title image_params.body] []
+
 module TypeState = Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
 end)
