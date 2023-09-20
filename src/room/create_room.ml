@@ -43,15 +43,15 @@ let send_space_events_cmd model room_id = function
 
 let display_to_string = function
   | Matrix.Chat ->
-      "chat"
+      "Chat"
   | Forum ->
-      "forum"
+      "Forum"
   | Statuses ->
-      "statuses"
+      "Statuses"
   | Media ->
-      "media"
+      "Media"
   | Space ->
-      "space"
+      "Space"
 
 let display_to_identifier_string = function
   | Matrix.Chat ->
@@ -108,29 +108,25 @@ let display_selector model =
   let open Tea.Html in
   let current_display = model.display in
   Js.log current_display ;
-  let is_current_display display =
-    current_display = string_to_display display
-  in
-  let radio_input display =
-    input'
-      [ type' "radio"
-      ; name "display"
-      ; value display
-      ; onChange ~key:"create_room" changeDisplay
-      ; checked (is_current_display display) ]
-      []
+  let is_current_display display = current_display = display in
+  let radio_input_and_label display =
+    let radio_input display =
+      input'
+        [ type' "radio"
+        ; name "display"
+        ; value (display_to_identifier_string display)
+        ; onChange ~key:"create_room" changeDisplay
+        ; checked (is_current_display display) ]
+        []
+    in
+    span [] [radio_input display; label [] [text (display_to_string display)]]
   in
   div []
-    [ radio_input "space"
-    ; label [] [text "Space"]
-    ; radio_input "chat"
-    ; label [] [text "Chat"]
-    ; radio_input "forum"
-    ; label [] [text "Forum"]
-    ; radio_input "statuses"
-    ; label [] [text "Statuses"]
-    ; radio_input "media"
-    ; label [] [text "Media"] ]
+    [ radio_input_and_label Matrix.Space
+    ; radio_input_and_label Matrix.Chat
+    ; radio_input_and_label Matrix.Forum
+    ; radio_input_and_label Matrix.Statuses
+    ; radio_input_and_label Matrix.Media ]
 
 let form_view model maybe_space_id =
   let space = Belt.Option.getWithDefault maybe_space_id "" in
