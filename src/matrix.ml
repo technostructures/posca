@@ -388,6 +388,10 @@ module SpaceChildState = Client.MakeEventAccessors (struct
   type t = < suggested: bool ; via: string array > Js.t
 end)
 
+module SpaceRelationState = Client.MakeEventAccessors (struct
+  type t = < via: string array > Js.t
+end)
+
 (* https://github.com/matrix-org/matrix-spec-proposals/blob/kegan/msc/threading/proposals/2836-threading.md *)
 
 type thread_message_relationship = {rel_type: string; event_id: string}

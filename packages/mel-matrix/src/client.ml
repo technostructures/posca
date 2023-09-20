@@ -59,6 +59,7 @@ type client =
   ; clientRunning: bool
   ; getHomeserverUrl: unit -> string [@bs.meth]
   ; getAccessToken: unit -> access_token [@bs.meth]
+  ; getDomain: unit -> string [@bs.meth]
   ; startClient: start_client_opts -> unit [@bs.meth]
   ; stopClient: unit -> unit [@bs.meth]
   ; registerGuest: unit -> guest_params Js.Promise.t [@bs.meth]

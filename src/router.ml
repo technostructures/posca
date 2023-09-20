@@ -27,32 +27,35 @@ let route_of_location location =
   in
   let parse_params params =
     params
-    |> Js.String.sliceToEnd ~from:1
-    |> Js.String.split "&" |> Array.to_list
+    (* |> Js.String.sliceToEnd ~from:1 *)
+    |> Js.String.split "&"
+    |> Array.to_list
     |. Belt.List.map (fun kv -> Js.String.split "=" kv |> Array.to_list)
     |> Belt.List.flatten
     |> list_to_map (Belt.Map.make ~id:(module StringCmp))
   in
   (* Js.log location; *)
   (* Js.log (parse_params location.Web.Location.search); *)
-  let route = Js.String.split "/" location.Web.Location.hash in
+  let regex = Js.Re.fromString "[\/\?]" in
+  let route = Js.String.splitByRe regex location.Web.Location.hash in
   (* let () = Js.log (Js.String.split "/" location.Web.Location.pathname) in *)
+  Js.log location ;
   Js.log route ;
   match route with
-  | [|"#"; "login"|] ->
+  | [|Some "#"; Some "login"|] ->
       Login
-  | [|"#"; "signup"|] ->
+  | [|Some "#"; Some "signup"|] ->
       Signup
-  | [|"#"; "logout"|] ->
+  | [|Some "#"; Some "logout"|] ->
       Logout
-  | [|"#"; "settings"|] ->
+  | [|Some "#"; Some "settings"|] ->
       Settings
-  | [|"#"; "room"; "new"|] ->
-      let group =
-        parse_params location.Web.Location.search |. Belt.Map.get "group"
-      in
-      CreateRoom group
-  | [|"#"; "room"; room_address|] -> (
+  | [|Some "#"; Some "room"; Some "new"|] ->
+      CreateRoom None
+  | [|Some "#"; Some "room"; Some "new"; Some params|] ->
+      let space_id = parse_params params |. Belt.Map.get "space" in
+      CreateRoom space_id
+  | [|Some "#"; Some "room"; Some room_address|] -> (
     match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
     | "!" ->
         Room (Id room_address, None)
@@ -60,7 +63,7 @@ let route_of_location location =
         Room (Alias room_address, None)
     | _ ->
         Index )
-  | [|"#"; "room"; room_address; event_id|] -> (
+  | [|Some "#"; Some "room"; Some room_address; Some event_id|] -> (
     match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
     | "!" ->
         Room (Id room_address, Some event_id)
@@ -92,7 +95,7 @@ let set_title_for_route = function
       set_title "Settings"
   | CreateRoom None ->
       set_title (T.router_title {page= "create-chat"})
-  | CreateRoom (Some group_id) ->
+  | CreateRoom (Some space_id) ->
       set_title (T.router_title {page= "create-chat"})
   | Room (Id room_id, _) ->
       set_title (T.router_title {page= "room"})
@@ -112,8 +115,8 @@ let location_of_route = function
       "#/settings"
   | CreateRoom None ->
       "#/room/new"
-  | CreateRoom (Some group_id) ->
-      "#/room/new?group=" ^ group_id
+  | CreateRoom (Some space_id) ->
+      "#/room/new?space=" ^ space_id
   | Room (Id room_id, None) ->
       Printf.sprintf "#/room/%s" room_id
   | Room (Alias room_alias, None) ->
