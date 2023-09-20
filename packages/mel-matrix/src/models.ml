@@ -66,7 +66,7 @@ and event_timeline_set =
 
 and room =
   < accountData: account_data
-  ; getAccountData: string -> string Js.Dict.t [@bs.meth]
+  ; getAccountData: string -> matrix_event Js.Undefined.t [@bs.meth]
   ; getType: unit -> string Js.Undefined.t [@bs.meth]
   ; currentState: room_state
   ; myUserId: Common.user_id

@@ -76,7 +76,7 @@ type client =
   ; logout: unit -> string Js.Dict.t [@bs.meth]
   ; isLoggedIn: unit -> bool [@bs.meth]
   ; isGuest: unit -> bool [@bs.meth]
-  ; getAccountData: string -> Models.matrix_event [@bs.meth]
+  ; getAccountData: string -> Models.matrix_event Js.Undefined.t [@bs.meth]
   ; setRoomAccountData:
       Common.room_id -> string -> string Js.Dict.t -> bool Js.Promise.t
         [@bs.meth]

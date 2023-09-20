@@ -22,7 +22,7 @@ let display_selector model room =
   let is_current_display display =
     current_display = string_to_display display
   in
-  let default_display = Matrix.room_type room in
+  let default_display = Matrix.room_default_type room in
   let other_displays =
     Tablecloth.List.filter [Matrix.Chat; Forum; Statuses; Media]
       ~f:(fun display -> display != current_display )
@@ -30,14 +30,15 @@ let display_selector model room =
   let button_text =
     if current_display = default_display then display_to_string current_display
     else
-      display_to_string default_display
-      ^ " displayed as "
-      ^ display_to_string current_display
+      display_to_string current_display
+      ^ " (default: "
+      ^ display_to_string default_display
+      ^ ")"
   in
   let other_buttons =
     Tablecloth.List.map other_displays ~f:(fun display ->
         ( None
-        , Some (ChangeDisplay (display_to_string display))
+        , Some (ChangeDisplay (display_to_identifier_string display))
         , display_to_icon display
         , ( if default_display = display then
               "display as " ^ display_to_string display ^ " (default)"
@@ -49,8 +50,7 @@ let display_selector model room =
   div
     [class' "bg-dominant-soft-dark rounded-lg"]
     [ Components.ClickDropdown.element "cursor-pointer mx-2 font-normal"
-        ~items:other_buttons
-        ~button_text:(display_to_string current_display)
+        ~items:other_buttons ~button_text
         ~button_label:(display_to_string current_display) ]
 
 let dispatch_display model room = function

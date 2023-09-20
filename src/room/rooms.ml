@@ -158,7 +158,7 @@ let update model = function
       (* Js.log event_content ; *)
       (* let display = [%raw {|event_content.display|}] in *)
       ( match (event_type, Js.Dict.get event_content "display") with
-      | "display", Some display -> (
+      | "org.technostructures.posca.display", Some display -> (
         (* Js.log @@ string_to_display display ; *)
         (* Js.log model.rooms ; *)
         match Js.Dict.get model.rooms room##roomId with

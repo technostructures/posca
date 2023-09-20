@@ -112,17 +112,45 @@ let logout () = client##logout ()
 
 type room_type = Space | Chat | Forum | Statuses | Media
 
-let room_type room =
-  match room##getType () |> Js.Undefined.toOption with
-  | Some "m.space" ->
+let parse_room_type type_string =
+  match type_string with
+  | "m.space" ->
       Space
-  | Some "org.technostructures.posca.statuses" ->
+  | "org.technostructures.posca.statuses" ->
       Statuses
-  | Some "org.technostructures.posca.forum" ->
+  | "org.technostructures.posca.forum" ->
       Forum
-  | Some "org.technostructures.posca.media" ->
+  | "org.technostructures.posca.media" ->
       Media
   | _ ->
+      Chat
+
+let room_default_type room =
+  match room##getType () |> Js.Undefined.toOption with
+  | Some type_string ->
+      parse_room_type type_string
+  | None ->
+      Chat
+
+let room_type room =
+  let state_type = room##getType () |> Js.Undefined.toOption in
+  let account_data_type =
+    match
+      room##getAccountData "org.technostructures.posca.display"
+      |> Js.Undefined.toOption
+    with
+    | None ->
+        None
+    | Some event ->
+        let content = event##getContent () in
+        Js.Dict.get content "display"
+  in
+  match (state_type, account_data_type) with
+  | _, Some type_string ->
+      parse_room_type type_string
+  | Some type_string, None ->
+      parse_room_type type_string
+  | None, None ->
       Chat
 
 let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")

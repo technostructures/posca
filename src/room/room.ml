@@ -38,12 +38,24 @@ let display_to_string = function
   | Space ->
       "space"
 
+let display_to_identifier_string = function
+  | Matrix.Chat ->
+      "org.technostructures.posca.chat"
+  | Forum ->
+      "org.technostructures.posca.forum"
+  | Statuses ->
+      "org.technostructures.posca.statuses"
+  | Media ->
+      "org.technostructures.posca.media"
+  | Space ->
+      "org.technostructures.posca.space"
+
 let string_to_display = function
-  | "forum" ->
+  | "org.technostructures.posca.forum" ->
       Matrix.Forum
-  | "statuses" ->
+  | "org.technostructures.posca.statuses" ->
       Statuses
-  | "media" ->
+  | "org.technostructures.posca.media" ->
       Media
   | _ ->
       Chat
@@ -145,7 +157,8 @@ let get_event_timeline_cmd room event_id =
 let change_display_cmd display room =
   let content : string Js.Dict.t = Js.Dict.fromList [("display", display)] in
   Tea_promise.result
-    (Matrix.client##setRoomAccountData room##roomId "display" content)
+    (Matrix.client##setRoomAccountData
+       room##roomId "org.technostructures.posca.display" content )
     changedDisplay
 
 let send_message_cmd message room =
