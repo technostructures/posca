@@ -159,7 +159,13 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
     ; visibility
     ; creation_content
     ; room_alias_name= Js.Undefined.fromOption alias
-    ; initial_state= [||] }
+    ; initial_state=
+        [| { type'= "m.room.guest_access"
+           ; content= Js.Dict.fromList [("guest_access", "can_join")]
+           ; state_key= "" }
+         ; { type'= "m.room.history_visibility"
+           ; content= Js.Dict.fromList [("history_visibility", "world_readable")]
+           ; state_key= "" } |] }
     (* [%bs.obj {invite; name; room_alias_name= alias; topic; visibility}] *)
   in
   client##createRoom options

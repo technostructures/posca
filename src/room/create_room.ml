@@ -86,8 +86,8 @@ let update model = function
           [ send_space_events_cmd model res##room_id maybe_space
           ; Tea.Cmd.msg (goTo (Room (Id res##room_id, None))) ] )
   | CreatedRoom (_maybe_space, Tea.Result.Error err) ->
-      Js.Exn.raiseError "erreur" |> ignore ;
       let () = Js.log ("create space failed: " ^ err) in
+      Js.Exn.raiseError "erreur" |> ignore ;
       (model, Tea.Cmd.none)
   | SentRoomEvents (Tea.Result.Ok res) ->
       Js.log res ; (model, Tea.Cmd.none)

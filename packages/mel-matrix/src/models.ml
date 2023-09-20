@@ -1,7 +1,8 @@
 (* type event_content = < body: string ; msgtype: string > Js.t *)
 type event_content = string Js.Dict.t
 
-type dict_event = {content: string Js.Dict.t; state_key: string; type': string}
+type dict_event =
+  {content: string Js.Dict.t; state_key: string; type': string [@bs.as "type"]}
 
 type tag
 
