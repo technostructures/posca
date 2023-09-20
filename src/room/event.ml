@@ -43,13 +43,13 @@ let send_reply_cmd message event =
         "" (* THIS SHOULD BE HANDLED - reply not in thread *)
   in
   let parent_id = matrix_event##getId () in
-  let last_event_id =
-    match Belt.Array.get (Belt.Array.reverse event.children) 0 with
-    | Some e ->
-        e.event##getId ()
-    | None ->
-        parent_id
-  in
+  (* let last_event_id = *)
+  (*   match Belt.Array.get (Belt.Array.reverse event.children) 0 with *)
+  (*   | Some e -> *)
+  (*       e.event##getId () *)
+  (*   | None -> *)
+  (*       parent_id *)
+  (* in *)
   (* in statuses view replies in subthread should still reply to the replied message and not the last in subthread *)
   let content =
     { Matrix.body= message
@@ -61,7 +61,7 @@ let send_reply_cmd message event =
           { Matrix.rel_type= "m.thread"
           ; event_id= thread_id
           ; is_falling_back= false (* true if not subthread? *)
-          ; in_reply_to= {event_id= last_event_id} } }
+          ; in_reply_to= {event_id= parent_id} } }
   in
   Tea_promise.result
     (Matrix.ThreadMessage.send_message Matrix.client room_id content)
