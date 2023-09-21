@@ -215,7 +215,7 @@ let rec message_view model room event parent is_indented left right =
           Components.rpill_button (* ~key:("depth-" ^ matrix_event##getId ()) *)
             ~icon_only:true
             (eventMsg event.event (ChangeTraversal Depth))
-            "room-menu" "Linear mode"
+            "arrow-bottom" "Linear mode"
       (* | Depth when shows_children && Belt.Array.length event.children != 0 -> *)
       (*     Components.rpill_button *)
       (*     (* ~key:("breadth-" ^ matrix_event##getId ()) *) *)
