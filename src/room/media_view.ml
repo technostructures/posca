@@ -14,19 +14,7 @@ let message_body event =
           ~classes:"max-h-full min-w-full object-cover align-bottom"
           image_params
       in
-      div
-        [class' "message grow h-[20vh]"; id (matrix_event##getId ())]
-        [ div
-            [class' "message-body group relative"]
-            [ img_tag
-            ; span
-                [ class'
-                    "message-sender absolute top-2 right-2 opacity-0 \
-                     group-hover:opacity-100 duration-300 transition-opacity" ]
-                [ text "from "
-                ; span
-                    [class' "font-bold"]
-                    [text matrix_event##sender##rawDisplayName] ] ] ]
+      div [class' "grow h-[30vh] m-2"; id (matrix_event##getId ())] [img_tag]
 
 let input_area model room_id =
   let open Tea.Html in
@@ -55,7 +43,7 @@ let view model room =
   in
   [ div ~unique:room##roomId
       [ id "message-grid"
-      ; class' "grow overflow-y-scroll flex flex-wrap"
+      ; class' "overflow-y-scroll flex flex-wrap"
       ; Scroll.on_scroll scrolled ]
       (message_list @ [div [class' "grow-[10]"] []])
   ; ( if room##maySendMessage () then

@@ -362,7 +362,7 @@ let parse_message event =
   | Some _ ->
       Text (Body (Js.Dict.unsafeGet content "body"))
 
-let image_to_html ?(width = 100) ?(height = 100) ?(resize_method = "scale")
+let image_to_html ?(width = 400) ?(height = 400) ?(resize_method = "scale")
     ?(allow_direct_links = true) ?(classes = "") image_params =
   let base_url = client##getHomeserverUrl () in
   let uri =
