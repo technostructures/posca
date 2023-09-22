@@ -14,7 +14,18 @@ let message_body event =
           ~classes:"max-h-full min-w-full object-cover align-bottom"
           image_params
       in
-      div [class' "grow h-[30vh] m-2"; id (matrix_event##getId ())] [img_tag]
+      let from_tag =
+        span
+          [ class'
+              "message-sender absolute top-2 right-2 opacity-0 \
+               group-hover:opacity-100 duration-300 transition-opacity" ]
+          [ text "from "
+          ; span [class' "font-bold"] [text matrix_event##sender##rawDisplayName]
+          ]
+      in
+      div
+        [class' "grow h-[30vh] m-2 group relative"; id (matrix_event##getId ())]
+        [img_tag; from_tag]
 
 let input_area model room_id =
   let open Tea.Html in
