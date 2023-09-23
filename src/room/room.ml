@@ -295,8 +295,10 @@ let update room model = function
       let cmd = change_display_cmd display room in
       ({model with display= string_to_display display}, cmd)
   | SendMessage message ->
-      let cmd = send_message_cmd message room in
-      ({model with new_message= ""}, cmd)
+      if message == "" then (model, Tea.Cmd.none)
+      else
+        let cmd = send_message_cmd message room in
+        ({model with new_message= ""}, cmd)
   | Scrolled direction ->
       (* let cmd = scrolled_cmd model.display direction room in *)
       let cmd =

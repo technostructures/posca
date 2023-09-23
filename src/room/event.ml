@@ -142,9 +142,10 @@ let update event = function
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
   | SendReply ->
-      let cmd = send_reply_cmd event.new_reply event in
-      ({event with new_reply= ""; show_reply_box= false}, cmd)
-      (* (event, Tea.Cmd.none) *)
+      if event.new_reply == "" then (event, Tea.Cmd.none)
+      else
+        let cmd = send_reply_cmd event.new_reply event in
+        ({event with new_reply= ""; show_reply_box= false}, cmd)
   | SentReply (Tea.Result.Ok res) ->
       let () = Js.log res in
       (event, Tea.Cmd.none)
