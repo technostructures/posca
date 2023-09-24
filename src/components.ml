@@ -19,7 +19,7 @@ let rpill_link msg route icon label' =
     msg route
     [Icons.icon ~class':"h-5 w-5" icon; span [] [text label']]
 
-let button_link ?msg ?route ?icon ?(icon_only = false)
+let button_link ?msg ?route ?icon ?image ?(icon_only = false)
     ?(mobile_icon_only = false) ?(classes = "") label' =
   let open Tea.Html in
   let additional_link_props =
@@ -40,11 +40,13 @@ let button_link ?msg ?route ?icon ?(icon_only = false)
       [text label']
   in
   let link_inner =
-    match icon with
-    | None ->
-        [link_text]
-    | Some icon ->
+    match (icon, image) with
+    | Some icon, _ ->
         [Icons.icon ~class':"h-10 w-10" icon; link_text]
+    | _, Some image ->
+        [image; link_text]
+    | _ ->
+        [link_text]
   in
   a
     (Belt.List.concat
