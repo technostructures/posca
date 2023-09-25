@@ -68,7 +68,7 @@ let view model =
           , Some
               (img
                  [ class'
-                     "h-6 w-6 mr-2 inline-block rounded-full border-2 \
+                     "mr-2 inline-block h-6 w-6 rounded-full border-2 \
                       border-contrast-dark text-right"
                  ; src url ]
                  [] ) )
