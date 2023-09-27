@@ -32,11 +32,13 @@ type model =
     (* ; scrolled_positions: scroll_position Js.Dict.t *)
     (* ; current_display: string Js.Dict.t *)
     rooms: Room.model Js.Dict.t
-  ; current_room: Matrix.room option }
+  ; current_room: Matrix.room option
+  ; current_error_message: string option }
 
 let string_of_option = function Some str -> str | None -> ""
 
-let init () = {current_room= None; rooms= Js.Dict.empty ()}
+let init () =
+  {current_room= None; current_error_message= None; rooms= Js.Dict.empty ()}
 (* ; current_display= Js.Dict.empty () *)
 (* ; new_messages= Js.Dict.empty () *)
 (* ; scrolled_positions= Js.Dict.empty () } *)
@@ -72,6 +74,7 @@ let set_route model = function
       |> Js.Promise.then_ (fun room_obj ->
              Js.Promise.resolve (room_obj##room_id, maybe_event_id) )
       |. Tea_promise.result gotRoomId
+
 (* | (Matrix.Id room_id, None) -> *)
 (*     Tea.Cmd.msg (SetCurrentRoom room_id) *)
 (* | (Matrix.Id room_id, Some event_id) -> *)
@@ -86,6 +89,21 @@ let set_route model = function
 (*     resolve_alias_cmd room_alias *)
 (*     ; Tea.Cmd.msg (SetCurrentEvent event_id) *)
 (*     ] *)
+
+(* TODO: type error code? *)
+(* https://spec.matrix.org/unstable/client-server-api/#common-error-codes
+   https://spec.matrix.org/unstable/client-server-api/#other-error-codes *)
+let parse_error_message error_message =
+  let err_code = String.split_on_char ':' error_message |> List.hd in
+  match err_code with
+  | "M_NOT_FOUND" ->
+      Some "Room not found: alias doesn't exist"
+  | "M_FORBIDDEN" ->
+      Some "Room not found or you don't have the authorization to see it."
+  | "" ->
+      None
+  | other_error ->
+      Some error_message
 
 let update model = function
   | GoTo _ ->
@@ -118,7 +136,11 @@ let update model = function
       (model, Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id)))
   | GotRoomId (Tea.Result.Error err) ->
       let () = Js.log err in
-      (model, Tea.Cmd.none)
+      ( { model with
+          (* set current room to none otherwise the previous room stays loaded and error is not shown *)
+          current_room= None
+        ; current_error_message= parse_error_message err }
+      , Tea.Cmd.none )
   | Peeked (Tea.Result.Ok (room, maybe_event_id)) ->
       let room_model, room_cmd = Room.init room maybe_event_id in
       Js.Dict.set model.rooms room##roomId room_model ;
@@ -127,8 +149,12 @@ let update model = function
       ({model with current_room= Some room}, Tea.Cmd.map (roomMsg room) room_cmd)
       (* , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrent maybe_event_id)) ) *)
   | Peeked (Tea.Result.Error err) ->
+      let () = Js.log "ERROR WHEN PEEKING:" in
       let () = Js.log err in
-      (model, Tea.Cmd.none)
+      ( { model with
+          current_room= None
+        ; current_error_message= parse_error_message err }
+      , Tea.Cmd.none )
   | GotMessage (event, nullable_room) ->
       (* let () = Js.log event in *)
       let cmd =
