@@ -1,18 +1,111 @@
 type room = Room of Matrix.room | Space of Matrix.room * room array
 
-type model = {show_menu: bool; filter_name: string; rooms: room array}
+type model =
+  { show_menu: bool
+  ; rooms: room array
+  ; filter_name: string
+  ; filter_favorites: bool
+  ; filter_direct: bool
+  ; filter_space: bool
+  ; filter_chat: bool
+  ; filter_forum: bool
+  ; filter_statuses: bool
+  ; filter_media: bool }
 
 type msg =
   | SetFilterName of string
+  | ToggleFilterFavorites
+  | ToggleFilterDirect
+  | ToggleFilterSpace
+  | ToggleFilterChat
+  | ToggleFilterForum
+  | ToggleFilterStatuses
+  | ToggleFilterMedia
+  | ResetFilters
   | GoTo of Router.route
   | AddRoom of Matrix.room
-[@@deriving accessors]
+[@@bs.deriving {accessors}]
 
 let msg_to_string _msg = "content msg"
 
 let init () =
   let show_menu = if Html.is_mobile () then false else true in
-  {show_menu; filter_name= ""; rooms= [||]}
+  { show_menu
+  ; filter_name= ""
+  ; rooms = [||]
+  ; filter_favorites= false
+  ; filter_direct= false
+  ; filter_space= false
+  ; filter_chat= false
+  ; filter_forum= false
+  ; filter_statuses= false
+  ; filter_media= false }
+
+let update model = function
+  | SetFilterName name_filter ->
+      ({model with filter_favorites= not model.filter_favorites}, Tea.Cmd.none)
+  | ToggleFilterFavorites ->
+      ({model with filter_favorites= not model.filter_favorites}, Tea.Cmd.none)
+  | ToggleFilterDirect ->
+      ({model with filter_direct= not model.filter_direct}, Tea.Cmd.none)
+  | ToggleFilterSpace ->
+      ({model with filter_space= not model.filter_space}, Tea.Cmd.none)
+  | ToggleFilterChat ->
+      ({model with filter_chat= not model.filter_chat}, Tea.Cmd.none)
+  | ToggleFilterForum ->
+      ({model with filter_forum= not model.filter_forum}, Tea.Cmd.none)
+  | ToggleFilterStatuses ->
+      ({model with filter_statuses= not model.filter_statuses}, Tea.Cmd.none)
+  | ToggleFilterMedia ->
+      ({model with filter_media= not model.filter_media}, Tea.Cmd.none)
+  | ResetFilters ->
+      ( { model with
+          filter_name= None
+        ; filter_favorites= false
+        ; filter_direct= false
+        ; filter_space= false
+        ; filter_chat= false
+        ; filter_forum= false
+        ; filter_statuses= false
+        ; filter_media= false }
+      , Tea.Cmd.none )
+  | GoTo _ ->
+      (model, Tea.Cmd.none)
+
+let equal_to_option value = function None -> false | Some v -> v = value
+
+let room_aliases room =
+  match room##getCanonicalAlias () |> Js.Nullable.toOption with
+  | None ->
+      room##getAltAliases ()
+  | Some alias ->
+      Tablecloth.Array.append (room##getAltAliases ()) [|alias|]
+
+let equal_to_room room (route : Router.route) =
+  match route with
+  | Room (Id room_id, _) ->
+      room_id = room##roomId
+  | Room (Alias room_alias, _) ->
+      Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
+  | _ ->
+      false
+
+(* module RoomCmp = Belt.Id.MakeComparable (struct *)
+(*   type t = Matrix.room option *)
+(**)
+(*   let cmp ao bo = *)
+(*     match (ao, bo) with *)
+(*     | Some a, Some b -> *)
+(*         String.compare a##roomId b##roomId *)
+(*     | Some _, None -> *)
+(*         -1 *)
+(*     | None, Some _ -> *)
+(*         1 *)
+(*     | None, None -> *)
+(*         0 *)
+(* end) *)
+(**)
+(* type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t *)
 
 let get_parents room =
   let room_state = room##currentState in
@@ -280,14 +373,8 @@ let view route model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let header =
-    div
-      [ id "sidebar-header"
-      ; classList
-          [ ("z-10 w-full bg-dominant-dark md:w-[15rem]", model.show_menu)
-          ; ("w-0 truncate", Bool.not model.show_menu)
-          ; ( "absolute flex h-12 items-center justify-between duration-500"
-            , true ) ] ]
-      [ label
+    let filter_name_field =
+label
           [ id "sidebar-filter-label"
           ; class' "icon-label relative m-2 block w-full" ]
           [ Icons.icon
@@ -305,7 +392,50 @@ let view route model =
               ; id "sidebar-filter-field"
               ; Tea.Html.Events.onInput setFilterName ]
               [text "Filter"] ]
-      ; header_dropdown () ]
+    in
+    let filter_checkbox label' ?icon ?(classes = "") checked' =
+      let label_content =
+        match icon with
+        | Some icon_name ->
+            Icons.icon ~class':"inline-block" icon_name
+        | None ->
+            (* text "&nbsp;" *)
+            Icons.icon ~class':"inline-block" "eye"
+      in
+      span []
+        [ input'
+            [ type' "checkbox"
+            ; name label'
+            ; title label'
+            ; value label'
+            ; checked checked' (* ; onChange  *) ]
+            []
+            ; label [title label'; class' ("w-5 " ^ classes)] [label_content] ]
+    in
+    div
+      [ id "sidebar-header"
+      ; classList
+          [ ("z-10 w-full bg-dominant-dark md:w-[15rem]", model.show_menu)
+          ; ("w-0 truncate", Bool.not model.show_menu)
+          ; ("absolute", true) ] ]
+      [ div
+          [class' "flex h-12 items-center justify-between duration-500"]
+          [filter_name_field; header_dropdown ()]
+      ; div
+          [class' "flex"]
+          [ filter_checkbox "Filter favorites" ~icon:"star"
+              model.filter_favorites
+          ; filter_checkbox "Filter direct" ~icon:"user" model.filter_direct
+          ; filter_checkbox "Filter spaces" ~classes:"bg-room-space"
+              model.filter_space
+          ; filter_checkbox "Filter chats" ~classes:"bg-room-chat"
+              model.filter_chat
+          ; filter_checkbox "Filter forums" ~classes:"bg-room-forum"
+              model.filter_forum
+          ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses"
+              model.filter_statuses
+          ; filter_checkbox "Filter media" ~classes:"bg-room-media"
+              model.filter_media ] ]
   in
   div
     [ id "sidebar"
