@@ -91,7 +91,8 @@ let set_route model = function
 (*     ] *)
 
 (* TODO: type error code? *)
-(* type: (RoomNotFound|Forbidden|string) option *)
+(* https://spec.matrix.org/unstable/client-server-api/#common-error-codes
+   https://spec.matrix.org/unstable/client-server-api/#other-error-codes *)
 let parse_error_message error_message =
   let err_code = String.split_on_char ':' error_message |> List.hd in
   match err_code with
