@@ -90,11 +90,16 @@ let update model = function
       update_route_and_navigate model route
   | SidebarMsg (GoTo route) ->
       update_route_and_navigate model route
+  | SidebarMsg sidebar_msg ->
+      let sidebar, sidebar_cmd = Sidebar.update model.sidebar sidebar_msg in
+      ({model with sidebar}, Tea.Cmd.map sidebarMsg sidebar_cmd)
   | HeaderMsg (GoTo route) ->
       update_route_and_navigate model route
   | HeaderMsg ToggleMenu ->
       let model =
-        {model with sidebar= {show_menu= not model.sidebar.show_menu}}
+        { model with
+          sidebar= {model.sidebar with show_menu= not model.sidebar.show_menu}
+        }
       in
       (model, Tea.Cmd.none)
   (* | HeaderMsg header_msg -> *)

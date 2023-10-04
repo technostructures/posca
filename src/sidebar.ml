@@ -1,10 +1,70 @@
-type model = {show_menu: bool}
+type model =
+  { show_menu: bool
+  ; filter_name: string option
+  ; filter_favorites: bool
+  ; filter_direct: bool
+  ; filter_space: bool
+  ; filter_chat: bool
+  ; filter_forum: bool
+  ; filter_statuses: bool
+  ; filter_media: bool }
 
-type msg = GoTo of Router.route [@@bs.deriving {accessors}]
+type msg =
+  | SetFilterName of string
+  | ToggleFilterFavorites
+  | ToggleFilterDirect
+  | ToggleFilterSpace
+  | ToggleFilterChat
+  | ToggleFilterForum
+  | ToggleFilterStatuses
+  | ToggleFilterMedia
+  | ResetFilters
+  | GoTo of Router.route
+[@@bs.deriving {accessors}]
 
 let msg_to_string _msg = "content msg"
 
-let init () = {show_menu= true}
+let init () =
+  { show_menu= true
+  ; filter_name= None
+  ; filter_favorites= false
+  ; filter_direct= false
+  ; filter_space= false
+  ; filter_chat= false
+  ; filter_forum= false
+  ; filter_statuses= false
+  ; filter_media= false }
+
+let update model = function
+  | SetFilterName name_filter ->
+      ({model with filter_favorites= not model.filter_favorites}, Tea.Cmd.none)
+  | ToggleFilterFavorites ->
+      ({model with filter_favorites= not model.filter_favorites}, Tea.Cmd.none)
+  | ToggleFilterDirect ->
+      ({model with filter_direct= not model.filter_direct}, Tea.Cmd.none)
+  | ToggleFilterSpace ->
+      ({model with filter_space= not model.filter_space}, Tea.Cmd.none)
+  | ToggleFilterChat ->
+      ({model with filter_chat= not model.filter_chat}, Tea.Cmd.none)
+  | ToggleFilterForum ->
+      ({model with filter_forum= not model.filter_forum}, Tea.Cmd.none)
+  | ToggleFilterStatuses ->
+      ({model with filter_statuses= not model.filter_statuses}, Tea.Cmd.none)
+  | ToggleFilterMedia ->
+      ({model with filter_media= not model.filter_media}, Tea.Cmd.none)
+  | ResetFilters ->
+      ( { model with
+          filter_name= None
+        ; filter_favorites= false
+        ; filter_direct= false
+        ; filter_space= false
+        ; filter_chat= false
+        ; filter_forum= false
+        ; filter_statuses= false
+        ; filter_media= false }
+      , Tea.Cmd.none )
+  | GoTo _ ->
+      (model, Tea.Cmd.none)
 
 let equal_to_option value = function None -> false | Some v -> v = value
 
@@ -224,30 +284,66 @@ let room_list_view route model =
 let view route model =
   let open Tea.Html in
   let header =
+    let filter_name_field =
+      label
+        [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
+        [ Icons.icon
+            ~class':"absolute left-2 top-1/2 h-5 w-5 -translate-y-1/2 transform"
+            "search"
+        ; input'
+            [ type' "text"
+            ; class'
+                "text-color-main-text inline h-8 w-48 w-full rounded-full pl-8 \
+                 shadow-none outline-none hover:border-contrast-dark/50 \
+                 focus:border-contrast-dark/50 \
+                 focus-visible:border-contrast-dark/50 \
+                 dark:bg-dominant-soft-dark dark:text-cardboard-gray"
+            ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
+            [text "Filter"] ]
+    in
+    let filter_checkbox label' ?icon ?(classes = "") checked' =
+      let label_content =
+        match icon with
+        | Some icon_name ->
+            Icons.icon ~class':"inline-block" icon_name
+        | None ->
+            (* text "&nbsp;" *)
+            Icons.icon ~class':"inline-block" "eye"
+      in
+      span []
+        [ input'
+            [ type' "checkbox"
+            ; name label'
+            ; title label'
+            ; value label'
+            ; checked checked' (* ; onChange  *) ]
+            []
+            ; label [title label'; class' ("w-5 " ^ classes)] [label_content] ]
+    in
     div
       [ id "sidebar-header"
       ; classList
           [ ("z-10 w-[15rem] bg-dominant-dark", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
-          ; ( "absolute flex h-12 items-center justify-between duration-500"
-            , true ) ] ]
-      [ label
-          [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
-          [ Icons.icon
-              ~class':
-                "absolute left-2 top-1/2 h-5 w-5 -translate-y-1/2 transform"
-              "search"
-          ; input'
-              [ type' "text"
-              ; class'
-                  "text-color-main-text inline h-8 w-48 w-full rounded-full \
-                   pl-8 shadow-none outline-none hover:border-contrast-dark/50 \
-                   focus:border-contrast-dark/50 \
-                   focus-visible:border-contrast-dark/50 \
-                   dark:bg-dominant-soft-dark dark:text-cardboard-gray"
-              ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
-              [text "Filter"] ]
-      ; header_dropdown ]
+          ; ("absolute", true) ] ]
+      [ div
+          [class' "flex h-12 items-center justify-between duration-500"]
+          [filter_name_field; header_dropdown]
+      ; div
+          [class' "flex"]
+          [ filter_checkbox "Filter favorites" ~icon:"star"
+              model.filter_favorites
+          ; filter_checkbox "Filter direct" ~icon:"user" model.filter_direct
+          ; filter_checkbox "Filter spaces" ~classes:"bg-room-space"
+              model.filter_space
+          ; filter_checkbox "Filter chats" ~classes:"bg-room-chat"
+              model.filter_chat
+          ; filter_checkbox "Filter forums" ~classes:"bg-room-forum"
+              model.filter_forum
+          ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses"
+              model.filter_statuses
+          ; filter_checkbox "Filter media" ~classes:"bg-room-media"
+              model.filter_media ] ]
   in
   div
     [ id "sidebar"
