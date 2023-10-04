@@ -4,7 +4,7 @@ type msg = GoTo of Router.route [@@bs.deriving {accessors}]
 
 let msg_to_string _msg = "content msg"
 
-let init () = {show_menu= true}
+let init () = {show_menu= false}
 
 let equal_to_option value = function None -> false | Some v -> v = value
 
@@ -252,7 +252,7 @@ let view route model =
   div
     [ id "sidebar"
     ; classList
-        [ ("w-64", model.show_menu)
+        [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
         ; ( "flex shrink-0 scroll-px-1 flex-col overflow-x-hidden \
              overflow-y-scroll whitespace-nowrap p-0 pr-1 duration-500 \
