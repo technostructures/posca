@@ -19,6 +19,30 @@ let header_button ?msg ?route ?icon ?image ?(icon_only = false) ?(classes = "")
     [ Components.button_link ?msg ?route ?icon ?image ~icon_only
         ~mobile_icon_only:true ~classes label' ]
 
+let sync_state_view () =
+  let current_sync_state =
+    Matrix.client##getSyncState () |> Matrix_sdk.Client.sync_stateFromJs
+  in
+  let sync_state_class =
+    match current_sync_state with
+    | Some sync_state -> (
+      match sync_state with
+      | `CATCHUP | `PREPARED | `RECONNECTING ->
+          "border-b-icon-red"
+      | `SYNCING ->
+          "border-icon-green"
+      | `ERROR | `STOPPED ->
+          "border-icon-red" )
+    | None ->
+        "border-paper-white border-b-beware-orange"
+  in
+  let open Tea.Html in
+  li
+    [ class'
+        ( "border-8 h-8 w-8 my-auto animate-spin rounded-full "
+        ^ sync_state_class ) ]
+    []
+
 let view model =
   let open Tea.Html in
   let logo =
@@ -86,8 +110,19 @@ let view model =
   in
   let items_list =
     if Auth.is_logged_in () && not (Auth.is_guest ()) then
-      [hamburger_button; logo; profile_button; settings_button; logout_button]
-    else [hamburger_button; logo; login_button; register_button; settings_button]
+      [ hamburger_button
+      ; logo
+      ; sync_state_view ()
+      ; profile_button
+      ; settings_button
+      ; logout_button ]
+    else
+      [ hamburger_button
+      ; logo
+      ; sync_state_view ()
+      ; login_button
+      ; register_button
+      ; settings_button ]
   in
   header
     [ class'
