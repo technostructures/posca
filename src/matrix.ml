@@ -40,18 +40,22 @@ external client : client = "matrixc" [@@bs.scope "window"]
 
 let default_server = Config.matrix_url
 
-let create_client () =
+let create_client ?(server = default_server) () =
+  (* let initialized_store = Matrix_sdk.Client.my_store##startup () in *)
   let _ = Js.log default_server in
   Matrix_sdk.Client.create_client
-    [%bs.obj {baseUrl= default_server; timelineSupport= true}]
-
-let create_client_to_server server =
-  let _ = Js.log server in
-  let s =
-    Matrix_sdk.Client.create_client
-      [%bs.obj {baseUrl= server; timelineSupport= true}]
-  in
-  Js.log s ; s
+    [%bs.obj
+      { baseUrl= default_server
+      ; timelineSupport= true
+      ; store= Matrix_sdk.Client.my_store }]
+(*
+   let create_client_to_server server =
+     let _ = Js.log server in
+     let s =
+       Matrix_sdk.Client.create_client
+         [%bs.obj {baseUrl= server; timelineSupport= true; store= store}]
+     in
+     Js.log s ; s *)
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
@@ -81,12 +85,14 @@ let get_joined_rooms client =
 (*   create_client_params login_map *)
 
 let new_client_params ?(base_url = default_server) user_id access_token =
+  (* let initialized_store = Matrix_sdk.Client.my_store##startup () in *)
   let login_map =
     [%bs.obj
       { baseUrl= base_url
       ; accessToken= access_token
       ; userId= user_id
-      ; timelineSupport= true }]
+      ; timelineSupport= true
+      ; store= Matrix_sdk.Client.my_store }]
   in
   Matrix_sdk.Client.create_client_params login_map
 

@@ -18,7 +18,7 @@ let login_cmd model =
   |. Tea_promise.result loggedIn
 
 let login_to_remote_server_cmd model localpart domain =
-  Matrix.set_client @@ Matrix.create_client_to_server domain ;
+  Matrix.set_client @@ Matrix.create_client ~server:domain () ;
   Matrix.login_with_password localpart model.password
   |> Js.Promise.then_ (fun res ->
          Js.log res ;
