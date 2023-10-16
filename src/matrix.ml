@@ -70,7 +70,9 @@ let start_client () =
 
 let stop_client () = client##stopClient ()
 
-let set_client new_client = [%bs.raw {|window.matrixc = new_client|}] |> ignore
+let set_client new_client =
+  Matrix_sdk.Client.my_store##startup () ;
+  [%bs.raw {|window.matrixc = new_client|}] |> ignore
 
 let get_joined_rooms client =
   client##getJoinedRooms ()

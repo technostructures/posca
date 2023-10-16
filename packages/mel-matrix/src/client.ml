@@ -42,7 +42,7 @@ type create_room_response =
 
 type local_storage_opts = {indexedDB: unit; localStorage: unit}
 
-type store = < startup: unit -> unit Js.Promise.t [@bs.meth] > Js.t
+type store = < startup: unit -> unit [@bs.meth] > Js.t
 
 external create_local_storage : local_storage_opts -> store = "IndexedDBStore"
 [@@bs.new] [@@bs.module "matrix-js-sdk"]
