@@ -13,7 +13,7 @@ depends: [
   "melange" {>= "1.0.0"}
   "ocaml-lsp-server" {dev}
   "dot-merlin-reader" {dev}
-  "ocamlformat" {dev}
+  "ocamlformat" {= "0.26.1"}
   "odoc" {with-doc}
 ]
 dev-repo: "git+https://gitlab.com/technostructures/posca/posca.git"
