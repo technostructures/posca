@@ -1,11 +1,11 @@
 opam-version: "0.0.1"
 synopsis: "Posca"
-description: ""
+description: "An experimental social network based on Matrix"
 maintainer: ["Technostructures"]
 authors: ["Technostructures"]
-license: "MIT"
-homepage: "https://github.com/your/project"
-bug-reports: "https://github.com/your/project/issues"
+license: "AGPL-3.0-or-later"
+homepage: "https://gitlab.com/technostructures/posca/posca"
+bug-reports: "https://gitlab.com/technostructures/posca/posca/-/issues"
 depends: [
   "ocaml" {>= "4.14.0" & < "5.0.0"}
   "reason" {>= "3.8.1" & < "4.0.0"}
@@ -16,4 +16,4 @@ depends: [
   "ocamlformat" {dev}
   "odoc" {with-doc}
 ]
-dev-repo: "git+https://github.com/your/project.git"
+dev-repo: "git+https://gitlab.com/technostructures/posca/posca.git"
