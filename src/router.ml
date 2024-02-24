@@ -36,10 +36,11 @@ let route_of_location location =
   in
   (* Js.log location; *)
   (* Js.log (parse_params location.Web.Location.search); *)
-  let regex = Js.Re.fromString "[\/\?]" in
+  let regex = Js.Re.fromString "[/?]" in
   let route = Js.String.splitByRe regex location.Web.Location.hash in
   (* let () = Js.log (Js.String.split "/" location.Web.Location.pathname) in *)
   Js.log location ;
+  Js.log "route:" ;
   Js.log route ;
   match route with
   | [|Some "#"; Some "login"|] ->
