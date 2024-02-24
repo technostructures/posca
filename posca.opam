@@ -10,7 +10,7 @@ depends: [
   "ocaml" {>= "4.14.0" & < "5.0.0"}
   "reason" {>= "3.8.1" & < "4.0.0"}
   "dune" {>= "3.8"}
-  "melange" {>= "1.0.0"}
+  "melange" {= "1.0.0"}
   "ocaml-lsp-server" {dev}
   "dot-merlin-reader" {dev}
   "ocamlformat" {= "0.26.1"}
