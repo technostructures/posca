@@ -18,13 +18,16 @@ type msg =
       (Matrix.event_timeline * Matrix.matrix_event, string) Tea.Result.t
 [@@bs.deriving {accessors}]
 
+type status = Loading | Loaded
+
 type model =
   { new_message: string
   ; scrolled_position: Scroll.scroll_position
   ; display: Matrix.room_type
   ; events: Event.model array
   ; timeline_window: Matrix.timeline_window
-  ; current_event: Matrix.matrix_event option }
+  ; current_event: Matrix.matrix_event option
+  ; status: status }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -132,7 +135,8 @@ let init room ?timeline_set maybe_event_id =
     ; display= Matrix.room_type room
     ; events= [||]
     ; timeline_window
-    ; current_event= None }
+    ; current_event= None
+    ; status= Loading }
   , load_timeline_window_cmd room timeline_window maybe_event_id )
 
 let paginate_backwards_cmd timeline_window scroll_height =
@@ -345,7 +349,8 @@ let update room model = function
       ({model with events}, cmd)
   | GotEventTimeline (Tea.Result.Ok (timeline, matrix_event)) ->
       let events = init_events room model in
-      ({model with events; current_event= Some matrix_event}, Tea.Cmd.none)
+      ( {model with events; current_event= Some matrix_event; status= Loaded}
+      , Tea.Cmd.none )
   | GotEventTimeline (Tea.Result.Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
@@ -356,6 +361,6 @@ let update room model = function
       in
       let model = {model with current_event; timeline_window} in
       let events = init_events room model in
-      ({model with events}, Tea.Cmd.none)
+      ({model with events; status= Loaded}, Tea.Cmd.none)
   | LoadedTimelineWindow (maybe_event_id, Tea.Result.Error err) ->
       Js.log err ; (model, Tea.Cmd.none)

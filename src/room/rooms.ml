@@ -27,18 +27,18 @@ let msg_to_string = function
   | GotRedaction (_, _) ->
       "GotRedaction"
 
+type current_room = NoRoom | Room of Matrix.room | Error of string
+
 type model =
   { (* { new_messages: string Js.Dict.t *)
     (* ; scrolled_positions: scroll_position Js.Dict.t *)
     (* ; current_display: string Js.Dict.t *)
     rooms: Room.model Js.Dict.t
-  ; current_room: Matrix.room option
-  ; current_error_message: string option }
+  ; current_room: current_room }
 
 let string_of_option = function Some str -> str | None -> ""
 
-let init () =
-  {current_room= None; current_error_message= None; rooms= Js.Dict.empty ()}
+let init () = {current_room= NoRoom; rooms= Js.Dict.empty ()}
 (* ; current_display= Js.Dict.empty () *)
 (* ; new_messages= Js.Dict.empty () *)
 (* ; scrolled_positions= Js.Dict.empty () } *)
@@ -90,21 +90,6 @@ let set_route model = function
 (*     ; Tea.Cmd.msg (SetCurrentEvent event_id) *)
 (*     ] *)
 
-(* TODO: type error code? *)
-(* https://spec.matrix.org/unstable/client-server-api/#common-error-codes
-   https://spec.matrix.org/unstable/client-server-api/#other-error-codes *)
-let parse_error_message error_message =
-  let err_code = String.split_on_char ':' error_message |> List.hd in
-  match err_code with
-  | "M_NOT_FOUND" ->
-      Some "Room not found: alias doesn't exist"
-  | "M_FORBIDDEN" ->
-      Some "Room not found or you don't have the authorization to see it."
-  | "" ->
-      None
-  | other_error ->
-      Some error_message
-
 let update model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -122,7 +107,7 @@ let update model = function
                 Room.init room maybe_event_id
           in
           Js.Dict.set model.rooms room_id room_model ;
-          ( {model with current_room= Some room}
+          ( {model with current_room= Room room}
           , Tea.Cmd.map (roomMsg room) room_cmd )
       | None ->
           if Matrix.client##isLoggedIn () then
@@ -136,25 +121,18 @@ let update model = function
       (model, Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id)))
   | GotRoomId (Tea.Result.Error err) ->
       let () = Js.log err in
-      ( { model with
-          (* set current room to none otherwise the previous room stays loaded and error is not shown *)
-          current_room= None
-        ; current_error_message= parse_error_message err }
-      , Tea.Cmd.none )
+      ({model with current_room= Error err}, Tea.Cmd.none)
   | Peeked (Tea.Result.Ok (room, maybe_event_id)) ->
       let room_model, room_cmd = Room.init room maybe_event_id in
       Js.Dict.set model.rooms room##roomId room_model ;
       (* ( {model with current_room= Some room} *)
       (* , first_scroll_down room_model.scrolled_position room ) *)
-      ({model with current_room= Some room}, Tea.Cmd.map (roomMsg room) room_cmd)
+      ({model with current_room= Room room}, Tea.Cmd.map (roomMsg room) room_cmd)
       (* , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrent maybe_event_id)) ) *)
   | Peeked (Tea.Result.Error err) ->
       let () = Js.log "ERROR WHEN PEEKING:" in
       let () = Js.log err in
-      ( { model with
-          current_room= None
-        ; current_error_message= parse_error_message err }
-      , Tea.Cmd.none )
+      ({model with current_room= Error err}, Tea.Cmd.none)
   | GotMessage (event, nullable_room) ->
       (* let () = Js.log event in *)
       let cmd =
@@ -169,7 +147,7 @@ let update model = function
         (*   | _ -> *)
         (*       Tea.Cmd.none ) *)
         | Some event_room, "m.room.message" ->
-            let is_current = model.current_room = Some event_room in
+            let is_current = model.current_room = Room event_room in
             Tea.Cmd.msg (RoomMsg (event_room, Room.GotEvent (event, is_current)))
         | _ ->
             Tea.Cmd.none

@@ -105,6 +105,23 @@ let view model room =
             | Some s ->
                 div [class' classes; Vdom.prop "innerHTML" s] [] ) )
   in
+  let spinner_view =
+    div
+      [class' "flex h-full place-content-center items-center"]
+      [ span
+          [ id "room-loading-spinner"
+          ; class'
+              "h-32 w-32 animate-spin rounded-full border-8 border-paper-white \
+               border-b-beware-orange" ]
+          [] ]
+  in
+  let display_if_loaded display_callback =
+    match model.status with
+    | Loading ->
+        [spinner_view]
+    | Loaded ->
+        display_callback ()
+  in
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [ div
@@ -120,4 +137,4 @@ let view model room =
               ; topic_view ]
           ; display_selector model room
           ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
-    @ dispatch_display model room model.display )
+    @ display_if_loaded (fun () -> dispatch_display model room model.display) )
