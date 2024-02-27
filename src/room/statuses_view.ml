@@ -19,10 +19,6 @@ let new_reply_area event key current_input =
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
 
-let message_body matrix_event =
-  let content = matrix_event##getContent () in
-  match Js.Dict.get content "body" with Some body -> body | None -> ""
-
 let rec message_view model room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
@@ -78,7 +74,7 @@ let rec message_view model room event parent is_indented left right =
       div []
         [ a ~key:event_id
             [class' "cursor-pointer"; onClick @@ focus event_id parent]
-            [text @@ message_body matrix_event] ]
+            [Common_view.message_body matrix_event] ]
     in
     let replies_count_view =
       let content =

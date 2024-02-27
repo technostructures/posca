@@ -261,9 +261,10 @@ let filter_displayable model events =
   Belt.Array.keep events (fun event ->
       match
         ( event##isRelation (Js.Undefined.return "m.room.redaction") ()
+        , event##isRelation (Js.Undefined.return "m.replace") ()
         , event##getType () )
       with
-      | false, "m.room.message" ->
+      | false, false, "m.room.message" ->
           true
       | _ ->
           false )
