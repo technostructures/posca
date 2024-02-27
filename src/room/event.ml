@@ -186,16 +186,6 @@ let update_events events matrix_event msg =
   in
   (events, Tea.Cmd.batch @@ Belt.List.fromArray cmds)
 
-let displayable event =
-  match (event##isRelation (), event##getType ()) with
-  | false, "m.room.message" ->
-      true
-  | _ ->
-      false
-
-let get_messages timeline =
-  timeline##getEvents () |. Belt.Array.keep displayable
-
 let get_parent event =
   let content = Matrix.ThreadMessage.get_content event in
   match content.relationship |> Js.Undefined.toOption with
