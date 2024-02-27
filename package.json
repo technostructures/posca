@@ -15,6 +15,7 @@
     "sort_tailwind_classes": "node sort_tailwind_classes.js"
   },
   "devDependencies": {
+    "@tailwindcss/typography": "^0.5.10",
     "autoprefixer": "^10.4.2",
     "buffer": "^6.0.3",
     "mel-fluent-compiler": "git+https://gitlab.com/technostructures/lib/mel-fluent-compiler.git#main",

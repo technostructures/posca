@@ -50,16 +50,6 @@ let reply_border_color user_id =
   | _ ->
       ""
 
-let message_body event =
-  let open Tea.Html in
-  match Matrix.parse_message event with
-  | Text (Body body) ->
-      div [] [text body]
-  | Text (FormattedBody formatted_body) ->
-      div [Vdom.prop "innerHTML" @@ Matrix.remove_mx_reply formatted_body] []
-  | Image image_params ->
-      Matrix.image_to_html image_params
-
 let reply_view matrix_event =
   let open Tea.Html in
   let sender = matrix_event##sender in
@@ -91,12 +81,12 @@ let reply_view matrix_event =
   in
   div
     [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
-    [sender_view; div [] [message_body matrix_event]]
+    [sender_view; div [] [Common_view.message_body matrix_event]]
 
 let message_content room matrix_event =
   let open Tea.Html in
   (* Js.log matrix_event ; *)
-  let own_body = message_body matrix_event in
+  let own_body = Common_view.message_body matrix_event in
   let reply =
     match matrix_event##replyEventId |> Js.Undefined.toOption with
     | None ->
