@@ -43,13 +43,13 @@ let display_selector model room =
         , ( if default_display = display then
               "display as " ^ display_to_string display ^ " (default)"
             else "display as " ^ display_to_string display )
-        , "active:bg-deco-blue hover:bg-dominant-dark overflow-hidden"
+        , "overflow-hidden hover:bg-dominant-dark active:bg-deco-blue"
           ^ if default_display = display then "font-bold" else "" ) )
   in
   let open Tea.Html in
   div
-    [class' "bg-dominant-soft-dark rounded-lg"]
-    [ Components.ClickDropdown.element "cursor-pointer mx-2 font-normal"
+    [class' "rounded-lg bg-dominant-soft-dark"]
+    [ Components.ClickDropdown.element "mx-2 cursor-pointer font-normal"
         ~items:other_buttons ~button_text
         ~button_label:(display_to_string current_display) ]
 
@@ -75,7 +75,7 @@ let view model room =
     | Some url ->
         img
           [ class'
-              "h-10 w-10 mr-2 inline-block rounded-full border-2 \
+              "mr-2 inline-block h-10 w-10 rounded-full border-2 \
                border-dominant-soft-dark"
           ; src url ]
           []
@@ -105,6 +105,23 @@ let view model room =
             | Some s ->
                 div [class' classes; Vdom.prop "innerHTML" s] [] ) )
   in
+  let spinner_view =
+    div
+      [class' "flex h-full place-content-center items-center"]
+      [ span
+          [ id "room-loading-spinner"
+          ; class'
+              "h-32 w-32 animate-spin rounded-full border-8 border-paper-white \
+               border-b-beware-orange" ]
+          [] ]
+  in
+  let display_if_loaded display_callback =
+    match model.status with
+    | Loading ->
+        [spinner_view]
+    | Loaded ->
+        display_callback ()
+  in
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [ div
@@ -115,9 +132,9 @@ let view model room =
               [class' "w-[84%]"]
               [ avatar_view
               ; h3
-                  [class' "mr-4 text-4xl inline-block font-bold"]
+                  [class' "mr-4 inline-block text-4xl font-bold"]
                   [text room##name]
               ; topic_view ]
           ; display_selector model room
           ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
-    @ dispatch_display model room model.display )
+    @ display_if_loaded (fun () -> dispatch_display model room model.display) )

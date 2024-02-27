@@ -141,7 +141,7 @@ let avatar_view room =
   | Some url ->
       img
         [ class'
-            "h-8 w-8 mr-2 inline-block rounded-full border-2 \
+            "mr-2 inline-block h-8 w-8 rounded-full border-2 \
              border-dominant-soft-dark"
         ; src url ]
         []
@@ -227,7 +227,7 @@ let view route model =
     div
       [ id "sidebar-header"
       ; classList
-          [ ("w-[15rem] bg-dominant-dark z-10", model.show_menu)
+          [ ("z-10 w-[15rem] bg-dominant-dark", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
           ; ( "absolute flex h-12 items-center justify-between duration-500"
             , true ) ] ]
@@ -253,7 +253,7 @@ let view route model =
     [ id "sidebar"
     ; classList
         [ ("w-64", model.show_menu)
-        ; ("w-0 z-10", Bool.not model.show_menu)
+        ; ("z-10 w-0", Bool.not model.show_menu)
         ; ( "flex shrink-0 scroll-px-1 flex-col overflow-x-hidden \
              overflow-y-scroll whitespace-nowrap p-0 pr-1 duration-500 \
              ease-in-out"

@@ -74,7 +74,7 @@ let reply_view matrix_event =
       | Some url ->
           img
             [ class'
-                "h-6 w-6 mr-2 inline-block rounded-full border-[0.1em] \
+                "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
                  border-dominant-soft-dark text-right"
             ; src url ]
             []
@@ -90,7 +90,7 @@ let reply_view matrix_event =
     div [class' ""] [avatar_view; username_view]
   in
   div
-    [class' @@ "border-l-4 pl-4 opacity-60 mb-2 " ^ reply_border_color user_id]
+    [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
     [sender_view; div [] [message_body matrix_event]]
 
 let message_content room matrix_event =
@@ -123,7 +123,7 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "h-6 w-6 mr-2 inline-block rounded-full border-[0.1em] \
+                "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
                  border-dominant-soft-dark text-right"
             ; src url ]
             []
@@ -136,23 +136,23 @@ let message_view room event =
           ^ username_color matrix_event##sender##userId ]
         [text matrix_event##sender##rawDisplayName]
     in
-    div [class' "w-[14%] mr-[3%] p-1 text-right"] [avatar_view; username_view]
+    div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view]
   in
   let content_view =
     div
-      [class' "w-[65%] p-1 rounded-lg group-hover:bg-dominant-soft-dark"]
+      [class' "w-[65%] rounded-lg p-1 group-hover:bg-dominant-soft-dark"]
       [message_content room matrix_event]
   in
   let time_view =
     let date = matrix_event##getDate () in
     let iso_date = Js.Date.toISOString date in
     time
-      [ class' "w-[14%] ml-[4%] p-1 font-light invisible group-hover:visible"
+      [ class' "invisible ml-[4%] w-[14%] p-1 font-light group-hover:visible"
       ; Vdom.prop "datetime" iso_date ]
       [text (T.chat_message_date {date})]
   in
   div
-    [class' "mt-2 flex flex-row block group"; id (matrix_event##getId ())]
+    [class' "group mt-2 block flex flex-row"; id (matrix_event##getId ())]
     [sender_view; content_view; time_view]
 
 let input_area model room_id =
@@ -161,7 +161,7 @@ let input_area model room_id =
   div []
     [ textarea
         [ class'
-            "m-4 w-[calc(81%)] h-12 p-2 border rounded-lg \
+            "m-4 h-12 w-[calc(81%)] rounded-lg border p-2 \
              dark:bg-dominant-dark dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
         ; Html.on_ctrl_enter_value sendMessage
@@ -188,6 +188,6 @@ let view model room =
   ; ( if room##maySendMessage () then
         div ~unique:room##roomId
           [ id "input-area"
-          ; class' "shrink-0 mx-4 m-t-2 border-t-2 border-dominant-soft-dark" ]
+          ; class' "m-t-2 mx-4 shrink-0 border-t-2 border-dominant-soft-dark" ]
           [input_area model room##roomId]
       else noNode ) ]

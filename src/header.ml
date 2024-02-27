@@ -11,13 +11,37 @@ let update model = function
       (* should not happen *)
       (model, Tea.Cmd.none)
 
-let header_button ?msg ?route ?icon ?(icon_only = false) ?(classes = "") label'
-    =
+let header_button ?msg ?route ?icon ?image ?(icon_only = false) ?(classes = "")
+    label' =
   let open Tea.Html in
   li
     [class' "clear-both m-0"]
-    [ Components.button_link ?msg ?route ?icon ~icon_only ~mobile_icon_only:true
-        ~classes label' ]
+    [ Components.button_link ?msg ?route ?icon ?image ~icon_only
+        ~mobile_icon_only:true ~classes label' ]
+
+let sync_state_view () =
+  let current_sync_state =
+    Matrix.client##getSyncState () |> Matrix_sdk.Client.sync_stateFromJs
+  in
+  let sync_state_class =
+    match current_sync_state with
+    | Some sync_state -> (
+      match sync_state with
+      | `CATCHUP | `PREPARED | `RECONNECTING ->
+          "border-b-icon-red"
+      | `SYNCING ->
+          "hidden"
+      | `ERROR | `STOPPED ->
+          "border-icon-red" )
+    | None ->
+        "border-paper-white border-b-beware-orange"
+  in
+  let open Tea.Html in
+  li
+    [ class'
+        ( "border-8 h-8 w-8 my-auto animate-spin rounded-full "
+        ^ sync_state_class ) ]
+    []
 
 let view model =
   let open Tea.Html in
@@ -51,7 +75,31 @@ let view model =
       | None ->
           "Not connected"
     in
-    header_button ~route:(goTo, Index) ~icon:"user" username
+    let icon, image =
+      let homeserver_url = Matrix.client##getHomeserverUrl () in
+      match
+        Matrix.current_user ()
+        |> Tablecloth.Option.andThen ~f:(function user ->
+               user##avatarUrl |> Js.Undefined.toOption )
+        |> Tablecloth.Option.andThen ~f:(function avatar_url ->
+               Some
+                 (Matrix_sdk.Client.get_http_uri_for_mxc homeserver_url
+                    ~mxc:avatar_url ~width:100 ~height:100
+                    ~resize_method:"scale" ~allow_direct_links:true () ) )
+      with
+      | Some url ->
+          ( None
+          , Some
+              (img
+                 [ class'
+                     "mr-2 inline-block h-6 w-6 rounded-full border-2 \
+                      border-contrast-dark text-right"
+                 ; src url ]
+                 [] ) )
+      | None ->
+          (Some "user", None)
+    in
+    header_button ~route:(goTo, Index) ?icon ?image username
   in
   let settings_button =
     header_button ~route:(goTo, Settings) ~icon:"settings"
@@ -62,8 +110,19 @@ let view model =
   in
   let items_list =
     if Auth.is_logged_in () && not (Auth.is_guest ()) then
-      [hamburger_button; logo; profile_button; settings_button; logout_button]
-    else [hamburger_button; logo; login_button; register_button; settings_button]
+      [ hamburger_button
+      ; logo
+      ; sync_state_view ()
+      ; profile_button
+      ; settings_button
+      ; logout_button ]
+    else
+      [ hamburger_button
+      ; logo
+      ; sync_state_view ()
+      ; login_button
+      ; register_button
+      ; settings_button ]
   in
   header
     [ class'

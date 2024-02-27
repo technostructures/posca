@@ -198,11 +198,13 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
   in
   client##createRoom options
 
-let current_user_name _client =
+let current_user () =
   let user_id = client##getUserId () in
   let user = client##getUser user_id in
   Js.Nullable.toOption user
-  |. Belt.Option.map (function user -> user##displayName)
+
+let current_user_name _client =
+  current_user () |. Belt.Option.map (function user -> user##displayName)
 
 (* TODO: refacto those 2 functions *)
 

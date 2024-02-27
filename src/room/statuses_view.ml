@@ -97,7 +97,7 @@ let rec message_view model room event parent is_indented left right =
       in
       if room##maySendMessage () then
         a ~unique:(key_prefix ^ event_id)
-          [ class' "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark my-2"
+          [ class' "my-2 flex h-fit cursor-pointer rounded-3xl bg-dominant-dark"
           ; onClick msg ]
           content
       else
