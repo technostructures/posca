@@ -1,4 +1,4 @@
-let on_ctrl_enter_value ?(key = "") msg =
+let on_key ?(key = "") test_key msg =
   let open Tea.Html in
   onCB "keydown" key (fun ev ->
       match Js.Undefined.toOption ev##target with
@@ -9,10 +9,12 @@ let on_ctrl_enter_value ?(key = "") msg =
         | None ->
             None
         | Some value ->
-            if ev##keyCode = 13 && [%raw {|ev.ctrlKey|}] then Some (msg value)
+            if test_key ev then
+              let () = ev##preventDefault () |> ignore in
+              Some msg
             else None ) )
 
-let on_ctrl_enter ?(key = "") msg =
+let on_key_value ?(key = "") test_key msg =
   let open Tea.Html in
   onCB "keydown" key (fun ev ->
       match Js.Undefined.toOption ev##target with
@@ -23,5 +25,25 @@ let on_ctrl_enter ?(key = "") msg =
         | None ->
             None
         | Some value ->
-            if ev##keyCode = 13 && [%raw {|ev.ctrlKey|}] then Some msg else None
-        ) )
+            if test_key ev then
+              let () = ev##preventDefault () |> ignore in
+              Some (msg value)
+            else None ) )
+
+let on_enter ?(key = "") msg =
+  on_key ~key
+    (fun ev ->
+      ev##keyCode = 13 && [%raw {|!ev.ctrlKey|}] && [%raw {|!ev.shiftKey|}] )
+    msg
+
+let on_enter_value ?(key = "") msg =
+  on_key_value ~key
+    (fun ev ->
+      ev##keyCode = 13 && [%raw {|!ev.ctrlKey|}] && [%raw {|!ev.shiftKey|}] )
+    msg
+
+let on_ctrl_enter ?(key = "") msg =
+  on_key ~key (fun ev -> ev##keyCode = 13 && [%raw {|ev.ctrlKey|}]) msg
+
+let on_ctrl_enter_value ?(key = "") msg =
+  on_key_value ~key (fun ev -> ev##keyCode = 13 && [%raw {|ev.ctrlKey|}]) msg
