@@ -17,16 +17,6 @@ let new_reply_area event key current_input =
         ; onClick @@ eventMsg event Event.sendReply ]
         [text "Send"] ]
 
-let message_body event =
-  let open Tea.Html in
-  match Matrix.parse_message event with
-  | Text (Body body) ->
-      div [] [text body]
-  | Text (FormattedBody formatted_body) ->
-      div [Vdom.prop "innerHTML" @@ Matrix.remove_mx_reply formatted_body] []
-  | Image image_params ->
-      Matrix.image_to_html image_params
-
 let rec message_view room event parent left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
@@ -127,7 +117,7 @@ let rec message_view room event parent left right =
           (* ; onClick @@ eventMsg event.event (Event.focus parent) ] *)
           goTo
           (Room (Id (event.event##getRoomId ()), Some (event.event##getId ())))
-          [message_body matrix_event] ]
+          [Common_view.message_body matrix_event] ]
   in
   let time_view =
     let date = matrix_event##getDate () in
