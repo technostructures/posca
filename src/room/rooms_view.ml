@@ -3,11 +3,19 @@ open Rooms
 let view model =
   let open Tea.Html in
   match model.current_room with
-  | None ->
-      div [class' "flex h-full flex-col"] [text "no room selected / loading"]
-  | Some room -> (
+  | NoRoom ->
+      div
+        [class' "flex h-full place-content-center items-center"]
+        [text "No room selected"]
+  | Error _ ->
+      div
+        [class' "flex h-full place-content-center items-center"]
+        [text "Room not found"]
+  | Room room -> (
     match Js.Dict.get model.rooms room##roomId with
     | None ->
-        div [class' "flex h-full flex-col"] [text "room not found / loading"]
+        div
+          [class' "flex h-full place-content-center items-center"]
+          [text "Room not found"]
     | Some room_model ->
         Room_view.view room_model room |> Vdom.map (roomMsg room) )
