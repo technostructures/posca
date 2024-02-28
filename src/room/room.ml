@@ -3,7 +3,7 @@ type msg =
   | SetCurrent of Matrix.event_id option
   | SaveMessage of string
   | ChangeDisplay of string
-  | SendMessage of string
+  | SendMessage
   | Scrolled of Scroll.scroll_position
   | SentMessage of (< event_id: string > Js.t, string) Tea.Result.t
   | PaginatedBackwards of int option * (bool, string) Tea.Result.t
@@ -72,7 +72,7 @@ let msg_to_string = function
       "SaveMessage"
   | ChangeDisplay _ ->
       "ChangeDisplay"
-  | SendMessage _ ->
+  | SendMessage ->
       "SendMessage"
   | Scrolled _ ->
       "Scrolled"
@@ -299,10 +299,10 @@ let update room model = function
       (* Js.log display ; *)
       let cmd = change_display_cmd display room in
       ({model with display= string_to_display display}, cmd)
-  | SendMessage message ->
-      if message == "" then (model, Tea.Cmd.none)
+  | SendMessage ->
+      if model.new_message == "" then (model, Tea.Cmd.none)
       else
-        let cmd = send_message_cmd message room in
+        let cmd = send_message_cmd model.new_message room in
         ({model with new_message= ""}, cmd)
   | Scrolled direction ->
       (* let cmd = scrolled_cmd model.display direction room in *)

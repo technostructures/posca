@@ -292,7 +292,7 @@ let input_area model room_id =
         [ class'
             "mx-4 mt-4 h-10 w-10/12 rounded-2xl border dark:bg-dominant-dark"
         ; value (new_message_value model room_id)
-        ; Html.on_ctrl_enter_value sendMessage
+        ; Html.on_ctrl_enter sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
@@ -300,7 +300,7 @@ let input_area model room_id =
             "w-1/16 float-right mr-24 mt-4 h-10 cursor-pointer rounded-2xl \
              border px-4 py-0"
         ; type' "submit"
-        ; onClick (sendMessage (new_message_value model room_id)) ]
+        ; onClick sendMessage ]
         [text "Send"] ]
 
 let view model room =

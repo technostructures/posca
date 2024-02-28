@@ -36,13 +36,13 @@ let input_area model room_id =
             "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-dominant-dark \
              dark:text-cardboard-gray"
         ; value (new_message_value model room_id)
-        ; Html.on_ctrl_enter_value sendMessage
+        ; Html.on_ctrl_enter sendMessage
         ; onInput ~key:room_id saveMessage ]
         [text ""]
     ; button
         [ class' "float-right mr-8 mt-4 w-1/12 border p-4"
         ; type' "submit"
-        ; onClick (sendMessage (new_message_value model room_id)) ]
+        ; onClick sendMessage ]
         [text "Send"] ]
 
 let view model room =
