@@ -43,7 +43,7 @@
   }
 }
 
-#sidebar-list {
+#sidebar-list, #message-list {
   scrollbar-color: transparent transparent;
   scrollbar-width: thin;
   /* scroll-margin-left: 0.5em; */
