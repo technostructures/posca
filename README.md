@@ -6,6 +6,10 @@
 
 Posca is an experimental social network based on Matrix.
 
+For a description of the project, see [our article](https://technostructures.org/en/projects/posca/).
+
+Specifications can be found in [the wiki](https://gitlab.com/technostructures/posca/posca/-/wikis/Home).
+
 ## Features
 
 - [x] Guest mode
@@ -36,7 +40,7 @@ See the [development board](https://gitlab.com/technostructures/posca/posca/-/bo
 Until we find the means to host a proper infrastructure, those instances use the `matrix.org` homeserver by default. This means that:
 
 - guest accounts are created on `matrix.org`;
-- registering does not work, since we don't handle captchas and policies (terms).
+- registering does not work, since we don't handle captchas and privacy policy acceptance.
 
 Note that it is possible to login using any homeserver, by entering a full Matrix ID (`@username:homeserver`) as username.
 
@@ -78,3 +82,5 @@ JavaScript dependencies
 - `make dev`: run a development server that watches for changes
 - `make serve`: serve a production build with a local HTTP server
 - `make bundle`: bundle a production build in the `dist/` directory
+- `make format`: format
+- `npm run sort_tailwind_classes`: sort Tailwind classes inside views (you should format afterwards)

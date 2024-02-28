@@ -161,9 +161,10 @@ let rec room_view route = function
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "to-transparentbg-gradient-to-r to-transparent border-y-0 \
                  bg-gradient-to-r transition duration-300 after:absolute \
-                 after:right-[-4px] after:h-12 after:w-1 after:border-y-[4px] \
+                 after:right-0 after:h-12 after:w-1 after:border-y-[4px] \
                  after:border-r-[4px] after:border-y-contrast-dark \
-                 after:border-r-[transparent] after:bg-dominant-dark "
+                 after:border-r-[transparent] after:bg-dominant-dark \
+                 after:z-50 "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ Router.link
@@ -173,7 +174,9 @@ let rec room_view route = function
                    overflow-ellipsis whitespace-nowrap p-1 pl-6" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
-            [span [class' "room-name"] [avatar_view room; text room##name]]
+            [ span
+                [class' "room-name overflow-hidden"]
+                [avatar_view room; text room##name] ]
         ; chat_dropdown room ]
   | Space (room, children) ->
       let open Tea.Html in
@@ -183,7 +186,9 @@ let rec room_view route = function
             [ class'
                 "align-stretch group m-1 ml-1  flex justify-between rounded \
                  p-1 font-bold text-contrast-dark" ]
-            [ span [class' "room-name p-1"] [avatar_view room; text room##name]
+            [ span
+                [class' "room-name p-1 overflow-hidden"]
+                [avatar_view room; text room##name]
             ; space_dropdown room ]
           (* Old design *)
           (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)
@@ -216,9 +221,8 @@ let room_list_view route model =
   (*     ; chat_dropdown room ] *)
   (* in *)
   ul
-    [ class'
-        "sidebar-list sidebar-group-list min-h-full border-r-4 \
-         border-contrast-dark pt-12" ]
+    [ id "sidebar-list"
+    ; class' "sidebar-list sidebar-group-list min-h-full pt-12 overflow-auto" ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
@@ -254,8 +258,10 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ( "flex shrink-0 scroll-px-1 flex-col overflow-x-hidden \
-             overflow-y-scroll whitespace-nowrap p-0 pr-1 duration-500 \
-             ease-in-out"
+        ; ( "flex shrink-0 scroll-px-1 flex-col whitespace-nowrap p-0 \
+             duration-500 ease-in-out after:border-l-[4px] relative \
+             overflow-hidden after:right-[10px] after:absolute after:h-full \
+             after:min-h-full after:top-0 after:overflow-auto \
+             after:border-contrast-dark"
           , true ) ] ]
     (if Auth.is_logged_in () then [header; room_list_view route model] else [])
