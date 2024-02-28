@@ -343,9 +343,7 @@ let update room model = function
       in
       ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)
   | GotEvent (matrix_event, is_current) ->
-      (* let events = Event.add_event model.events matrix_event in *)
-      (* temporary hack *)
-      let events = init_events room model in
+      let events = Event.add_event model.events matrix_event in
       let cmd = new_event_scroll_cmd model.scrolled_position model.display in
       ({model with events}, cmd)
   | GotEventTimeline (Tea.Result.Ok (timeline, matrix_event)) ->

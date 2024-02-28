@@ -250,9 +250,13 @@ let sort events =
         (* e1_time < e2_time *)
         (* let e1_time = e1.event##getDate () in *)
         (* let e2_time = e2.event##getDate () in *)
-        [%raw {|e1.event.getDate() - e2.event.getDate()|}] )
+        [%raw {|e2.event.getDate() - e1.event.getDate()|}] )
   in
   events
+
+let add_if_not_present array item =
+  if Tablecloth.Array.any array ~f:(fun i -> i.event = item.event) then array
+  else Belt.Array.concat array [|item|] |> sort
 
 let add_event events event =
   let new_model =
@@ -265,21 +269,21 @@ let add_event events event =
     ; show_reply_box= false
     ; new_reply= "" }
   in
-  let rec add_child current parent_id child =
+  let rec add_child current parent_id child level =
     if current.event##getId () = parent_id then
       { current with
-        children= Belt.Array.concat current.children [|child|] |> sort }
+        children= add_if_not_present current.children {child with level} }
     else
       { current with
         children=
-          Belt.Array.map current.children (fun c -> add_child c parent_id child)
-      }
+          Belt.Array.map current.children (fun c ->
+              add_child c parent_id child (level + 1) ) }
   in
   match get_parent event with
   | Some parent_id ->
-      Belt.Array.map events (fun e -> add_child e parent_id new_model)
+      Belt.Array.map events (fun e -> add_child e parent_id new_model 1)
   | None ->
-      Belt.Array.concat events [|new_model|] |> sort
+      add_if_not_present events new_model
 
 (* let init timeline = get_messages timeline |> build_tree *)
 
