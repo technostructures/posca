@@ -8,6 +8,9 @@ type msg =
   | SidebarMsg of Sidebar.msg
   | LocationChanged of Web.Location.location
   | GoTo of route (* | Logout *)
+  | PromptRefresh
+  | Refresh
+  | CancelPrompt
 [@@bs.deriving {accessors}]
 
 let msg_to_string (msg : msg) =
@@ -24,14 +27,24 @@ let msg_to_string (msg : msg) =
       "location changed"
   | GoTo _ ->
       "go to"
+  | PromptRefresh ->
+      "prompt refresh"
+  | Refresh ->
+      "refresh"
+  | CancelPrompt ->
+      "cancel prompt"
 
 (* | Logout -> "logout" *)
+
+type prompt = RefreshPrompt | NoPrompt
 
 type model =
   { content: Content.model
   ; sidebar: Sidebar.model
   ; header: Header.model
-  ; route: Router.route }
+  ; route: Router.route
+  ; pwa_refresh: unit -> unit
+  ; prompt: prompt }
 
 let update_route model = function
   | route when model.route = route ->
@@ -68,7 +81,9 @@ let init () location =
     { content= Content.init ()
     ; sidebar= Sidebar.init ()
     ; header= Header.init ()
-    ; route= Index }
+    ; route= Index
+    ; pwa_refresh= Pwa.register ()
+    ; prompt= NoPrompt }
   in
   Js.log (route_of_location location) ;
   let model, location_cmd = route_of_location location |> update_route model in
@@ -108,15 +123,37 @@ let update model = function
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
+  | PromptRefresh ->
+      ({model with prompt= RefreshPrompt}, Tea.Cmd.none)
+  | Refresh ->
+      let () = model.pwa_refresh () in
+      ({model with prompt= NoPrompt}, Tea.Cmd.none)
+  | CancelPrompt ->
+      ({model with prompt= NoPrompt}, Tea.Cmd.none)
 
 let view model =
+  let prompt_view () =
+    match model.prompt with
+    | RefreshPrompt ->
+        Prompt.view
+          "The application has been updated. Refresh to get the new version."
+          (div
+             [class' "mt-2"]
+             [ button [class' "border p-2"; onClick refresh] [text "Refresh"]
+             ; button
+                 [class' "border p-2 ml-4"; onClick cancelPrompt]
+                 [text "Cancel"] ] )
+    | NoPrompt ->
+        noNode
+  in
   div
     [ id "body"
     ; classList
         [ ("dark", model.content.settings.color_theme == Dark)
         ; ("light", model.content.settings.color_theme == Light)
         ; ("flex h-screen flex-col", true) ] ]
-    [ Header.view model.header |> Vdom.map headerMsg
+    [ prompt_view ()
+    ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
             "flex min-h-0 grow flex-row bg-cardboard-gray text-dominant-dark \
@@ -132,7 +169,8 @@ let view model =
 let subscriptions model =
   (* Tea.Sub.none *)
   Tea.Sub.batch
-    [ Auth.subscriptions () |> Tea.Sub.map authMsg
+    [ Html.registerGlobal "sw_refresh" "sw_refresh" (fun _event -> PromptRefresh)
+    ; Auth.subscriptions () |> Tea.Sub.map authMsg
     ; Rooms.subscriptions model.content.rooms
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
 
