@@ -145,23 +145,25 @@ let message_view room event =
     [class' "group mt-2 block flex flex-row"; id (matrix_event##getId ())]
     [sender_view; content_view; time_view]
 
-let input_area model room_id =
+let input_area model room =
   let open Tea.Html in
-  let new_message_value _model _room_id = model.new_message in
-  div []
-    [ textarea
-        [ class'
-            "m-4 h-12 w-[calc(81%)] rounded-lg border p-2 \
-             dark:bg-dominant-dark dark:text-cardboard-gray"
-        ; value (new_message_value model room_id)
-        ; Html.on_enter sendMessage
-        ; onInput ~key:room_id saveMessage ]
-        [text ""]
-    ; button
-        [ class' "float-right mr-8 mt-4 w-1/12 border p-4"
-        ; type' "submit"
-        ; onClick sendMessage ]
-        [text "Send"] ]
+  if room##maySendMessage () then
+    let new_message_value _model _room_id = model.new_message in
+    div ~unique:room##roomId
+      [ id "input-area"
+      ; class' "m-t-2 p-4 shrink-0 border-t-2 border-dominant-soft-dark flex" ]
+      [ textarea
+          [ class'
+              "flex-1 h-full rounded-lg border p-2 dark:bg-dominant-dark \
+               dark:text-cardboard-gray"
+          ; value (new_message_value model room##roomId)
+          ; Html.on_enter sendMessage
+          ; onInput ~key:room##roomId saveMessage ]
+          [text ""]
+      ; button
+          [class' "ml-4 border p-4"; type' "submit"; onClick sendMessage]
+          [text "Send"] ]
+  else noNode
 
 let view model room =
   let message_list =
@@ -175,9 +177,4 @@ let view model room =
       ; class' "grow overflow-y-scroll pl-4"
       ; Scroll.on_scroll scrolled ]
       message_list
-  ; ( if room##maySendMessage () then
-        div ~unique:room##roomId
-          [ id "input-area"
-          ; class' "m-t-2 mx-4 shrink-0 border-t-2 border-dominant-soft-dark" ]
-          [input_area model room##roomId]
-      else noNode ) ]
+  ; input_area model room ]
