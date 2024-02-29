@@ -119,7 +119,6 @@ let view model =
     else
       [ hamburger_button
       ; logo
-      ; sync_state_view ()
       ; login_button
       ; register_button
       ; settings_button ]
