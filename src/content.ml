@@ -72,7 +72,7 @@ let update model = function
 let view (route : Router.route) model =
   let open Tea.Html in
   div
-    [id "content"; class' "grow"]
+    [id "content"; class' "grow overflow-hidden"]
     [ ( match route with
       | Index ->
           Index_view.view model

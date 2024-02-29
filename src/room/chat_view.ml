@@ -103,9 +103,9 @@ let message_content room matrix_event =
 let message_view room event =
   let open Tea.Html in
   let matrix_event = event.Event.event in
-  let sender_view =
-    let avatar_view =
-      let homeserver_url = Matrix.client##getHomeserverUrl () in
+  let avatar_view =
+    let homeserver_url = Matrix.client##getHomeserverUrl () in
+    let image_tag =
       match
         matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
         |> Js.Nullable.toOption
@@ -113,21 +113,21 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
+                "mr-2 inline-block h-10 w-10 rounded-full border-[0.1em] \
                  border-dominant-soft-dark text-right"
             ; src url ]
             []
       | None ->
           noNode
     in
-    let username_view =
-      span
-        [ class' @@ "mr-2 font-bold "
-          ^ username_color matrix_event##sender##userId ]
-        [text matrix_event##sender##rawDisplayName]
-    in
-    div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view]
+    div [class' "h-10 w-10 mr-4"] [image_tag]
   in
+  let username_view =
+    span
+      [class' @@ "mr-2 font-bold " ^ username_color matrix_event##sender##userId]
+      [text matrix_event##sender##rawDisplayName]
+  in
+  (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
   let content_view =
     div
       [class' "w-[65%] rounded-lg p-1 group-hover:bg-dominant-soft-dark"]
@@ -141,9 +141,14 @@ let message_view room event =
       ; Vdom.prop "datetime" iso_date ]
       [text (T.chat_message_date {date})]
   in
+  let message_view =
+    div
+      [class' "w-full mr-8"]
+      [username_view; div [class' "flex"] [content_view; time_view]]
+  in
   div
     [class' "group mt-2 block flex flex-row"; id (matrix_event##getId ())]
-    [sender_view; content_view; time_view]
+    [avatar_view; message_view]
 
 let input_area model room =
   let open Tea.Html in
@@ -161,7 +166,9 @@ let input_area model room =
           ; onInput ~key:room##roomId saveMessage ]
           [text ""]
       ; button
-          [class' "ml-4 border p-4"; type' "submit"; onClick sendMessage]
+          [ class' "ml-4 rounded-lg border p-4"
+          ; type' "submit"
+          ; onClick sendMessage ]
           [text "Send"] ]
   else noNode
 
