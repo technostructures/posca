@@ -6,7 +6,8 @@ external document_dispatch_event : event -> unit = "dispatchEvent"
 [@@bs.val] [@@bs.scope "document"]
 
 type register_sw_params =
-  {on_need_refresh: unit -> unit; on_offline_ready: unit -> unit}
+  { on_need_refresh: unit -> unit [@bs.as "onNeedRefresh"]
+  ; on_offline_ready: unit -> unit [@bs.as "onOfflineReady"] }
 
 type return_register_sw = unit -> unit
 
