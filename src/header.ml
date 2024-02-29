@@ -116,12 +116,7 @@ let view model =
       ; profile_button
       ; settings_button
       ; logout_button ]
-    else
-      [ hamburger_button
-      ; logo
-      ; login_button
-      ; register_button
-      ; settings_button ]
+    else [hamburger_button; logo; login_button; register_button; settings_button]
   in
   header
     [ class'
