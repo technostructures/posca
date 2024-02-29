@@ -159,17 +159,17 @@ let input_area model room =
       ; class' "m-t-2 p-4 shrink-0 border-t-2 border-dominant-soft-dark flex" ]
       [ textarea
           [ class'
-              "flex-1 h-full rounded-lg border p-2 dark:bg-dominant-dark \
-               dark:text-cardboard-gray"
+              "flex-1 h-12 rounded-[18px] p-2 bg-dominant-soft-dark \
+               dark:text-cardboard-gray shadow-none outline-none \
+               hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
+               focus-visible:border-contrast-dark/50 text-cardboard-gray"
           ; value (new_message_value model room##roomId)
           ; Html.on_enter sendMessage
           ; onInput ~key:room##roomId saveMessage ]
           [text ""]
       ; button
-          [ class' "ml-4 rounded-lg border p-4"
-          ; type' "submit"
-          ; onClick sendMessage ]
-          [text "Send"] ]
+          [class' "ml-4"; type' "submit"; onClick sendMessage]
+          [Icons.icon ~class':"h-5 w-5" "send2"] ]
   else noNode
 
 let view model room =
