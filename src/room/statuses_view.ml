@@ -76,69 +76,6 @@ let rec message_view model room event parent is_indented left right =
             [class' "cursor-pointer"; onClick @@ focus event_id parent]
             [Common_view.message_body matrix_event] ]
     in
-    let replies_count_view =
-      let content =
-        [ Icons.icon
-            ~class':
-              "l-0 w8 h-8 w-8 rounded-full border-2 border-dominant-soft-dark \
-               p-1 "
-            "reply"
-        ; span
-            [class' "py-1 pl-2 pr-5"]
-            [text (string_of_int @@ Belt.Array.length event.children)] ]
-      in
-      let key_prefix, msg =
-        if event.show_reply_box then ("hide", eventMsg event.event HideReplyBox)
-        else ("close", eventMsg event.event ShowReplyBox)
-      in
-      if room##maySendMessage () then
-        a ~unique:(key_prefix ^ event_id)
-          [ class' "my-2 flex h-fit cursor-pointer rounded-3xl bg-dominant-dark"
-          ; onClick msg ]
-          content
-      else
-        div
-          [class' "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark"]
-          content
-    in
-    let likes_count_view =
-      let personal_like = Matrix.personal_like room event_id in
-      let content =
-        [ Icons.icon
-            ~class':
-              "l-0 w8 h-8 w-8 rounded-full border-2 border-dominant-soft-dark \
-               p-1 "
-            "heart"
-        ; span
-            [class' "py-1 pl-2 pr-5"]
-            [text (string_of_int @@ Matrix.like_count room event_id)] ]
-      in
-      let additional_classes =
-        match personal_like with
-        | Some _ ->
-            "border-white border-2"
-        | None ->
-            ""
-      in
-      let key_prefix, msg =
-        match personal_like with
-        | Some reaction ->
-            ("unlike", redact reaction)
-        | None ->
-            ("like", eventMsg event.event Like)
-      in
-      if room##maySendMessage () then
-        a ~unique:(key_prefix ^ event_id)
-          [ class' @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark "
-            ^ additional_classes
-          ; onClick msg ]
-          content
-      else
-        div
-          [ class' @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark "
-            ^ additional_classes ]
-          content
-    in
     let reply_box =
       if event.show_reply_box && room##maySendMessage () then
         new_reply_area event.event event_id event.new_reply
@@ -164,7 +101,8 @@ let rec message_view model room event parent is_indented left right =
               ; message_body_view ]
           ; div
               [class' "my-auto flex flex-col"]
-              [replies_count_view; likes_count_view] ]
+              [ Common_view.replies_count_view room event
+              ; Common_view.likes_count_view room event ] ]
       ; reply_box ]
   in
   let sticky_buttons =
