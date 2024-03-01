@@ -78,12 +78,18 @@ let send_box identifier current_value on_send send_msg save_msg =
         [class' "ml-4"; type' "submit"; onClick send_msg]
         [Icons.icon ~class':"h-5 w-5" "send2"] ]
 
-let message_pill identifier icon amount is_on link =
+let message_pill ?(invert_colors = false) identifier icon amount is_on link =
   let open Tea.Html in
+  let bg_class =
+    if invert_colors then "bg-dominant-soft-dark" else "bg-dominant-dark"
+  in
+  let border_class =
+    if invert_colors then "border-dominant-dark"
+    else "border-dominant-soft-dark"
+  in
   let content =
     [ Icons.icon
-        ~class':
-          "l-0 w8 h-8 w-8 rounded-full border-2 border-dominant-soft-dark p-1 "
+        ~class':("l-0 w8 h-8 w-8 rounded-full border-2 p-1 " ^ border_class)
         icon
     ; span [class' "py-1 pl-2 pr-5"] [text (string_of_int amount)] ]
   in
@@ -91,14 +97,13 @@ let message_pill identifier icon amount is_on link =
   match link with
   | Some msg ->
       a ~unique:identifier
-        [ class'
-          @@ "my-2 flex h-fit cursor-pointer rounded-3xl bg-dominant-dark "
-          ^ additional_classes
+        [ class' @@ "my-2 flex h-fit cursor-pointer rounded-3xl " ^ bg_class
+          ^ " " ^ additional_classes
         ; onClick msg ]
         content
   | None ->
       div
-        [ class' @@ "flex h-fit cursor-pointer rounded-3xl bg-dominant-dark "
+        [ class' @@ "flex h-fit cursor-pointer rounded-3xl " ^ bg_class ^ " "
           ^ additional_classes ]
         content
 

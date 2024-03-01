@@ -1,8 +1,22 @@
 open Room
 
-let message_body event =
+let message_body room event =
   let matrix_event = event.Event.event in
   let open Tea.Html in
+  let pills_under =
+    div
+      [class' "flex justify-around md:hidden"]
+      [ Common_view.replies_count_view ~invert_colors:true room event
+      ; Common_view.likes_count_view ~invert_colors:true room event ]
+  in
+  let pills_over =
+    div
+      [ class'
+          "md:flex justify-around hidden absolute bottom-2 opacity-0 \
+           transition-opacity duration-300 group-hover:opacity-100 w-full" ]
+      [ Common_view.replies_count_view room event
+      ; Common_view.likes_count_view room event ]
+  in
   match Matrix.parse_message matrix_event with
   | Text (Body body) ->
       noNode
@@ -24,8 +38,12 @@ let message_body event =
           ]
       in
       div
-        [class' "group relative m-2 h-[30vh] grow"; id (matrix_event##getId ())]
-        [img_tag; from_tag]
+        [class' "grow flex flex-col"]
+        [ div
+            [ class' "group relative m-2 md:h-[30vh] grow"
+            ; id (matrix_event##getId ()) ]
+            [img_tag; from_tag; pills_over]
+        ; pills_under ]
 
 let input_area model room_id =
   let open Tea.Html in
@@ -48,9 +66,7 @@ let input_area model room_id =
 let view model room =
   let open Tea.Html in
   let message_list =
-    model.events |> Belt.Array.reverse
-    |. Belt.Array.map message_body
-    |> Belt.List.fromArray
+    model.events |. Belt.Array.map (message_body room) |> Belt.List.fromArray
   in
   [ div ~unique:room##roomId
       [ id "message-grid"
