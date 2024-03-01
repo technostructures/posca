@@ -210,7 +210,6 @@ let rec message_view model room event parent is_indented left right =
 
 let input_area model room =
   let open Tea.Html in
-  let new_message_value _model _room_id = model.new_message in
   if room##maySendMessage () then
     Components.send_box ~additional_classes:"h-24" room##roomId
       model.new_message Html.on_ctrl_enter sendMessage saveMessage

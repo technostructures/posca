@@ -1,21 +1,9 @@
 open Room
 
 let new_reply_area event key current_input =
-  let open Tea.Html in
-  div []
-    [ textarea
-        [ class'
-            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-charcoal-gray \
-             dark:text-cardboard-gray"
-        ; value current_input
-        ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
-        ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
-        [text ""]
-    ; button
-        [ class' "float-right mr-8 mt-4 w-1/12 cursor-pointer border p-4"
-        ; type' "submit"
-        ; onClick @@ eventMsg event Event.sendReply ]
-        [text "Send"] ]
+  Components.send_box ~additional_classes:"h-24" key current_input
+    Html.on_ctrl_enter (eventMsg event Event.sendReply) (fun text ->
+      eventMsg event (Event.saveReply text) )
 
 let rec message_view room event parent left right =
   let open Tea.Html in
@@ -159,23 +147,12 @@ let rec message_view room event parent left right =
         ; right ]
     ; replies_view ]
 
-let input_area model room_id =
+let input_area model room =
   let open Tea.Html in
-  let new_message_value _model _room_id = model.new_message in
-  div []
-    [ textarea
-        [ class'
-            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-charcoal-gray \
-             dark:text-cardboard-gray"
-        ; value (new_message_value model room_id)
-        ; Html.on_ctrl_enter sendMessage
-        ; onInput ~key:room_id saveMessage ]
-        [text ""]
-    ; button
-        [ class' "float-right mr-8 mt-4 w-1/12 border p-4"
-        ; type' "submit"
-        ; onClick sendMessage ]
-        [text "Send"] ]
+  if room##maySendMessage () then
+    Components.send_box ~additional_classes:"h-24" room##roomId
+      model.new_message Html.on_ctrl_enter sendMessage saveMessage
+  else noNode
 
 let view model room =
   let open Tea.Html in
@@ -186,11 +163,7 @@ let view model room =
            message_view room event None (div [] []) (div [] []) )
     |> Belt.List.fromArray
   in
-  [ ( if room##maySendMessage () then
-        div ~unique:room##roomId
-          [id "input-area"; class' "shrink-0"]
-          [input_area model room##roomId]
-      else noNode )
+  [ input_area model room
   ; div ~unique:room##roomId
       [ id "message-list"
       ; class' "grow overflow-y-scroll"
