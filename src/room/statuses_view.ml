@@ -1,23 +1,9 @@
 open Room
 
 let new_reply_area event key current_input =
-  let open Tea.Html in
-  div []
-    [ textarea
-        [ class'
-            "mt-4 h-10 w-10/12 rounded-2xl border bg-cardboard-gray \
-             dark:bg-dominant-dark dark:text-cardboard-gray"
-        ; value current_input
-        ; Html.on_ctrl_enter @@ eventMsg event Event.sendReply
-        ; onInput ~key (fun text -> eventMsg event (Event.saveReply text)) ]
-        [text ""]
-    ; button ~key
-        [ class'
-            "w-1/16 float-right mt-4 h-10 cursor-pointer rounded-2xl border \
-             px-4 py-0"
-        ; type' "submit"
-        ; onClick @@ eventMsg event Event.sendReply ]
-        [text "Send"] ]
+  Components.send_box ~additional_classes:"h-24 !bg-dominant-dark" key
+    current_input Html.on_ctrl_enter (eventMsg event Event.sendReply)
+    (fun text -> eventMsg event (Event.saveReply text) )
 
 let rec message_view model room event parent is_indented left right =
   let open Tea.Html in
