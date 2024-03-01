@@ -59,17 +59,19 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
        additional_link_props )
     link_inner
 
-let send_box identifier current_value on_send send_msg save_msg =
+let send_box ?(additional_classes = "") identifier current_value on_send
+    send_msg save_msg =
   let open Tea.Html in
   div ~unique:identifier
     [ id "input-area"
     ; class' "m-t-2 p-4 shrink-0 border-t-2 border-dominant-soft-dark flex" ]
     [ textarea
         [ class'
-            "flex-1 h-12 rounded-[18px] p-2 bg-dominant-soft-dark \
-             dark:text-cardboard-gray shadow-none outline-none \
-             hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
-             focus-visible:border-contrast-dark/50 text-cardboard-gray"
+            ( "flex-1 rounded-[18px] p-2 bg-dominant-soft-dark \
+               dark:text-cardboard-gray shadow-none outline-none \
+               hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
+               focus-visible:border-contrast-dark/50 text-cardboard-gray h-12 "
+            ^ additional_classes )
         ; value current_value
         ; on_send send_msg
         ; onInput ~key:identifier save_msg ]

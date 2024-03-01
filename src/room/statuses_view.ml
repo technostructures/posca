@@ -222,24 +222,13 @@ let rec message_view model room event parent is_indented left right =
         [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
         ; replies_view ] ]
 
-let input_area model room_id =
+let input_area model room =
   let open Tea.Html in
   let new_message_value _model _room_id = model.new_message in
-  div []
-    [ textarea
-        [ class'
-            "mx-4 mt-4 h-10 w-10/12 rounded-2xl border dark:bg-dominant-dark"
-        ; value (new_message_value model room_id)
-        ; Html.on_ctrl_enter sendMessage
-        ; onInput ~key:room_id saveMessage ]
-        [text ""]
-    ; button
-        [ class'
-            "w-1/16 float-right mr-24 mt-4 h-10 cursor-pointer rounded-2xl \
-             border px-4 py-0"
-        ; type' "submit"
-        ; onClick sendMessage ]
-        [text "Send"] ]
+  if room##maySendMessage () then
+    Components.send_box ~additional_classes:"h-24" room##roomId
+      model.new_message Html.on_ctrl_enter sendMessage saveMessage
+  else noNode
 
 let view model room =
   let open Tea.Html in
@@ -250,11 +239,7 @@ let view model room =
            message_view model room event None false noNode noNode )
     |> Belt.List.fromArray
   in
-  [ ( if room##maySendMessage () then
-        div ~unique:room##roomId
-          [id "input-area"; class' "shrink-0"]
-          [input_area model room##roomId]
-      else noNode )
+  [ input_area model room
   ; div ~unique:room##roomId
       [ id "message-list"
       ; class' "grow overflow-y-scroll pl-4"
