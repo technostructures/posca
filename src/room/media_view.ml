@@ -121,6 +121,12 @@ let thread_view model room current_event =
           [class' "flex p-2 items-center min-w-[430px]"]
           [avatar_view; div [] [user_name_view; user_id_view]; time_view]
       in
+      let pills_under =
+        div
+          [class' "hidden justify-around md:flex"]
+          [ Common_view.replies_count_view ~invert_colors:true room root_event
+          ; Common_view.likes_count_view ~invert_colors:true room root_event ]
+      in
       div
         [class' "grow flex overflow-hidden"]
         [ div
@@ -128,7 +134,7 @@ let thread_view model room current_event =
             ; id (matrix_event##getId ()) ]
             [img_tag]
           (* bg-dominant-soft-dark *)
-        ; div [class' ""] [sender_part] ]
+        ; div [class' ""] [sender_part; pills_under] ]
 
 let input_area model room_id =
   let open Tea.Html in
