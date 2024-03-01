@@ -43,7 +43,7 @@ let message_body room event =
       div
         [class' "grow flex flex-col"]
         [ div
-            [ class' "group relative m-2 md:h-[30vh] grow"
+            [ class' "group relative md:m-2 md:h-[30vh] grow"
             ; id (matrix_event##getId ()) ]
             [img_tag; from_tag; pills_over]
         ; pills_under ]
