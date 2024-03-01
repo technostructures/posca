@@ -119,49 +119,48 @@ module ClickDropdown = struct
 
   let opened : Web.Node.t Js.Nullable.t ref = ref Js.Nullable.null
 
-  let toggle_visibility _elem =
-    [%raw {|_elem.classList.toggle('click-dropdown__menu_show')|}]
+  let toggle_visibility _elem = [%raw {|_elem.classList.toggle('!block')|}]
 
   let get_rect _elem = [%raw {|_elem.getBoundingClientRect()|}]
 
-  let position dropdown btn =
-    let btn_rect : dom_rect = get_rect btn in
-    let dropdown_rect : dom_rect = get_rect dropdown in
-    let ideal_left_pos = btn_rect##right + 10 in
-    let ideal_top_pos = btn_rect##top - 10 in
-    let () =
-      if
-        ideal_left_pos + [%raw {|dropdown.offsetWidth|}]
-        < [%raw {|document.documentElement.clientWidth|}]
-      then
-        let _ =
-          Web.Node.setStyleProperty dropdown "left"
-            (Js.Null.return @@ string_of_int ideal_left_pos ^ "px")
-        in
-        Web.Node.setStyleProperty dropdown "right" (Js.Null.return "unset")
-      else
-        let _ =
-          Web.Node.setStyleProperty dropdown "right" (Js.Null.return "0")
-        in
-        Web.Node.setStyleProperty dropdown "left" (Js.Null.return "unset")
-    in
-    let () =
-      if
-        ideal_top_pos + dropdown_rect##height
-        < [%raw {|document.documentElement.clientHeight|}]
-      then
-        let _ =
-          Web.Node.setStyleProperty dropdown "top"
-            (Js.Null.return @@ string_of_int ideal_top_pos ^ "px")
-        in
-        Web.Node.setStyleProperty dropdown "bottom" (Js.Null.return "unset")
-      else
-        let _ =
-          Web.Node.setStyleProperty dropdown "bottom" (Js.Null.return "0")
-        in
-        Web.Node.setStyleProperty dropdown "top" (Js.Null.return "unset")
-    in
-    ()
+  (* let position dropdown btn = *)
+  (*   let btn_rect : dom_rect = get_rect btn in *)
+  (*   let dropdown_rect : dom_rect = get_rect dropdown in *)
+  (*   let ideal_left_pos = btn_rect##right + 10 in *)
+  (*   let ideal_top_pos = btn_rect##top - 10 in *)
+  (*   let () = *)
+  (*     if *)
+  (*       ideal_left_pos + [%raw {|dropdown.offsetWidth|}] *)
+  (*       < [%raw {|document.documentElement.clientWidth|}] *)
+  (*     then *)
+  (*       let _ = *)
+  (*         Web.Node.setStyleProperty dropdown "left" *)
+  (*           (Js.Null.return @@ string_of_int ideal_left_pos ^ "px") *)
+  (*       in *)
+  (*       Web.Node.setStyleProperty dropdown "right" (Js.Null.return "unset") *)
+  (*     else *)
+  (*       let _ = *)
+  (*         Web.Node.setStyleProperty dropdown "right" (Js.Null.return "0") *)
+  (*       in *)
+  (*       Web.Node.setStyleProperty dropdown "left" (Js.Null.return "unset") *)
+  (*   in *)
+  (*   let () = *)
+  (*     if *)
+  (*       ideal_top_pos + dropdown_rect##height *)
+  (*       < [%raw {|document.documentElement.clientHeight|}] *)
+  (*     then *)
+  (*       let _ = *)
+  (*         Web.Node.setStyleProperty dropdown "top" *)
+  (*           (Js.Null.return @@ string_of_int ideal_top_pos ^ "px") *)
+  (*       in *)
+  (*       Web.Node.setStyleProperty dropdown "bottom" (Js.Null.return "unset") *)
+  (*     else *)
+  (*       let _ = *)
+  (*         Web.Node.setStyleProperty dropdown "bottom" (Js.Null.return "0") *)
+  (*       in *)
+  (*       Web.Node.setStyleProperty dropdown "top" (Js.Null.return "unset") *)
+  (*   in *)
+  (*   () *)
 
   let handle_dropdown elem =
     let dropdown = [%raw {|elem.lastChild|}] in
@@ -169,7 +168,7 @@ module ClickDropdown = struct
     opened :=
       match Js.Nullable.toOption !opened with
       | None ->
-          let () = position dropdown elem in
+          (* let () = position dropdown elem in *)
           dropdown
       | Some c when c = dropdown ->
           Js.Nullable.null
@@ -200,15 +199,13 @@ module ClickDropdown = struct
   let element ?button_text ?button_icon classes ~button_label ~items =
     let open Tea.Html in
     let item_view (route, msg, icon, label, classes) =
-      li
-        [class' ("click-dropdown__item " ^ classes)]
-        [button_link ?route ?msg ~icon label]
+      li [class' ("block " ^ classes)] [button_link ?route ?msg ~icon label]
     in
     let button_classes =
       match button_text with None -> "h-8 w-8 rounded-full" | Some _ -> ""
     in
     div
-      [class' (classes ^ " click-dropdown")]
+      [class' (classes ^ " relative click-dropdown")]
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
@@ -232,7 +229,8 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu absolute z-10 mt-3 hidden w-auto \
-               rounded-xl border-2 bg-dominant-soft-dark" ]
+              "click-dropdown__menu absolute top-6 right-2 overflow-hidden \
+               z-10 mt-3 hidden w-auto rounded-xl border-2 \
+               bg-dominant-soft-dark" ]
           (Tablecloth.List.map items ~f:item_view) ]
 end

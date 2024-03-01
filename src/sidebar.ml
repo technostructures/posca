@@ -87,7 +87,7 @@ let header_dropdown =
         , None
         , "plus"
         , T.sidebar_new_chat ()
-        , "" ) ]
+        , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
     ~button_icon:"room-menu" ~button_label:"More"
 
 let space_dropdown space =
@@ -98,7 +98,7 @@ let space_dropdown space =
         , None
         , "plus"
         , T.sidebar_new_chat ()
-        , "" ) ]
+        , "hover:bg-dominant-dark active:bg-deco-blue font-normal" ) ]
     ~button_icon:"room-menu" ~button_label:"More"
 
 let chat_dropdown _chat =
@@ -177,7 +177,7 @@ let rec room_view route = function
             [ span
                 [class' "room-name overflow-hidden"]
                 [avatar_view room; text room##name] ]
-        ; chat_dropdown room ]
+          (* ; chat_dropdown room ] *) ]
   | Space (room, children) ->
       let open Tea.Html in
       li ~unique:room##roomId
