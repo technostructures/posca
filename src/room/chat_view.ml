@@ -153,23 +153,8 @@ let message_view room event =
 let input_area model room =
   let open Tea.Html in
   if room##maySendMessage () then
-    let new_message_value _model _room_id = model.new_message in
-    div ~unique:room##roomId
-      [ id "input-area"
-      ; class' "m-t-2 p-4 shrink-0 border-t-2 border-dominant-soft-dark flex" ]
-      [ textarea
-          [ class'
-              "flex-1 h-12 rounded-[18px] p-2 bg-dominant-soft-dark \
-               dark:text-cardboard-gray shadow-none outline-none \
-               hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
-               focus-visible:border-contrast-dark/50 text-cardboard-gray"
-          ; value (new_message_value model room##roomId)
-          ; Html.on_enter sendMessage
-          ; onInput ~key:room##roomId saveMessage ]
-          [text ""]
-      ; button
-          [class' "ml-4"; type' "submit"; onClick sendMessage]
-          [Icons.icon ~class':"h-5 w-5" "send2"] ]
+    Components.send_box room##roomId model.new_message Html.on_enter sendMessage
+      saveMessage
   else noNode
 
 let view model room =
