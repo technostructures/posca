@@ -126,7 +126,7 @@ let view model room =
     [class' "flex h-full flex-col"]
     ( [ div
           [ class'
-              "mx-4 flex items-center justify-between border-b-2 \
+              "mx-4 flex items-center justify-between \
                border-dominant-soft-dark pb-2 pt-4" ]
           [ div
               [class' "w-[84%]"]

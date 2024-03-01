@@ -217,9 +217,9 @@ external create_client :
 external get_http_uri_for_mxc :
      string
   -> ?mxc:string
-  -> ?width:int
-  -> ?height:int
-  -> ?resize_method:string
+  -> ?width:int Js.Undefined.t
+  -> ?height:int Js.Undefined.t
+  -> ?resize_method:string Js.Undefined.t
   -> ?allow_direct_links:bool
   -> unit
   -> string = "getHttpUriForMxc"

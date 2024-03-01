@@ -84,8 +84,10 @@ let view model =
         |> Tablecloth.Option.andThen ~f:(function avatar_url ->
                Some
                  (Matrix_sdk.Client.get_http_uri_for_mxc homeserver_url
-                    ~mxc:avatar_url ~width:100 ~height:100
-                    ~resize_method:"scale" ~allow_direct_links:true () ) )
+                    ~mxc:avatar_url ~width:(Js.Undefined.return 100)
+                    ~height:(Js.Undefined.return 100)
+                    ~resize_method:(Js.Undefined.return "scale")
+                    ~allow_direct_links:true () ) )
       with
       | Some url ->
           ( None

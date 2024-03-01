@@ -364,12 +364,16 @@ let parse_message event =
   | Some _ ->
       Text (Body (Js.Dict.unsafeGet content "body"))
 
-let image_to_html ?(width = 400) ?(height = 400) ?(resize_method = "scale")
-    ?(allow_direct_links = true) ?(classes = "") image_params =
+let image_to_html ?(width = Some 400) ?(height = Some 400)
+    ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
+    image_params =
   let base_url = client##getHomeserverUrl () in
   let uri =
-    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_params.url ~width
-      ~height ~resize_method ~allow_direct_links ()
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_params.url
+      ~width:(Js.Undefined.fromOption width)
+      ~height:(Js.Undefined.fromOption height)
+      ~resize_method:(Js.Undefined.fromOption resize_method)
+      ~allow_direct_links ()
   in
   let open Tea.Html in
   img [class' classes; src uri; title image_params.body] []
