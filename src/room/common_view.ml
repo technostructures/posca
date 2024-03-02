@@ -87,5 +87,5 @@ let message_card_sender room event =
           [text (T.chat_message_date {date})] ]
   in
   div
-    [class' "flex p-2 items-center min-w-[430px]"]
+    [class' "flex mb-4 items-center md:min-w-[430px]"]
     [avatar_view; div [] [user_name_view; user_id_view]; time_view]

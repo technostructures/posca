@@ -99,8 +99,8 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on link =
   match link with
   | Some msg ->
       a ~unique:identifier
-        [ class' @@ "my-2 flex h-fit cursor-pointer rounded-3xl " ^ bg_class
-          ^ " " ^ additional_classes
+        [ class' @@ "flex h-fit cursor-pointer rounded-3xl " ^ bg_class ^ " "
+          ^ additional_classes
         ; onClick msg ]
         content
   | None ->

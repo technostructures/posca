@@ -42,16 +42,16 @@ let rec message_view model room event parent is_indented left right =
           ; ("cut-corners bg-dominant-soft-dark", not is_focused)
           ; ( "cut-corners-borders border-contrast-dark bg-dominant-dark"
             , is_focused )
-          ; ("ml-5", (not is_indented) && left = noNode)
-          ; ("mr-5", (not is_indented) && right = noNode) ] ]
+          ; ("ml-4 md:ml-5", (not is_indented) && left = noNode)
+          ; ("mr-4 md:mr-5", (not is_indented) && right = noNode) ] ]
       (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
       [ div
-          [class' "flex grow"]
+          [class' "flex grow flex-col md:flex-row"]
           [ div
-              [class' "mr-10 grow"]
+              [class' "md:mr-10 grow"]
               [Common_view.message_card_sender room event; message_body_view]
           ; div
-              [class' "my-auto flex flex-col"]
+              [class' "flex flex-row md:flex-col justify-around"]
               [ Common_view.replies_count_view room event
               ; Common_view.likes_count_view room event ] ]
       ; reply_box ]
@@ -193,6 +193,6 @@ let view model room =
   ; div
       ~unique:(room##roomId ^ "statuses")
       [ id "message-list"
-      ; class' "grow overflow-y-scroll pl-4"
+      ; class' "grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
       [div [class' ""] message_list] ]
