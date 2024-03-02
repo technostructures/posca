@@ -68,7 +68,7 @@ let new_reply_area event key current_input =
         ; onClick @@ eventMsg event (Event.sendReply true) ]
         [text "Send"] ]
 
-let rec message_view model room event parent is_indented left right =
+let rec comment_view model room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
@@ -87,37 +87,48 @@ let rec message_view model room event parent is_indented left right =
     match event.show_children with None -> false | _ -> true
   in
   let message_card =
-    let avatar_view =
-      let homeserver_url = Matrix.client##getHomeserverUrl () in
-      let img =
-        match
-          matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-          |> Js.Nullable.toOption
-        with
-        | Some url ->
-            img
-              [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
-              ; src url ]
-              []
-        | None ->
-            noNode
+    let sender_part =
+      let avatar_view =
+        let homeserver_url = Matrix.client##getHomeserverUrl () in
+        let img =
+          match
+            matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+            |> Js.Nullable.toOption
+          with
+          | Some url ->
+              img
+                [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
+                ; src url ]
+                []
+          | None ->
+              noNode
+        in
+        div [class' "mr-2 h-10 w-10 shrink-0"] [img]
       in
-      div [class' "mr-5 h-10 w-10 shrink-0"] [img]
-    in
-    let user_name_view =
+      let user_name_view =
+        div
+          [class' "mr-2 flex-auto text-xl font-bold"]
+          [text matrix_event##sender##rawDisplayName]
+      in
+      let user_id_view =
+        div
+          [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
+          [text matrix_event##sender##userId]
+      in
+      let time_view =
+        let date = matrix_event##getDate () in
+        let iso_date = Js.Date.toISOString date in
+        Router.link ~key:event_id goTo
+          ~props:[class' "ml-auto"]
+          (Room (Id room##roomId, Some event_id))
+          [ time
+              [ class' "mr-2 text-sm italic text-alternate-gray"
+              ; Vdom.prop "datetime" iso_date ]
+              [text (T.chat_message_date {date})] ]
+      in
       div
-        [class' "mr-2 flex-auto text-xl font-bold"]
-        [text matrix_event##sender##rawDisplayName]
-    in
-    let time_view =
-      let date = matrix_event##getDate () in
-      let iso_date = Js.Date.toISOString date in
-      Router.link ~key:event_id goTo
-        (Room (Id room##roomId, Some event_id))
-        [ time
-            [ class' "mr-2 text-base italic text-alternate-gray"
-            ; Vdom.prop "datetime" iso_date ]
-            [text (T.chat_message_date {date})] ]
+        [class' "flex p-2 items-center min-w-[430px]"]
+        [avatar_view; div [] [user_name_view; user_id_view]; time_view]
     in
     let message_body_view =
       div []
@@ -140,16 +151,11 @@ let rec message_view model room event parent is_indented left right =
           ; ("mr-5", (not is_indented) && right = noNode) ] ]
       (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
       [ div
-          [class' "flex grow"]
-          [ avatar_view
+          [class' "flex flex-col grow"]
+          [ sender_part
+          ; message_body_view
           ; div
-              [class' "mr-10 grow"]
-              [ div
-                  [class' "mb-5 flex w-full items-end"]
-                  [user_name_view; time_view]
-              ; message_body_view ]
-          ; div
-              [class' "my-auto flex flex-col"]
+              [class' "my-auto flex justify-around"]
               [ Common_view.replies_count_view room event
               ; Common_view.likes_count_view room event ] ]
       ; reply_box ]
@@ -174,7 +180,7 @@ let rec message_view model room event parent is_indented left right =
       match Belt.Array.get event.children index with
       | Some e ->
           div []
-            [ message_view model room e (Some event_id) false
+            [ comment_view model room e (Some event_id) false
                 (maybe_sibling_button "chevron-left" (index - 1))
                 (maybe_sibling_button "chevron-right" (index + 1)) ]
       | None ->
@@ -184,7 +190,7 @@ let rec message_view model room event parent is_indented left right =
           [class' "ml-14 mr-5"]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                message_view model room child (Some event_id) true noNode noNode )
+                comment_view model room child (Some event_id) true noNode noNode )
           |> Belt.List.fromArray )
   in
   div []
@@ -206,7 +212,7 @@ let rec message_view model room event parent is_indented left right =
         [ div [class' "flex flex-row items-stretch"] [left; message_card; right]
         ; replies_view ] ]
 
-(* let rec message_view model room event parent is_indented left right = *)
+(* let rec comment_view model room event parent is_indented left right = *)
 let sticky_buttons model room event =
   let open Tea.Html in
   let shows_children =
@@ -263,8 +269,8 @@ let sticky_buttons model room event =
   in
   div
     [ class'
-        "sticky left-8 top-0 flex flex-row z-50 justify-center bg-dominant-dark"
-    ]
+        "sticky left-8 top-0 py-2 flex flex-row z-50 justify-center \
+         bg-dominant-dark" ]
     [ collapse_thread_button
     ; back_to_room_button
     ; collapse_one_button
@@ -354,8 +360,8 @@ let thread_view model room current_event =
         let message_list =
           root_event.children
           |. Belt.Array.map (fun event ->
-                 (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-                 message_view model room event None false noNode noNode )
+                 (* comment_view event |> Vdom.map (eventMsg event.Event.event) ) *)
+                 comment_view model room event None false noNode noNode )
           |> Belt.List.fromArray
         in
         div [class' ""] message_list
