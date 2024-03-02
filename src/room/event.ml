@@ -292,7 +292,7 @@ let add_event events event =
   | Some parent_id ->
       Belt.Array.map events (fun e -> add_child e parent_id new_model 1)
   | None ->
-      add_if_not_present events new_model
+      add_if_not_present events {new_model with thread= Some event}
 
 (* let init timeline = get_messages timeline |> build_tree *)
 
