@@ -164,7 +164,8 @@ let view model room =
     |> Belt.List.fromArray
   in
   let open Tea.Html in
-  [ div ~unique:room##roomId
+  [ div
+      ~unique:(room##roomId ^ "chat")
       [ id "message-list"
       ; class' "grow overflow-y-scroll pl-4"
       ; Scroll.on_scroll scrolled ]

@@ -165,7 +165,8 @@ let view model room =
     |> Belt.List.fromArray
   in
   [ input_area model room
-  ; div ~unique:room##roomId
+  ; div
+      ~unique:(room##roomId ^ "forum")
       [ id "message-list"
       ; class' "grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]

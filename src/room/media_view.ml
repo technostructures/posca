@@ -163,7 +163,8 @@ let view model room =
         |. Belt.Array.map (message_body room)
         |> Belt.List.fromArray
       in
-      [ div ~unique:room##roomId
+      [ div
+          ~unique:(room##roomId ^ "media")
           [ id "message-grid"
           ; class' "flex flex-wrap overflow-y-scroll"
           ; Scroll.on_scroll scrolled ]
