@@ -43,3 +43,49 @@ let likes_count_view ?(invert_colors = false) room event =
     (Matrix.like_count room event_id)
     (Belt.Option.isSome personal_like)
     (if room##maySendMessage () then Some msg else None)
+
+let message_card_sender room event =
+  let open Tea.Html in
+  let matrix_event = event.Event.event in
+  let event_id = matrix_event##getId () in
+  let avatar_view =
+    let homeserver_url = Matrix.client##getHomeserverUrl () in
+    let img =
+      match
+        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+        |> Js.Nullable.toOption
+      with
+      | Some url ->
+          img
+            [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
+            ; src url ]
+            []
+      | None ->
+          noNode
+    in
+    div [class' "mr-2 h-10 w-10 shrink-0"] [img]
+  in
+  let user_name_view =
+    div
+      [class' "mr-2 flex-auto text-xl font-bold"]
+      [text matrix_event##sender##rawDisplayName]
+  in
+  let user_id_view =
+    div
+      [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
+      [text matrix_event##sender##userId]
+  in
+  let time_view =
+    let date = matrix_event##getDate () in
+    let iso_date = Js.Date.toISOString date in
+    Router.link ~key:event_id goTo
+      ~props:[class' "ml-auto"]
+      (Room (Id room##roomId, Some event_id))
+      [ time
+          [ class' "mr-2 text-sm italic text-alternate-gray"
+          ; Vdom.prop "datetime" iso_date ]
+          [text (T.chat_message_date {date})] ]
+  in
+  div
+    [class' "flex p-2 items-center min-w-[430px]"]
+    [avatar_view; div [] [user_name_view; user_id_view]; time_view]

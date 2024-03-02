@@ -87,49 +87,6 @@ let rec comment_view model room event parent is_indented left right =
     match event.show_children with None -> false | _ -> true
   in
   let message_card =
-    let sender_part =
-      let avatar_view =
-        let homeserver_url = Matrix.client##getHomeserverUrl () in
-        let img =
-          match
-            matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-            |> Js.Nullable.toOption
-          with
-          | Some url ->
-              img
-                [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
-                ; src url ]
-                []
-          | None ->
-              noNode
-        in
-        div [class' "mr-2 h-10 w-10 shrink-0"] [img]
-      in
-      let user_name_view =
-        div
-          [class' "mr-2 flex-auto text-xl font-bold"]
-          [text matrix_event##sender##rawDisplayName]
-      in
-      let user_id_view =
-        div
-          [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
-          [text matrix_event##sender##userId]
-      in
-      let time_view =
-        let date = matrix_event##getDate () in
-        let iso_date = Js.Date.toISOString date in
-        Router.link ~key:event_id goTo
-          ~props:[class' "ml-auto"]
-          (Room (Id room##roomId, Some event_id))
-          [ time
-              [ class' "mr-2 text-sm italic text-alternate-gray"
-              ; Vdom.prop "datetime" iso_date ]
-              [text (T.chat_message_date {date})] ]
-      in
-      div
-        [class' "flex p-2 items-center min-w-[430px]"]
-        [avatar_view; div [] [user_name_view; user_id_view]; time_view]
-    in
     let message_body_view =
       div []
         [ a ~key:event_id
@@ -152,7 +109,7 @@ let rec comment_view model room event parent is_indented left right =
       (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
       [ div
           [class' "flex flex-col grow"]
-          [ sender_part
+          [ Common_view.message_card_sender room event
           ; message_body_view
           ; div
               [class' "my-auto flex justify-around"]
@@ -307,49 +264,6 @@ let thread_view model room current_event =
       (*     ; span [class' "font-bold"] [text matrix_event##sender##rawDisplayName] *)
       (*     ] *)
       (* in *)
-      let sender_part =
-        let avatar_view =
-          let homeserver_url = Matrix.client##getHomeserverUrl () in
-          let img =
-            match
-              matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-              |> Js.Nullable.toOption
-            with
-            | Some url ->
-                img
-                  [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
-                  ; src url ]
-                  []
-            | None ->
-                noNode
-          in
-          div [class' "mr-2 h-10 w-10 shrink-0"] [img]
-        in
-        let user_name_view =
-          div
-            [class' "mr-2 flex-auto text-xl font-bold"]
-            [text matrix_event##sender##rawDisplayName]
-        in
-        let user_id_view =
-          div
-            [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
-            [text matrix_event##sender##userId]
-        in
-        let time_view =
-          let date = matrix_event##getDate () in
-          let iso_date = Js.Date.toISOString date in
-          Router.link ~key:event_id goTo
-            ~props:[class' "ml-auto"]
-            (Room (Id room##roomId, Some event_id))
-            [ time
-                [ class' "mr-2 text-sm italic text-alternate-gray"
-                ; Vdom.prop "datetime" iso_date ]
-                [text (T.chat_message_date {date})] ]
-        in
-        div
-          [class' "flex p-2 items-center min-w-[430px]"]
-          [avatar_view; div [] [user_name_view; user_id_view]; time_view]
-      in
       let pills_under =
         div
           [class' "hidden justify-around md:flex"]
@@ -378,7 +292,7 @@ let thread_view model room current_event =
             [class' ""]
             [ div
                 [class' "overflow-y-auto max-h-full"]
-                [ sender_part
+                [ Common_view.message_card_sender room root_event
                 ; pills_under
                 ; sticky_buttons model room root_event
                 ; comments_part ] ] ]

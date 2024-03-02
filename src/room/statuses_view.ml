@@ -25,38 +25,6 @@ let rec message_view model room event parent is_indented left right =
     match event.show_children with None -> false | _ -> true
   in
   let message_card =
-    let avatar_view =
-      let homeserver_url = Matrix.client##getHomeserverUrl () in
-      let img =
-        match
-          matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-          |> Js.Nullable.toOption
-        with
-        | Some url ->
-            img
-              [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
-              ; src url ]
-              []
-        | None ->
-            noNode
-      in
-      div [class' "mr-5 h-10 w-10 shrink-0"] [img]
-    in
-    let user_name_view =
-      div
-        [class' "mr-2 flex-auto text-xl font-bold"]
-        [text matrix_event##sender##rawDisplayName]
-    in
-    let time_view =
-      let date = matrix_event##getDate () in
-      let iso_date = Js.Date.toISOString date in
-      Router.link ~key:event_id goTo
-        (Room (Id room##roomId, Some event_id))
-        [ time
-            [ class' "mr-2 text-base italic text-alternate-gray"
-            ; Vdom.prop "datetime" iso_date ]
-            [text (T.chat_message_date {date})] ]
-    in
     let message_body_view =
       div []
         [ a ~key:event_id
@@ -79,13 +47,9 @@ let rec message_view model room event parent is_indented left right =
       (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
       [ div
           [class' "flex grow"]
-          [ avatar_view
-          ; div
+          [ div
               [class' "mr-10 grow"]
-              [ div
-                  [class' "mb-5 flex w-full items-end"]
-                  [user_name_view; time_view]
-              ; message_body_view ]
+              [Common_view.message_card_sender room event; message_body_view]
           ; div
               [class' "my-auto flex flex-col"]
               [ Common_view.replies_count_view room event
