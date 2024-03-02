@@ -53,7 +53,6 @@ let update_route model = function
   (*     let auth, route = Auth.update_route model.auth auth_route in *)
   (*     {auth; route}, location_of_route route |> Tea.Navigation.newUrl *)
   | Room (room_address, maybe_event) as route ->
-      Js.log "updating route group" ;
       let chat_cmd =
         Rooms.set_route model.content.rooms (room_address, maybe_event)
       in
@@ -85,7 +84,7 @@ let init () location =
     ; pwa_refresh= Pwa.register ()
     ; prompt= NoPrompt }
   in
-  Js.log (route_of_location location) ;
+  (* Js.log (route_of_location location) ; *)
   let model, location_cmd = route_of_location location |> update_route model in
   (* let auth_cmd = Auth.init_cmd in *)
   let cmd = Tea.Cmd.batch [Tea.Cmd.map authMsg auth_cmd; location_cmd] in
@@ -95,11 +94,11 @@ let update model = function
   (* | Logout -> *)
   (*     {model with auth = Auth.logout model.auth}, Tea.Cmd.none *)
   | LocationChanged location ->
-      Js.log "LocationChanged" ;
+      (* Js.log "LocationChanged" ; *)
       (* ({model with route= route_of_location location}, Tea.Cmd.none) *)
       route_of_location location |> update_route model
   | GoTo route ->
-      Js.log "GoTo" ;
+      (* Js.log "GoTo" ; *)
       update_route_and_navigate model route
   | AuthMsg (GoTo route) ->
       update_route_and_navigate model route
