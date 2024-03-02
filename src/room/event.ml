@@ -259,7 +259,10 @@ let sort events =
   events
 
 let add_if_not_present array item =
-  if Tablecloth.Array.any array ~f:(fun i -> i.event = item.event) then array
+  if
+    Tablecloth.Array.any array ~f:(fun i ->
+        i.event##getId () = item.event##getId () )
+  then array
   else Belt.Array.concat array [|item|] |> sort
 
 let add_event events event =
