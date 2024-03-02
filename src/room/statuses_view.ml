@@ -192,7 +192,7 @@ let rec message_view model room event parent is_indented left right =
   div []
     [ sticky_buttons
     ; div
-        (* ~key:(matrix_event##getId ()) *)
+        ~unique:(matrix_event##getId ())
         [ classList
             [ ("mx-auto max-w-screen-md", true)
             ; ("relative my-20 block", event.level = 0)

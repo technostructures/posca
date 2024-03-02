@@ -125,6 +125,7 @@ let rec message_view room event parent left right =
       [avatar_view; user_name_view; time_view]
   in
   div
+    ~unique:(matrix_event##getId ())
     [ classList
         [ ("my-20 block", event.level = 0)
         ; ("border-y-2", (not is_focused) && event.level = 0)

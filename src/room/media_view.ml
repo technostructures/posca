@@ -41,6 +41,7 @@ let message_body room event =
           ]
       in
       div
+        ~unique:(matrix_event##getId ())
         [class' "grow flex flex-col"]
         [ div
             [ class' "group relative md:m-2 md:h-[30vh] grow"
@@ -128,6 +129,7 @@ let thread_view model room current_event =
           ; Common_view.likes_count_view ~invert_colors:true room root_event ]
       in
       div
+        ~unique:(matrix_event##getId ())
         [class' "grow flex overflow-hidden"]
         [ div
             [ class' "grow flex items-center justify-center"

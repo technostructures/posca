@@ -147,6 +147,7 @@ let message_view room event =
       [username_view; div [class' "flex"] [content_view; time_view]]
   in
   div
+    ~unique:(matrix_event##getId ())
     [class' "group mt-2 block flex flex-row"; id (matrix_event##getId ())]
     [avatar_view; message_view]
 
