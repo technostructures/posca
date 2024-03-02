@@ -23,7 +23,7 @@ let replies_count_view ?(invert_colors = false) room event =
       ("hide", eventMsg event.event HideReplyBox)
     else ("close", eventMsg event.event ShowReplyBox)
   in
-  Components.message_pill ~invert_colors (key_prefix ^ event_id) "reply"
+  Components.message_pill ~invert_colors (key_prefix ^ event_id) "reply2"
     (Belt.Array.length event.children)
     false
     (if room##maySendMessage () then Some msg else None)
