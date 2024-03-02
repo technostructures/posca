@@ -89,3 +89,72 @@ let message_card_sender room event =
   div
     [class' "flex mb-4 items-center md:min-w-[430px]"]
     [avatar_view; div [] [user_name_view; user_id_view]; time_view]
+
+let thread_buttons ?(additional_classes = "") model room event =
+  let open Tea.Html in
+  let shows_children =
+    match event.Event.show_children with None -> false | _ -> true
+  in
+  let collapse_thread_button =
+    match model.current_event with
+    | None when shows_children && Belt.Array.length event.children != 0 ->
+        Components.rpill_button ~icon_only:true
+          (eventMsg event.event HideChildren)
+          "chevron-left" "Collapse thread"
+    | _ ->
+        noNode
+  in
+  let back_to_room_button =
+    match model.current_event with
+    | Some _ ->
+        Components.rpill_button ~icon_only:true
+          (goTo (Room (Id room##roomId, None)))
+          "arrow-left" "Back to room"
+    | None ->
+        noNode
+  in
+  let collapse_one_button =
+    match event.traversal with
+    | Breadth
+      when shows_children
+           && Belt.Array.some event.children (fun e ->
+                  match e.show_children with None -> false | _ -> true ) ->
+        Components.rpill_button ~icon_only:true
+          (eventMsg event.event CollapseOne)
+          "chevron-top" "Collapse one level"
+    | _ ->
+        noNode
+  in
+  let change_order_button =
+    if shows_children && Belt.Array.length event.children != 0 then
+      Components.rpill_button ~icon_only:true
+        (eventMsg event.event (ChangeTraversal Depth))
+        "heart" "Sort by likes (NOT IMPLEMENTED)"
+    else noNode
+  in
+  let change_traversal_button =
+    match event.traversal with
+    | Breadth when shows_children && Belt.Array.length event.children != 0 ->
+        Components.rpill_button (* ~key:("depth-" ^ matrix_event##getId ()) *)
+          ~icon_only:true
+          (eventMsg event.event (ChangeTraversal Depth))
+          "arrow-bottom" "Linear mode"
+    (* | Depth when shows_children && Belt.Array.length event.children != 0 -> *)
+    (*     Components.rpill_button *)
+    (*     (* ~key:("breadth-" ^ matrix_event##getId ()) *) *)
+    (*       ~icon_only:true *)
+    (*       (eventMsg event.event (ChangeTraversal Breadth)) *)
+    (*       "room-menu" "traverse breadth-first" *)
+    | _ ->
+        noNode
+  in
+  if event.level = 0 then
+    div
+      [ class' @@ "sticky left-8 top-12 float-left flex flex-row "
+        ^ additional_classes ]
+      [ collapse_thread_button
+      ; back_to_room_button
+      ; collapse_one_button
+      ; change_order_button
+      ; change_traversal_button ]
+  else noNode
