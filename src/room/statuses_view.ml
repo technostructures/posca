@@ -2,8 +2,9 @@ open Room
 
 let new_reply_area event key current_input =
   Components.send_box ~additional_classes:"h-24 !bg-dominant-dark" key
-    current_input Html.on_ctrl_enter (eventMsg event Event.sendReply)
-    (fun text -> eventMsg event (Event.saveReply text) )
+    current_input Html.on_ctrl_enter
+    (eventMsg event (Event.sendReply true))
+    (fun text -> eventMsg event (Event.saveReply text))
 
 let rec message_view model room event parent is_indented left right =
   let open Tea.Html in

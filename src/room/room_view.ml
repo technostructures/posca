@@ -66,6 +66,7 @@ let dispatch_display model room = function
       Chat_view.view model room
 
 let view model room =
+  (* let () = Js.log model.events in *)
   let open Tea.Html in
   let avatar_view =
     let homeserver_url = Matrix.client##getHomeserverUrl () in

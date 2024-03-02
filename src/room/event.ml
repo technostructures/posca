@@ -18,6 +18,8 @@ type model =
   ; show_reply_box: bool
   ; new_reply: string }
 
+type as_thread = bool
+
 type msg =
   | ShowChild of int
   | ChangeTraversal of traversal
@@ -28,19 +30,21 @@ type msg =
   | HideReplyBox
   | Like
   | SaveReply of string
-  | SendReply
+  | SendReply of as_thread
   | SentReply of (< event_id: string > Js.t, string) Tea.Result.t
 [@@bs.deriving {accessors}]
 
-let send_reply_cmd message event =
+let send_reply_cmd message event as_thread =
   let matrix_event = event.event in
   let room_id = matrix_event##getRoomId () in
   let thread_id =
-    match event.thread with
-    | Some t ->
-        t##getId ()
-    | None ->
-        "" (* THIS SHOULD BE HANDLED - reply not in thread *)
+    if as_thread then
+      match event.thread with
+      | Some t ->
+          t##getId ()
+      | None ->
+          Js.Exn.raiseError "Message parent has no thread"
+    else ""
   in
   let parent_id = matrix_event##getId () in
   (* let last_event_id = *)
@@ -141,10 +145,10 @@ let update event = function
       ({event with show_reply_box= false}, Tea.Cmd.none)
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
-  | SendReply ->
+  | SendReply as_thread ->
       if event.new_reply == "" then (event, Tea.Cmd.none)
       else
-        let cmd = send_reply_cmd event.new_reply event in
+        let cmd = send_reply_cmd event.new_reply event as_thread in
         ({event with new_reply= ""; show_reply_box= false}, cmd)
   | SentReply (Tea.Result.Ok res) ->
       let () = Js.log res in
@@ -272,7 +276,9 @@ let add_event events event =
   let rec add_child current parent_id child level =
     if current.event##getId () = parent_id then
       { current with
-        children= add_if_not_present current.children {child with level} }
+        children=
+          add_if_not_present current.children
+            {child with level; thread= current.thread} }
     else
       { current with
         children=

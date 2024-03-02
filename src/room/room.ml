@@ -351,6 +351,7 @@ let update room model = function
       ( {model with events; current_event= Some matrix_event; status= Loaded}
       , Tea.Cmd.none )
   | GotEventTimeline (Tea.Result.Error err) ->
+      let () = Js.log "ERROR in GotEventTimeline" in
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | LoadedTimelineWindow (maybe_event_id, Tea.Result.Ok timeline_window) ->
