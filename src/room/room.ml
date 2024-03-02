@@ -260,11 +260,13 @@ let filter_context model events =
 let filter_displayable model events =
   Belt.Array.keep events (fun event ->
       match
-        ( event##isRelation (Js.Undefined.return "m.room.redaction") ()
+        ( event##isRedaction ()
+        , event##getContent () = [%raw {|{}|}]
+        , event##isRelation (Js.Undefined.return "m.room.redaction") ()
         , event##isRelation (Js.Undefined.return "m.replace") ()
         , event##getType () )
       with
-      | false, false, "m.room.message" ->
+      | false, false, false, false, "m.room.message" ->
           true
       | _ ->
           false )

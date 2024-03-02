@@ -23,6 +23,7 @@ type matrix_event =
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
   ; replyEventId: string Js.Undefined.t
+  ; isRedaction: unit -> bool [@bs.meth]
   ; isRelation: string Js.Undefined.t -> unit -> bool [@bs.meth]
   ; getReplyEventId: unit -> Common.event_id [@bs.meth]
   ; getRelation: unit -> Event_relation.event_relation Js.Nullable.t [@bs.meth]
