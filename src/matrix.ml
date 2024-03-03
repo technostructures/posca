@@ -331,8 +331,14 @@ type body = FormattedBody of string | Body of string
 
 type image_params = {body: string; url: string}
 
+type video_params = image_params
+(* type video_params = {body: string; url: string} *)
+
 (* @TODO: uncomment and implement all message types *)
-type parsed_message = Text of body | Image of image_params
+type parsed_message =
+  | Text of body
+  | Image of image_params
+  | Video of video_params
 (* | Emote of body *)
 (* | Notice of body *)
 (* | File of ... *)
@@ -360,7 +366,11 @@ let parse_message event =
   (* | Some "m.file" -> *)
   (* | Some "m.audio" -> *)
   (* | Some "m.location" -> *)
-  (* | Some "m.video" -> *)
+  | Some "m.video" ->
+      let body = Js.Dict.unsafeGet content "body" in
+      let url = Js.Dict.unsafeGet content "url" in
+      (* let info = Js.Dict.unsafeGet content "info" in *)
+      Video {body; url}
   | Some _ ->
       Text (Body (Js.Dict.unsafeGet content "body"))
 
@@ -377,6 +387,25 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
   in
   let open Tea.Html in
   img [class' classes; src uri; title image_params.body] []
+
+(* TODO: handle thumbnails and resizing *)
+(* let video_to_html ?(width = Some 400) ?(height = Some 400)
+    ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "") *)
+
+let video_to_html ?(width = None) ?(height = None) ?(resize_method = None)
+    ?(allow_direct_links = true) ?(classes = "") video_params =
+  let base_url = client##getHomeserverUrl () in
+  let uri =
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:video_params.url
+      ~width:(Js.Undefined.fromOption width)
+      ~height:(Js.Undefined.fromOption height)
+      ~resize_method:(Js.Undefined.fromOption resize_method)
+      ~allow_direct_links ()
+  in
+  let open Tea.Html in
+  (* <video class="mx_MVideoBody" title="Video by option_fpv [C3xbrUXIklW].mp4" controls="" controlslist="nodownload" preload="none" poster="blob:https://riot.fuz.re/23b3ffe8-2550-4c45-8be5-c47245332abb" src="blob:https://riot.fuz.re/2fc51e7b-58c5-4a75-85e8-b3a637870e72"></video> *)
+  (* <video class="mx_MVideoBody" title="Video by option_fpv [C3xbrUXIklW].mp4" controls="" controlslist="nodownload" preload="none" poster="blob:https://riot.fuz.re/33f2ea8c-9b2d-40d6-8b08-c01bcedfadf7" src="data:video/mp4,"></video> *)
+  video [class' classes; src uri; title video_params.body] []
 
 module TypeState = Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
