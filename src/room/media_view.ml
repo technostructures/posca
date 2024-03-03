@@ -77,9 +77,9 @@ let thread_preview room event =
         [ div
             [ class' "group relative md:m-2 md:h-[30vh] grow"
             ; id (matrix_event##getId ()) ]
-            [video_tag; pills_over]
-          (* [video_tag; from_tag; pills_over] *)
-        ; pills_under ]
+            [video_tag]
+          (* what do we do with the pill? [video_tag; pills_over]
+             ; pills_under ] *) ]
 
 let new_reply_area event key current_input =
   let open Tea.Html in

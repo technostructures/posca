@@ -405,7 +405,12 @@ let video_to_html ?(width = None) ?(height = None) ?(resize_method = None)
   let open Tea.Html in
   (* <video class="mx_MVideoBody" title="Video by option_fpv [C3xbrUXIklW].mp4" controls="" controlslist="nodownload" preload="none" poster="blob:https://riot.fuz.re/23b3ffe8-2550-4c45-8be5-c47245332abb" src="blob:https://riot.fuz.re/2fc51e7b-58c5-4a75-85e8-b3a637870e72"></video> *)
   (* <video class="mx_MVideoBody" title="Video by option_fpv [C3xbrUXIklW].mp4" controls="" controlslist="nodownload" preload="none" poster="blob:https://riot.fuz.re/33f2ea8c-9b2d-40d6-8b08-c01bcedfadf7" src="data:video/mp4,"></video> *)
-  video [class' classes; src uri; title video_params.body] []
+  video
+    [ class' classes
+    ; Tea.Html2.Attributes.controls true
+    ; src uri
+    ; title video_params.body ]
+    []
 
 module TypeState = Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
