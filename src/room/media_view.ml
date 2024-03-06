@@ -1,6 +1,6 @@
 open Room
 
-let message_body room event =
+let thread_preview room event =
   let matrix_event = event.Event.event in
   let open Tea.Html in
   let pills_under =
@@ -117,31 +117,13 @@ let thread_view model room current_event =
                     model room root_event
                 ; comments_part ] ] ]
 
-let input_area model room_id =
-  let open Tea.Html in
-  let new_message_value _model _room_id = model.new_message in
-  div []
-    [ textarea
-        [ class'
-            "ml-4 mt-4 w-10/12 border bg-cardboard-gray dark:bg-dominant-dark \
-             dark:text-cardboard-gray"
-        ; value (new_message_value model room_id)
-        ; Html.on_ctrl_enter sendMessage
-        ; onInput ~key:room_id saveMessage ]
-        [text ""]
-    ; button
-        [ class' "float-right mr-8 mt-4 w-1/12 border p-4"
-        ; type' "submit"
-        ; onClick sendMessage ]
-        [text "Send"] ]
-
 let view model room =
   let open Tea.Html in
   match model.current_event with
   | None ->
       let message_list =
         model.events
-        |. Belt.Array.map (message_body room)
+        |. Belt.Array.map (thread_preview room)
         |> Belt.List.fromArray
       in
       [ div
