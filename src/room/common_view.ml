@@ -90,6 +90,47 @@ let message_card_sender room event =
     [class' "flex mb-4 items-center md:min-w-[430px]"]
     [avatar_view; div [] [user_name_view; user_id_view]; time_view]
 
+let message_card_reply_box event key current_input =
+  Components.send_box ~additional_classes:"h-24 !bg-dominant-dark" key
+    current_input Html.on_ctrl_enter
+    (eventMsg event (Event.sendReply true))
+    (fun text -> eventMsg event (Event.saveReply text))
+
+let message_card room event parent is_indented left right =
+  let open Tea.Html in
+  let matrix_event = event.Event.event in
+  let event_id = matrix_event##getId () in
+  let is_focused = match event.show_children with All -> true | _ -> false in
+  let message_body_view =
+    div []
+      [ a ~key:event_id
+          [class' "cursor-pointer"; onClick @@ focus event_id parent]
+          [message_body matrix_event] ]
+  in
+  let reply_box =
+    if event.show_reply_box && room##maySendMessage () then
+      message_card_reply_box event.event event_id event.new_reply
+    else noNode
+  in
+  div
+    [ classList
+        [ ("grow p-5", true)
+        ; ("cut-corners bg-dominant-soft-dark", not is_focused)
+        ; ( "cut-corners-borders border-contrast-dark bg-dominant-dark"
+          , is_focused )
+        ; ("ml-4 md:ml-5", (not is_indented) && left = noNode)
+        ; ("mr-4 md:mr-5", (not is_indented) && right = noNode) ] ]
+    (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
+    [ div
+        [class' "flex grow flex-col md:flex-row"]
+        [ div
+            [class' "md:mr-10 grow"]
+            [message_card_sender room event; message_body_view]
+        ; div
+            [class' "flex flex-row md:flex-col justify-around"]
+            [replies_count_view room event; likes_count_view room event] ]
+    ; reply_box ]
+
 let thread_buttons ?(additional_classes = "") model room event =
   let open Tea.Html in
   let shows_children =
