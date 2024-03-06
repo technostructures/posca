@@ -84,7 +84,7 @@ let thread_view model room current_event =
       (*     ; span [class' "font-bold"] [text matrix_event##sender##rawDisplayName] *)
       (*     ] *)
       (* in *)
-      let pills_under =
+      let pills_after =
         div
           [class' "hidden justify-around md:flex"]
           [ Common_view.replies_count_view ~invert_colors:true room root_event
@@ -103,7 +103,7 @@ let thread_view model room current_event =
       in
       div
         ~unique:(matrix_event##getId ())
-        [class' "grow flex overflow-hidden"]
+        [class' "grow flex flex-col md:flex-row overflow-auto"]
         [ div
             [ class' "grow flex items-center justify-center"
             ; id (matrix_event##getId ()) ]
@@ -114,7 +114,7 @@ let thread_view model room current_event =
             [ div
                 [class' "overflow-y-auto max-h-full md:w-[500px]"]
                 [ Common_view.message_card_sender room root_event
-                ; pills_under
+                ; pills_after
                 ; Common_view.thread_buttons
                     ~additional_classes:
                       "!float-none !top-0 !left-8 justify-center \
