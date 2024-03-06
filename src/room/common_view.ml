@@ -44,7 +44,7 @@ let likes_count_view ?(invert_colors = false) room event =
     (Belt.Option.isSome personal_like)
     (if room##maySendMessage () then Some msg else None)
 
-let message_card_sender room event =
+let message_card_sender ?(large = true) room event =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
@@ -87,7 +87,7 @@ let message_card_sender room event =
           [text (T.chat_message_date {date})] ]
   in
   div
-    [class' "flex mb-4 items-center md:min-w-[430px]"]
+    [classList [("flex mb-4 items-center", true); ("md:min-w-[430px]", large)]]
     [avatar_view; div [] [user_name_view; user_id_view]; time_view]
 
 let message_card_reply_box event key current_input =
@@ -96,7 +96,7 @@ let message_card_reply_box event key current_input =
     (eventMsg event (Event.sendReply true))
     (fun text -> eventMsg event (Event.saveReply text))
 
-let message_card room event parent is_indented left right =
+let message_card ?(large = true) room event parent is_indented left right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
@@ -118,16 +118,20 @@ let message_card room event parent is_indented left right =
         ; ("cut-corners bg-dominant-soft-dark", not is_focused)
         ; ( "cut-corners-borders border-contrast-dark bg-dominant-dark"
           , is_focused )
-        ; ("ml-4 md:ml-5", (not is_indented) && left = noNode)
-        ; ("mr-4 md:mr-5", (not is_indented) && right = noNode) ] ]
+        ; ("ml-4", (not is_indented) && left = noNode)
+        ; ("md:ml-5", (not is_indented) && left = noNode && large)
+        ; ("mr-4", (not is_indented) && right = noNode)
+        ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
     (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
     [ div
-        [class' "flex grow flex-col md:flex-row"]
+        [classList [("flex grow flex-col", true); ("md:flex-row", large)]]
         [ div
-            [class' "md:mr-10 grow"]
-            [message_card_sender room event; message_body_view]
+            [classList [("grow", true); ("md:mr-10", large)]]
+            [message_card_sender ~large room event; message_body_view]
         ; div
-            [class' "flex flex-row md:flex-col justify-around"]
+            [ classList
+                [("flex flex-row justify-around", true); ("md:flex-col", large)]
+            ]
             [replies_count_view room event; likes_count_view room event] ]
     ; reply_box ]
 
@@ -200,7 +204,8 @@ let thread_buttons ?(additional_classes = "") model room event =
       ; change_traversal_button ]
   else noNode
 
-let rec tree_of_cards model room event parent is_indented left right =
+let rec tree_of_cards ?(large = true) model room event parent is_indented left
+    right =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
@@ -244,7 +249,7 @@ let rec tree_of_cards model room event parent is_indented left right =
           noNode )
     | All ->
         div
-          [class' "ml-10 md:ml-14 mr-5"]
+          [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
           ( Belt.Array.map event.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
                 tree_of_cards model room child (Some event_id) true noNode
@@ -270,7 +275,9 @@ let rec tree_of_cards model room event parent is_indented left right =
         ; id event_id ]
         [ div
             [class' "flex flex-row items-stretch"]
-            [left; message_card room event parent is_indented left right; right]
+            [ left
+            ; message_card ~large room event parent is_indented left right
+            ; right ]
         ; thread_buttons
             ~additional_classes:
               "md:!hidden !float-none !top-0 justify-center bg-dominant-dark \
