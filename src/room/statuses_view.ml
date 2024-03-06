@@ -11,7 +11,9 @@ let view model room =
   let open Tea.Html in
   let message_list =
     model.events
-    |. Belt.Array.map (fun event -> Common_view.tree_of_cards model room event)
+    |. Belt.Array.map (fun event ->
+           (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
+           Common_view.tree_of_cards model room event None false noNode noNode )
     |> Belt.List.fromArray
   in
   [ input_area model room
