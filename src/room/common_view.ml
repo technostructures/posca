@@ -44,7 +44,7 @@ let likes_count_view ?(invert_colors = false) room event =
     (Belt.Option.isSome personal_like)
     (if room##maySendMessage () then Some msg else None)
 
-let message_card_sender ?(large = true) room event =
+let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   let open Tea.Html in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
@@ -87,7 +87,9 @@ let message_card_sender ?(large = true) room event =
           [text (T.chat_message_date {date})] ]
   in
   div
-    [classList [("flex mb-4 items-center", true); ("md:min-w-[430px]", large)]]
+    [ classList
+        [ ("flex mb-4 items-center " ^ additional_classes, true)
+        ; ("md:min-w-[430px]", large) ] ]
     [avatar_view; div [] [user_name_view; user_id_view]; time_view]
 
 let message_card_reply_box event key current_input =

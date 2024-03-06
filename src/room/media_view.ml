@@ -3,20 +3,6 @@ open Room
 let thread_preview room event =
   let matrix_event = event.Event.event in
   let open Tea.Html in
-  let pills_under =
-    div
-      [class' "flex justify-around md:hidden"]
-      [ Common_view.replies_count_view ~invert_colors:true room event
-      ; Common_view.likes_count_view ~invert_colors:true room event ]
-  in
-  let pills_over =
-    div
-      [ class'
-          "md:flex justify-around hidden absolute bottom-2 opacity-0 \
-           transition-opacity duration-300 group-hover:opacity-100 w-full" ]
-      [ Common_view.replies_count_view room event
-      ; Common_view.likes_count_view room event ]
-  in
   match Matrix.parse_message matrix_event with
   | Text (Body body) ->
       noNode
@@ -31,23 +17,42 @@ let thread_preview room event =
               ~classes:"max-h-full min-w-full object-cover align-bottom"
               image_params ]
       in
-      let from_tag =
-        span
+      let sender_before =
+        Common_view.message_card_sender
+          ~additional_classes:"flex justify-around md:hidden p-2" room event
+      in
+      let sender_over =
+        Common_view.message_card_sender
+          ~additional_classes:
+            "md:flex hidden message-sender absolute left-0 top-0 p-2 opacity-0 \
+             transition-opacity duration-300 group-hover:opacity-100 flex-wrap \
+             w-full bg-dominant-dark/50"
+          ~large:false room event
+      in
+      let pills_over =
+        div
           [ class'
-              "message-sender absolute right-2 top-2 opacity-0 \
-               transition-opacity duration-300 group-hover:opacity-100" ]
-          [ text "from "
-          ; span [class' "font-bold"] [text matrix_event##sender##rawDisplayName]
+              "md:flex justify-around hidden absolute bottom-2 opacity-0 \
+               transition-opacity duration-300 group-hover:opacity-100 w-full"
           ]
+          [ Common_view.replies_count_view room event
+          ; Common_view.likes_count_view room event ]
+      in
+      let pills_after =
+        div
+          [class' "flex justify-around md:hidden p-2"]
+          [ Common_view.replies_count_view ~invert_colors:true room event
+          ; Common_view.likes_count_view ~invert_colors:true room event ]
       in
       div
         ~unique:(matrix_event##getId ())
         [class' "grow flex flex-col"]
-        [ div
+        [ sender_before
+        ; div
             [ class' "group relative md:m-2 md:h-[30vh] grow"
             ; id (matrix_event##getId ()) ]
-            [img_tag; from_tag; pills_over]
-        ; pills_under ]
+            [img_tag; sender_over; pills_over]
+        ; pills_after ]
 
 let thread_view model room current_event =
   let open Tea.Html in
