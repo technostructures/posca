@@ -140,7 +140,7 @@ let view model =
              [class' "mt-2"]
              [ button [class' "border p-2"; onClick refresh] [text "Refresh"]
              ; button
-                 [class' "border p-2 ml-4"; onClick cancelPrompt]
+                 [class' "ml-4 border p-2"; onClick cancelPrompt]
                  [text "Cancel"] ] )
     | NoPrompt ->
         noNode

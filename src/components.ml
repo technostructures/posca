@@ -64,13 +64,13 @@ let send_box ?(additional_classes = "") identifier current_value on_send
   let open Tea.Html in
   div ~unique:identifier
     [ id "input-area"
-    ; class' "m-t-2 p-4 shrink-0 border-t-2 border-dominant-soft-dark flex" ]
+    ; class' "m-t-2 flex shrink-0 border-t-2 border-dominant-soft-dark p-4" ]
     [ textarea
         [ class'
-            ( "flex-1 rounded-[18px] p-2 bg-dominant-soft-dark \
-               dark:text-cardboard-gray shadow-none outline-none \
+            ( "h-12 flex-1 rounded-[18px] bg-dominant-soft-dark p-2 \
+               text-cardboard-gray shadow-none outline-none \
                hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
-               focus-visible:border-contrast-dark/50 text-cardboard-gray h-12 "
+               focus-visible:border-contrast-dark/50 dark:text-cardboard-gray "
             ^ additional_classes )
         ; value current_value
         ; on_send send_msg
@@ -207,7 +207,7 @@ module ClickDropdown = struct
       match button_text with None -> "h-8 w-8 rounded-full" | Some _ -> ""
     in
     div
-      [class' (classes ^ " relative click-dropdown")]
+      [class' (classes ^ " click-dropdown relative")]
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
@@ -231,8 +231,8 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu absolute top-6 right-2 overflow-hidden \
-               z-10 mt-3 hidden w-auto rounded-xl border-2 \
+              "click-dropdown__menu absolute right-2 top-6 z-10 mt-3 hidden \
+               w-auto overflow-hidden rounded-xl border-2 \
                bg-dominant-soft-dark" ]
           (Tablecloth.List.map items ~f:item_view) ]
 end

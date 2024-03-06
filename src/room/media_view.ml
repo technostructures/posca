@@ -19,37 +19,37 @@ let thread_preview room event =
       in
       let sender_before =
         Common_view.message_card_sender
-          ~additional_classes:"flex justify-around md:hidden p-2" room event
+          ~additional_classes:"flex justify-around p-2 md:hidden" room event
       in
       let sender_over =
         Common_view.message_card_sender
           ~additional_classes:
-            "md:flex hidden message-sender absolute left-0 top-0 p-2 opacity-0 \
-             transition-opacity duration-300 group-hover:opacity-100 flex-wrap \
-             w-full bg-dominant-dark/50"
+            "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
+             bg-dominant-dark/50 p-2 opacity-0 transition-opacity duration-300 \
+             group-hover:opacity-100 md:flex"
           ~large:false room event
       in
       let pills_over =
         div
           [ class'
-              "md:flex justify-around hidden absolute bottom-2 opacity-0 \
-               transition-opacity duration-300 group-hover:opacity-100 w-full"
+              "absolute bottom-2 hidden w-full justify-around opacity-0 \
+               transition-opacity duration-300 group-hover:opacity-100 md:flex"
           ]
           [ Common_view.replies_count_view room event
           ; Common_view.likes_count_view room event ]
       in
       let pills_after =
         div
-          [class' "flex justify-around md:hidden p-2"]
+          [class' "flex justify-around p-2 md:hidden"]
           [ Common_view.replies_count_view ~invert_colors:true room event
           ; Common_view.likes_count_view ~invert_colors:true room event ]
       in
       div
         ~unique:(matrix_event##getId ())
-        [class' "grow flex flex-col"]
+        [class' "flex grow flex-col"]
         [ sender_before
         ; div
-            [ class' "group relative md:m-2 md:h-[30vh] grow"
+            [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (matrix_event##getId ()) ]
             [img_tag; sender_over; pills_over]
         ; pills_after ]
@@ -78,8 +78,8 @@ let thread_view model room current_event =
       (* let from_tag = *)
       (*   span *)
       (*     [ class' *)
-      (* "message-sender absolute right-2 top-2 opacity-0 \ *)
-         (*          transition-opacity duration-300 group-hover:opacity-100" ] *)
+      (* "message-sender \ *) (* absolute right-2 top-2
+         opacity-0          transition-opacity duration-300 group-hover:opacity-100" ] *)
       (*     [ text "from " *)
       (*     ; span [class' "font-bold"] [text matrix_event##sender##rawDisplayName] *)
       (*     ] *)
@@ -103,22 +103,22 @@ let thread_view model room current_event =
       in
       div
         ~unique:(matrix_event##getId ())
-        [class' "grow flex flex-col md:flex-row overflow-auto"]
+        [class' "flex grow flex-col overflow-auto md:flex-row"]
         [ div
-            [ class' "grow flex items-center justify-center"
+            [ class' "flex grow items-center justify-center"
             ; id (matrix_event##getId ()) ]
             [img_tag]
           (* bg-dominant-soft-dark *)
         ; div
             [class' ""]
             [ div
-                [class' "overflow-y-auto max-h-full md:w-[500px]"]
+                [class' "max-h-full overflow-y-auto md:w-[500px]"]
                 [ Common_view.message_card_sender room root_event
                 ; pills_after
                 ; Common_view.thread_buttons
                     ~additional_classes:
-                      "!float-none !top-0 !left-8 justify-center \
-                       bg-dominant-dark z-50 py-2"
+                      "!left-8 !top-0 z-50 !float-none justify-center \
+                       bg-dominant-dark py-2"
                     model room root_event
                 ; comments_part ] ] ]
 

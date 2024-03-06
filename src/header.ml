@@ -39,7 +39,7 @@ let sync_state_view () =
   let open Tea.Html in
   li
     [ class'
-        ( "border-8 h-8 w-8 my-auto animate-spin rounded-full "
+        ( "my-auto h-8 w-8 animate-spin rounded-full border-8 "
         ^ sync_state_class ) ]
     []
 

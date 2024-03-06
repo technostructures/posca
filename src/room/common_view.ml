@@ -5,11 +5,11 @@ let message_body event =
   match Matrix.parse_message event with
   | Text (Body body) ->
       div
-        [class' "prose dark:prose-invert text-cardboard-gray"]
+        [class' "prose text-cardboard-gray dark:prose-invert"]
         [p [class' "whitespace-pre-wrap"] [text body]]
   | Text (FormattedBody formatted_body) ->
       div
-        [ class' "prose dark:prose-invert text-cardboard-gray"
+        [ class' "prose text-cardboard-gray dark:prose-invert"
         ; Vdom.prop "innerHTML" @@ Matrix.remove_mx_reply formatted_body ]
         []
   | Image image_params ->
@@ -88,7 +88,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   in
   div
     [ classList
-        [ ("flex mb-4 items-center " ^ additional_classes, true)
+        [ ("mb-4 flex items-center " ^ additional_classes, true)
         ; ("md:min-w-[430px]", large) ] ]
     [avatar_view; div [] [user_name_view; user_id_view]; time_view]
 
@@ -282,7 +282,7 @@ let rec tree_of_cards ?(large = true) model room event parent is_indented left
             ; right ]
         ; thread_buttons
             ~additional_classes:
-              "md:!hidden !float-none !top-0 justify-center bg-dominant-dark \
-               z-50 ml-10 mt-4 -mb-2"
+              "!top-0 z-50 !float-none -mb-2 ml-10 mt-4 justify-center \
+               bg-dominant-dark md:!hidden"
             model room event
         ; replies_view ] ]

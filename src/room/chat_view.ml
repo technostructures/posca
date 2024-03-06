@@ -120,7 +120,7 @@ let message_view room event =
       | None ->
           noNode
     in
-    div [class' "h-10 w-10 mr-4"] [image_tag]
+    div [class' "mr-4 h-10 w-10"] [image_tag]
   in
   let username_view =
     span
@@ -143,7 +143,7 @@ let message_view room event =
   in
   let message_view =
     div
-      [class' "w-full mr-8"]
+      [class' "mr-8 w-full"]
       [username_view; div [class' "flex"] [content_view; time_view]]
   in
   div

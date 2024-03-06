@@ -1,7 +1,7 @@
 let view question buttons =
   let open Tea.Html in
   div
-    [class' "dark:bg-dominant-dark dark:text-cardboard-gray top-8 left-8"]
+    [class' "left-8 top-8 dark:bg-dominant-dark dark:text-cardboard-gray"]
     [ div
         [class' "mx-auto w-fit"]
         [ p []
