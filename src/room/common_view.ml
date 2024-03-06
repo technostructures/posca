@@ -199,3 +199,81 @@ let thread_buttons ?(additional_classes = "") model room event =
       ; change_order_button
       ; change_traversal_button ]
   else noNode
+
+let rec tree_of_cards model room event parent is_indented left right =
+  let open Tea.Html in
+  let matrix_event = event.Event.event in
+  let event_id = matrix_event##getId () in
+  (* Js.log @@ Matrix.likes room event_id ; *)
+  (* let () = Js.log matrix_event in *)
+  (* Js.log @@ message_body matrix_event ; *)
+  (* Js.log @@ matrix_event##getRelation () ; *)
+  (* let message_display = *)
+  (*   Printf.sprintf *)
+  (*     "<%s> %s" *)
+  (*     matrix_event##sender##rawDisplayName *)
+  (*     matrix_event##event##content##body *)
+  (* in *)
+  let shows_children =
+    match event.show_children with None -> false | _ -> true
+  in
+  let replies_view =
+    let maybe_sibling_button icon index =
+      match Belt.Array.get event.children index with
+      | Some e ->
+          div
+            [class' "flex w-5 flex-row items-center"]
+            [ a ~key:event_id
+                [ class' "cursor-pointer"
+                ; onClick @@ eventMsg event.event (Event.showChild index) ]
+                [Icons.icon ~class':"h-5 w-5" icon] ]
+      | None ->
+          noNode
+    in
+    match event.show_children with
+    | None ->
+        noNode
+    | One index -> (
+      match Belt.Array.get event.children index with
+      | Some e ->
+          div []
+            [ tree_of_cards model room e (Some event_id) false
+                (maybe_sibling_button "chevron-left" (index - 1))
+                (maybe_sibling_button "chevron-right" (index + 1)) ]
+      | None ->
+          noNode )
+    | All ->
+        div
+          [class' "ml-10 md:ml-14 mr-5"]
+          ( Belt.Array.map event.children (fun child ->
+                (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
+                tree_of_cards model room child (Some event_id) true noNode
+                  noNode )
+          |> Belt.List.fromArray )
+  in
+  div []
+    [ thread_buttons ~additional_classes:"!hidden md:!flex" model room event
+    ; div
+        ~unique:(matrix_event##getId ())
+        [ classList
+            [ ("mx-auto max-w-screen-md", true)
+            ; ("relative my-20 block", event.level = 0)
+            ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
+                 before:border-l-2"
+              , event.level = 0 && shows_children
+                && Belt.Array.length event.children != 0 )
+            ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
+                 before:w-0 before:border-y-[8px] before:border-l-[8px] \
+                 before:border-y-[transparent] before:border-l-contrast-dark"
+              , is_indented )
+            ; ("my-5 block", event.level != 0) ]
+        ; id event_id ]
+        [ div
+            [class' "flex flex-row items-stretch"]
+            [left; message_card room event parent is_indented left right; right]
+        ; thread_buttons
+            ~additional_classes:
+              "md:!hidden !float-none !top-0 justify-center bg-dominant-dark \
+               z-50 ml-10 mt-4 -mb-2"
+            model room event
+        ; replies_view ] ]
