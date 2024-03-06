@@ -201,7 +201,7 @@ let thread_buttons ?(additional_classes = "") model room event =
   else noNode
 
 let tree_of_cards model room event =
-  let rec tree_of_cards_item event parent is_indented left right =
+  let rec tree_of_cards_item model room event parent is_indented left right =
     let open Tea.Html in
     let matrix_event = event.Event.event in
     let event_id = matrix_event##getId () in
@@ -238,7 +238,7 @@ let tree_of_cards model room event =
         match Belt.Array.get event.children index with
         | Some e ->
             div []
-              [ tree_of_cards_item e (Some event_id) false
+              [ tree_of_cards_item model room e (Some event_id) false
                   (maybe_sibling_button "chevron-left" (index - 1))
                   (maybe_sibling_button "chevron-right" (index + 1)) ]
         | None ->
@@ -248,7 +248,8 @@ let tree_of_cards model room event =
             [class' "ml-10 md:ml-14 mr-5"]
             ( Belt.Array.map event.children (fun child ->
                   (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
-                  tree_of_cards_item child (Some event_id) true noNode noNode )
+                  tree_of_cards_item model room child (Some event_id) true
+                    noNode noNode )
             |> Belt.List.fromArray )
     in
     div []
@@ -281,4 +282,4 @@ let tree_of_cards model room event =
           ; replies_view ] ]
   in
   let open Tea.Html in
-  tree_of_cards_item event None false noNode noNode
+  tree_of_cards_item model room event None false noNode noNode
