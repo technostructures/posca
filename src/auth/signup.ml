@@ -100,15 +100,37 @@ let update model = function
 
 let view model =
   let open Tea.Html in
-  form ~unique:"signup"
-    [Tea.Html2.Events.onSubmit register]
-    [ fieldset []
-        [ label [for' "username-field"] [text (T.signup_username_label ())]
-        ; input'
-            [type' "text"; id "username-field"; onInput saveUserName]
-            [text model.username]
-        ; label [for' "password-field"] [text (T.signup_password_label ())]
-        ; input'
-            [type' "password"; id "password-field"; onInput savePassword]
-            [text model.password]
-        ; button [type' "submit"] [text (T.signup_submit ())] ] ]
+  div
+    [class' "grid h-full place-content-center"]
+    [ form ~unique:"signup"
+        [ Tea.Html2.Events.onSubmit register
+        ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10" ]
+        [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Register"]
+        ; fieldset
+            [class' "grid"]
+            [ label
+                [for' "username-field"; class' "p-2"]
+                [text (T.signup_username_label ())]
+            ; input'
+                [ type' "text"
+                ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                ; id "username-field"
+                ; onInput saveUserName ]
+                [text model.username]
+            ; label
+                [for' "password-field"; class' "p-2"]
+                [text (T.signup_password_label ())]
+            ; input'
+                [ type' "password"
+                ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                ; id "password-field"
+                ; onInput savePassword ]
+                [text model.password]
+            ; div
+                [class' "text-center"]
+                [ button
+                    [ type' "submit"
+                    ; class'
+                        "mb-4 mt-8 rounded-lg border px-8 py-2 \
+                         hover:bg-dominant-dark" ]
+                    [text (T.signup_submit ())] ] ] ] ]
