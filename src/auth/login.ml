@@ -105,37 +105,45 @@ let update model = function
 
 let view model =
   let open Tea.Html in
-  form ~unique:"login"
-    [ id "login"
-    ; class' "grid place-content-center"
-    ; Tea.Html2.Events.onSubmit login ]
-    [ fieldset
-        [class' "grid"]
-        [ label
-            [for' "username-field"; class' "p-2 pl-0"]
-            [text (T.login_username_label ())]
-        ; input'
-            [ type' "text"
-            ; class' "border bg-cardboard-gray dark:bg-dominant-dark"
-            ; id "username-field"
-            ; onInput saveUserName ]
-            [text model.username]
-        ; label
-            [for' "password-field"; class' "p-2 pl-0"]
-            [text (T.login_password_label ())]
-        ; input'
-            [ type' "password"
-            ; id "password-field"
-            ; class' "border bg-cardboard-gray dark:bg-dominant-dark"
-            ; onInput savePassword ]
-            [text model.password]
-        ; button
-            [type' "submit"; class' "w-100 mb-4 mt-8 border p-2"]
-            [text (T.login_submit ())] ]
-    ; div
-        [class' "float"]
-        [ p [class' "float-left w-1/2"] [text (T.login_no_account_yet ())]
-        ; Router.link
-            ~props:[class' "float-right border p-2"]
-            goTo Signup
-            [text (T.login_register_button ())] ] ]
+  div
+    [class' "grid h-full place-content-center"]
+    [ form ~unique:"login"
+        [ id "login"
+        ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10"
+        ; Tea.Html2.Events.onSubmit login ]
+        [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
+        ; fieldset
+            [class' "grid"]
+            [ label
+                [for' "username-field"; class' "p-2"]
+                [text (T.login_username_label ())]
+            ; input'
+                [ type' "text"
+                ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                ; id "username-field"
+                ; onInput saveUserName ]
+                [text model.username]
+            ; label
+                [for' "password-field"; class' "p-2"]
+                [text (T.login_password_label ())]
+            ; input'
+                [ type' "password"
+                ; id "password-field"
+                ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                ; onInput savePassword ]
+                [text model.password]
+            ; div
+                [class' "text-center"]
+                [ button
+                    [ type' "submit"
+                    ; class'
+                        "mb-4 mt-8 rounded-lg border px-8 py-2 \
+                         hover:bg-dominant-dark" ]
+                    [text (T.login_submit ())] ] ]
+        ; div
+            [class' "flex justify-between"]
+            [ div [class' ""] [text (T.login_no_account_yet ())]
+            ; Router.link
+                ~props:[class' "font-bold underline"]
+                goTo Signup
+                [text (T.login_register_button ())] ] ] ]
