@@ -1,8 +1,12 @@
-type model = string
+type model = {sync_state: Matrix.Client.sync_state option}
 
-let init () = "nothing"
+let init () = {sync_state= None}
 
-type msg = GoTo of Router.route | ToggleMenu [@@bs.deriving {accessors}]
+type msg =
+  | GoTo of Router.route
+  | ToggleMenu
+  | SetSync of Matrix.Client.sync_state option
+[@@bs.deriving {accessors}]
 
 let update model = function
   | GoTo _route ->
@@ -10,6 +14,8 @@ let update model = function
   | ToggleMenu ->
       (* should not happen *)
       (model, Tea.Cmd.none)
+  | SetSync sync_state ->
+      ({sync_state}, Tea.Cmd.none)
 
 let header_button ?msg ?route ?icon ?image ?(icon_only = false) ?(classes = "")
     label' =
@@ -19,12 +25,9 @@ let header_button ?msg ?route ?icon ?image ?(icon_only = false) ?(classes = "")
     [ Components.button_link ?msg ?route ?icon ?image ~icon_only
         ~mobile_icon_only:true ~classes label' ]
 
-let sync_state_view () =
-  let current_sync_state =
-    Matrix.client##getSyncState () |> Matrix_sdk.Client.sync_stateFromJs
-  in
+let sync_state_view sync_state =
   let sync_state_class =
-    match current_sync_state with
+    match sync_state with
     | Some sync_state -> (
       match sync_state with
       | `CATCHUP | `PREPARED | `RECONNECTING ->
@@ -114,7 +117,7 @@ let view model =
     if Auth.is_logged_in () && not (Auth.is_guest ()) then
       [ hamburger_button
       ; logo
-      ; sync_state_view ()
+      ; sync_state_view model.sync_state
       ; profile_button
       ; settings_button
       ; logout_button ]

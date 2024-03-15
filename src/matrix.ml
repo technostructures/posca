@@ -283,15 +283,15 @@ let subscribe_to_room_redaction tagger =
   in
   Tea_sub.registration "Room.redaction" enableCall
 
-let subscribe_once_sync tagger =
+let subscribe_on_sync tagger =
   let open Vdom in
   let enableCall callbacks =
     let args =
       `sync
-        (fun state prevState data ->
-          callbacks.enqueue (tagger state prevState data) )
+        (fun state prev_state data ->
+          callbacks.enqueue (tagger state prev_state data) )
     in
-    let _ = Matrix_sdk.Client.once client args in
+    let _ = Matrix_sdk.Client.on client args in
     fun () -> ()
   in
   Tea_sub.registration "sync" enableCall

@@ -8,6 +8,7 @@ type msg =
   | SidebarMsg of Sidebar.msg
   | LocationChanged of Web.Location.location
   | GoTo of route (* | Logout *)
+  | GotSync of string * string * Matrix_sdk.Client.sync_data
   | PromptRefresh
   | Refresh
   | CancelPrompt
@@ -27,6 +28,8 @@ let msg_to_string (msg : msg) =
       "location changed"
   | GoTo _ ->
       "go to"
+  | GotSync _ ->
+      "got Sync"
   | PromptRefresh ->
       "prompt refresh"
   | Refresh ->
@@ -111,6 +114,8 @@ let update model = function
         {model with sidebar= {show_menu= not model.sidebar.show_menu}}
       in
       (model, Tea.Cmd.none)
+  | HeaderMsg (SetSync _) ->
+      (model, Tea.Cmd.none)
   (* | HeaderMsg header_msg -> *)
   (*     let header, header_cmd = Header.update model.header header_msg in *)
   (*     ({model with header}, Tea.Cmd.map headerMsg header_cmd) *)
@@ -122,6 +127,13 @@ let update model = function
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
+  | GotSync (state, prev_state, data) ->
+      (* Js.log state ; *)
+      let sync_state = Matrix_sdk.Client.sync_stateFromJs state in
+      let header, _header_cmd =
+        Header.update model.header (SetSync sync_state)
+      in
+      ({model with header}, Tea.Cmd.none)
   | PromptRefresh ->
       ({model with prompt= RefreshPrompt}, Tea.Cmd.none)
   | Refresh ->
@@ -170,6 +182,7 @@ let subscriptions model =
   Tea.Sub.batch
     [ Html.registerGlobal "sw_refresh" "sw_refresh" (fun _event -> PromptRefresh)
     ; Auth.subscriptions () |> Tea.Sub.map authMsg
+    ; Matrix.subscribe_on_sync gotSync
     ; Rooms.subscriptions model.content.rooms
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
 
