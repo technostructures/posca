@@ -2,14 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-.click-dropdown__item {
-  display: block;
-}
-
-.click-dropdown__menu_show {
-  display: block !important;
-}
-
 @layer utilities {
   .cut-corners {
     clip-path: polygon(0 16.00px, 16.00px 0, calc(100% - 16.00px) 0, 100% 16.00px, 100% calc(100% - 16.00px), calc(100% - 16.00px) 100%, 16.00px 100%, 0 calc(100% - 16.00px));

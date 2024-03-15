@@ -103,9 +103,9 @@ let message_content room matrix_event =
 let message_view room event =
   let open Tea.Html in
   let matrix_event = event.Event.event in
-  let sender_view =
-    let avatar_view =
-      let homeserver_url = Matrix.client##getHomeserverUrl () in
+  let avatar_view =
+    let homeserver_url = Matrix.client##getHomeserverUrl () in
+    let image_tag =
       match
         matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
         |> Js.Nullable.toOption
@@ -113,21 +113,21 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
+                "mr-2 inline-block h-10 w-10 rounded-full border-[0.1em] \
                  border-dominant-soft-dark text-right"
             ; src url ]
             []
       | None ->
           noNode
     in
-    let username_view =
-      span
-        [ class' @@ "mr-2 font-bold "
-          ^ username_color matrix_event##sender##userId ]
-        [text matrix_event##sender##rawDisplayName]
-    in
-    div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view]
+    div [class' "mr-4 h-10 w-10"] [image_tag]
   in
+  let username_view =
+    span
+      [class' @@ "mr-2 font-bold " ^ username_color matrix_event##sender##userId]
+      [text matrix_event##sender##rawDisplayName]
+  in
+  (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
   let content_view =
     div
       [class' "w-[65%] rounded-lg p-1 group-hover:bg-dominant-soft-dark"]
@@ -141,43 +141,34 @@ let message_view room event =
       ; Vdom.prop "datetime" iso_date ]
       [text (T.chat_message_date {date})]
   in
+  let message_view =
+    div
+      [class' "mr-8 w-full"]
+      [username_view; div [class' "flex"] [content_view; time_view]]
+  in
   div
+    ~unique:(matrix_event##getId ())
     [class' "group mt-2 block flex flex-row"; id (matrix_event##getId ())]
-    [sender_view; content_view; time_view]
+    [avatar_view; message_view]
 
-let input_area model room_id =
+let input_area model room =
   let open Tea.Html in
-  let new_message_value _model _room_id = model.new_message in
-  div []
-    [ textarea
-        [ class'
-            "m-4 h-12 w-[calc(81%)] rounded-lg border p-2 \
-             dark:bg-dominant-dark dark:text-cardboard-gray"
-        ; value (new_message_value model room_id)
-        ; Html.on_enter_value sendMessage
-        ; onInput ~key:room_id saveMessage ]
-        [text ""]
-    ; button
-        [ class' "float-right mr-8 mt-4 w-1/12 border p-4"
-        ; type' "submit"
-        ; onClick (sendMessage (new_message_value model room_id)) ]
-        [text "Send"] ]
+  if room##maySendMessage () then
+    Components.send_box room##roomId model.new_message Html.on_enter sendMessage
+      saveMessage
+  else noNode
 
-let view model room =
+let view model room events =
   let message_list =
-    model.events |> Belt.Array.reverse
+    events |> Belt.Array.reverse
     |. Belt.Array.map (message_view room)
     |> Belt.List.fromArray
   in
   let open Tea.Html in
-  [ div ~unique:room##roomId
+  [ div
+      ~unique:(room##roomId ^ "chat")
       [ id "message-list"
       ; class' "grow overflow-y-scroll pl-4"
       ; Scroll.on_scroll scrolled ]
       message_list
-  ; ( if room##maySendMessage () then
-        div ~unique:room##roomId
-          [ id "input-area"
-          ; class' "m-t-2 mx-4 shrink-0 border-t-2 border-dominant-soft-dark" ]
-          [input_area model room##roomId]
-      else noNode ) ]
+  ; input_area model room ]

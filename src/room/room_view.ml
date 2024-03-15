@@ -53,19 +53,20 @@ let display_selector model room =
         ~items:other_buttons ~button_text
         ~button_label:(display_to_string current_display) ]
 
-let dispatch_display model room = function
+let dispatch_display model room events = function
   | Matrix.Chat ->
-      Chat_view.view model room
+      Chat_view.view model room events
   | Media ->
-      Media_view.view model room
+      Media_view.view model room events
   | Statuses ->
-      Statuses_view.view model room
+      Statuses_view.view model room events
   | Forum ->
-      Forum_view.view model room
+      Forum_view.view model room events
   | _ ->
-      Chat_view.view model room
+      Chat_view.view model room events
 
 let view model room =
+  (* let () = Js.log model.events in *)
   let open Tea.Html in
   let avatar_view =
     let homeserver_url = Matrix.client##getHomeserverUrl () in
@@ -115,18 +116,31 @@ let view model room =
                border-b-beware-orange" ]
           [] ]
   in
-  let display_if_loaded display_callback =
-    match model.status with
-    | Loading ->
-        [spinner_view]
-    | Loaded ->
-        display_callback ()
+  (* Js.log model.current_event; *)
+  (* Js.log model.timeline_views; *)
+  let timeline_view =
+    let thread_id =
+      Tablecloth.Option.andThen model.current_event ~f:(fun event ->
+          event##getThread () |> Js.Undefined.toOption )
+      |> Tablecloth.Option.map ~f:(fun thread -> thread##id)
+      |. Belt.Option.getWithDefault ""
+    in
+    Js.Dict.get model.timeline_views thread_id
   in
+  let events = match timeline_view with Some tv -> tv.events | None -> [||] in
+  let display_if_loaded display_callback =
+    match timeline_view with
+    | Some {status= Loaded; _} ->
+        display_callback ()
+    | _ ->
+        [spinner_view]
+  in
+  (* Js.log events ; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [ div
           [ class'
-              "mx-4 flex items-center justify-between border-b-2 \
+              "mx-4 flex items-center justify-between \
                border-dominant-soft-dark pb-2 pt-4" ]
           [ div
               [class' "w-[84%]"]
@@ -137,4 +151,5 @@ let view model room =
               ; topic_view ]
           ; display_selector model room
           ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
-    @ display_if_loaded (fun () -> dispatch_display model room model.display) )
+    @ display_if_loaded (fun () ->
+          dispatch_display model room events model.display ) )

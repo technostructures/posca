@@ -23,6 +23,7 @@ type matrix_event =
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
   ; replyEventId: string Js.Undefined.t
+  ; isRedaction: unit -> bool [@bs.meth]
   ; isRelation: string Js.Undefined.t -> unit -> bool [@bs.meth]
   ; getReplyEventId: unit -> Common.event_id [@bs.meth]
   ; getRelation: unit -> Event_relation.event_relation Js.Nullable.t [@bs.meth]
@@ -46,7 +47,8 @@ type matrix_event =
 
 and thread =
   < (* lastReply: (Event.event -> bool) -> Event.event Js.Undefined.t [@bs.meth] *)
-  getUnfilteredTimelineSet: unit -> event_timeline_set [@bs.meth]
+  id: string
+  ; getUnfilteredTimelineSet: unit -> event_timeline_set [@bs.meth]
   ; liveTimeline: event_timeline >
   Js.t
 
@@ -73,7 +75,11 @@ and room =
   ; name: string
   ; relations: relations_container
   ; createThreadsTimelineSets: unit -> unit Js.Promise.t [@bs.meth]
-  ; fetchRoomThreads: unit -> unit Js.Promise.t [@bs.meth]
+  ; fetchRoomThreads: unit -> unit Js.Promise.t
+        [@bs.meth]
+        (* ; processThreadedEvents: matrix_event array -> unit [@bs.meth] *)
+  ; createThread: string -> matrix_event -> matrix_event array -> thread
+        [@bs.meth]
   ; oldState: room_state
   ; reEmitter: re_emitter
   ; roomId: Common.room_id

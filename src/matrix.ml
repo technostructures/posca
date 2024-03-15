@@ -283,15 +283,15 @@ let subscribe_to_room_redaction tagger =
   in
   Tea_sub.registration "Room.redaction" enableCall
 
-let subscribe_once_sync tagger =
+let subscribe_on_sync tagger =
   let open Vdom in
   let enableCall callbacks =
     let args =
       `sync
-        (fun state prevState data ->
-          callbacks.enqueue (tagger state prevState data) )
+        (fun state prev_state data ->
+          callbacks.enqueue (tagger state prev_state data) )
     in
-    let _ = Matrix_sdk.Client.once client args in
+    let _ = Matrix_sdk.Client.on client args in
     fun () -> ()
   in
   Tea_sub.registration "sync" enableCall
@@ -364,12 +364,16 @@ let parse_message event =
   | Some _ ->
       Text (Body (Js.Dict.unsafeGet content "body"))
 
-let image_to_html ?(width = 400) ?(height = 400) ?(resize_method = "scale")
-    ?(allow_direct_links = true) ?(classes = "") image_params =
+let image_to_html ?(width = Some 400) ?(height = Some 400)
+    ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
+    image_params =
   let base_url = client##getHomeserverUrl () in
   let uri =
-    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_params.url ~width
-      ~height ~resize_method ~allow_direct_links ()
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_params.url
+      ~width:(Js.Undefined.fromOption width)
+      ~height:(Js.Undefined.fromOption height)
+      ~resize_method:(Js.Undefined.fromOption resize_method)
+      ~allow_direct_links ()
   in
   let open Tea.Html in
   img [class' classes; src uri; title image_params.body] []

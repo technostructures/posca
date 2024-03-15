@@ -18,6 +18,8 @@ type model =
   ; show_reply_box: bool
   ; new_reply: string }
 
+type as_thread = bool
+
 type msg =
   | ShowChild of int
   | ChangeTraversal of traversal
@@ -28,19 +30,21 @@ type msg =
   | HideReplyBox
   | Like
   | SaveReply of string
-  | SendReply
+  | SendReply of as_thread
   | SentReply of (< event_id: string > Js.t, string) Tea.Result.t
 [@@bs.deriving {accessors}]
 
-let send_reply_cmd message event =
+let send_reply_cmd message event as_thread =
   let matrix_event = event.event in
   let room_id = matrix_event##getRoomId () in
   let thread_id =
-    match event.thread with
-    | Some t ->
-        t##getId ()
-    | None ->
-        "" (* THIS SHOULD BE HANDLED - reply not in thread *)
+    if as_thread then
+      match event.thread with
+      | Some t ->
+          t##getId ()
+      | None ->
+          Js.Exn.raiseError "Message parent has no thread"
+    else ""
   in
   let parent_id = matrix_event##getId () in
   (* let last_event_id = *)
@@ -141,10 +145,10 @@ let update event = function
       ({event with show_reply_box= false}, Tea.Cmd.none)
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
-  | SendReply ->
+  | SendReply as_thread ->
       if event.new_reply == "" then (event, Tea.Cmd.none)
       else
-        let cmd = send_reply_cmd event.new_reply event in
+        let cmd = send_reply_cmd event.new_reply event as_thread in
         ({event with new_reply= ""; show_reply_box= false}, cmd)
   | SentReply (Tea.Result.Ok res) ->
       let () = Js.log res in
@@ -255,7 +259,10 @@ let sort events =
   events
 
 let add_if_not_present array item =
-  if Tablecloth.Array.any array ~f:(fun i -> i.event = item.event) then array
+  if
+    Tablecloth.Array.any array ~f:(fun i ->
+        i.event##getId () = item.event##getId () )
+  then array
   else Belt.Array.concat array [|item|] |> sort
 
 let add_event events event =
@@ -272,7 +279,9 @@ let add_event events event =
   let rec add_child current parent_id child level =
     if current.event##getId () = parent_id then
       { current with
-        children= add_if_not_present current.children {child with level} }
+        children=
+          add_if_not_present current.children
+            {child with level; thread= current.thread} }
     else
       { current with
         children=
@@ -283,7 +292,7 @@ let add_event events event =
   | Some parent_id ->
       Belt.Array.map events (fun e -> add_child e parent_id new_model 1)
   | None ->
-      add_if_not_present events new_model
+      add_if_not_present events {new_model with thread= Some event}
 
 (* let init timeline = get_messages timeline |> build_tree *)
 
@@ -309,26 +318,53 @@ let rec focus event event_id parent_id =
 let focus_list events event_id parent_id =
   Belt.Array.map events (fun e -> focus e event_id parent_id)
 
+(* let filter_for focused_event events = *)
+(*   let rec filter_event focused_event e = *)
+(*     (* match filter_event event e.childre *) *)
+(*     if e.event = focused_event then *)
+(*       let children = *)
+(*         Belt.Array.map e.children (fun child -> *)
+(*             {child with show_children= None} ) *)
+(*       in *)
+(*       Some {e with children; show_children= All} *)
+(*     else *)
+(*       let children = *)
+(*         Tablecloth.Array.filter_map e.children ~f:(fun child -> *)
+(*             filter_event focused_event child ) *)
+(*       in *)
+(*       match children with *)
+(*       | [||] -> *)
+(*           None *)
+(*       | [|child|] -> *)
+(*           Some {e with children; show_children= One 0} *)
+(*       | _ -> *)
+(*           None *)
+(*   in *)
+(*   Tablecloth.Array.filter_map events ~f:(fun e -> filter_event focused_event e) *)
+
 let filter_for focused_event events =
   let rec filter_event focused_event e =
-    (* match filter_event event e.childre *)
-    if e.event = focused_event then
+    if e.event##getId () = focused_event##getId () then
       let children =
         Belt.Array.map e.children (fun child ->
             {child with show_children= None} )
       in
-      Some {e with children; show_children= All}
+      {e with children; show_children= All}
     else
       let children =
-        Tablecloth.Array.filter_map e.children ~f:(fun child ->
+        Tablecloth.Array.map e.children ~f:(fun child ->
             filter_event focused_event child )
       in
-      match children with
-      | [||] ->
-          None
-      | [|child|] ->
-          Some {e with children; show_children= One 0}
-      | _ ->
-          None
+      let show_children =
+        match
+          Tablecloth.Array.find_index children ~f:(fun i child ->
+              match child.show_children with None -> false | _ -> true )
+        with
+        | Some (i, _) ->
+            One i
+        | None ->
+            None
+      in
+      {e with children; show_children}
   in
-  Tablecloth.Array.filter_map events ~f:(fun e -> filter_event focused_event e)
+  Tablecloth.Array.map events ~f:(fun e -> filter_event focused_event e)

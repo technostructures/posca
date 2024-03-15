@@ -87,7 +87,7 @@ let header_dropdown =
         , None
         , "plus"
         , T.sidebar_new_chat ()
-        , "" ) ]
+        , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
     ~button_icon:"room-menu" ~button_label:"More"
 
 let space_dropdown space =
@@ -98,7 +98,7 @@ let space_dropdown space =
         , None
         , "plus"
         , T.sidebar_new_chat ()
-        , "" ) ]
+        , "font-normal hover:bg-dominant-dark active:bg-deco-blue" ) ]
     ~button_icon:"room-menu" ~button_label:"More"
 
 let chat_dropdown _chat =
@@ -161,10 +161,10 @@ let rec room_view route = function
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "to-transparentbg-gradient-to-r to-transparent border-y-0 \
                  bg-gradient-to-r transition duration-300 after:absolute \
-                 after:right-0 after:h-12 after:w-1 after:border-y-[4px] \
-                 after:border-r-[4px] after:border-y-contrast-dark \
-                 after:border-r-[transparent] after:bg-dominant-dark \
-                 after:z-50 "
+                 after:right-0 after:z-50 after:h-12 after:w-1 \
+                 after:border-y-[4px] after:border-r-[4px] \
+                 after:border-y-contrast-dark after:border-r-[transparent] \
+                 after:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ Router.link
@@ -177,7 +177,7 @@ let rec room_view route = function
             [ span
                 [class' "room-name overflow-hidden"]
                 [avatar_view room; text room##name] ]
-        ; chat_dropdown room ]
+          (* ; chat_dropdown room ] *) ]
   | Space (room, children) ->
       let open Tea.Html in
       li ~unique:room##roomId
@@ -187,7 +187,7 @@ let rec room_view route = function
                 "align-stretch group m-1 ml-1  flex justify-between rounded \
                  p-1 font-bold text-contrast-dark" ]
             [ span
-                [class' "room-name p-1 overflow-hidden"]
+                [class' "room-name overflow-hidden p-1"]
                 [avatar_view room; text room##name]
             ; space_dropdown room ]
           (* Old design *)
@@ -205,13 +205,13 @@ let room_list_view route model =
   (* let chat_view room = *)
   (*   li ~unique:room##roomId *)
   (*     [ class' *)
-  (* "sidebar-item m-0 px-0 py-1 flex align-stretch justify-between \ *)
-     (*          hover:bg-contrast-dark/10 transition duration-500" ] *)
+  (* "sidebar-item align-stretch \ *) (* m-0 flex justify-between px-0
+     py-1          transition duration-500 hover:bg-contrast-dark/10" ] *)
   (*     [ Router.link *)
   (*         ~props: *)
   (*           [ classList *)
-  (* [ ( "flex-grow flex items-center p-1 whitespace-nowrap \ *)
-     (*                    overflow-hidden overflow-ellipsis" *)
+  (* [ ( "\ *) (* flex flex-grow items-center overflow-hidden
+     overflow-ellipsis                    whitespace-nowrap p-1" *)
   (*                 , true ) *)
   (*               ; ("pl-6", true) *)
   (*               ; ("bg-contrast-dark/50", equal_to_room room route) ] ] *)
@@ -222,7 +222,7 @@ let room_list_view route model =
   (* in *)
   ul
     [ id "sidebar-list"
-    ; class' "sidebar-list sidebar-group-list min-h-full pt-12 overflow-auto" ]
+    ; class' "sidebar-list sidebar-group-list min-h-full overflow-auto pt-12" ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
@@ -258,10 +258,10 @@ let view route model =
     ; classList
         [ ("w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ( "flex shrink-0 scroll-px-1 flex-col whitespace-nowrap p-0 \
-             duration-500 ease-in-out after:border-l-[4px] relative \
-             overflow-hidden after:right-[10px] after:absolute after:h-full \
-             after:min-h-full after:top-0 after:overflow-auto \
+        ; ( "relative flex shrink-0 scroll-px-1 flex-col overflow-hidden \
+             whitespace-nowrap p-0 duration-500 ease-in-out after:absolute \
+             after:right-[10px] after:top-0 after:h-full after:min-h-full \
+             after:overflow-auto after:border-l-[4px] \
              after:border-contrast-dark"
           , true ) ] ]
     (if Auth.is_logged_in () then [header; room_list_view route model] else [])

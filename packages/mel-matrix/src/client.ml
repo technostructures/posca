@@ -165,6 +165,14 @@ external find_client_config : string -> client_config Js.Promise.t
 (*   -> string Js.Promise.t = "sendStateEvent" *)
 (*   [@@bs.send] *)
 
+type sync_data =
+  < error: string Js.Nullable.t
+  ; oldSyncToken: string Js.Nullable.t
+  ; nextSyncToken: string Js.Nullable.t
+  ; catchingUp: bool Js.Nullable.t
+  ; fromCache: bool Js.Nullable.t >
+  Js.t
+
 external on :
      client
   -> ([ `timeline of
@@ -179,7 +187,8 @@ external on :
         Models.matrix_event -> Models.room -> Models.matrix_event -> unit
         [@bs.as "Room.accountData"]
       | `room_redaction of Models.matrix_event -> Models.room -> unit
-        [@bs.as "Room.redaction"] ]
+        [@bs.as "Room.redaction"]
+      | `sync of string -> string -> sync_data -> unit [@bs.as "sync"] ]
      [@bs.string] )
   -> event_emitter = "on"
 [@@bs.send]
@@ -217,9 +226,9 @@ external create_client :
 external get_http_uri_for_mxc :
      string
   -> ?mxc:string
-  -> ?width:int
-  -> ?height:int
-  -> ?resize_method:string
+  -> ?width:int Js.Undefined.t
+  -> ?height:int Js.Undefined.t
+  -> ?resize_method:string Js.Undefined.t
   -> ?allow_direct_links:bool
   -> unit
   -> string = "getHttpUriForMxc"

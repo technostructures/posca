@@ -8,6 +8,10 @@ type msg =
   | SidebarMsg of Sidebar.msg
   | LocationChanged of Web.Location.location
   | GoTo of route (* | Logout *)
+  | GotSync of string * string * Matrix_sdk.Client.sync_data
+  | PromptRefresh
+  | Refresh
+  | CancelPrompt
 [@@bs.deriving {accessors}]
 
 let msg_to_string (msg : msg) =
@@ -24,14 +28,26 @@ let msg_to_string (msg : msg) =
       "location changed"
   | GoTo _ ->
       "go to"
+  | GotSync _ ->
+      "got Sync"
+  | PromptRefresh ->
+      "prompt refresh"
+  | Refresh ->
+      "refresh"
+  | CancelPrompt ->
+      "cancel prompt"
 
 (* | Logout -> "logout" *)
+
+type prompt = RefreshPrompt | NoPrompt
 
 type model =
   { content: Content.model
   ; sidebar: Sidebar.model
   ; header: Header.model
-  ; route: Router.route }
+  ; route: Router.route
+  ; pwa_refresh: unit -> unit
+  ; prompt: prompt }
 
 let update_route model = function
   | route when model.route = route ->
@@ -40,7 +56,6 @@ let update_route model = function
   (*     let auth, route = Auth.update_route model.auth auth_route in *)
   (*     {auth; route}, location_of_route route |> Tea.Navigation.newUrl *)
   | Room (room_address, maybe_event) as route ->
-      Js.log "updating route group" ;
       let chat_cmd =
         Rooms.set_route model.content.rooms (room_address, maybe_event)
       in
@@ -68,9 +83,11 @@ let init () location =
     { content= Content.init ()
     ; sidebar= Sidebar.init ()
     ; header= Header.init ()
-    ; route= Index }
+    ; route= Index
+    ; pwa_refresh= Pwa.register ()
+    ; prompt= NoPrompt }
   in
-  Js.log (route_of_location location) ;
+  (* Js.log (route_of_location location) ; *)
   let model, location_cmd = route_of_location location |> update_route model in
   (* let auth_cmd = Auth.init_cmd in *)
   let cmd = Tea.Cmd.batch [Tea.Cmd.map authMsg auth_cmd; location_cmd] in
@@ -80,11 +97,11 @@ let update model = function
   (* | Logout -> *)
   (*     {model with auth = Auth.logout model.auth}, Tea.Cmd.none *)
   | LocationChanged location ->
-      Js.log "LocationChanged" ;
+      (* Js.log "LocationChanged" ; *)
       (* ({model with route= route_of_location location}, Tea.Cmd.none) *)
       route_of_location location |> update_route model
   | GoTo route ->
-      Js.log "GoTo" ;
+      (* Js.log "GoTo" ; *)
       update_route_and_navigate model route
   | AuthMsg (GoTo route) ->
       update_route_and_navigate model route
@@ -97,6 +114,8 @@ let update model = function
         {model with sidebar= {show_menu= not model.sidebar.show_menu}}
       in
       (model, Tea.Cmd.none)
+  | HeaderMsg (SetSync _) ->
+      (model, Tea.Cmd.none)
   (* | HeaderMsg header_msg -> *)
   (*     let header, header_cmd = Header.update model.header header_msg in *)
   (*     ({model with header}, Tea.Cmd.map headerMsg header_cmd) *)
@@ -108,15 +127,44 @@ let update model = function
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
+  | GotSync (state, prev_state, data) ->
+      (* Js.log state ; *)
+      let sync_state = Matrix_sdk.Client.sync_stateFromJs state in
+      let header, _header_cmd =
+        Header.update model.header (SetSync sync_state)
+      in
+      ({model with header}, Tea.Cmd.none)
+  | PromptRefresh ->
+      ({model with prompt= RefreshPrompt}, Tea.Cmd.none)
+  | Refresh ->
+      let () = model.pwa_refresh () in
+      ({model with prompt= NoPrompt}, Tea.Cmd.none)
+  | CancelPrompt ->
+      ({model with prompt= NoPrompt}, Tea.Cmd.none)
 
 let view model =
+  let prompt_view () =
+    match model.prompt with
+    | RefreshPrompt ->
+        Prompt.view
+          "The application has been updated. Refresh to get the new version."
+          (div
+             [class' "mt-2"]
+             [ button [class' "border p-2"; onClick refresh] [text "Refresh"]
+             ; button
+                 [class' "ml-4 border p-2"; onClick cancelPrompt]
+                 [text "Cancel"] ] )
+    | NoPrompt ->
+        noNode
+  in
   div
     [ id "body"
     ; classList
         [ ("dark", model.content.settings.color_theme == Dark)
         ; ("light", model.content.settings.color_theme == Light)
         ; ("flex h-screen flex-col", true) ] ]
-    [ Header.view model.header |> Vdom.map headerMsg
+    [ prompt_view ()
+    ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
             "flex min-h-0 grow flex-row bg-cardboard-gray text-dominant-dark \
@@ -132,7 +180,9 @@ let view model =
 let subscriptions model =
   (* Tea.Sub.none *)
   Tea.Sub.batch
-    [ Auth.subscriptions () |> Tea.Sub.map authMsg
+    [ Html.registerGlobal "sw_refresh" "sw_refresh" (fun _event -> PromptRefresh)
+    ; Auth.subscriptions () |> Tea.Sub.map authMsg
+    ; Matrix.subscribe_on_sync gotSync
     ; Rooms.subscriptions model.content.rooms
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
 

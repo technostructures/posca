@@ -47,3 +47,17 @@ let on_ctrl_enter ?(key = "") msg =
 
 let on_ctrl_enter_value ?(key = "") msg =
   on_key_value ~key (fun ev -> ev##keyCode = 13 && [%raw {|ev.ctrlKey|}]) msg
+
+let registerGlobal name key tagger =
+  let open Vdom in
+  let enableCall callbacks_base =
+    let callbacks = ref callbacks_base in
+    let fn ev = Some (tagger ev) in
+    let handler = EventHandlerCallback (key, fn) in
+    let elem = Web_node.document_node in
+    let cache = eventHandler_Register callbacks elem name handler in
+    fun () ->
+      let _ = eventHandler_Unregister elem name cache in
+      ()
+  in
+  Tea_sub.registration key enableCall
