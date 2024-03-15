@@ -318,26 +318,53 @@ let rec focus event event_id parent_id =
 let focus_list events event_id parent_id =
   Belt.Array.map events (fun e -> focus e event_id parent_id)
 
+(* let filter_for focused_event events = *)
+(*   let rec filter_event focused_event e = *)
+(*     (* match filter_event event e.childre *) *)
+(*     if e.event = focused_event then *)
+(*       let children = *)
+(*         Belt.Array.map e.children (fun child -> *)
+(*             {child with show_children= None} ) *)
+(*       in *)
+(*       Some {e with children; show_children= All} *)
+(*     else *)
+(*       let children = *)
+(*         Tablecloth.Array.filter_map e.children ~f:(fun child -> *)
+(*             filter_event focused_event child ) *)
+(*       in *)
+(*       match children with *)
+(*       | [||] -> *)
+(*           None *)
+(*       | [|child|] -> *)
+(*           Some {e with children; show_children= One 0} *)
+(*       | _ -> *)
+(*           None *)
+(*   in *)
+(*   Tablecloth.Array.filter_map events ~f:(fun e -> filter_event focused_event e) *)
+
 let filter_for focused_event events =
   let rec filter_event focused_event e =
-    (* match filter_event event e.childre *)
-    if e.event = focused_event then
+    if e.event##getId () = focused_event##getId () then
       let children =
         Belt.Array.map e.children (fun child ->
             {child with show_children= None} )
       in
-      Some {e with children; show_children= All}
+      {e with children; show_children= All}
     else
       let children =
-        Tablecloth.Array.filter_map e.children ~f:(fun child ->
+        Tablecloth.Array.map e.children ~f:(fun child ->
             filter_event focused_event child )
       in
-      match children with
-      | [||] ->
-          None
-      | [|child|] ->
-          Some {e with children; show_children= One 0}
-      | _ ->
-          None
+      let show_children =
+        match
+          Tablecloth.Array.find_index children ~f:(fun i child ->
+              match child.show_children with None -> false | _ -> true )
+        with
+        | Some (i, _) ->
+            One i
+        | None ->
+            None
+      in
+      {e with children; show_children}
   in
-  Tablecloth.Array.filter_map events ~f:(fun e -> filter_event focused_event e)
+  Tablecloth.Array.map events ~f:(fun e -> filter_event focused_event e)
