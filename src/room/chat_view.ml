@@ -158,9 +158,9 @@ let input_area model room =
       saveMessage
   else noNode
 
-let view model room =
+let view model room events =
   let message_list =
-    model.events |> Belt.Array.reverse
+    events |> Belt.Array.reverse
     |. Belt.Array.map (message_view room)
     |> Belt.List.fromArray
   in

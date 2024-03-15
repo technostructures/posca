@@ -54,9 +54,9 @@ let thread_preview room event =
             [img_tag; sender_over; pills_over]
         ; pills_after ]
 
-let thread_view model room current_event =
+let thread_view model room events current_event =
   let open Tea.Html in
-  let root_event = model.events.(0) in
+  let root_event = events.(0) in
   let matrix_event = root_event.Event.event in
   match Matrix.parse_message matrix_event with
   | Text (Body body) ->
@@ -122,14 +122,12 @@ let thread_view model room current_event =
                     model room root_event
                 ; comments_part ] ] ]
 
-let view model room =
+let view model room events =
   let open Tea.Html in
   match model.current_event with
   | None ->
       let message_list =
-        model.events
-        |. Belt.Array.map (thread_preview room)
-        |> Belt.List.fromArray
+        events |. Belt.Array.map (thread_preview room) |> Belt.List.fromArray
       in
       [ div
           ~unique:(room##roomId ^ "media")
@@ -138,4 +136,4 @@ let view model room =
           ; Scroll.on_scroll scrolled ]
           (message_list @ [div [class' "grow-[10]"] []]) ]
   | Some event ->
-      [thread_view model room event]
+      [thread_view model room events event]

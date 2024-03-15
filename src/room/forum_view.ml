@@ -156,10 +156,10 @@ let input_area model room =
       model.new_message Html.on_ctrl_enter sendMessage saveMessage
   else noNode
 
-let view model room =
+let view model room events =
   let open Tea.Html in
   let message_list =
-    model.events
+    events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
            message_view room event None (div [] []) (div [] []) )
