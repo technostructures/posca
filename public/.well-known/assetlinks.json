@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "org.technostructures.posca",
+        "sha256_cert_fingerprints": ["B6:8A:9E:09:43:C3:DB:14:DA:61:27:87:CD:81:8A:D1:E8:9C:46:D6:E3:91:8D:DF:CE:A4:96:49:A2:73:37:80"]
+      }
+    }]
