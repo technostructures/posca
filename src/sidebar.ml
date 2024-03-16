@@ -49,13 +49,39 @@ let build_tree rooms =
   in
   Belt.Array.map first_level (fun room -> make_tree room rest)
 
+let get_rooms () =
+  let rooms_list = Js.Dict.values Matrix.client##store##rooms in
+  build_tree rooms_list
+
+let filter_by_name pattern rooms =
+  let rec filter_room pattern = function
+    | Room r ->
+        if r##name = pattern then Some (Room r) else None
+    | Space (r, children) -> (
+        if r##name = pattern then Some (Space (r, children))
+        else
+          let children =
+            Tablecloth.Array.filter_map children ~f:(fun child ->
+                filter_room pattern child )
+          in
+          match children with
+          | [||] ->
+              None
+          | filtered_children ->
+              Some (Space (r, filtered_children)) )
+  in
+  Tablecloth.Array.filter_map rooms ~f:(fun r -> filter_room pattern r)
+
 let update model = function
+  | SetFilterName "" ->
+      let rooms = get_rooms () in
+      ({model with filter_name= ""; rooms}, Tea.Cmd.none)
   | SetFilterName filter_name ->
-      ({model with filter_name}, Tea.Cmd.none)
+      let rooms = get_rooms () |> filter_by_name filter_name in
+      ({model with filter_name; rooms}, Tea.Cmd.none)
   | AddRoom _ ->
-      let rooms_list = Js.Dict.values Matrix.client##store##rooms in
-      let rooms_tree_list = build_tree rooms_list in
-      ({model with rooms= rooms_tree_list}, Tea.Cmd.none)
+      let rooms = get_rooms () in
+      ({model with rooms}, Tea.Cmd.none)
   | GoTo _ ->
       (model, Tea.Cmd.none)
 
