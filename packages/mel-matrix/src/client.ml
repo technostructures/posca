@@ -40,10 +40,22 @@ type create_room_options =
 type create_room_response =
   < room_id: Common.room_id ; room_alias: string option > Js.t
 
+type indexed_db
+
+type local_storage
+
+type local_storage_opts = {indexedDB: indexed_db; localStorage: local_storage}
+
+type store = < startup: unit -> unit [@bs.meth] > Js.t
+
+external create_local_storage : local_storage_opts -> store = "IndexedDBStore"
+[@@bs.new] [@@bs.module "matrix-js-sdk"]
+
 type client_config_part =
   < base_url: string Js.Nullable.t
   ; error: string Js.Nullable.t
-  ; state: string >
+  ; state: string
+  ; store: store >
   Js.t
 
 type client_config = client_config_part Js.Dict.t
@@ -221,7 +233,8 @@ external once :
 [@@bs.send]
 
 external create_client :
-  < baseUrl: string ; timelineSupport: bool > Js.t -> client = "createClient"
+  < baseUrl: string ; timelineSupport: bool ; store: store > Js.t -> client
+  = "createClient"
 [@@bs.module "matrix-js-sdk"]
 
 external get_http_uri_for_mxc :
@@ -239,7 +252,8 @@ external create_client_params :
      < baseUrl: string
      ; userId: string
      ; accessToken: string
-     ; timelineSupport: bool >
+     ; timelineSupport: bool
+     ; store: store >
      Js.t
   -> client = "createClient"
 [@@bs.module "matrix-js-sdk"]

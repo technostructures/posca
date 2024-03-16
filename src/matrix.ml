@@ -40,18 +40,28 @@ external client : client = "matrixc" [@@bs.scope "window"]
 
 external updated_client : bool = "updatedClient" [@@bs.scope "window"]
 
+external window_indexed_db : Matrix_sdk.Client.indexed_db = "indexedDB"
+[@@bs.scope "window"]
+
+external window_local_storage : Matrix_sdk.Client.local_storage = "localStorage"
+[@@bs.scope "window"]
+
 let default_server = Config.matrix_url
+
+let store =
+  Matrix_sdk.Client.create_local_storage
+    {indexedDB= window_indexed_db; localStorage= window_local_storage}
 
 let create_client () =
   let _ = Js.log default_server in
   Matrix_sdk.Client.create_client
-    [%bs.obj {baseUrl= default_server; timelineSupport= true}]
+    [%bs.obj {baseUrl= default_server; store; timelineSupport= true}]
 
 let create_client_to_server server =
   let _ = Js.log server in
   let s =
     Matrix_sdk.Client.create_client
-      [%bs.obj {baseUrl= server; timelineSupport= true}]
+      [%bs.obj {baseUrl= server; store; timelineSupport= true}]
   in
   Js.log s ; s
 
@@ -93,7 +103,8 @@ let new_client_params ?(base_url = default_server) user_id access_token =
       { baseUrl= base_url
       ; accessToken= access_token
       ; userId= user_id
-      ; timelineSupport= true }]
+      ; timelineSupport= true
+      ; store }]
   in
   Matrix_sdk.Client.create_client_params login_map
 
