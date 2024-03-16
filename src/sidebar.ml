@@ -49,20 +49,20 @@ let build_tree rooms =
   in
   Belt.Array.map first_level (fun room -> make_tree room rest)
 
-let get_rooms () =
-  let rooms_list = Js.Dict.values Matrix.client##store##rooms in
-  build_tree rooms_list
+let room_list () = Js.Dict.values Matrix.client##store##rooms
 
-let filter_by_name pattern rooms =
-  let rec filter_room pattern = function
+let get_rooms () = room_list () |> build_tree
+
+let filter_by_name match_fun rooms =
+  let rec filter_room = function
     | Room r ->
-        if r##name = pattern then Some (Room r) else None
+        if match_fun r then Some (Room r) else None
     | Space (r, children) -> (
-        if r##name = pattern then Some (Space (r, children))
+        if match_fun r then Some (Space (r, children))
         else
           let children =
             Tablecloth.Array.filter_map children ~f:(fun child ->
-                filter_room pattern child )
+                filter_room child )
           in
           match children with
           | [||] ->
@@ -70,14 +70,30 @@ let filter_by_name pattern rooms =
           | filtered_children ->
               Some (Space (r, filtered_children)) )
   in
-  Tablecloth.Array.filter_map rooms ~f:(fun r -> filter_room pattern r)
+  Tablecloth.Array.filter_map rooms ~f:(fun r -> filter_room r)
+
+module RoomFuse = Fuse.MakeFuse (struct
+  type t = Matrix.room
+end)
 
 let update model = function
   | SetFilterName "" ->
       let rooms = get_rooms () in
       ({model with filter_name= ""; rooms}, Tea.Cmd.none)
   | SetFilterName filter_name ->
-      let rooms = get_rooms () |> filter_by_name filter_name in
+      let fuse_options =
+        { RoomFuse.includeScore= true
+        ; threshold= 0.4
+        ; useExtendedSearch= true
+        ; keys= [|{name= "name"; getFn= (fun room -> room##name)}|] }
+      in
+      let fuse = RoomFuse.create (room_list ()) fuse_options in
+      let fuse_results = RoomFuse.search fuse filter_name in
+      let match_fun room =
+        Tablecloth.Array.any fuse_results ~f:(fun result ->
+            result.item##roomId = room##roomId )
+      in
+      let rooms = get_rooms () |> filter_by_name match_fun in
       ({model with filter_name; rooms}, Tea.Cmd.none)
   | AddRoom _ ->
       let rooms = get_rooms () in
@@ -102,23 +118,6 @@ let equal_to_room room (route : Router.route) =
       Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
   | _ ->
       false
-
-(* module RoomCmp = Belt.Id.MakeComparable (struct *)
-(*   type t = Matrix.room option *)
-(**)
-(*   let cmp ao bo = *)
-(*     match (ao, bo) with *)
-(*     | Some a, Some b -> *)
-(*         String.compare a##roomId b##roomId *)
-(*     | Some _, None -> *)
-(*         -1 *)
-(*     | None, Some _ -> *)
-(*         1 *)
-(*     | None, None -> *)
-(*         0 *)
-(* end) *)
-(**)
-(* type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t *)
 
 let header_dropdown =
   Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
