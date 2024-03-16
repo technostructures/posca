@@ -9,6 +9,7 @@ type msg =
   | LocationChanged of Web.Location.location
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
+  | ResetUpdatedClient
   | PromptRefresh
   | Refresh
   | CancelPrompt
@@ -30,6 +31,8 @@ let msg_to_string (msg : msg) =
       "go to"
   | GotSync _ ->
       "got Sync"
+  | ResetUpdatedClient ->
+      "reset updated client"
   | PromptRefresh ->
       "prompt refresh"
   | Refresh ->
@@ -134,6 +137,9 @@ let update model = function
         Header.update model.header (SetSync sync_state)
       in
       ({model with header}, Tea.Cmd.none)
+  | ResetUpdatedClient ->
+      let () = Matrix.reset_updated_client () in
+      (model, Tea.Cmd.none)
   | PromptRefresh ->
       ({model with prompt= RefreshPrompt}, Tea.Cmd.none)
   | Refresh ->
@@ -177,14 +183,33 @@ let view model =
              dark:bg-dominant-dark dark:text-cardboard-gray" ]
         [text "Posca 2023"] ]
 
+let immediate_msg_sub name tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let _ = callbacks.enqueue tagger in
+    fun () -> ()
+  in
+  Tea_sub.registration name enableCall
+
 let subscriptions model =
-  (* Tea.Sub.none *)
-  Tea.Sub.batch
-    [ Html.registerGlobal "sw_refresh" "sw_refresh" (fun _event -> PromptRefresh)
-    ; Auth.subscriptions () |> Tea.Sub.map authMsg
+  (* Js.log "SUBSCRIBING" ; *)
+  let non_matrix_subs =
+    [Html.registerGlobal "sw_refresh" "sw_refresh" (fun _event -> PromptRefresh)]
+  in
+  let matrix_subs =
+    [ Auth.subscriptions () |> Tea.Sub.map authMsg
     ; Matrix.subscribe_on_sync gotSync
     ; Rooms.subscriptions model.content.rooms
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
+  in
+  let subs =
+    if Matrix.updated_client then
+      Tablecloth.List.append non_matrix_subs
+        [immediate_msg_sub "reset_updated_client" resetUpdatedClient]
+    else Tablecloth.List.append non_matrix_subs matrix_subs
+  in
+  (* Js.log @@ Tablecloth.List.to_array subs ; *)
+  Tea.Sub.batch subs
 
 let shutdown _model = Tea.Cmd.none
 

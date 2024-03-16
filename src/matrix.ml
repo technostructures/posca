@@ -38,6 +38,8 @@ type room_address = Id of room_id | Alias of room_alias
 
 external client : client = "matrixc" [@@bs.scope "window"]
 
+external updated_client : bool = "updatedClient" [@@bs.scope "window"]
+
 let default_server = Config.matrix_url
 
 let create_client () =
@@ -66,7 +68,12 @@ let start_client () =
 
 let stop_client () = client##stopClient ()
 
-let set_client new_client = [%bs.raw {|window.matrixc = new_client|}] |> ignore
+let set_client new_client =
+  [%bs.raw {|window.matrixc = new_client|}] |> ignore ;
+  [%bs.raw {|window.updatedClient = true|}] |> ignore
+
+let reset_updated_client () =
+  [%bs.raw {|window.updatedClient = false|}] |> ignore
 
 let get_joined_rooms client =
   client##getJoinedRooms ()
