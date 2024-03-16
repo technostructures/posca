@@ -40,7 +40,11 @@ type create_room_options =
 type create_room_response =
   < room_id: Common.room_id ; room_alias: string option > Js.t
 
-type local_storage_opts = {indexedDB: unit; localStorage: unit}
+type indexedDB
+
+type localStorage
+
+type local_storage_opts = {indexedDB: indexedDB; localStorage: localStorage}
 
 type store = < startup: unit -> unit [@bs.meth] > Js.t
 

@@ -40,12 +40,15 @@ external client : client = "matrixc" [@@bs.scope "window"]
 
 external updated_client : bool = "updatedClient" [@@bs.scope "window"]
 
+external indexedDB : Matrix_sdk.Client.indexedDB = "indexedDB"
+[@@bs.scope "window"]
+
+external localStorage : Matrix_sdk.Client.localStorage = "localStorage"
+[@@bs.scope "window"]
+
 let default_server = Config.matrix_url
 
-let store =
-  Matrix_sdk.Client.create_local_storage
-    { indexedDB= [%bs.raw {|window.indexedDB|}]
-    ; localStorage= [%bs.raw {|window.localStorage|}] }
+let store = Matrix_sdk.Client.create_local_storage {indexedDB; localStorage}
 
 let create_client () =
   let _ = Js.log default_server in
