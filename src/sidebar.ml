@@ -1,10 +1,17 @@
-type model = {show_menu: bool}
+type model = {show_menu: bool; filter_name: string}
 
-type msg = GoTo of Router.route [@@bs.deriving {accessors}]
+type msg = SetFilterName of string | GoTo of Router.route
+[@@bs.deriving {accessors}]
 
 let msg_to_string _msg = "content msg"
 
-let init () = {show_menu= true}
+let init () = {show_menu= true; filter_name= ""}
+
+let update model = function
+  | SetFilterName filter_name ->
+      ({model with filter_name}, Tea.Cmd.none)
+  | GoTo _ ->
+      (model, Tea.Cmd.none)
 
 let equal_to_option value = function None -> false | Some v -> v = value
 
@@ -249,7 +256,8 @@ let view route model =
                    focus:border-contrast-dark/50 \
                    focus-visible:border-contrast-dark/50 \
                    dark:bg-dominant-soft-dark dark:text-cardboard-gray"
-              ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
+              ; id "sidebar-filter-field"
+              ; onInput setFilterName ]
               [text "Filter"] ]
       ; header_dropdown ]
   in
