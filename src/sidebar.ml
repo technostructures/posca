@@ -1,45 +1,16 @@
-type model = {show_menu: bool}
+type room = Room of Matrix.room | Space of Matrix.room * room array
 
-type msg = GoTo of Router.route [@@bs.deriving {accessors}]
+type model = {show_menu: bool; filter_name: string; rooms: room array}
+
+type msg =
+  | SetFilterName of string
+  | GoTo of Router.route
+  | AddRoom of Matrix.room
+[@@bs.deriving {accessors}]
 
 let msg_to_string _msg = "content msg"
 
-let init () = {show_menu= true}
-
-let equal_to_option value = function None -> false | Some v -> v = value
-
-let room_aliases room =
-  match room##getCanonicalAlias () |> Js.Nullable.toOption with
-  | None ->
-      room##getAltAliases ()
-  | Some alias ->
-      Tablecloth.Array.append (room##getAltAliases ()) [|alias|]
-
-let equal_to_room room (route : Router.route) =
-  match route with
-  | Room (Id room_id, _) ->
-      room_id = room##roomId
-  | Room (Alias room_alias, _) ->
-      Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
-  | _ ->
-      false
-
-(* module RoomCmp = Belt.Id.MakeComparable (struct *)
-(*   type t = Matrix.room option *)
-(**)
-(*   let cmp ao bo = *)
-(*     match (ao, bo) with *)
-(*     | Some a, Some b -> *)
-(*         String.compare a##roomId b##roomId *)
-(*     | Some _, None -> *)
-(*         -1 *)
-(*     | None, Some _ -> *)
-(*         1 *)
-(*     | None, None -> *)
-(*         0 *)
-(* end) *)
-(**)
-(* type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t *)
+let init () = {show_menu= true; filter_name= ""; rooms= [||]}
 
 let get_parents room =
   let room_state = room##currentState in
@@ -54,8 +25,6 @@ let get_children room =
     Matrix.SpaceChildState.get_state_events room_state "m.space.child"
   in
   Belt.Array.map child_states (fun state -> state##getStateKey ())
-
-type rooms = Room of Matrix.room | Space of Matrix.room * rooms array
 
 let rec make_tree room other_rooms =
   match room##getType () |> Js.Undefined.toOption with
@@ -79,6 +48,76 @@ let build_tree rooms =
                 room##roomId = other_room_child ) ) )
   in
   Belt.Array.map first_level (fun room -> make_tree room rest)
+
+let room_list () = Js.Dict.values Matrix.client##store##rooms
+
+let get_rooms () = room_list () |> build_tree
+
+let filter_by_name match_fun rooms =
+  let rec filter_room = function
+    | Room r ->
+        if match_fun r then Some (Room r) else None
+    | Space (r, children) -> (
+        if match_fun r then Some (Space (r, children))
+        else
+          let children =
+            Tablecloth.Array.filter_map children ~f:(fun child ->
+                filter_room child )
+          in
+          match children with
+          | [||] ->
+              None
+          | filtered_children ->
+              Some (Space (r, filtered_children)) )
+  in
+  Tablecloth.Array.filter_map rooms ~f:(fun r -> filter_room r)
+
+module RoomFuse = Fuse.MakeFuse (struct
+  type t = Matrix.room
+end)
+
+let update model = function
+  | SetFilterName "" ->
+      let rooms = get_rooms () in
+      ({model with filter_name= ""; rooms}, Tea.Cmd.none)
+  | SetFilterName filter_name ->
+      let fuse_options =
+        { RoomFuse.includeScore= true
+        ; threshold= 0.4
+        ; useExtendedSearch= true
+        ; keys= [|{name= "name"; getFn= (fun room -> room##name)}|] }
+      in
+      let fuse = RoomFuse.create (room_list ()) fuse_options in
+      let fuse_results = RoomFuse.search fuse filter_name in
+      let match_fun room =
+        Tablecloth.Array.any fuse_results ~f:(fun result ->
+            result.item##roomId = room##roomId )
+      in
+      let rooms = get_rooms () |> filter_by_name match_fun in
+      ({model with filter_name; rooms}, Tea.Cmd.none)
+  | AddRoom _ ->
+      let rooms = get_rooms () in
+      ({model with rooms}, Tea.Cmd.none)
+  | GoTo _ ->
+      (model, Tea.Cmd.none)
+
+let equal_to_option value = function None -> false | Some v -> v = value
+
+let room_aliases room =
+  match room##getCanonicalAlias () |> Js.Nullable.toOption with
+  | None ->
+      room##getAltAliases ()
+  | Some alias ->
+      Tablecloth.Array.append (room##getAltAliases ()) [|alias|]
+
+let equal_to_room room (route : Router.route) =
+  match route with
+  | Room (Id room_id, _) ->
+      room_id = room##roomId
+  | Room (Alias room_alias, _) ->
+      Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
+  | _ ->
+      false
 
 let header_dropdown =
   Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
@@ -199,8 +238,7 @@ let rec room_view route = function
         ]
 
 let room_list_view route model =
-  let rooms = Js.Dict.values Matrix.client##store##rooms in
-  let tree = build_tree rooms in
+  let tree = model.rooms in
   let open Tea.Html in
   (* let chat_view room = *)
   (*   li ~unique:room##roomId *)
@@ -249,7 +287,8 @@ let view route model =
                    focus:border-contrast-dark/50 \
                    focus-visible:border-contrast-dark/50 \
                    dark:bg-dominant-soft-dark dark:text-cardboard-gray"
-              ; id "sidebar-filter-field" (* ; onInput saveObjSearch *) ]
+              ; id "sidebar-filter-field"
+              ; onInput setFilterName ]
               [text "Filter"] ]
       ; header_dropdown ]
   in
