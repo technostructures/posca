@@ -303,6 +303,15 @@ let subscribe_on_sync tagger =
   in
   Tea_sub.registration "sync" enableCall
 
+let subscribe_on_room tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let args = `room (fun room -> callbacks.enqueue (tagger room)) in
+    let _ = Matrix_sdk.Client.on client args in
+    fun () -> ()
+  in
+  Tea_sub.registration "room" enableCall
+
 let subscribe_once_logged_out tagger =
   let open Vdom in
   let enableCall callbacks =

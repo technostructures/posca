@@ -9,6 +9,7 @@ type msg =
   | LocationChanged of Web.Location.location
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
+  | GotRoom of Matrix.room
   | ResetUpdatedClient
   | PromptRefresh
   | Refresh
@@ -31,6 +32,8 @@ let msg_to_string (msg : msg) =
       "go to"
   | GotSync _ ->
       "got Sync"
+  | GotRoom _ ->
+      "got Room"
   | ResetUpdatedClient ->
       "reset updated client"
   | PromptRefresh ->
@@ -141,6 +144,9 @@ let update model = function
         Header.update model.header (SetSync sync_state)
       in
       ({model with header}, Tea.Cmd.none)
+  | GotRoom room ->
+      let sidebar, _sidebar_cmd = Sidebar.update model.sidebar (AddRoom room) in
+      ({model with sidebar}, Tea.Cmd.none)
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
       (model, Tea.Cmd.none)
@@ -203,6 +209,7 @@ let subscriptions model =
   let matrix_subs =
     [ Auth.subscriptions () |> Tea.Sub.map authMsg
     ; Matrix.subscribe_on_sync gotSync
+    ; Matrix.subscribe_on_room gotRoom
     ; Rooms.subscriptions model.content.rooms
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
   in

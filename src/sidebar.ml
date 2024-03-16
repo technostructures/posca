@@ -1,15 +1,61 @@
-type model = {show_menu: bool; filter_name: string}
+type room = Room of Matrix.room | Space of Matrix.room * room array
 
-type msg = SetFilterName of string | GoTo of Router.route
+type model = {show_menu: bool; filter_name: string; rooms: room array}
+
+type msg =
+  | SetFilterName of string
+  | GoTo of Router.route
+  | AddRoom of Matrix.room
 [@@bs.deriving {accessors}]
 
 let msg_to_string _msg = "content msg"
 
-let init () = {show_menu= true; filter_name= ""}
+let init () = {show_menu= true; filter_name= ""; rooms= [||]}
+
+let get_parents room =
+  let room_state = room##currentState in
+  let parent_states =
+    Matrix.SpaceParentState.get_state_events room_state "m.space.parent"
+  in
+  Belt.Array.map parent_states (fun state -> state##getStateKey ())
+
+let get_children room =
+  let room_state = room##currentState in
+  let child_states =
+    Matrix.SpaceChildState.get_state_events room_state "m.space.child"
+  in
+  Belt.Array.map child_states (fun state -> state##getStateKey ())
+
+let rec make_tree room other_rooms =
+  match room##getType () |> Js.Undefined.toOption with
+  | Some "m.space" ->
+      let children =
+        Belt.Array.keepMap (get_children room) (fun child ->
+            Belt.Array.getBy other_rooms (fun other_room ->
+                child = other_room##roomId ) )
+      in
+      Space
+        ( room
+        , Belt.Array.map children (fun child -> make_tree child other_rooms) )
+  | _ ->
+      Room room
+
+let build_tree rooms =
+  let rest, first_level =
+    Belt.Array.partition rooms (fun room ->
+        Belt.Array.some rooms (fun other_room ->
+            Belt.Array.some (get_children other_room) (fun other_room_child ->
+                room##roomId = other_room_child ) ) )
+  in
+  Belt.Array.map first_level (fun room -> make_tree room rest)
 
 let update model = function
   | SetFilterName filter_name ->
       ({model with filter_name}, Tea.Cmd.none)
+  | AddRoom _ ->
+      let rooms_list = Js.Dict.values Matrix.client##store##rooms in
+      let rooms_tree_list = build_tree rooms_list in
+      ({model with rooms= rooms_tree_list}, Tea.Cmd.none)
   | GoTo _ ->
       (model, Tea.Cmd.none)
 
@@ -47,45 +93,6 @@ let equal_to_room room (route : Router.route) =
 (* end) *)
 (**)
 (* type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t *)
-
-let get_parents room =
-  let room_state = room##currentState in
-  let parent_states =
-    Matrix.SpaceParentState.get_state_events room_state "m.space.parent"
-  in
-  Belt.Array.map parent_states (fun state -> state##getStateKey ())
-
-let get_children room =
-  let room_state = room##currentState in
-  let child_states =
-    Matrix.SpaceChildState.get_state_events room_state "m.space.child"
-  in
-  Belt.Array.map child_states (fun state -> state##getStateKey ())
-
-type rooms = Room of Matrix.room | Space of Matrix.room * rooms array
-
-let rec make_tree room other_rooms =
-  match room##getType () |> Js.Undefined.toOption with
-  | Some "m.space" ->
-      let children =
-        Belt.Array.keepMap (get_children room) (fun child ->
-            Belt.Array.getBy other_rooms (fun other_room ->
-                child = other_room##roomId ) )
-      in
-      Space
-        ( room
-        , Belt.Array.map children (fun child -> make_tree child other_rooms) )
-  | _ ->
-      Room room
-
-let build_tree rooms =
-  let rest, first_level =
-    Belt.Array.partition rooms (fun room ->
-        Belt.Array.some rooms (fun other_room ->
-            Belt.Array.some (get_children other_room) (fun other_room_child ->
-                room##roomId = other_room_child ) ) )
-  in
-  Belt.Array.map first_level (fun room -> make_tree room rest)
 
 let header_dropdown =
   Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
@@ -206,8 +213,7 @@ let rec room_view route = function
         ]
 
 let room_list_view route model =
-  let rooms = Js.Dict.values Matrix.client##store##rooms in
-  let tree = build_tree rooms in
+  let tree = model.rooms in
   let open Tea.Html in
   (* let chat_view room = *)
   (*   li ~unique:room##roomId *)
