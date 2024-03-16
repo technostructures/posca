@@ -188,7 +188,8 @@ external on :
         [@bs.as "Room.accountData"]
       | `room_redaction of Models.matrix_event -> Models.room -> unit
         [@bs.as "Room.redaction"]
-      | `sync of string -> string -> sync_data -> unit [@bs.as "sync"] ]
+      | `sync of string -> string -> sync_data -> unit [@bs.as "sync"]
+      | `room of Models.room -> unit [@bs.as "Room"] ]
      [@bs.string] )
   -> event_emitter = "on"
 [@@bs.send]
