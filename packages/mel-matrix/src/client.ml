@@ -47,11 +47,6 @@ type store = < startup: unit -> unit [@bs.meth] > Js.t
 external create_local_storage : local_storage_opts -> store = "IndexedDBStore"
 [@@bs.new] [@@bs.module "matrix-js-sdk"]
 
-let store =
-  create_local_storage
-    { indexedDB= [%bs.raw {|window.indexedDB|}]
-    ; localStorage= [%bs.raw {|window.localStorage|}] }
-
 type client_config_part =
   < base_url: string Js.Nullable.t
   ; error: string Js.Nullable.t
