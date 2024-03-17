@@ -138,24 +138,43 @@ let form_view model maybe_space_id =
   in
   form
     ~unique:(Belt.Option.getWithDefault maybe_space_id "")
-    [onSubmit (createRoom maybe_space_id); class' "m-4"]
-    [ fieldset
-        [class' "grid w-24"]
+    [ onSubmit (createRoom maybe_space_id)
+    ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10" ]
+    [ h1
+        [class' "mb-5 text-center text-2xl font-bold"]
+        [text "Create room/space"]
+    ; fieldset
+        [class' "grid"]
         [ display_selector model
-        ; label [for' "name-field"] [text (T.create_chat_name_label ())]
+        ; label
+            [for' "name-field"; class' "p-2"]
+            [text (T.create_chat_name_label ())]
         ; input'
-            [type' "text"; id "name-field"; onInput saveName]
+            [ type' "text"
+            ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+            ; id "name-field"
+            ; onInput saveName ]
             [text model.name]
-        ; label [for' "topic-field"] [text (T.create_chat_topic_label ())]
+        ; label
+            [for' "topic-field"; class' "p-2"]
+            [text (T.create_chat_topic_label ())]
         ; input'
-            [type' "text"; id "topic-field"; onInput saveTopic]
+            [ type' "text"
+            ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+            ; id "topic-field"
+            ; onInput saveTopic ]
             [text model.topic]
-        ; button
-            [class' "mb-4 mt-4 border"; type' "submit"]
-            [text (T.create_chat_submit ())] ] ]
+        ; div
+            [class' "text-center"]
+            [ button
+                [ class'
+                    "mb-4 mt-8 rounded-lg border px-8 py-2 \
+                     hover:bg-dominant-dark"
+                ; type' "submit" ]
+                [text (T.create_chat_submit ())] ] ] ]
 
 let view model maybe_space_id =
   let open Tea.Html in
   div ~unique:"create_chat"
-    [id "create-chat"; class' "grid h-full place-items-center"]
+    [id "create-chat"; class' "grid h-full place-content-center"]
     [form_view model maybe_space_id]
