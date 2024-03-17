@@ -10,7 +10,9 @@ type msg =
 
 let msg_to_string _msg = "content msg"
 
-let init () = {show_menu= true; filter_name= ""; rooms= [||]}
+let init () =
+  let show_menu = if Html.is_mobile () then false else true in
+  {show_menu; filter_name= ""; rooms= [||]}
 
 let get_parents room =
   let room_state = room##currentState in
