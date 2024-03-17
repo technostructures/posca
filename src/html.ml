@@ -61,3 +61,7 @@ let registerGlobal name key tagger =
       ()
   in
   Tea_sub.registration key enableCall
+
+external window_width : int = "innerWidth" [@@bs.scope "window"]
+
+let is_mobile () = window_width < 768
