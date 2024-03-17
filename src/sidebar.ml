@@ -10,7 +10,9 @@ type msg =
 
 let msg_to_string _msg = "content msg"
 
-let init () = {show_menu= true; filter_name= ""; rooms= [||]}
+let init () =
+  let show_menu = if Html.is_mobile () then false else true in
+  {show_menu; filter_name= ""; rooms= [||]}
 
 let get_parents room =
   let room_state = room##currentState in
@@ -295,7 +297,7 @@ let view route model =
   div
     [ id "sidebar"
     ; classList
-        [ ("w-64", model.show_menu)
+        [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
         ; ( "relative flex shrink-0 scroll-px-1 flex-col overflow-hidden \
              whitespace-nowrap p-0 duration-500 ease-in-out after:absolute \

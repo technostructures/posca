@@ -112,7 +112,13 @@ let update model = function
   | AuthMsg (GoTo route) ->
       update_route_and_navigate model route
   | SidebarMsg (GoTo route) ->
-      update_route_and_navigate model route
+      let model, cmd = update_route_and_navigate model route in
+      let model =
+        if Html.is_mobile () then
+          {model with sidebar= {model.sidebar with show_menu= false}}
+        else model
+      in
+      (model, cmd)
   | SidebarMsg sidebar_msg ->
       let sidebar, sidebar_cmd = Sidebar.update model.sidebar sidebar_msg in
       ({model with sidebar}, Tea.Cmd.map sidebarMsg sidebar_cmd)
