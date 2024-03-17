@@ -113,7 +113,7 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "mr-2 inline-block h-10 w-10 rounded-full border-[0.1em] \
+                "mr-2 inline-block rounded-full border-[0.1em] \
                  border-dominant-soft-dark text-right"
             ; src url ]
             []
@@ -130,21 +130,24 @@ let message_view room event =
   (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
   let content_view =
     div
-      [class' "w-[65%] rounded-lg p-1 group-hover:bg-dominant-soft-dark"]
+      [class' "rounded-lg p-1 group-hover:bg-dominant-soft-dark"]
       [message_content room matrix_event]
   in
   let time_view =
     let date = matrix_event##getDate () in
     let iso_date = Js.Date.toISOString date in
     time
-      [ class' "invisible ml-[4%] w-[14%] p-1 font-light group-hover:visible"
+      [ class' "invisible p-1 font-light group-hover:visible"
       ; Vdom.prop "datetime" iso_date ]
       [text (T.chat_message_date {date})]
   in
   let message_view =
     div
       [class' "mr-8 w-full"]
-      [username_view; div [class' "flex"] [content_view; time_view]]
+      [ div
+          [class' "flex items-center justify-between"]
+          [username_view; time_view]
+      ; content_view ]
   in
   div
     ~unique:(matrix_event##getId ())

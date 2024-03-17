@@ -127,7 +127,7 @@ let header_dropdown =
       [ ( Some (goTo, Router.CreateRoom None)
         , None
         , "plus"
-        , T.sidebar_new_chat ()
+        , "New room/space"
         , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
     ~button_icon:"room-menu" ~button_label:"More"
 
