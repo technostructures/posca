@@ -133,20 +133,14 @@ let message_view room event =
       [class' "rounded-lg p-1 group-hover:bg-dominant-soft-dark"]
       [message_content room matrix_event]
   in
-  let time_view =
-    let date = matrix_event##getDate () in
-    let iso_date = Js.Date.toISOString date in
-    time
-      [ class' "invisible p-1 font-light group-hover:visible"
-      ; Vdom.prop "datetime" iso_date ]
-      [text (T.chat_message_date {date})]
-  in
   let message_view =
     div
       [class' "mr-8 w-full"]
       [ div
           [class' "flex items-center justify-between"]
-          [username_view; time_view]
+          [ username_view
+          ; Common_view.time_view room matrix_event
+              "invisible p-1 italic font-light group-hover:visible" ]
       ; content_view ]
   in
   div

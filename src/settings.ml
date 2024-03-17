@@ -21,6 +21,7 @@ let update model = function
       (model, Tea.Cmd.none)
   | ChangeLocale lc ->
       model.locale := lc ;
+      Time_ago.update_locale lc ;
       (model, Tea.Cmd.none)
 
 let view model =

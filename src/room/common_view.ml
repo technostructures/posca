@@ -44,6 +44,18 @@ let likes_count_view ?(invert_colors = false) room event =
     (Belt.Option.isSome personal_like)
     (if room##maySendMessage () then Some msg else None)
 
+let time_view room event classes =
+  let event_id = event##getId () in
+  let date = event##getDate () in
+  let iso_date = Js.Date.toISOString date in
+  let open Tea.Html in
+  Router.link ~key:event_id goTo
+    ~props:[class' "ml-auto"; title (T.chat_message_date {date})]
+    (Room (Id room##roomId, Some event_id))
+    [ time
+        [class' classes; Vdom.prop "datetime" iso_date]
+        [text (Time_ago.format date)] ]
+
 let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   let open Tea.Html in
   let matrix_event = event.Event.event in
@@ -75,22 +87,13 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
       [text matrix_event##sender##userId]
   in
-  let time_view =
-    let date = matrix_event##getDate () in
-    let iso_date = Js.Date.toISOString date in
-    Router.link ~key:event_id goTo
-      ~props:[class' "ml-auto"]
-      (Room (Id room##roomId, Some event_id))
-      [ time
-          [ class' "mr-2 text-sm italic text-alternate-gray"
-          ; Vdom.prop "datetime" iso_date ]
-          [text (T.chat_message_date {date})] ]
-  in
   div
     [ classList
         [ ("mb-4 flex items-center " ^ additional_classes, true)
         ; ("md:min-w-[430px]", large) ] ]
-    [avatar_view; div [] [user_name_view; user_id_view]; time_view]
+    [ avatar_view
+    ; div [] [user_name_view; user_id_view]
+    ; time_view room matrix_event "mr-2 text-sm italic text-alternate-gray" ]
 
 let message_card_reply_box event key current_input =
   Components.send_box ~additional_classes:"h-24 !bg-dominant-dark" key
