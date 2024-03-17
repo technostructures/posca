@@ -295,7 +295,7 @@ let view route model =
   div
     [ id "sidebar"
     ; classList
-        [ ("w-64", model.show_menu)
+        [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
         ; ( "relative flex shrink-0 scroll-px-1 flex-col overflow-hidden \
              whitespace-nowrap p-0 duration-500 ease-in-out after:absolute \
