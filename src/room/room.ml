@@ -4,6 +4,8 @@ type msg =
   | InitializedRoom of Matrix.event_id option
   | SaveMessage of string
   | ChangeDisplay of string
+  | ShowDisplayModal
+  | HideDisplayModal
   | SendMessage
   | Scrolled of Scroll.scroll_position
   | SentMessage of (< event_id: string > Js.t, string) Tea.Result.t
@@ -77,6 +79,10 @@ let msg_to_string = function
       "SaveMessage"
   | ChangeDisplay _ ->
       "ChangeDisplay"
+  | ShowDisplayModal ->
+      "ShowDisplayModal"
+  | HideDisplayModal ->
+      "HideDisplayModal"
   | SendMessage ->
       "SendMessage"
   | Scrolled _ ->
@@ -371,8 +377,18 @@ let update room model = function
       ({model with new_message= message}, Tea.Cmd.none)
   | ChangeDisplay display ->
       (* Js.log display ; *)
+      let modal = Web.Document.getElementById "display_modal" in
+      let () = Html.close_modal_unsafe modal in
       let cmd = change_display_cmd display room in
       ({model with display= string_to_display display}, cmd)
+  | ShowDisplayModal ->
+      let modal = Web.Document.getElementById "display_modal" in
+      let () = Html.show_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | HideDisplayModal ->
+      let modal = Web.Document.getElementById "display_modal" in
+      let () = Html.close_modal_unsafe modal in
+      (model, Tea.Cmd.none)
   | SendMessage ->
       if model.new_message == "" then (model, Tea.Cmd.none)
       else

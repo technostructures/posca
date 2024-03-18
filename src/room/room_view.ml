@@ -15,7 +15,7 @@ let display_to_icon = function
       "video"
 (* "upload" *)
 
-let display_selector model room =
+let display_modal model room =
   let room_id = room##roomId in
   (* let open Tea.Html in *)
   let current_display = model.display in
@@ -35,23 +35,40 @@ let display_selector model room =
       ^ display_to_string default_display
       ^ ")"
   in
+  let open Tea.Html in
   let other_buttons =
     Tablecloth.List.map other_displays ~f:(fun display ->
-        ( None
-        , Some (ChangeDisplay (display_to_identifier_string display))
-        , display_to_icon display
-        , ( if default_display = display then
-              "display as " ^ display_to_string display ^ " (default)"
-            else "display as " ^ display_to_string display )
-        , "overflow-hidden hover:bg-dominant-dark active:bg-deco-blue"
-          ^ if default_display = display then "font-bold" else "" ) )
+        let classes =
+          "block overflow-hidden hover:bg-dominant-dark active:bg-deco-blue \
+           cursor-pointer "
+          ^ if default_display = display then "font-bold" else ""
+        in
+        let msg = ChangeDisplay (display_to_identifier_string display) in
+        let text =
+          if default_display = display then
+            "display as " ^ display_to_string display ^ " (default)"
+          else "display as " ^ display_to_string display
+        in
+        li
+          [class' classes]
+          [ Components.button_link ~classes:"justify-center" ~msg
+              ~icon:(display_to_icon display) text ] )
   in
-  let open Tea.Html in
-  div
-    [class' "rounded-lg bg-dominant-soft-dark"]
-    [ Components.ClickDropdown.element "mx-2 cursor-pointer font-normal"
-        ~items:other_buttons ~button_text
-        ~button_label:(display_to_string current_display) ]
+  Vdom.fullnode "" "dialog" "" ""
+    [ id "display_modal"
+    ; class'
+        "text-cardboard-gray overflow-hidden rounded-xl border-2 \
+         bg-dominant-soft-dark" ]
+    [ div
+        [class' "flex justify-between border-b-2"]
+        [ h3 [class' "text-center text-xl m-4 font-bold"] [text "Change display"]
+        ; button
+            [ class' "float-right m-4"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; onClick hideDisplayModal ]
+            [Icons.icon "close"] ]
+    ; ul [class' ""] other_buttons ]
 
 let dispatch_display model room events = function
   | Matrix.Chat ->
@@ -106,6 +123,16 @@ let view model room =
             | Some s ->
                 div [class' classes; Vdom.prop "innerHTML" s] [] ) )
   in
+  let room_dropdown =
+    Components.ClickDropdown.element "mr-2 font-light"
+      ~items:
+        [ ( None
+          , Some showDisplayModal
+          , "eye"
+          , "Change display"
+          , "hover:bg-dominant-dark active:bg-deco-blue cursor-pointer" ) ]
+      ~button_icon:"room-menu" ~button_label:"More"
+  in
   let spinner_view =
     div
       [class' "flex h-full place-content-center items-center"]
@@ -138,7 +165,8 @@ let view model room =
   (* Js.log events ; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
-    ( [ div
+    ( [ display_modal model room
+      ; div
           [ class'
               "mx-4 flex items-center justify-between \
                border-dominant-soft-dark pb-2 pt-4" ]
@@ -149,7 +177,6 @@ let view model room =
                   [class' "mr-4 inline-block text-4xl font-bold"]
                   [text room##name]
               ; topic_view ]
-          ; display_selector model room
-          ; Icons.icon ~class':" h-5 w-5" "room-menu" ] ]
+          ; room_dropdown ] ]
     @ display_if_loaded (fun () ->
           dispatch_display model room events model.display ) )
