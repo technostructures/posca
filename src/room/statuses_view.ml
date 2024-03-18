@@ -5,6 +5,7 @@ let input_area model room =
   if room##maySendMessage () then
     Components.send_box ~additional_classes:"h-24" room##roomId
       model.new_message Html.on_ctrl_enter sendMessage saveMessage
+      (Some hideSendBox)
   else noNode
 
 let view model room events =

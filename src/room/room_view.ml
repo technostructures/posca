@@ -39,8 +39,8 @@ let display_modal model room =
   let other_buttons =
     Tablecloth.List.map other_displays ~f:(fun display ->
         let classes =
-          "block overflow-hidden hover:bg-dominant-dark active:bg-deco-blue \
-           cursor-pointer "
+          "block cursor-pointer overflow-hidden hover:bg-dominant-dark \
+           active:bg-deco-blue "
           ^ if default_display = display then "font-bold" else ""
         in
         let msg = ChangeDisplay (display_to_identifier_string display) in
@@ -57,11 +57,11 @@ let display_modal model room =
   Vdom.fullnode "" "dialog" "" ""
     [ id "display_modal"
     ; class'
-        "text-cardboard-gray overflow-hidden rounded-xl border-2 \
-         bg-dominant-soft-dark" ]
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-dark \
+         text-cardboard-gray" ]
     [ div
         [class' "flex justify-between border-b-2"]
-        [ h3 [class' "text-center text-xl m-4 font-bold"] [text "Change display"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Change display"]
         ; button
             [ class' "float-right m-4"
             ; Icons.aria_label "Close"
@@ -82,10 +82,19 @@ let dispatch_display model room events = function
   | _ ->
       Chat_view.view model room events
 
+let is_thread_view model =
+  match (model.display, model.current_event) with
+  | _, None ->
+      false
+  | Matrix.Chat, _ ->
+      false
+  | _, Some _ ->
+      true
+
 let view model room =
   (* let () = Js.log model.events in *)
   let open Tea.Html in
-  let avatar_view =
+  let avatar_view classes =
     let homeserver_url = Matrix.client##getHomeserverUrl () in
     match
       room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
@@ -93,8 +102,8 @@ let view model room =
     | Some url ->
         img
           [ class'
-              "mr-2 inline-block h-10 w-10 rounded-full border-2 \
-               border-dominant-soft-dark"
+              ( "mr-2 inline-block rounded-full border-2 \
+                 border-dominant-soft-dark " ^ classes )
           ; src url ]
           []
     | None ->
@@ -116,7 +125,7 @@ let view model room =
             let parsed_content =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
-            let classes = "" in
+            let classes = "italic text-cardboard-gray/50" in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
                 div [class' classes] [text parsed_content##text]
@@ -130,7 +139,7 @@ let view model room =
           , Some showDisplayModal
           , "eye"
           , "Change display"
-          , "hover:bg-dominant-dark active:bg-deco-blue cursor-pointer" ) ]
+          , "cursor-pointer hover:bg-dominant-dark active:bg-deco-blue" ) ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -162,21 +171,40 @@ let view model room =
     | _ ->
         [spinner_view]
   in
+  let room_header =
+    if is_thread_view model then
+      div
+        [ class'
+            "mx-4 flex items-center justify-between border-dominant-soft-dark \
+             pb-2 pt-4" ]
+        [ Components.rpill_button ~icon_only:true
+            (goTo (Room (Id room##roomId, None)))
+            "arrow-left" "Back to room"
+        ; avatar_view "h-7 w-7"
+        ; div
+            [class' "w-full"]
+            [ h3
+                [class' "mr-4 inline-block text-2xl font-bold"]
+                [text room##name] ]
+        ; room_dropdown ]
+    else
+      div
+        [ class'
+            "mx-4 flex items-center justify-between border-dominant-soft-dark \
+             pb-2 pt-4" ]
+        [ avatar_view "h-10 w-10"
+        ; div
+            [class' "w-full"]
+            [ h3
+                [class' "mr-4 inline-block text-4xl font-bold"]
+                [text room##name]
+            ; topic_view ]
+        ; room_dropdown ]
+  in
   (* Js.log events ; *)
+  (* Js.log model.timeline_views; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
-    ( [ display_modal model room
-      ; div
-          [ class'
-              "mx-4 flex items-center justify-between \
-               border-dominant-soft-dark pb-2 pt-4" ]
-          [ div
-              [class' "w-[84%]"]
-              [ avatar_view
-              ; h3
-                  [class' "mr-4 inline-block text-4xl font-bold"]
-                  [text room##name]
-              ; topic_view ]
-          ; room_dropdown ] ]
+    ( [display_modal model room; room_header]
     @ display_if_loaded (fun () ->
           dispatch_display model room events model.display ) )

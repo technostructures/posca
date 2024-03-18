@@ -468,3 +468,11 @@ type reaction_content = {relates_to: reaction_relates_to [@bs.as "m.relates_to"]
 module ReactionMessage = Client.MakeEventAccessors (struct
   type t = reaction_content
 end)
+
+let remove_title body =
+  let regex = [%re "/^#+ (.*?)\\n\\n/s"] in
+  Js.String.replaceByRe regex "" body
+
+let remove_title_formatted body =
+  let regex = [%re "/^(<h[1-5]>.+?<\/h[1-5]>\\n)/"] in
+  Js.String.replaceByRe regex "" body
