@@ -7,6 +7,7 @@ type msg =
   | SaveUserName of string
   | SavePassword of string
   | Login
+  | StartedStore
   | LoggedIn of (Matrix.login_response * string, string) Tea.Result.t
   | ListInfo of (unit list, string) Tea.Result.t
   | GotClientConfig of (Matrix.client_config * string, string) Tea.Result.t
@@ -52,6 +53,11 @@ let find_remote_config_cmd model localpart domain =
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, localpart))
   |. Tea_promise.result gotClientConfig
 
+(* let start_store_cmd model =
+    Matrix.store##startup ()
+      |> Js.Promise.then_ (fun res -> Js.Promise.resolve ())
+  |. Tea_promise.result startedStore *)
+
 let update model = function
   | SaveUserName username ->
       ({model with username}, Tea.Cmd.none)
@@ -68,10 +74,12 @@ let update model = function
       (model, cmd)
   | LoggedIn (Tea.Result.Ok (res, homeserver)) ->
       let () = Js.log res in
-      (* FIXME: don't start client, instead trigger a StartedStore msg *)
+      (* FIXME: put it into a cmd instead no?*)
       let () = Matrix.store##startup () in
+      (model, Tea.Cmd.batch [Tea.Cmd.msg StartedStore; save_cmd res homeserver])
+  | StartedStore ->
       let () = Matrix.start_client () in
-      (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver])
+      (model, Tea.Cmd.msg (GoTo Index))
   | LoggedIn (Tea.Result.Error err) ->
       let () = Js.log ("login failed: " ^ err) in
       (model, Tea.Cmd.none)
