@@ -74,8 +74,6 @@ let update model = function
       (model, cmd)
   | LoggedIn (Tea.Result.Ok (res, homeserver)) ->
       let () = Js.log res in
-      (* FIXME: put it into a cmd instead no?*)
-      (* let () = Matrix.store##startup () in *)
       (model, Tea.Cmd.batch [start_store_cmd res; save_cmd res homeserver])
   | StartedStore (Tea.Result.Ok _) ->
       let () = Matrix.start_client () in

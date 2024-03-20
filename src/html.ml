@@ -1,6 +1,8 @@
-external show_modal_unsafe : Web_node.t Js.nullable -> unit = "showModal" [@@bs.send]
+external show_modal_unsafe : Web_node.t Js.nullable -> unit = "showModal"
+[@@bs.send]
 
-external close_modal_unsafe : Web_node.t Js.nullable -> unit = "close" [@@bs.send]
+external close_modal_unsafe : Web_node.t Js.nullable -> unit = "close"
+[@@bs.send]
 
 let on_key ?(key = "") test_key msg =
   let open Tea.Html in
