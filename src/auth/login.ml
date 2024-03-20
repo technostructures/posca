@@ -55,7 +55,7 @@ let find_remote_config_cmd model localpart domain =
 
 let start_store_cmd model =
   Matrix.store##startup ()
-  (* |> Js.Promise.then_ (fun res -> Js.Promise.resolve ()) *)
+  |> Js.Promise.then_ (fun res -> Js.Promise.resolve ())
   |. Tea_promise.result startedStore
 
 let update model = function
