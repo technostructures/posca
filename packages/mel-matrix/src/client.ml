@@ -44,9 +44,10 @@ type indexed_db
 
 type local_storage
 
-type local_storage_opts = {indexedDB: indexed_db; localStorage: local_storage}
+type local_storage_opts =
+  {indexedDB: indexed_db; localStorage: local_storage; dbName: string}
 
-type store = < startup: unit -> unit [@bs.meth] > Js.t
+type store = < startup: unit -> unit Js.Promise.t [@bs.meth] > Js.t
 
 external create_local_storage : local_storage_opts -> store = "IndexedDBStore"
 [@@bs.new] [@@bs.module "matrix-js-sdk"]
