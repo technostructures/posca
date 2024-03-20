@@ -48,9 +48,20 @@ external window_local_storage : Matrix_sdk.Client.local_storage = "localStorage"
 
 let default_server = Config.matrix_url
 
+(* store: new IndexedDBStore({
+  indexedDB: window.indexedDB,
+  dbName: "matrix-art-sync:loggedin",
+  localStorage: window.localStorage,
+  workerFactory: () => new IndexedDBWorker(),
+}), *)
 let store =
   Matrix_sdk.Client.create_local_storage
     {indexedDB= window_indexed_db; localStorage= window_local_storage}
+
+
+(* cryptoStore: new IndexedDBCryptoStore(
+  window.indexedDB, "matrix-art:crypto",
+), *)
 
 let create_client () =
   let _ = Js.log default_server in
@@ -65,7 +76,7 @@ let create_client_to_server server =
   in
   Js.log s ; s
 
-(* external start_client : client -> unit = "startClient" [@@bs.send] *)
+let store_startup () = client##store##startup ()
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
