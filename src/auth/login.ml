@@ -58,6 +58,17 @@ let start_store_cmd model =
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve ())
   |. Tea_promise.result startedStore
 
+(* import { IndexedDBStoreWorker } from "matrix-js-sdk/lib/indexeddb-worker";
+
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   const ctx: Worker = self as any;
+
+   const remoteWorker = new IndexedDBStoreWorker(ctx.postMessage);
+
+   // eslint-disable-next-line unicorn/prefer-add-event-listener
+   ctx.onmessage = remoteWorker.onMessage;
+                   workerFactory: () => new IndexedDBWorker(), *)
+
 let update model = function
   | SaveUserName username ->
       ({model with username}, Tea.Cmd.none)

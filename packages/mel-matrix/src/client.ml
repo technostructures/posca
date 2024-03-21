@@ -44,8 +44,13 @@ type indexed_db
 
 type local_storage
 
+type worker
+
 type local_storage_opts =
-  {indexedDB: indexed_db; localStorage: local_storage; dbName: string}
+  { indexedDB: indexed_db
+  ; localStorage: local_storage
+  ; dbName: string
+  ; workerFactory: worker }
 
 type store = < startup: unit -> unit Js.Promise.t [@bs.meth] > Js.t
 

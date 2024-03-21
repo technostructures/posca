@@ -46,6 +46,10 @@ external window_indexed_db : Matrix_sdk.Client.indexed_db = "indexedDB"
 external window_local_storage : Matrix_sdk.Client.local_storage = "localStorage"
 [@@bs.scope "window"]
 
+external indexed_db_worker : unit -> Matrix_sdk.Client.worker
+  = "IndexedDBStoreWorker"
+[@@bs.new] [@@bs.module "matrix-js-sdk"]
+
 let default_server = Config.matrix_url
 
 (* store: new IndexedDBStore({
@@ -54,10 +58,14 @@ let default_server = Config.matrix_url
    localStorage: window.localStorage,
    workerFactory: () => new IndexedDBWorker(),
    }), *)
+
+let new_indexed_db_worker = indexed_db_worker ()
+
 let store =
   Matrix_sdk.Client.create_local_storage
     { indexedDB= window_indexed_db
     ; localStorage= window_local_storage
+    ; workerFactory= new_indexed_db_worker
     ; dbName= "posca-sync:default" }
 
 (* cryptoStore: new IndexedDBCryptoStore(
