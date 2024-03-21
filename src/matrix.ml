@@ -48,20 +48,21 @@ external window_local_storage : Matrix_sdk.Client.local_storage = "localStorage"
 
 external indexed_db_worker : unit -> Matrix_sdk.Client.worker
   = "IndexedDBStoreWorker"
-[@@bs.new] [@@bs.module "matrix-js-sdk"]
+[@@bs.new] [@@bs.module "matrix-js-sdk/lib/indexeddb-worker"]
 
 let default_server = Config.matrix_url
 
-(* store: new IndexedDBStore({
-   indexedDB: window.indexedDB,
-   dbName: "matrix-art-sync:loggedin",
-   localStorage: window.localStorage,
-   workerFactory: () => new IndexedDBWorker(),
-   }), *)
+type worker_context = < postMessage: unit ; onmessage: unit > Js.t
 
-let new_indexed_db_worker = indexed_db_worker ()
+(* const ctx: Worker = self as any; *)
+external worker_context : worker_context = "self" [@@mel.send]
 
 let store =
+  let ctx = worker_context in
+  (* const remoteWorker = new IndexedDBStoreWorker(ctx.postMessage); *)
+  let new_indexed_db_worker = indexed_db_worker ctx##postMessage in
+  (* ctx.onmessage = remoteWorker.onMessage; *)
+  let init_worker = ctx##onmessage = new_indexed_db_worker##onMessage in
   Matrix_sdk.Client.create_local_storage
     { indexedDB= window_indexed_db
     ; localStorage= window_local_storage

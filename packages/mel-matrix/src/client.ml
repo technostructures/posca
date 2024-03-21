@@ -44,7 +44,7 @@ type indexed_db
 
 type local_storage
 
-type worker
+type worker = < onMessage: unit > Js.t
 
 type local_storage_opts =
   { indexedDB: indexed_db
