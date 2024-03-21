@@ -55,10 +55,11 @@ let default_server = Config.matrix_url
 type worker_context = < postMessage: unit ; onmessage: unit > Js.t
 
 (* const ctx: Worker = self as any; *)
-external worker_context : worker_context = "self" [@@mel.send]
+(* external worker_context : worker_context = "self" [@bs.raw ] *)
 
 let store =
-  let ctx = worker_context in
+  let ctx =  [%bs.raw  {|self|}] in
+  (* let ctx = worker_context in *)
   (* const remoteWorker = new IndexedDBStoreWorker(ctx.postMessage); *)
   let new_indexed_db_worker = indexed_db_worker ctx##postMessage in
   (* ctx.onmessage = remoteWorker.onMessage; *)
