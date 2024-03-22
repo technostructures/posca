@@ -68,7 +68,6 @@ let update model = function
       (model, cmd)
   | LoggedIn (Tea.Result.Ok (res, homeserver)) ->
       let () = Js.log res in
-      let () = Matrix.start_client () in
       (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver])
   | LoggedIn (Tea.Result.Error err) ->
       let () = Js.log ("login failed: " ^ err) in

@@ -126,7 +126,7 @@ let init () = restore_cmd ()
 (*           { model with current_room = None }, Router.Index *)
 
 let register_guest_cmd () =
-  let tmp_client = Matrix.create_client () in
+  let tmp_client = Matrix.create_guest_client () in
   tmp_client##registerGuest () |. Tea_promise.result gotGuestParams
 
 let save_cmd guest_params =
@@ -147,7 +147,6 @@ let update = function
       Matrix.set_client
       @@ Matrix.new_client_params ~base_url:home_server matrix_id access_token ;
       Matrix.client##setGuest is_guest ;
-      let () = Matrix.start_client () in
       Tea.Cmd.none
   | RestoredSession (Tea.Result.Error err) ->
       let () = Js.log ("restore failed: " ^ err) in
@@ -158,7 +157,6 @@ let update = function
       @@ Matrix.new_client_params ~base_url:Matrix.default_server
            guest_params.user_id guest_params.access_token ;
       Matrix.client##setGuest true ;
-      let () = Matrix.start_client () in
       save_cmd guest_params
   | GotGuestParams (Tea.Result.Error err) ->
       let () = Js.log err in

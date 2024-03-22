@@ -40,15 +40,17 @@ type create_room_options =
 type create_room_response =
   < room_id: Common.room_id ; room_alias: string option > Js.t
 
+type store
+
 type indexed_db
 
 type local_storage
 
-type local_storage_opts = {indexedDB: indexed_db; localStorage: local_storage}
+type indexed_db_store_opts =
+  {indexedDB: indexed_db; localStorage: local_storage; dbName: string}
 
-type store = < startup: unit -> unit [@bs.meth] > Js.t
-
-external create_local_storage : local_storage_opts -> store = "IndexedDBStore"
+external new_indexed_db_store : indexed_db_store_opts -> store
+  = "IndexedDBStore"
 [@@bs.new] [@@bs.module "matrix-js-sdk"]
 
 type client_config_part =
@@ -76,7 +78,7 @@ type client =
   ; getHomeserverUrl: unit -> string [@bs.meth]
   ; getAccessToken: unit -> access_token [@bs.meth]
   ; getDomain: unit -> string [@bs.meth]
-  ; startClient: start_client_opts -> unit [@bs.meth]
+  ; startClient: start_client_opts -> unit Js.Promise.t [@bs.meth]
   ; stopClient: unit -> unit [@bs.meth]
   ; registerGuest: unit -> guest_params Js.Promise.t [@bs.meth]
   ; setGuest: bool -> unit [@bs.meth]
