@@ -48,11 +48,16 @@ external window_local_storage : Matrix_sdk.Client.local_storage = "localStorage"
 
 let default_server = Config.matrix_url
 
+external new_indexed_db_worker : unit -> Matrix_sdk.Client.indexed_db_worker
+  = "default"
+[@@bs.new] [@@bs.module "./store_worker.ml?worker"]
+
 let new_store db_name =
   Matrix_sdk.Client.new_indexed_db_store
     { indexedDB= window_indexed_db
     ; localStorage= window_local_storage
-    ; dbName= db_name }
+    ; dbName= db_name
+    ; workerFactory= (fun () -> new_indexed_db_worker ()) }
 
 let create_client () =
   let _ = Js.log default_server in

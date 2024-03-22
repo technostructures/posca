@@ -46,8 +46,13 @@ type indexed_db
 
 type local_storage
 
+type indexed_db_worker
+
 type indexed_db_store_opts =
-  {indexedDB: indexed_db; localStorage: local_storage; dbName: string}
+  { indexedDB: indexed_db
+  ; localStorage: local_storage
+  ; dbName: string
+  ; workerFactory: unit -> indexed_db_worker }
 
 external new_indexed_db_store : indexed_db_store_opts -> store
   = "IndexedDBStore"
