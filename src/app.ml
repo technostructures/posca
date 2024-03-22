@@ -11,6 +11,7 @@ type msg =
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
   | ResetUpdatedClient
+  | StartedClient of (unit, string) Tea.Result.t
   | PromptRefresh
   | Refresh
   | CancelPrompt
@@ -36,6 +37,8 @@ let msg_to_string (msg : msg) =
       "got Room"
   | ResetUpdatedClient ->
       "reset updated client"
+  | StartedClient _ ->
+      "started client"
   | PromptRefresh ->
       "prompt refresh"
   | Refresh ->
@@ -99,6 +102,9 @@ let init () location =
   let cmd = Tea.Cmd.batch [Tea.Cmd.map authMsg auth_cmd; location_cmd] in
   (model, cmd)
 
+let start_client_cmd () =
+  Matrix.start_client () |. Tea_promise.result startedClient
+
 let update model = function
   (* | Logout -> *)
   (*     {model with auth = Auth.logout model.auth}, Tea.Cmd.none *)
@@ -155,6 +161,12 @@ let update model = function
       ({model with sidebar}, Tea.Cmd.none)
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
+      (model, start_client_cmd ())
+  | StartedClient (Tea.Result.Ok ()) ->
+      let () = Js.log "started client" in
+      (model, Tea.Cmd.none)
+  | StartedClient (Tea.Result.Error err) ->
+      let () = Js.log err in
       (model, Tea.Cmd.none)
   | PromptRefresh ->
       ({model with prompt= RefreshPrompt}, Tea.Cmd.none)
