@@ -86,7 +86,7 @@ let update_route_and_navigate model = function
       , Tea.Cmd.batch [cmd; location_of_route route |> Tea.Navigation.newUrl] )
 
 let init () location =
-  Matrix.set_client @@ Matrix.create_client () ;
+  Matrix.set_client @@ Matrix.create_client true ;
   let auth_cmd = Auth.init () in
   let model =
     { content= Content.init ()

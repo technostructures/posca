@@ -103,7 +103,8 @@ let login_with_password username password =
 let logout () =
   let _ = Matrix.logout () in
   let () = Matrix.stop_client () in
-  Matrix.set_client @@ Matrix.create_client () ;
+  Matrix.set_client @@ Matrix.create_client true ;
+  Matrix.trigger_client_start () ;
   remove_storage_cmd
 
 let is_logged_in () = Matrix.client##isLoggedIn ()
@@ -126,7 +127,7 @@ let init () = restore_cmd ()
 (*           { model with current_room = None }, Router.Index *)
 
 let register_guest_cmd () =
-  let tmp_client = Matrix.create_guest_client () in
+  let tmp_client = Matrix.create_client true in
   tmp_client##registerGuest () |. Tea_promise.result gotGuestParams
 
 let save_cmd guest_params =
@@ -145,8 +146,10 @@ let update = function
       (Tea.Result.Ok (access_token, matrix_id, home_server, is_guest)) ->
       let () = Js.log "restored access token" in
       Matrix.set_client
-      @@ Matrix.new_client_params ~base_url:home_server matrix_id access_token ;
+      @@ Matrix.create_client_with_token ~base_url:home_server matrix_id
+           access_token is_guest ;
       Matrix.client##setGuest is_guest ;
+      Matrix.trigger_client_start () ;
       Tea.Cmd.none
   | RestoredSession (Tea.Result.Error err) ->
       let () = Js.log ("restore failed: " ^ err) in
@@ -154,9 +157,10 @@ let update = function
   | GotGuestParams (Tea.Result.Ok guest_params) ->
       let () = Js.log guest_params in
       Matrix.set_client
-      @@ Matrix.new_client_params ~base_url:Matrix.default_server
-           guest_params.user_id guest_params.access_token ;
+      @@ Matrix.create_client_with_token ~base_url:Matrix.default_server
+           guest_params.user_id guest_params.access_token true ;
       Matrix.client##setGuest true ;
+      Matrix.trigger_client_start () ;
       save_cmd guest_params
   | GotGuestParams (Tea.Result.Error err) ->
       let () = Js.log err in

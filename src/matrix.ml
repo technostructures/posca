@@ -59,15 +59,10 @@ let new_store db_name =
     ; dbName= db_name
     ; workerFactory= (fun () -> new_indexed_db_worker ()) }
 
-let create_client () =
+let create_client is_guest =
   let _ = Js.log default_server in
-  let store = new_store "posca:logged-in" in
-  Matrix_sdk.Client.create_client
-    [%bs.obj {baseUrl= default_server; store; timelineSupport= true}]
-
-let create_guest_client () =
-  let _ = Js.log default_server in
-  let store = new_store "posca:guest" in
+  let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
+  let store = new_store store_name in
   Matrix_sdk.Client.create_client
     [%bs.obj {baseUrl= default_server; store; timelineSupport= true}]
 
@@ -79,6 +74,20 @@ let create_client_to_server server =
       [%bs.obj {baseUrl= server; store; timelineSupport= true}]
   in
   Js.log s ; s
+
+let create_client_with_token ?(base_url = default_server) user_id access_token
+    is_guest =
+  let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
+  let store = new_store store_name in
+  let login_map =
+    [%bs.obj
+      { baseUrl= base_url
+      ; accessToken= access_token
+      ; userId= user_id
+      ; timelineSupport= true
+      ; store }]
+  in
+  Matrix_sdk.Client.create_client_params login_map
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
@@ -92,8 +101,9 @@ let start_client () =
 
 let stop_client () = client##stopClient ()
 
-let set_client new_client =
-  [%bs.raw {|window.matrixc = new_client|}] |> ignore ;
+let set_client new_client = [%bs.raw {|window.matrixc = new_client|}] |> ignore
+
+let trigger_client_start () =
   [%bs.raw {|window.updatedClient = true|}] |> ignore
 
 let reset_updated_client () =
@@ -110,18 +120,6 @@ let get_joined_rooms client =
 (*   let () = Js.Dict.set login_map "accessToken" access_token in *)
 (*   let () = Js.Dict.set login_map "userId" matrix_id in *)
 (*   create_client_params login_map *)
-
-let new_client_params ?(base_url = default_server) user_id access_token =
-  let store = new_store "posca:logged-in" in
-  let login_map =
-    [%bs.obj
-      { baseUrl= base_url
-      ; accessToken= access_token
-      ; userId= user_id
-      ; timelineSupport= true
-      ; store }]
-  in
-  Matrix_sdk.Client.create_client_params login_map
 
 (* let login client username password = *)
 (* let login_map = Js.Dict.empty () in *)
