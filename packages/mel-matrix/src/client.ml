@@ -97,7 +97,7 @@ type client =
       -> < session: string ; _type: string > Js.t option
       -> login_response Js.Promise.t
         [@bs.meth]
-  ; logout: unit -> string Js.Dict.t [@bs.meth]
+  ; logout: bool -> unit Js.Promise.t [@bs.meth]
   ; isLoggedIn: unit -> bool [@bs.meth]
   ; isGuest: unit -> bool [@bs.meth]
   ; getAccountData: string -> Models.matrix_event Js.Undefined.t [@bs.meth]

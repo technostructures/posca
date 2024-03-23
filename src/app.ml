@@ -70,9 +70,6 @@ let update_route model = function
       in
       ( {model with route}
       , Tea.Cmd.map (fun m -> contentMsg (Content.roomsMsg m)) chat_cmd )
-  | Logout ->
-      let auth_cmd = Auth.logout () in
-      (model, Tea.Cmd.map authMsg auth_cmd)
   | route ->
       ({model with route}, Tea.Cmd.none)
 
@@ -128,6 +125,9 @@ let update model = function
   | SidebarMsg sidebar_msg ->
       let sidebar, sidebar_cmd = Sidebar.update model.sidebar sidebar_msg in
       ({model with sidebar}, Tea.Cmd.map sidebarMsg sidebar_cmd)
+  | HeaderMsg (GoTo Logout) ->
+      let auth_cmd = Auth.logout () in
+      ({model with route= Index}, Tea.Cmd.map authMsg auth_cmd)
   | HeaderMsg (GoTo route) ->
       update_route_and_navigate model route
   | HeaderMsg ToggleMenu ->

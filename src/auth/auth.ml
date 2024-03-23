@@ -4,7 +4,7 @@ type msg =
   | RestoredSession of (string * string * string * bool, string) Tea.Result.t
   | GotGuestParams of (Matrix_sdk.Client.guest_params, string) Tea.Result.t
   | Sync of string
-  | LoggedOut of string
+  | LoggedOut of (unit, string) Tea.Result.t
   | ListInfo of (unit list, string) Tea.Result.t
 [@@bs.deriving {accessors}]
 
@@ -90,7 +90,8 @@ let subscriptions () =
   (* let () = Js.log "chat subs" in *)
   match Matrix.client##clientRunning with
   | true ->
-      Matrix.subscribe_once_logged_out loggedOut
+      Matrix.subscribe_once_logged_out (fun error ->
+          loggedOut (Tea.Result.Error error) )
   | false ->
       Tea.Sub.none
 
@@ -101,11 +102,12 @@ let login_with_password username password =
 (*   Matrix.Client.login_with_password !matrix_client token |> ignore *)
 
 let logout () =
-  let _ = Matrix.logout () in
-  let () = Matrix.stop_client () in
-  Matrix.set_client @@ Matrix.create_client true ;
-  Matrix.trigger_client_start () ;
-  remove_storage_cmd
+  Matrix.logout ()
+  (* |> Js.Promise.then_ (fun () -> *)
+  (*   Matrix.set_client @@ Matrix.create_client true ; *)
+  (*   Matrix.trigger_client_start () ; *)
+  (*   Js.Promise.resolve () ) *)
+  |. Tea_promise.result loggedOut
 
 let is_logged_in () = Matrix.client##isLoggedIn ()
 
@@ -182,7 +184,9 @@ let update = function
   | Sync _state ->
       (* let () = Js.log state in *)
       Tea.Cmd.none
-  | LoggedOut state ->
-      let () = Js.log state in
-      let cmd = logout () in
-      cmd
+  | LoggedOut (Tea.Result.Ok res) ->
+      let () = Js.log res in
+      Tea.Cmd.batch [remove_storage_cmd; register_guest_cmd ()]
+  | LoggedOut (Tea.Result.Error err) ->
+      let () = Js.log err in
+      Tea.Cmd.none

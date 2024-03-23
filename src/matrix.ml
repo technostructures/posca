@@ -139,7 +139,7 @@ let login_with_password username password =
 let register username password session_id auth =
   client##register username password session_id auth
 
-let logout () = client##logout ()
+let logout () = client##logout true
 
 type room_type = Space | Chat | Forum | Statuses | Media
 
