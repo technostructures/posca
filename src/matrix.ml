@@ -94,8 +94,10 @@ let create_client_with_token ?(base_url = default_server) user_id access_token
 let start_client () =
   client##setMaxListeners 500 ;
   let threadSupport = not @@ client##isGuest () in
+  let lazyLoadMembers = not @@ client##isGuest () in
   client##store##startup ()
-  |> Js.Promise.then_ (fun _ -> client##startClient {threadSupport})
+  |> Js.Promise.then_ (fun _ ->
+         client##startClient {threadSupport; lazyLoadMembers} )
 
 (* external stop_client : client -> unit = "stopClient" [@@bs.send] *)
 

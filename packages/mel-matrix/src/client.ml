@@ -75,7 +75,7 @@ type paginate_opts = < backwards: bool ; limit: int > Js.t
 type guest_params =
   {user_id: string; device_id: string; access_token: string; home_server: string}
 
-type start_client_opts = {threadSupport: bool}
+type start_client_opts = {threadSupport: bool; lazyLoadMembers: bool}
 
 type client =
   < credentials: < userId: user_id > Js.t
