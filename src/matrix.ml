@@ -81,7 +81,7 @@ let create_client_to_server server =
   Js.log s ; s
 
 let create_client_with_token ?(base_url = default_server) user_id access_token
-    is_guest =
+    device_id is_guest =
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
   let crypto_store = new_crypto_store in
@@ -90,6 +90,7 @@ let create_client_with_token ?(base_url = default_server) user_id access_token
       { baseUrl= base_url
       ; accessToken= access_token
       ; userId= user_id
+      ; deviceId= device_id
       ; timelineSupport= true
       ; store
       ; cryptoStore= crypto_store }]

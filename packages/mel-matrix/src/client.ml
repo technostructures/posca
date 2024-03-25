@@ -271,6 +271,7 @@ external create_client_params :
      ; timelineSupport: bool
      ; store: store
      ; cryptoStore: crypto_store
+     ; deviceId: device_id >
      Js.t
   -> client = "createClient"
 [@@bs.module "matrix-js-sdk"]
