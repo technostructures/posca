@@ -282,6 +282,9 @@ let get_current_timeline_window room model =
     |> Tablecloth.Option.map ~f:(fun thread -> thread##id)
     |. Belt.Option.getWithDefault ""
   in
+  (* THERE? loadMembersIfNeeded *)
+  Js.log "Lazy loading to oob_membership table";
+  room##loadMembersIfNeeded () ;
   match Js.Dict.get model.timeline_views thread_id with
   | Some tv ->
       tv.timeline_window
@@ -360,16 +363,22 @@ let update room model = function
               Matrix_sdk.Timeline_window.create Matrix.client
                 (room##getUnfilteredTimelineSet ())
             in
+            (* THERE?? loadMembersIfNeeded *)
+            Js.log "Lazy loading to oob_membership table" ;
+            room##loadMembersIfNeeded () ;
             load_timeline_window_live_cmd timeline_window
       in
       ({model with current_event= None}, cmd)
   | SetCurrent (Some event_id) ->
       (model, fetch_event_cmd room event_id)
   | InitializedRoom None ->
-      let timeline_set = room##getUnfilteredTimelineSet () in
-      let timeline_window =
+    let timeline_set = room##getUnfilteredTimelineSet () in
+    let timeline_window =
         Matrix_sdk.Timeline_window.create Matrix.client timeline_set
-      in
+    in
+    (* THERE?? loadMembersIfNeeded *)
+      Js.log "Lazy loading to oob_membership table" ;
+      room##loadMembersIfNeeded () ;
       (model, load_timeline_window_live_cmd timeline_window)
   | InitializedRoom (Some event_id) ->
       (model, fetch_event_cmd room event_id)
@@ -426,6 +435,9 @@ let update room model = function
             in
             Matrix_sdk.Timeline_window.create Matrix.client timeline_set
       in
+      (* THERE? loadMembersIfNeeded *)
+      Js.log "Lazy loading to oob_membership table" ;
+      room##loadMembersIfNeeded () ;
       ( {model with current_event= Some event}
       , load_timeline_window_event_cmd timeline_window event )
   | FetchedEvent (Tea.Result.Error err) ->

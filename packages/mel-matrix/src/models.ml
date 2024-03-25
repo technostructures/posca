@@ -95,7 +95,8 @@ and room =
         [@bs.meth]
         (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
   ; getCanonicalAlias: unit -> Common.room_alias Js.Nullable.t [@bs.meth]
-  ; getAltAliases: unit -> Common.room_alias array [@bs.meth] >
+  ; getAltAliases: unit -> Common.room_alias array [@bs.meth]
+  ; loadMembersIfNeeded: unit -> unit [@bs.meth] >
   Js.t
 
 and relations =
