@@ -59,6 +59,10 @@ let new_store db_name =
     ; dbName= db_name
     ; workerFactory= (fun () -> new_indexed_db_worker ()) }
 
+let new_crypto_store =
+  Matrix_sdk.Client.new_indexed_db_crypto_store
+    {indexedDB= window_indexed_db; dbName= "posca:crypto"}
+
 let create_client is_guest =
   let _ = Js.log default_server in
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
@@ -69,6 +73,7 @@ let create_client is_guest =
 let create_client_to_server server =
   let _ = Js.log server in
   let store = new_store "posca:logged-in" in
+  let crypto_store = new_crypto_store in
   let s =
     Matrix_sdk.Client.create_client
       [%bs.obj {baseUrl= server; store; timelineSupport= true}]
@@ -79,13 +84,15 @@ let create_client_with_token ?(base_url = default_server) user_id access_token
     is_guest =
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
+  let crypto_store = new_crypto_store in
   let login_map =
     [%bs.obj
       { baseUrl= base_url
       ; accessToken= access_token
       ; userId= user_id
       ; timelineSupport= true
-      ; store }]
+      ; store
+      ; cryptoStore= crypto_store }]
   in
   Matrix_sdk.Client.create_client_params login_map
 
