@@ -62,6 +62,7 @@ let new_store db_name =
 let new_crypto_store =
   Matrix_sdk.Client.new_indexed_db_crypto_store
     {indexedDB= window_indexed_db; dbName= "posca:crypto"}
+  |> Js.Undefined.return
 
 let create_client is_guest =
   let _ = Js.log default_server in
@@ -84,7 +85,7 @@ let create_client_with_token ?(base_url = default_server) user_id access_token
     device_id is_guest =
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
-  let crypto_store = new_crypto_store in
+  let crypto_store = if is_guest then Js.undefined else new_crypto_store in
   let login_map =
     [%bs.obj
       { baseUrl= base_url

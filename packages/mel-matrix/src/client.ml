@@ -270,7 +270,7 @@ external create_client_params :
      ; accessToken: string
      ; timelineSupport: bool
      ; store: store
-     ; cryptoStore: crypto_store
+     ; cryptoStore: crypto_store Js.undefined
      ; deviceId: device_id >
      Js.t
   -> client = "createClient"
