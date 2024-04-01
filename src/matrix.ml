@@ -59,6 +59,11 @@ let new_store db_name =
     ; dbName= db_name
     ; workerFactory= (fun () -> new_indexed_db_worker ()) }
 
+let new_crypto_store =
+  Matrix_sdk.Client.new_indexed_db_crypto_store
+    {indexedDB= window_indexed_db; dbName= "posca:crypto"}
+  |> Js.Undefined.return
+
 let create_client is_guest =
   let _ = Js.log default_server in
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
@@ -69,6 +74,7 @@ let create_client is_guest =
 let create_client_to_server server =
   let _ = Js.log server in
   let store = new_store "posca:logged-in" in
+  let crypto_store = new_crypto_store in
   let s =
     Matrix_sdk.Client.create_client
       [%bs.obj {baseUrl= server; store; timelineSupport= true}]
@@ -76,25 +82,38 @@ let create_client_to_server server =
   Js.log s ; s
 
 let create_client_with_token ?(base_url = default_server) user_id access_token
-    is_guest =
+    device_id is_guest =
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
+  let crypto_store = if is_guest then Js.undefined else new_crypto_store in
   let login_map =
     [%bs.obj
       { baseUrl= base_url
       ; accessToken= access_token
       ; userId= user_id
+      ; deviceId= device_id
       ; timelineSupport= true
-      ; store }]
+      ; store
+      ; cryptoStore= crypto_store }]
   in
   Matrix_sdk.Client.create_client_params login_map
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
+let setup_crypto () =
+  let set_olm_options = 
+    [%bs.raw {|window.OLM_OPTIONS = undefined|}] |> ignore
+  in
+  let locate_file () = Matrix_sdk.Olm.olm_wasm_path in
+  set_olm_options;
+  Matrix_sdk.Olm.init [%bs.obj {locateFile=locate_file}]
+  |> Js.Promise.then_ (fun _ -> client##initCrypto ()
+  )
+
 let start_client () =
   client##setMaxListeners 500 ;
   let threadSupport = not @@ client##isGuest () in
-  client##store##startup ()
+  Js.Promise.all [|setup_crypto (); client##store##startup ()|]
   |> Js.Promise.then_ (fun _ -> client##startClient {threadSupport})
 
 (* external stop_client : client -> unit = "stopClient" [@@bs.send] *)

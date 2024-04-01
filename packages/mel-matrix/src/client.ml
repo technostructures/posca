@@ -42,6 +42,8 @@ type create_room_response =
 
 type store
 
+type crypto_store
+
 type indexed_db
 
 type local_storage
@@ -54,8 +56,14 @@ type indexed_db_store_opts =
   ; dbName: string
   ; workerFactory: unit -> indexed_db_worker }
 
+type indexed_db_crypto_store_opts = {indexedDB: indexed_db; dbName: string}
+
 external new_indexed_db_store : indexed_db_store_opts -> store
   = "IndexedDBStore"
+[@@bs.new] [@@bs.module "matrix-js-sdk"]
+
+external new_indexed_db_crypto_store :
+  indexed_db_crypto_store_opts -> crypto_store = "IndexedDBCryptoStore"
 [@@bs.new] [@@bs.module "matrix-js-sdk"]
 
 type client_config_part =
@@ -135,6 +143,7 @@ type client =
       -> < event_id: string > Js.t Js.Promise.t
         [@bs.meth]
   ; store: Store.t
+  ; initCrypto: unit -> unit Js.Promise.t [@bs.meth]
   ; getRoom: Common.room_id -> Models.room Js.Nullable.t
         [@bs.meth]
         (* ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t *)
@@ -260,7 +269,9 @@ external create_client_params :
      ; userId: string
      ; accessToken: string
      ; timelineSupport: bool
-     ; store: store >
+     ; store: store
+     ; cryptoStore: crypto_store Js.undefined
+     ; deviceId: device_id >
      Js.t
   -> client = "createClient"
 [@@bs.module "matrix-js-sdk"]

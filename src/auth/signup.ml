@@ -81,7 +81,8 @@ let update model = function
   | Registered (Tea.Result.Ok res) ->
       let () = Js.log res in
       Matrix.set_client
-      @@ Matrix.create_client_with_token res##user_id res##access_token false ;
+      @@ Matrix.create_client_with_token res##user_id res##access_token
+           res##device_id false ;
       Matrix.trigger_client_start () ;
       (model, Tea.Cmd.msg (GoTo Index))
       (*save_cmd !(model.matrix_client)*)

@@ -1,7 +1,8 @@
 type msg =
   | GoTo of Router.route
   | Info of (string, string) Tea.Result.t
-  | RestoredSession of (string * string * string * bool, string) Tea.Result.t
+  | RestoredSession of
+      (string * string * string * string * bool, string) Tea.Result.t
   | GotGuestParams of (Matrix_sdk.Client.guest_params, string) Tea.Result.t
   | Sync of string
   | LoggedOut of (unit, string) Tea.Result.t
@@ -44,10 +45,11 @@ let restore_cmd () =
   [ Tea.Ex.LocalStorage.getItem "access_token"
   ; Tea.Ex.LocalStorage.getItem "matrix_id"
   ; Tea.Ex.LocalStorage.getItem "home_server"
+  ; Tea.Ex.LocalStorage.getItem "device_id"
   ; Tea.Ex.LocalStorage.getItem "is_guest" ]
   |> Tea_task.sequence
   |> Tea_task.andThen (function
-       | [access_token; matrix_id; home_server; is_guest] -> (
+       | [access_token; matrix_id; home_server; device_id; is_guest] -> (
            let access_token =
              access_token |> Js.Nullable.return |> Js.Nullable.toOption
            in
@@ -57,19 +59,26 @@ let restore_cmd () =
            let home_server =
              home_server |> Js.Nullable.return |> Js.Nullable.toOption
            in
+           let device_id =
+             device_id |> Js.Nullable.return |> Js.Nullable.toOption
+           in
            let is_guest =
              is_guest |> Js.Nullable.return |> Js.Nullable.toOption
            in
-           match (access_token, matrix_id, home_server, is_guest) with
-           | Some a, Some b, Some c, Some d ->
-               Tea_task.succeed (a, b, c, d = "true")
-           | _, _, _, _ ->
+           match
+             (access_token, matrix_id, home_server, device_id, is_guest)
+           with
+           | Some a, Some b, Some c, Some d, Some e ->
+               Tea_task.succeed (a, b, c, d, e = "true")
+           | _, _, _, _, _ ->
                Tea_task.fail "Not in LocalStorage" )
        | _ ->
            Tea_task.fail "Not in LocalStorage" )
-  |> Tea_task.andThen (fun (access_token, matrix_id, home_server, is_guest) ->
+  |> Tea_task.andThen
+       (fun (access_token, matrix_id, home_server, device_id, is_guest) ->
          (* let client = Matrix.new_client_params matrix_id access_token in *)
-         Tea_task.succeed (access_token, matrix_id, home_server, is_guest) )
+         Tea_task.succeed
+           (access_token, matrix_id, home_server, device_id, is_guest) )
   (* |> Tea_task.onError (fun _ -> *)
   (*        let tmp_client = Matrix.create_client () in *)
   (*        tmp_client##registerGuest () *)
@@ -145,11 +154,12 @@ let save_cmd guest_params =
 
 let update = function
   | RestoredSession
-      (Tea.Result.Ok (access_token, matrix_id, home_server, is_guest)) ->
+      (Tea.Result.Ok (access_token, matrix_id, home_server, device_id, is_guest))
+    ->
       let () = Js.log "restored access token" in
       Matrix.set_client
       @@ Matrix.create_client_with_token ~base_url:home_server matrix_id
-           access_token is_guest ;
+           access_token device_id is_guest ;
       Matrix.client##setGuest is_guest ;
       Matrix.trigger_client_start () ;
       Tea.Cmd.none
@@ -160,7 +170,8 @@ let update = function
       let () = Js.log guest_params in
       Matrix.set_client
       @@ Matrix.create_client_with_token ~base_url:Matrix.default_server
-           guest_params.user_id guest_params.access_token true ;
+           guest_params.user_id guest_params.access_token guest_params.device_id
+           true ;
       Matrix.client##setGuest true ;
       Matrix.trigger_client_start () ;
       save_cmd guest_params

@@ -27,6 +27,7 @@
     "vite-plugin-svg-icons-next": "^2.0.1"
   },
   "dependencies": {
+    "@matrix-org/olm": "3.2.15",
     "bucklescript-tea": "^0.15.0",
     "bytesize-icons": "^1.4.0",
     "esbuild-plugin-polyfill-node": "^0.3.0",
@@ -38,5 +39,6 @@
     "tablecloth-bucklescript": "git+https://gitlab.com/imago-project/tablecloth.git#fork",
     "tailwindcss": "^3.3.3",
     "vite-plugin-node-polyfills": "^0.12.0"
+    
   }
 }
