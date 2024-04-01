@@ -143,7 +143,7 @@ type client =
       -> < event_id: string > Js.t Js.Promise.t
         [@bs.meth]
   ; store: Store.t
-  ; initRustCrypto: unit -> unit Js.Promise.t [@bs.meth]
+  ; initCrypto: unit -> unit Js.Promise.t [@bs.meth]
   ; getRoom: Common.room_id -> Models.room Js.Nullable.t
         [@bs.meth]
         (* ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t *)
