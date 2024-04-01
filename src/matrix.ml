@@ -100,10 +100,20 @@ let create_client_with_token ?(base_url = default_server) user_id access_token
 
 (* external start_client : client -> unit = "startClient" [@@bs.send] *)
 
+let setup_crypto () =
+  let set_olm_options = 
+    [%bs.raw {|window.OLM_OPTIONS = undefined|}] |> ignore
+  in
+  let locate_file () = Matrix_sdk.Olm.olm_wasm_path in
+  set_olm_options;
+  Matrix_sdk.Olm.init [%bs.obj {locateFile=locate_file}]
+  |> Js.Promise.then_ (fun _ -> client##initCrypto ()
+  )
+
 let start_client () =
   client##setMaxListeners 500 ;
   let threadSupport = not @@ client##isGuest () in
-  client##store##startup ()
+  Js.Promise.all [|setup_crypto (); client##store##startup ()|]
   |> Js.Promise.then_ (fun _ -> client##startClient {threadSupport})
 
 (* external stop_client : client -> unit = "stopClient" [@@bs.send] *)
