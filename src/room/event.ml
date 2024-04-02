@@ -190,16 +190,27 @@ let update_events events matrix_event msg =
   in
   (events, Tea.Cmd.batch @@ Belt.List.fromArray cmds)
 
-let get_parent event =
-  let content = Matrix.ThreadMessage.get_content event in
-  match content.relationship |> Js.Undefined.toOption with
-  | Some {rel_type= "m.reference"; event_id= parent_id} ->
-      Some parent_id
-  | _ -> (
-    match content.relates_to |> Js.Undefined.toOption with
-    | Some {rel_type= "m.thread"; event_id= thread_id; _} ->
+let get_parent event : string option =
+  match event##getRelation () |> Js.Nullable.toOption with
+  | None ->
+      None
+  | Some
+      { Matrix_sdk.Event_relation.in_reply_to
+      ; is_falling_back
+      ; rel_type
+      ; event_id
+      ; _ } -> (
+    match
+      ( Js.Undefined.toOption in_reply_to
+      , Js.Undefined.toOption is_falling_back
+      , Js.Undefined.toOption rel_type
+      , Js.Undefined.toOption event_id )
+    with
+    | Some {event_id}, Some false, _, _ ->
+        Some event_id
+    | _, _, Some "m.thread", Some thread_id ->
         Some thread_id
-    | _ ->
+    | _, _, _, _ ->
         None )
 
 let rec make_tree event thread level other_events =
@@ -208,6 +219,7 @@ let rec make_tree event thread level other_events =
     Belt.Array.keep other_events (fun other ->
         match get_parent other with
         | Some parent ->
+            (* Js.log parent ; *)
             parent = event##getId ()
         | None ->
             false )
@@ -228,6 +240,8 @@ let build_tree events =
     Belt.Array.partition events (fun event ->
         get_parent event |> Belt.Option.isSome )
   in
+  (* Js.log rest; *)
+  (* Js.log first_level; *)
   Belt.Array.map first_level (fun event -> make_tree event None 0 rest)
   |> Belt.Array.reverse
 

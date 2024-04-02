@@ -60,12 +60,27 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
     link_inner
 
 let send_box ?(additional_classes = "") identifier current_value on_send
-    send_msg save_msg =
+    send_msg save_msg maybe_hide_msg =
   let open Tea.Html in
+  let hide_button =
+    match maybe_hide_msg with
+    | Some msg ->
+        button
+          [ class' "absolute right-3 top-3"
+          ; Icons.aria_label "Close"
+          ; title "Close"
+          ; onClick msg ]
+          [Icons.icon "close"]
+    | None ->
+        noNode
+  in
   div ~unique:identifier
     [ id "input-area"
-    ; class' "m-t-2 flex shrink-0 border-t-2 border-dominant-soft-dark p-4" ]
-    [ textarea
+    ; class'
+        "m-t-2 relative flex shrink-0 border-t-2 border-dominant-soft-dark p-4"
+    ]
+    [ hide_button
+    ; textarea
         [ class'
             ( "h-12 flex-1 rounded-[18px] bg-dominant-soft-dark p-2 \
                text-cardboard-gray shadow-none outline-none \
@@ -99,14 +114,14 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on link =
   match link with
   | Some msg ->
       a ~unique:identifier
-        [ class' @@ "flex h-fit cursor-pointer rounded-3xl " ^ bg_class ^ " "
-          ^ additional_classes
+        [ class' @@ "my-1 flex h-fit w-fit cursor-pointer rounded-3xl "
+          ^ bg_class ^ " " ^ additional_classes
         ; onClick msg ]
         content
   | None ->
       div
-        [ class' @@ "flex h-fit cursor-pointer rounded-3xl " ^ bg_class ^ " "
-          ^ additional_classes ]
+        [ class' @@ "my-1 flex h-fit w-fit cursor-pointer rounded-3xl "
+          ^ bg_class ^ " " ^ additional_classes ]
         content
 
 module ClickDropdown = struct

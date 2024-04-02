@@ -139,8 +139,8 @@ let message_view room event =
       [ div
           [class' "flex items-center justify-between"]
           [ username_view
-          ; Common_view.time_view room matrix_event
-              "invisible p-1 italic font-light group-hover:visible" ]
+          ; Common_view.time_view room matrix_event "ml-auto"
+              "invisible p-1 font-light italic group-hover:visible" ]
       ; content_view ]
   in
   div
@@ -152,7 +152,7 @@ let input_area model room =
   let open Tea.Html in
   if room##maySendMessage () then
     Components.send_box room##roomId model.new_message Html.on_enter sendMessage
-      saveMessage
+      saveMessage None
   else noNode
 
 let view model room events =
