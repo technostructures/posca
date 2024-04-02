@@ -3,9 +3,22 @@ open Room
 let input_area model room =
   let open Tea.Html in
   if room##maySendMessage () then
-    Components.send_box ~additional_classes:"h-24" room##roomId
-      model.new_message Html.on_ctrl_enter sendMessage saveMessage
-      (Some hideSendBox)
+    if model.show_send_box then
+      div
+        [class' "flex flex-col items-center"]
+        [ Components.send_box
+            ~container_classes:
+              "w-full max-w-screen-md items-center justify-center"
+            ~textarea_classes:"h-24" room##roomId model.new_message
+            Html.on_ctrl_enter sendMessage saveMessage (Some hideSendBox) ]
+    else
+      div
+        [class' "flex flex-col items-center"]
+        [ Components.button_link ~msg:ShowSendBox
+            ~classes:
+              "w-fit cursor-pointer rounded-lg border px-8 py-2 \
+               hover:bg-dominant-soft-dark"
+            "New status" ]
   else noNode
 
 let view model room events =

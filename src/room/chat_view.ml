@@ -151,8 +151,9 @@ let message_view room event =
 let input_area model room =
   let open Tea.Html in
   if room##maySendMessage () then
-    Components.send_box room##roomId model.new_message Html.on_enter sendMessage
-      saveMessage None
+    Components.send_box
+      ~container_classes:"border-t-2 border-dominant-soft-dark" room##roomId
+      model.new_message Html.on_enter sendMessage saveMessage None
   else noNode
 
 let view model room events =

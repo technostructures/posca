@@ -114,8 +114,9 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
         "mr-2 text-sm italic text-alternate-gray" ]
 
 let message_card_reply_box event key current_input =
-  Components.send_box ~additional_classes:"h-24 !bg-dominant-dark" key
-    current_input Html.on_ctrl_enter
+  Components.send_box ~container_classes:"border-t-2 border-dominant-soft-dark"
+    ~textarea_classes:"h-24 !bg-dominant-dark" key current_input
+    Html.on_ctrl_enter
     (eventMsg event (Event.sendReply true))
     (fun text -> eventMsg event (Event.saveReply text))
     None

@@ -59,8 +59,8 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
        additional_link_props )
     link_inner
 
-let send_box ?(additional_classes = "") identifier current_value on_send
-    send_msg save_msg maybe_hide_msg =
+let send_box ?(container_classes = "") ?(textarea_classes = "") identifier
+    current_value on_send send_msg save_msg maybe_hide_msg =
   let open Tea.Html in
   let hide_button =
     match maybe_hide_msg with
@@ -76,9 +76,7 @@ let send_box ?(additional_classes = "") identifier current_value on_send
   in
   div ~unique:identifier
     [ id "input-area"
-    ; class'
-        "m-t-2 relative flex shrink-0 border-t-2 border-dominant-soft-dark p-4"
-    ]
+    ; class' ("m-t-2 relative flex shrink-0 p-4 " ^ container_classes) ]
     [ hide_button
     ; textarea
         [ class'
@@ -86,7 +84,7 @@ let send_box ?(additional_classes = "") identifier current_value on_send
                text-cardboard-gray shadow-none outline-none \
                hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
                focus-visible:border-contrast-dark/50 dark:text-cardboard-gray "
-            ^ additional_classes )
+            ^ textarea_classes )
         ; value current_value
         ; on_send send_msg
         ; onInput ~key:identifier save_msg ]

@@ -187,8 +187,9 @@ let filter_posts events =
 let reply_root_box model room event key current_input =
   let open Tea.Html in
   if room##maySendMessage () && model.show_send_box then
-    Components.send_box ~additional_classes:"h-40" key current_input
-      Html.on_ctrl_enter
+    Components.send_box
+      ~container_classes:"border-t-2 border-dominant-soft-dark"
+      ~textarea_classes:"h-40" key current_input Html.on_ctrl_enter
       (eventMsg event (Event.sendReply true))
       (fun text -> eventMsg event (Event.saveReply text))
       (Some hideSendBox)
