@@ -121,31 +121,37 @@ let equal_to_room room (route : Router.route) =
   | _ ->
       false
 
-let header_dropdown =
-  Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
-    ~items:
-      [ ( Some (goTo, Router.CreateRoom None)
-        , None
-        , "plus"
-        , "New room/space"
-        , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
-    ~button_icon:"room-menu" ~button_label:"More"
+let header_dropdown () =
+  if Auth.is_logged_in () && not (Auth.is_guest ()) then
+    Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
+      ~items:
+        [ ( Some (goTo, Router.CreateRoom None)
+          , None
+          , "plus"
+          , "New room/space"
+          , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
+      ~button_icon:"room-menu" ~button_label:"More"
+  else Tea.Html.noNode
 
 let space_dropdown space =
-  Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block"
-    ~items:
-      [ ( Some (goTo, Router.CreateRoom (Some space##roomId))
-        , None
-        , "plus"
-        , T.sidebar_new_chat ()
-        , "font-normal hover:bg-dominant-dark active:bg-deco-blue" ) ]
-    ~button_icon:"room-menu" ~button_label:"More"
+  if Auth.is_logged_in () && not (Auth.is_guest ()) then
+    Components.ClickDropdown.element
+      "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block"
+      ~items:
+        [ ( Some (goTo, Router.CreateRoom (Some space##roomId))
+          , None
+          , "plus"
+          , T.sidebar_new_chat ()
+          , "font-normal hover:bg-dominant-dark active:bg-deco-blue" ) ]
+      ~button_icon:"room-menu" ~button_label:"More"
+  else Tea.Html.noNode
 
 let chat_dropdown _chat =
-  Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block" ~items:[]
-    ~button_icon:"room-menu" ~button_label:"More"
+  if Auth.is_logged_in () && not (Auth.is_guest ()) then
+    Components.ClickDropdown.element
+      "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block" ~items:[]
+      ~button_icon:"room-menu" ~button_label:"More"
+  else Tea.Html.noNode
 
 let room_type_gradient_from room =
   match Matrix.room_type room with
@@ -292,7 +298,7 @@ let view route model =
               ; id "sidebar-filter-field"
               ; onInput setFilterName ]
               [text "Filter"] ]
-      ; header_dropdown ]
+      ; header_dropdown () ]
   in
   div
     [ id "sidebar"
