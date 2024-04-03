@@ -158,7 +158,10 @@ let update model = function
       ({model with header}, Tea.Cmd.none)
   | GotRoom room ->
       let sidebar, _sidebar_cmd = Sidebar.update model.sidebar (AddRoom room) in
-      ({model with sidebar}, Tea.Cmd.none)
+      let rooms, rooms_cmd = Rooms.update model.content.rooms (AddRoom room) in
+      let content = {model.content with rooms} in
+      ( {model with sidebar; content}
+      , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
       (model, start_client_cmd ())
