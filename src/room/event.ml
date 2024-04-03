@@ -313,8 +313,9 @@ let add_event events event =
 let rec focus event event_id parent_id =
   let current_id = event.event##getId () in
   if current_id = event_id then
+    let show_children = if event.show_children = All then None else All in
     { event with
-      show_children= All
+      show_children
     ; children= Belt.Array.map event.children hide_children_rec }
   else
     let children =
