@@ -63,6 +63,7 @@ and event_timeline =
 
 and event_timeline_set =
   < thread: thread Js.Undefined.t
+  ; room: room
   ; getLiveTimeline: unit -> event_timeline [@mel.meth] >
   Js.t
 

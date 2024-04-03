@@ -315,7 +315,7 @@ let update_events_for_current_view model f =
   | Some tw ->
       Js.Dict.set model.timeline_views thread_id {tw with events= f tw.events}
   | None ->
-      ()
+      Js.log "NO TW: update_events_for_current_view"
 
 let update_events_cmd_for_current_view model f =
   let thread_id =
@@ -330,27 +330,49 @@ let update_events_cmd_for_current_view model f =
       Js.Dict.set model.timeline_views thread_id {tw with events} ;
       cmd
   | None ->
+      Js.log "NO TW: update_events_cmd_for_current_view" ;
       Tea.Cmd.none
 
-let update_events_for_relevant_views model event f =
+let update_events_for_relevant_views model room event f =
   (* Js.log @@ event##getContent (); *)
-  let () =
+  let thread_cmd =
     event##getThread ()
     |> Js.Undefined.toOption
-    |. Belt.Option.map (fun thread -> thread##id)
-    |. Belt.Option.forEach (fun thread_id ->
+    |. Belt.Option.map (fun thread ->
+           let thread_id = thread##id in
            match Js.Dict.get model.timeline_views thread_id with
            | Some tw ->
-               Js.Dict.set model.timeline_views thread_id
-                 {tw with events= f tw.events}
+               let () =
+                 Js.Dict.set model.timeline_views thread_id
+                   {tw with events= f tw.events}
+               in
+               Tea.Cmd.none
            | None ->
-               () )
+               Js.log "NO TW: update_events_for_relevant_view thread" ;
+               let timeline_window =
+                 Matrix_sdk.Timeline_window.create Matrix.client
+                   (room##getUnfilteredTimelineSet ())
+               in
+               let () =
+                 Js.Dict.set model.timeline_views ""
+                   {timeline_window; status= Loading; events= f [||]}
+               in
+               load_timeline_window_live_cmd timeline_window )
+    |. Belt.Option.getWithDefault Tea.Cmd.none
   in
   match Js.Dict.get model.timeline_views "" with
   | Some tw ->
-      Js.Dict.set model.timeline_views "" {tw with events= f tw.events}
+      Js.Dict.set model.timeline_views "" {tw with events= f tw.events} ;
+      thread_cmd
   | None ->
-      ()
+      Js.log "NO TW: update_events_for_relevant_view no thread" ;
+      let timeline_window =
+        Matrix_sdk.Timeline_window.create Matrix.client
+          (room##getUnfilteredTimelineSet ())
+      in
+      Js.Dict.set model.timeline_views ""
+        {timeline_window; status= Loading; events= f [||]} ;
+      Tea.Cmd.batch [load_timeline_window_live_cmd timeline_window; thread_cmd]
 
 let maybe_thread_event room event = function
   | Matrix.Chat ->
@@ -490,17 +512,23 @@ let update room model = function
       in
       (model, Tea.Cmd.map (eventMsg matrix_event) cmd)
   | GotEvent (matrix_event, is_current) ->
-      update_events_for_relevant_views model matrix_event (fun events ->
-          Event.add_event events matrix_event ) ;
-      let cmd = new_event_scroll_cmd model.scrolled_position model.display in
+      let update_cmd =
+        update_events_for_relevant_views model room matrix_event (fun events ->
+            Event.add_event events matrix_event )
+      in
+      (* Js.log update_cmd; *)
+      let scroll_cmd =
+        new_event_scroll_cmd model.scrolled_position model.display
+      in
       (* Js.log events ; *)
       (* Js.log model.timeline_windows ; *)
-      (model, cmd)
+      (model, Tea.Cmd.batch [update_cmd; scroll_cmd])
   | LoadedTimelineWindow (current_event, Ok timeline_window) ->
       (* Js.log room; *)
-      Js.log timeline_window ;
-      Js.log @@ timeline_window##getEvents () ;
-      let model = {model with current_event} in
+      (* Js.log timeline_window ; *)
+      Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ^ " thread " ^ [%mel.raw {| timeline_window$3.timelineSet.thread|}];
+      (* Js.log @@ timeline_window##getEvents () ; *)
+      (* let model = {model with current_event} in *)
       let thread_id =
         Belt.Option.flatMap current_event (fun event ->
             event##getThread () |> Js.Undefined.toOption )
@@ -510,7 +538,7 @@ let update room model = function
       let events =
         init_events (timeline_window##getEvents ()) timeline_window model
       in
-      Js.log events ;
+      (* Js.log events ; *)
       let () =
         Js.Dict.set model.timeline_views thread_id
           {timeline_window; events; status= Loaded}
