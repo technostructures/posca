@@ -3,6 +3,8 @@ external show_modal_unsafe : Dom.element option -> unit = "showModal"
 
 external close_modal_unsafe : Dom.element option -> unit = "close" [@@mel.send]
 
+external focus : Dom.element option -> unit = "focus" [@@mel.send]
+
 let on_key ?(key = "") test_key msg =
   Tea.Html.Events.onCB "keydown" ~key (fun event ->
       if test_key event then
@@ -59,26 +61,26 @@ let on_key_value ?(key = "") test_key msg =
 (*         Some (msg value) *)
 (*       else None ) ) *)
 
-let on_enter ?(key = "") msg =
+let on_enter ?(key = "enter") msg =
   on_key ~key
     (fun ev ->
       [%raw {|ev.keyCode|}] = 13
       && [%raw {|!ev.ctrlKey|}] && [%raw {|!ev.shiftKey|}] )
     msg
 
-let on_enter_value ?(key = "") msg =
+let on_enter_value ?(key = "enter") msg =
   on_key_value ~key
     (fun ev ->
       [%raw {|ev.keyCode|}] = 13
       && [%raw {|!ev.ctrlKey|}] && [%raw {|!ev.shiftKey|}] )
     msg
 
-let on_ctrl_enter ?(key = "") msg =
+let on_ctrl_enter ?(key = "ctrl_enter") msg =
   on_key ~key
     (fun ev -> [%raw {|ev.keyCode|}] = 13 && [%raw {|ev.ctrlKey|}])
     msg
 
-let on_ctrl_enter_value ?(key = "") msg =
+let on_ctrl_enter_value ?(key = "ctrl_enter") msg =
   on_key_value ~key
     (fun ev -> [%raw {|ev.keyCode|}] = 13 && [%raw {|ev.ctrlKey|}])
     msg

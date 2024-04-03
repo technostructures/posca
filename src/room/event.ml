@@ -15,7 +15,7 @@ type model =
   ; children: model array
   ; show_children: children_display
   ; traversal: traversal
-  ; show_reply_box: bool
+  ; reply_editor: Editor.model
   ; new_reply: string }
 
 type as_thread = bool
@@ -30,8 +30,8 @@ type msg =
   | HideReplyBox
   | Like
   | SaveReply of string
-  | SendReply of as_thread
   | SentReply of (< event_id: string > Js.t, string) result
+  | EditorMsg of Editor.msg
 [@@deriving accessors]
 
 let send_reply_cmd message event as_thread =
@@ -55,17 +55,20 @@ let send_reply_cmd message event as_thread =
   (*       parent_id *)
   (* in *)
   (* in statuses view replies in subthread should still reply to the replied message and not the last in subthread *)
+  let relates_to =
+    { Matrix.rel_type= "m.thread"
+    ; event_id= thread_id
+    ; is_falling_back= false (* true if not subthread? *)
+    ; in_reply_to= {event_id= parent_id} }
+  in
+  let msgtype = "m.text" in
   let content =
-    { Matrix.body= message
-    ; msgtype= "m.text"
-    ; relationship=
-        Js.Undefined.return {Matrix.rel_type= "m.reference"; event_id= parent_id}
-    ; relates_to=
-        Js.Undefined.return
-          { Matrix.rel_type= "m.thread"
-          ; event_id= thread_id
-          ; is_falling_back= false (* true if not subthread? *)
-          ; in_reply_to= {event_id= parent_id} } }
+    match message with
+    | Editor.Plain text ->
+        Matrix.thread_message_content ~relates_to ~msgtype ~body:text ()
+    | Html (text, html) ->
+        Matrix.thread_message_content ~relates_to ~msgtype ~body:text
+          ~format:"org.matrix.custom.html" ~formatted_body:html ()
   in
   Tea_promise.result
     (Matrix.ThreadMessage.send_message Matrix.client room_id content)
@@ -140,16 +143,13 @@ let update event = function
   | Like ->
       (event, like_cmd event)
   | ShowReplyBox ->
-      ({event with show_reply_box= true}, Tea.Cmd.none)
+      let reply_editor, _cmd = Editor.update event.reply_editor Show in
+      ({event with reply_editor}, Tea.Cmd.none)
   | HideReplyBox ->
-      ({event with show_reply_box= false}, Tea.Cmd.none)
+      let reply_editor, _cmd = Editor.update event.reply_editor Hide in
+      ({event with reply_editor}, Tea.Cmd.none)
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
-  | SendReply as_thread ->
-      if event.new_reply == "" then (event, Tea.Cmd.none)
-      else
-        let cmd = send_reply_cmd event.new_reply event as_thread in
-        ({event with new_reply= ""; show_reply_box= false}, cmd)
   | SentReply (Ok res) ->
       let () = Js.log res in
       (event, Tea.Cmd.none)
@@ -169,6 +169,19 @@ let update event = function
       (set_depth 0 event, Tea.Cmd.none)
   | ChangeTraversal Breadth ->
       (event, Tea.Cmd.none)
+  | EditorMsg Send -> (
+    match Editor.get_content event.reply_editor with
+    | Plain "" | Html ("", _) ->
+        (event, Tea.Cmd.none)
+    | _ as message_body ->
+        let cmd = send_reply_cmd message_body event true in
+        let reply_editor = Editor.after_send event.reply_editor in
+        ({event with reply_editor}, Tea.Cmd.none) )
+  | EditorMsg editor_msg ->
+      let reply_editor, editor_cmd =
+        Editor.update event.reply_editor editor_msg
+      in
+      ({event with reply_editor}, Tea.Cmd.map editorMsg editor_cmd)
 
 let rec maybe_update_event event matrix_event msg =
   if event.event##getId () = matrix_event##getId () then
@@ -232,7 +245,7 @@ let rec make_tree event thread level other_events =
   ; level
   ; show_children= None
   ; traversal= Breadth
-  ; show_reply_box= false
+  ; reply_editor= Editor.init @@ event##getId ()
   ; new_reply= "" }
 
 let build_tree events =
@@ -285,7 +298,7 @@ let add_event events event =
     ; level= 0
     ; show_children= None
     ; traversal= Breadth
-    ; show_reply_box= false
+    ; reply_editor= Editor.init @@ event##getId ()
     ; new_reply= "" }
   in
   let rec add_child current parent_id child level =

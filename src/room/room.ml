@@ -2,16 +2,12 @@ type msg =
   | GoTo of Router.route
   | SetCurrent of Matrix.event_id option
   | InitializedRoom of Matrix.event_id option
-  | SaveMessage of string
   | SavePostTitle of string
-  | SavePostBody of string
   | ChangeDisplay of string
   | ShowDisplayModal
   | HideDisplayModal
   | ShowSendBox
   | HideSendBox
-  | SendMessage
-  | SendPost
   | Scrolled of Scroll.scroll_position
   | SentMessage of (< event_id: string > Js.t, string) result
   | PaginatedBackwards of int option * (bool, string) result
@@ -23,6 +19,7 @@ type msg =
       Matrix.matrix_event option * (Matrix.timeline_window, string) result
   | GotEvent of Matrix.matrix_event * bool
   | FetchedEvent of (Matrix.matrix_event, string) result
+  | EditorMsg of Editor.msg
 [@@deriving accessors]
 
 type status = Loading | Loaded
@@ -33,10 +30,8 @@ type timeline_view =
   ; status: status }
 
 type model =
-  { new_message: string
-  ; new_post_title: string
-  ; new_post_body: string
-  ; show_send_box: bool
+  { new_post_title: string
+  ; send_editor: Editor.model
   ; scrolled_position: Scroll.scroll_position
   ; display: Matrix.room_type
   ; timeline_views: timeline_view Js.Dict.t
@@ -83,12 +78,8 @@ let msg_to_string = function
       "SetCurrent"
   | InitializedRoom _ ->
       "InitializedRoom"
-  | SaveMessage _ ->
-      "SaveMessage"
   | SavePostTitle _ ->
       "SavePostTitle"
-  | SavePostBody _ ->
-      "SavePostBody"
   | ChangeDisplay _ ->
       "ChangeDisplay"
   | ShowDisplayModal ->
@@ -99,10 +90,6 @@ let msg_to_string = function
       "ShowSendBox"
   | HideSendBox ->
       "HideSendBox"
-  | SendMessage ->
-      "SendMessage"
-  | SendPost ->
-      "SendPost"
   | Scrolled _ ->
       "Scrolled"
   | SentMessage _ ->
@@ -123,6 +110,8 @@ let msg_to_string = function
       "LoadedTimelineWindow"
   | FetchedEvent _ ->
       "FetchedEvent"
+  | EditorMsg _ ->
+      "EditorMsg"
 
 let init_room_cmd room maybe_event_id =
   room##createThreadsTimelineSets ()
@@ -154,10 +143,8 @@ let load_timeline_window_event_cmd timeline_window event =
   |. Tea_promise.result (loadedTimelineWindow (Some event))
 
 let init room ?timeline_set maybe_event_id =
-  ( { new_message= ""
-    ; new_post_title= ""
-    ; new_post_body= ""
-    ; show_send_box= false
+  ( { new_post_title= ""
+    ; send_editor= Editor.init room##roomId
     ; scrolled_position= Down
     ; display= Matrix.room_type room
     ; timeline_views= Js.Dict.empty ()
@@ -181,11 +168,16 @@ let change_display_cmd display room =
     changedDisplay
 
 let send_message_cmd message room =
-  (* let content : Matrix.event_content = *)
-  (*   [%mel.obj {body= message; msgtype= "m.room.message"}] *)
-  (* in *)
-  let content : string Js.Dict.t =
-    Js.Dict.fromList [("body", message); ("msgtype", "m.room.message")]
+  let content =
+    match message with
+    | Editor.Plain text ->
+        Js.Dict.fromList [("msgtype", "m.text"); ("body", text)]
+    | Html (text, html) ->
+        Js.Dict.fromList
+          [ ("msgtype", "m.text")
+          ; ("body", text)
+          ; ("format", "org.matrix.custom.html")
+          ; ("formatted_body", html) ]
   in
   Tea_promise.result
     (Matrix.client##sendMessage room##roomId content)
@@ -370,6 +362,17 @@ let maybe_thread_event room event = function
     | None ->
         room##createThread (event##getId ()) event [||] |> ignore )
 
+let maybe_add_post_title model message_body =
+  match (model.new_post_title, message_body) with
+  | "", message_body ->
+      message_body
+  | title, Editor.Plain text ->
+      Html
+        ( "## " ^ title ^ "\n\n" ^ text
+        , "<h2>" ^ title ^ "</h2><p>" ^ text ^ "</p>" )
+  | title, Editor.Html (text, html) ->
+      Html ("## " ^ title ^ "\n\n" ^ text, "<h2>" ^ title ^ "</h2>" ^ html)
+
 let update room model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -396,12 +399,8 @@ let update room model = function
       (model, load_timeline_window_live_cmd timeline_window)
   | InitializedRoom (Some event_id) ->
       (model, fetch_event_cmd room event_id)
-  | SaveMessage message ->
-      ({model with new_message= message}, Tea.Cmd.none)
   | SavePostTitle title ->
       ({model with new_post_title= title}, Tea.Cmd.none)
-  | SavePostBody body ->
-      ({model with new_post_body= body}, Tea.Cmd.none)
   | ChangeDisplay display ->
       (* Js.log display ; *)
       let modal = Html.get_element_by_id "display_modal" in
@@ -417,26 +416,11 @@ let update room model = function
       let () = Html.close_modal_unsafe modal in
       (model, Tea.Cmd.none)
   | ShowSendBox ->
-      ({model with show_send_box= true}, Tea.Cmd.none)
+      let send_editor, _cmd = Editor.update model.send_editor Show in
+      ({model with send_editor}, Tea.Cmd.none)
   | HideSendBox ->
-      ({model with show_send_box= false}, Tea.Cmd.none)
-  | SendMessage ->
-      if model.new_message == "" then (model, Tea.Cmd.none)
-      else
-        let cmd = send_message_cmd model.new_message room in
-        ({model with new_message= ""; show_send_box= false}, cmd)
-  | SendPost ->
-      if model.new_post_title == "" then (model, Tea.Cmd.none)
-      else
-        let message =
-          "## " ^ model.new_post_title ^ "\n\n" ^ model.new_post_body
-        in
-        let cmd = send_message_cmd message room in
-        ( { model with
-            new_post_title= ""
-          ; new_post_body= ""
-          ; show_send_box= false }
-        , cmd )
+      let send_editor, _cmd = Editor.update model.send_editor Hide in
+      ({model with send_editor}, Tea.Cmd.none)
   | Scrolled direction ->
       (* let cmd = scrolled_cmd model.display direction room in *)
       (* let cmd = *)
@@ -535,3 +519,17 @@ let update room model = function
       (model, Tea.Cmd.none)
   | LoadedTimelineWindow (maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
+  | EditorMsg Send -> (
+    match Editor.get_content model.send_editor with
+    | Plain "" | Html ("", _) ->
+        (model, Tea.Cmd.none)
+    | _ as message_body ->
+        let message_body = maybe_add_post_title model message_body in
+        let cmd = send_message_cmd message_body room in
+        let send_editor = Editor.after_send model.send_editor in
+        ({model with send_editor; new_post_title= ""}, Tea.Cmd.none) )
+  | EditorMsg editor_msg ->
+      let send_editor, editor_cmd =
+        Editor.update model.send_editor editor_msg
+      in
+      ({model with send_editor}, Tea.Cmd.map editorMsg editor_cmd)

@@ -4,14 +4,14 @@ let input_area model room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   if room##maySendMessage () then
-    if model.show_send_box then
+    if model.send_editor.state != Closed then
       div
         [class' "flex flex-col items-center"]
-        [ Components.send_box
+        [ Editor.view
             ~container_classes:
               "w-full max-w-screen-md items-center justify-center"
-            ~textarea_classes:"h-24" room##roomId model.new_message
-            Html.on_ctrl_enter sendMessage saveMessage (Some hideSendBox) ]
+            ~textarea_classes:"h-24" model.send_editor
+          |> Vdom.map editorMsg ]
     else
       div
         [class' "flex flex-col items-center"]

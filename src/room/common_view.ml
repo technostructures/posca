@@ -27,7 +27,7 @@ let replies_count_view ?(invert_colors = false) room event =
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let key_prefix, msg =
-    if event.Event.show_reply_box then
+    if event.Event.reply_editor.state != Closed then
       ("hide", eventMsg event.event HideReplyBox)
     else ("close", eventMsg event.event ShowReplyBox)
   in
@@ -117,12 +117,10 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
         "mr-2 text-sm italic text-alternate-gray" ]
 
 let message_card_reply_box event key current_input =
-  Components.send_box ~container_classes:"border-t-2 border-dominant-soft-dark"
-    ~textarea_classes:"h-24 !bg-dominant-dark" key current_input
-    Html.on_ctrl_enter
-    (eventMsg event (Event.sendReply true))
-    (fun text -> eventMsg event (Event.saveReply text))
-    None
+  Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
+    ~textarea_classes:"h-24 !bg-dominant-dark" ~close_button:false
+    event.Event.reply_editor
+  |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
 
 let message_card ?(large = true) room event parent is_indented left right =
   let open Tea.Html in
@@ -138,8 +136,8 @@ let message_card ?(large = true) room event parent is_indented left right =
           [message_body matrix_event] ]
   in
   let reply_box =
-    if event.show_reply_box && room##maySendMessage () then
-      message_card_reply_box event.event event_id event.new_reply
+    if room##maySendMessage () && event.reply_editor.state != Closed then
+      message_card_reply_box event event_id event.new_reply
     else noNode
   in
   div
