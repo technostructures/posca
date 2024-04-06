@@ -2,9 +2,9 @@ open Room
 
 let id_color_hash id =
   let char_code_sum =
-    Js.String.split "" id
+    Js.String.split ~sep:"" id
     |. Belt.Array.reduce 0 (fun acc char ->
-           acc + int_of_float (Js.String.charCodeAt 0 char) )
+           acc + int_of_float (Js.String.charCodeAt ~index:0 char) )
   in
   (char_code_sum mod 8) + 1
 
@@ -52,6 +52,7 @@ let reply_border_color user_id =
 
 let reply_view matrix_event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let sender = matrix_event##sender in
   let user_id = sender##userId in
   let sender_view =
@@ -102,6 +103,7 @@ let message_content room matrix_event =
 
 let message_view room event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let avatar_view =
     let homeserver_url = Matrix.client##getHomeserverUrl () in
@@ -163,6 +165,7 @@ let view model room events =
     |> Belt.List.fromArray
   in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   [ div
       ~unique:(room##roomId ^ "chat")
       [ id "message-list"

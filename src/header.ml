@@ -6,7 +6,7 @@ type msg =
   | GoTo of Router.route
   | ToggleMenu
   | SetSync of Matrix.Client.sync_state option
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let update model = function
   | GoTo _route ->
@@ -20,6 +20,7 @@ let update model = function
 let header_button ?msg ?route ?icon ?image ?(icon_only = false) ?(classes = "")
     label' =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   li
     [class' "clear-both m-0"]
     [ Components.button_link ?msg ?route ?icon ?image ~icon_only
@@ -40,6 +41,7 @@ let sync_state_view sync_state =
         "border-paper-white border-b-beware-orange"
   in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   li
     [ class'
         ( "my-auto h-8 w-8 animate-spin rounded-full border-8 "
@@ -48,6 +50,7 @@ let sync_state_view sync_state =
 
 let view model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let logo =
     li
       [class' "relative m-0 flex grow flex-col justify-center"]
@@ -56,7 +59,7 @@ let view model =
           [ img
               [ class' "m-0 mt-1 h-10"
               ; src "/logo_posca.svg"
-              ; Tea.Html2.Attributes.alt "Posca" ]
+              ; Tea.Html.Attributes.alt "Posca" ]
               [] ] ]
   in
   let hamburger_button =
@@ -82,9 +85,9 @@ let view model =
       let homeserver_url = Matrix.client##getHomeserverUrl () in
       match
         Matrix.current_user ()
-        |> Tablecloth.Option.andThen ~f:(function user ->
+        |. Belt.Option.flatMap (function user ->
                user##avatarUrl |> Js.Undefined.toOption )
-        |> Tablecloth.Option.andThen ~f:(function avatar_url ->
+        |. Belt.Option.flatMap (function avatar_url ->
                Some
                  (Matrix_sdk.Client.get_http_uri_for_mxc homeserver_url
                     ~mxc:avatar_url ~width:(Js.Undefined.return 100)

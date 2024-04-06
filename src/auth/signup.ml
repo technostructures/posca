@@ -7,9 +7,9 @@ type msg =
   | SaveUserName of string
   | SavePassword of string
   | Register
-  | Registered of (Matrix.login_response, string) Tea.Result.t
-  | ListInfo of (unit list, string) Tea.Result.t
-[@@bs.deriving {accessors}]
+  | Registered of (Matrix.login_response, string) result
+  | ListInfo of (unit list, string) result
+[@@deriving accessors]
 
 let msg_to_string = function
   | SaveUserName _msg ->
@@ -33,13 +33,13 @@ let msg_to_string = function
 (*       in *)
 (*       let _ = promise *)
 (*               |> Js.Promise.then_ (function res -> *)
-(*                   let resolve = enq (Tea_result.Ok res) in *)
+(*                   let resolve = enq (Ok res) in *)
 (*                   Js.Promise.resolve resolve *)
 (*                 ) *)
 (*               |> Js.Promise.catch (function err -> *)
 (*                   let err_to_string err = *)
 (*                     {j|$err|j} in *)
-(*                   let reject = enq (Tea_result.Error (err_to_string err)) in *)
+(*                   let reject = enq (Error (err_to_string err)) in *)
 (*                   Js.Promise.resolve reject *)
 (*                 ) *)
 (*       in *)
@@ -55,7 +55,7 @@ let register_cmd model =
            match [%raw {|_err.httpStatus|}] with
            | 401 ->
                let auth =
-                 [%bs.obj
+                 [%mel.obj
                    { session= [%raw {|_err.data.session|}]
                    ; _type= "m.login.dummy" }]
                in
@@ -78,20 +78,20 @@ let update model = function
       ({model with password}, Tea.Cmd.none)
   | Register ->
       (model, register_cmd model)
-  | Registered (Tea.Result.Ok res) ->
+  | Registered (Ok res) ->
       let () = Js.log res in
       Matrix.set_client
       @@ Matrix.create_client_with_token res##user_id res##access_token false ;
       Matrix.trigger_client_start () ;
       (model, Tea.Cmd.msg (GoTo Index))
       (*save_cmd !(model.matrix_client)*)
-  | Registered (Tea.Result.Error err) ->
+  | Registered (Error err) ->
       let () = Js.log ("register failed: " ^ err) in
       (model, Tea.Cmd.none)
-  | ListInfo (Tea.Result.Ok res) ->
+  | ListInfo (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
-  | ListInfo (Tea.Result.Error err) ->
+  | ListInfo (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | GoTo _ ->
@@ -100,10 +100,12 @@ let update model = function
 
 let view model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   div
     [class' "grid h-full place-content-center"]
-    [ form ~unique:"signup"
-        [ Tea.Html2.Events.onSubmit register
+    [ Tea.Html.form ~unique:"signup"
+        [ onSubmit register
         ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Register"]
         ; fieldset

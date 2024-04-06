@@ -30,27 +30,27 @@ type timeline_window = Matrix_sdk.Timeline_window.t
 
 (* let matrixcs =  *)
 
-(* external client : client ref = "matrixcs" [@@bs.module "document"] *)
+(* external client : client ref = "matrixcs" [@@mel.module "document"] *)
 
 (* let client = Client.matrixcs *)
 
 type room_address = Id of room_id | Alias of room_alias
 
-external client : client = "matrixc" [@@bs.scope "window"]
+external client : client = "matrixc" [@@mel.scope "window"]
 
-external updated_client : bool = "updatedClient" [@@bs.scope "window"]
+external updated_client : bool = "updatedClient" [@@mel.scope "window"]
 
 external window_indexed_db : Matrix_sdk.Client.indexed_db = "indexedDB"
-[@@bs.scope "window"]
+[@@mel.scope "window"]
 
 external window_local_storage : Matrix_sdk.Client.local_storage = "localStorage"
-[@@bs.scope "window"]
+[@@mel.scope "window"]
 
 let default_server = Config.matrix_url
 
 external new_indexed_db_worker : unit -> Matrix_sdk.Client.indexed_db_worker
   = "default"
-[@@bs.new] [@@bs.module "./store_worker.ml?worker"]
+[@@mel.new] [@@mel.module "./store_worker.ml?worker"]
 
 let new_store db_name =
   Matrix_sdk.Client.new_indexed_db_store
@@ -64,14 +64,14 @@ let create_client is_guest =
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
   Matrix_sdk.Client.create_client
-    [%bs.obj {baseUrl= default_server; store; timelineSupport= true}]
+    [%mel.obj {baseUrl= default_server; store; timelineSupport= true}]
 
 let create_client_to_server server =
   let _ = Js.log server in
   let store = new_store "posca:logged-in" in
   let s =
     Matrix_sdk.Client.create_client
-      [%bs.obj {baseUrl= server; store; timelineSupport= true}]
+      [%mel.obj {baseUrl= server; store; timelineSupport= true}]
   in
   Js.log s ; s
 
@@ -80,7 +80,7 @@ let create_client_with_token ?(base_url = default_server) user_id access_token
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
   let login_map =
-    [%bs.obj
+    [%mel.obj
       { baseUrl= base_url
       ; accessToken= access_token
       ; userId= user_id
@@ -89,7 +89,7 @@ let create_client_with_token ?(base_url = default_server) user_id access_token
   in
   Matrix_sdk.Client.create_client_params login_map
 
-(* external start_client : client -> unit = "startClient" [@@bs.send] *)
+(* external start_client : client -> unit = "startClient" [@@mel.send] *)
 
 let start_client () =
   client##setMaxListeners 500 ;
@@ -97,17 +97,17 @@ let start_client () =
   client##store##startup ()
   |> Js.Promise.then_ (fun _ -> client##startClient {threadSupport})
 
-(* external stop_client : client -> unit = "stopClient" [@@bs.send] *)
+(* external stop_client : client -> unit = "stopClient" [@@mel.send] *)
 
 let stop_client () = client##stopClient ()
 
-let set_client new_client = [%bs.raw {|window.matrixc = new_client|}] |> ignore
+let set_client new_client = [%mel.raw {|window.matrixc = new_client|}] |> ignore
 
 let trigger_client_start () =
-  [%bs.raw {|window.updatedClient = true|}] |> ignore
+  [%mel.raw {|window.updatedClient = true|}] |> ignore
 
 let reset_updated_client () =
-  [%bs.raw {|window.updatedClient = false|}] |> ignore
+  [%mel.raw {|window.updatedClient = false|}] |> ignore
 
 let get_joined_rooms client =
   client##getJoinedRooms ()
@@ -225,7 +225,7 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
          ; { type'= "m.room.history_visibility"
            ; content= Js.Dict.fromList [("history_visibility", "world_readable")]
            ; state_key= "" } |] }
-    (* [%bs.obj {invite; name; room_alias_name= alias; topic; visibility}] *)
+    (* [%mel.obj {invite; name; room_alias_name= alias; topic; visibility}] *)
   in
   client##createRoom options
 
@@ -248,7 +248,9 @@ let like_count room event_id =
       0
   | Some relations -> (
       let sorted_annotations = relations##getSortedAnnotationsByKey () in
-      match Js.Array.find (fun (a, _) -> a = {js|👍️|js}) sorted_annotations with
+      match
+        Js.Array.find ~f:(fun (a, _) -> a = {js|👍️|js}) sorted_annotations
+      with
       | Some (_, set) ->
           set.Matrix_sdk.Set.size
       | None ->
@@ -263,12 +265,14 @@ let personal_like room event_id =
       None
   | Some relations -> (
       let sorted_annotations = relations##getSortedAnnotationsByKey () in
-      match Js.Array.find (fun (a, _) -> a = {js|👍️|js}) sorted_annotations with
+      match
+        Js.Array.find ~f:(fun (a, _) -> a = {js|👍️|js}) sorted_annotations
+      with
       | None ->
           None
       | Some (_, set) ->
           Js.Array.find
-            (fun e -> client##getUserId () = e##getSender ())
+            ~f:(fun e -> client##getUserId () = e##getSender ())
             (Matrix_sdk.Set.to_array set) )
 
 let subscribe_to_timeline tagger =
@@ -346,10 +350,10 @@ let subscribe_once_logged_out tagger =
   Tea_sub.registration "sync" enableCall
 
 let remove_mx_reply formatted_body =
-  let regex =
+  let regexp =
     Js.Re.fromStringWithFlags ~flags:"s" "^<mx-reply>.+<\\/mx-reply>"
   in
-  Js.String.replaceByRe regex "" formatted_body
+  Js.String.replaceByRe ~regexp ~replacement:"" formatted_body
 
 (* https://spec.matrix.org/latest/client-server-api/#mroommessage-msgtypes *)
 
@@ -416,6 +420,7 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
       ~allow_direct_links ()
   in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   img [class' classes; src uri; title image_params.body] []
 
 module TypeState = Client.MakeEventAccessors (struct
@@ -447,14 +452,15 @@ type thread_message_in_reply_to = {event_id: string}
 type thread_message_relates_to =
   { event_id: Matrix_sdk.Common.event_id
   ; is_falling_back: bool (* ; key: string Js.Undefined.t *)
-  ; in_reply_to: thread_message_in_reply_to [@bs.as "m.in_reply_to"]
+  ; in_reply_to: thread_message_in_reply_to [@mel.as "m.in_reply_to"]
   ; rel_type: string }
 
 type thread_message_content =
   { body: string
   ; relationship: thread_message_relationship Js.Undefined.t
-        [@bs.as "m.relationship"]
-  ; relates_to: thread_message_relates_to Js.Undefined.t [@bs.as "m.relates_to"]
+        [@mel.as "m.relationship"]
+  ; relates_to: thread_message_relates_to Js.Undefined.t
+        [@mel.as "m.relates_to"]
   ; msgtype: string }
 
 module ThreadMessage = Client.MakeEventAccessors (struct
@@ -463,16 +469,17 @@ end)
 
 type reaction_relates_to = {event_id: event_id; rel_type: string; key: string}
 
-type reaction_content = {relates_to: reaction_relates_to [@bs.as "m.relates_to"]}
+type reaction_content =
+  {relates_to: reaction_relates_to [@mel.as "m.relates_to"]}
 
 module ReactionMessage = Client.MakeEventAccessors (struct
   type t = reaction_content
 end)
 
 let remove_title body =
-  let regex = [%re "/^#+ (.*?)\\n\\n/s"] in
-  Js.String.replaceByRe regex "" body
+  let regexp = [%re "/^#+ (.*?)\\n\\n/s"] in
+  Js.String.replaceByRe ~regexp ~replacement:"" body
 
 let remove_title_formatted body =
-  let regex = [%re "/^(<h[1-5]>.+?<\/h[1-5]>\\n)/"] in
-  Js.String.replaceByRe regex "" body
+  let regexp = [%re "/^(<h[1-5]>.+?<\/h[1-5]>\\n)/"] in
+  Js.String.replaceByRe ~regexp ~replacement:"" body

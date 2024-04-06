@@ -28,16 +28,18 @@ let route_of_location location =
   let parse_params params =
     params
     (* |> Js.String.sliceToEnd ~from:1 *)
-    |> Js.String.split "&"
+    |> Js.String.split ~sep:"&"
     |> Array.to_list
-    |. Belt.List.map (fun kv -> Js.String.split "=" kv |> Array.to_list)
+    |. Belt.List.map (fun kv -> Js.String.split ~sep:"=" kv |> Array.to_list)
     |> Belt.List.flatten
     |> list_to_map (Belt.Map.make ~id:(module StringCmp))
   in
   (* Js.log location; *)
   (* Js.log (parse_params location.Web.Location.search); *)
-  let regex = Js.Re.fromString "[/?]" in
-  let route = Js.String.splitByRe regex location.Web.Location.hash in
+  let regexp = Js.Re.fromString "[/?]" in
+  let route =
+    Js.String.splitByRe ~regexp location.Tea.Navigation.Location.hash
+  in
   (* let () = Js.log (Js.String.split "/" location.Web.Location.pathname) in *)
   (* Js.log location ; *)
   (* Js.log "route:" ; *)
@@ -57,7 +59,9 @@ let route_of_location location =
       let space_id = parse_params params |. Belt.Map.get "space" in
       CreateRoom space_id
   | [|Some "#"; Some "room"; Some room_address|] -> (
-    match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
+    match
+      Js.String.charAt ~index:0 (Js.Global.decodeURIComponent room_address)
+    with
     | "!" ->
         Room (Id room_address, None)
     | "#" ->
@@ -65,7 +69,9 @@ let route_of_location location =
     | _ ->
         Index )
   | [|Some "#"; Some "room"; Some room_address; Some event_id|] -> (
-    match Js.String.charAt 0 (Js.Global.decodeURIComponent room_address) with
+    match
+      Js.String.charAt ~index:0 (Js.Global.decodeURIComponent room_address)
+    with
     | "!" ->
         Room (Id room_address, Some event_id)
     | "#" ->
@@ -77,9 +83,9 @@ let route_of_location location =
 
 type dom
 
-external dom : dom = "document" [@@bs.val]
+external dom : dom = "document"
 
-external set_dom_title : dom -> string -> unit = "title" [@@bs.set]
+external set_dom_title : dom -> string -> unit = "title" [@@mel.set]
 
 let set_title title = set_dom_title dom title
 
@@ -128,8 +134,8 @@ let location_of_route = function
       Printf.sprintf "#/room/%s/%s" room_alias event_id
 
 let link_props msg route =
-  [ Tea.Html.href (location_of_route route)
-  ; Tea.Html2.Events.preventDefaultOn "click"
+  [ Tea.Html.Attributes.href (location_of_route route)
+  ; Tea.Html.Events.preventDefaultOn "click"
       (Tea_json.Decoder.succeed (msg route)) ]
 
 let link ?(key = "") ?(unique = "") ?(props = []) msg route content =

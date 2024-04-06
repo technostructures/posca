@@ -1,7 +1,7 @@
 type scroll_position = Up | Middle | Down
 
 type html_element =
-  < scrollTop: int [@bs.set] ; clientHeight: int ; scrollHeight: int > Js.t
+  < scrollTop: int [@mel.set] ; clientHeight: int ; scrollHeight: int > Js.t
 
 let scrolled_position_element element =
   match element##scrollTop with
@@ -13,19 +13,15 @@ let scrolled_position_element element =
       Middle
 
 let on_scroll ?(key = "") msg =
-  let open Tea.Html in
-  onCB "scroll" key (fun ev ->
-      match Js.Undefined.toOption ev##target with
-      | None ->
-          None
-      | Some target -> (
-        match scrolled_position_element (Obj.magic target) with
-        | Down ->
-            Some (msg Down)
-        | Middle ->
-            Some (msg Middle)
-        | Up ->
-            Some (msg Up) ) )
+  Tea.Html.Events.onCB "scroll" ~key (fun event ->
+      let target = Webapi.Dom.Event.target event in
+      match scrolled_position_element (Obj.magic target) with
+      | Down ->
+          Some (msg Down)
+      | Middle ->
+          Some (msg Middle)
+      | Up ->
+          Some (msg Up) )
 
 let scrolled_down_element element =
   element##scrollTop + element##clientHeight = element##scrollHeight
@@ -39,7 +35,7 @@ let scroll_down_element ?(offset = None) element =
 
 external get_element_by_id : string -> html_element Js.Nullable.t
   = "getElementById"
-[@@bs.scope "document"] [@@bs.val]
+[@@mel.scope "document"]
 
 (* let scroll_down_cmd = *)
 (*   Js.log "scrolling_down"; *)
@@ -52,9 +48,9 @@ let current_height () =
   | None ->
       None
 
-let timeout_scroll_down ?(offset = None) ?(time = 100.0) () =
-  Web.Window.setTimeout
-    (fun () ->
+let timeout_scroll_down ?(offset = None) ?(time = 100) () =
+  Js.Global.setTimeout
+    ~f:(fun () ->
       let () =
         match get_element_by_id "message-list" |> Js.Nullable.toOption with
         | Some elm ->

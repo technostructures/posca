@@ -13,9 +13,9 @@ type msg =
   | ChangeDisplay of string
   | CreateRoom of Matrix.room_id option
   | CreatedRoom of
-      Matrix.room_id option * (Matrix.create_room_response, string) Tea.Result.t
-  | SentSpaceEvents of (string array, string) Tea.Result.t
-[@@bs.deriving {accessors}]
+      Matrix.room_id option * (Matrix.create_room_response, string) result
+  | SentSpaceEvents of (string array, string) result
+[@@deriving accessors]
 
 let create_room_cmd model maybe_space_id =
   (* let space = Space.create_space model.statements in *)
@@ -35,9 +35,9 @@ let send_space_events_cmd model room_id = function
     | Some space ->
         let domain = Matrix.client##getDomain () in
         [| Matrix.SpaceRelationState.send_state_event Matrix.client space_id
-             "m.space.child" [%bs.obj {via= [|domain|]}] room_id
+             "m.space.child" [%mel.obj {via= [|domain|]}] room_id
          ; Matrix.SpaceRelationState.send_state_event Matrix.client room_id
-             "m.space.parent" [%bs.obj {via= [|domain|]}] space_id |]
+             "m.space.parent" [%mel.obj {via= [|domain|]}] space_id |]
         |> Js.Promise.all
         |. Tea_promise.result sentSpaceEvents )
 
@@ -90,22 +90,23 @@ let update model = function
       (* {model with space = maybe_space}, *)
       (model, create_room_cmd model maybe_space_id)
       (* TODO: add room_id in state to use for edit chat *)
-  | CreatedRoom (maybe_space_id, Tea.Result.Ok res) ->
+  | CreatedRoom (maybe_space_id, Ok res) ->
       ( model
       , Tea.Cmd.batch
           [ send_space_events_cmd model res##room_id maybe_space_id
           ; Tea.Cmd.msg (goTo (Room (Id res##room_id, None))) ] )
-  | CreatedRoom (_maybe_space, Tea.Result.Error err) ->
+  | CreatedRoom (_maybe_space, Error err) ->
       let () = Js.log ("create space failed: " ^ err) in
       Js.Exn.raiseError "erreur" |> ignore ;
       (model, Tea.Cmd.none)
-  | SentSpaceEvents (Tea.Result.Ok res) ->
+  | SentSpaceEvents (Ok res) ->
       Js.log res ; (model, Tea.Cmd.none)
-  | SentSpaceEvents (Tea.Result.Error err) ->
+  | SentSpaceEvents (Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
 
 let display_selector model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let current_display = model.display in
   Js.log current_display ;
   let is_current_display display = current_display = display in
@@ -115,7 +116,7 @@ let display_selector model =
         [ type' "radio"
         ; name "display"
         ; value (display_to_identifier_string display)
-        ; onChange ~key:"create_room" changeDisplay
+        ; Tea.Html.Events.onChange ~key:"create_room" changeDisplay
         ; checked (is_current_display display) ]
         []
     in
@@ -129,14 +130,16 @@ let display_selector model =
     ; radio_input_and_label Matrix.Media ]
 
 let form_view model maybe_space_id =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   let space = Belt.Option.getWithDefault maybe_space_id "" in
   let () = Js.log space in
-  let open Tea.Html in
   let onSubmit ?(key = "") msg =
-    Tea.Html2.Events.preventDefaultOn ~key "submit"
+    Tea.Html.Events.preventDefaultOn ~key "submit"
       (Tea_json.Decoder.succeed msg)
   in
-  form
+  Tea.Html.form
     ~unique:(Belt.Option.getWithDefault maybe_space_id "")
     [ onSubmit (createRoom maybe_space_id)
     ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10" ]
@@ -175,6 +178,7 @@ let form_view model maybe_space_id =
 
 let view model maybe_space_id =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   div ~unique:"create_chat"
     [id "create-chat"; class' "grid h-full place-content-center"]
     [form_view model maybe_space_id]

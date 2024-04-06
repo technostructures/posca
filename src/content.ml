@@ -12,7 +12,7 @@ type msg =
   | SettingsMsg of Settings.msg
   | CreateRoomMsg of Create_room.msg
   | GoTo of Router.route
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let msg_to_string = function
   | RoomsMsg msg ->
@@ -71,6 +71,7 @@ let update model = function
 
 let view (route : Router.route) model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   div
     [id "content"; class' "grow overflow-hidden"]
     [ ( match route with

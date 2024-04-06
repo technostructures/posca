@@ -13,17 +13,17 @@ type msg =
   | SendMessage
   | SendPost
   | Scrolled of Scroll.scroll_position
-  | SentMessage of (< event_id: string > Js.t, string) Tea.Result.t
-  | PaginatedBackwards of int option * (bool, string) Tea.Result.t
-  | ChangedDisplay of (bool, string) Tea.Result.t
+  | SentMessage of (< event_id: string > Js.t, string) result
+  | PaginatedBackwards of int option * (bool, string) result
+  | ChangedDisplay of (bool, string) result
   | Focus of Matrix.event_id * Matrix.event_id option
   | Redact of Matrix.matrix_event
   | EventMsg of Matrix.matrix_event * Event.msg
   | LoadedTimelineWindow of
-      Matrix.matrix_event option * (Matrix.timeline_window, string) Tea.Result.t
+      Matrix.matrix_event option * (Matrix.timeline_window, string) result
   | GotEvent of Matrix.matrix_event * bool
-  | FetchedEvent of (Matrix.matrix_event, string) Tea.Result.t
-[@@bs.deriving {accessors}]
+  | FetchedEvent of (Matrix.matrix_event, string) result
+[@@deriving accessors]
 
 type status = Loading | Loaded
 
@@ -182,7 +182,7 @@ let change_display_cmd display room =
 
 let send_message_cmd message room =
   (* let content : Matrix.event_content = *)
-  (*   [%bs.obj {body= message; msgtype= "m.room.message"}] *)
+  (*   [%mel.obj {body= message; msgtype= "m.room.message"}] *)
   (* in *)
   let content : string Js.Dict.t =
     Js.Dict.fromList [("body", message); ("msgtype", "m.room.message")]
@@ -299,9 +299,9 @@ let init_events events timeline_window model =
 
 let get_current_timeline_window room model =
   let thread_id =
-    Tablecloth.Option.andThen model.current_event ~f:(fun event ->
+    Belt.Option.flatMap model.current_event (fun event ->
         event##getThread () |> Js.Undefined.toOption )
-    |> Tablecloth.Option.map ~f:(fun thread -> thread##id)
+    |. Belt.Option.map (fun thread -> thread##id)
     |. Belt.Option.getWithDefault ""
   in
   match Js.Dict.get model.timeline_views thread_id with
@@ -314,9 +314,9 @@ let get_current_timeline_window room model =
 
 let update_events_for_current_view model f =
   let thread_id =
-    Tablecloth.Option.andThen model.current_event ~f:(fun event ->
+    Belt.Option.flatMap model.current_event (fun event ->
         event##getThread () |> Js.Undefined.toOption )
-    |> Tablecloth.Option.map ~f:(fun thread -> thread##id)
+    |. Belt.Option.map (fun thread -> thread##id)
     |. Belt.Option.getWithDefault ""
   in
   match Js.Dict.get model.timeline_views thread_id with
@@ -327,9 +327,9 @@ let update_events_for_current_view model f =
 
 let update_events_cmd_for_current_view model f =
   let thread_id =
-    Tablecloth.Option.andThen model.current_event ~f:(fun event ->
+    Belt.Option.flatMap model.current_event (fun event ->
         event##getThread () |> Js.Undefined.toOption )
-    |> Tablecloth.Option.map ~f:(fun thread -> thread##id)
+    |. Belt.Option.map (fun thread -> thread##id)
     |. Belt.Option.getWithDefault ""
   in
   match Js.Dict.get model.timeline_views thread_id with
@@ -345,8 +345,8 @@ let update_events_for_relevant_views model event f =
   let () =
     event##getThread ()
     |> Js.Undefined.toOption
-    |> Tablecloth.Option.map ~f:(fun thread -> thread##id)
-    |> Tablecloth.Option.tap ~f:(fun thread_id ->
+    |. Belt.Option.map (fun thread -> thread##id)
+    |. Belt.Option.forEach (fun thread_id ->
            match Js.Dict.get model.timeline_views thread_id with
            | Some tw ->
                Js.Dict.set model.timeline_views thread_id
@@ -404,16 +404,16 @@ let update room model = function
       ({model with new_post_body= body}, Tea.Cmd.none)
   | ChangeDisplay display ->
       (* Js.log display ; *)
-      let modal = Web.Document.getElementById "display_modal" in
+      let modal = Html.get_element_by_id "display_modal" in
       let () = Html.close_modal_unsafe modal in
       let cmd = change_display_cmd display room in
       ({model with display= string_to_display display}, cmd)
   | ShowDisplayModal ->
-      let modal = Web.Document.getElementById "display_modal" in
+      let modal = Html.get_element_by_id "display_modal" in
       let () = Html.show_modal_unsafe modal in
       (model, Tea.Cmd.none)
   | HideDisplayModal ->
-      let modal = Web.Document.getElementById "display_modal" in
+      let modal = Html.get_element_by_id "display_modal" in
       let () = Html.close_modal_unsafe modal in
       (model, Tea.Cmd.none)
   | ShowSendBox ->
@@ -449,7 +449,7 @@ let update room model = function
       let timeline_window = get_current_timeline_window room model in
       let cmd = scrolled_cmd model.display direction timeline_window in
       ({model with scrolled_position= direction}, cmd)
-  | FetchedEvent (Tea.Result.Ok event) ->
+  | FetchedEvent (Ok event) ->
       maybe_thread_event room event model.display ;
       let thread = event##getThread () |> Js.Undefined.toOption in
       let thread_id =
@@ -471,26 +471,26 @@ let update room model = function
       in
       ( {model with current_event= Some event}
       , load_timeline_window_event_cmd timeline_window event )
-  | FetchedEvent (Tea.Result.Error err) ->
+  | FetchedEvent (Error err) ->
       let () = Js.log "EVENT NOT FOUND" in
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | ChangedDisplay (Tea.Result.Ok res) ->
+  | ChangedDisplay (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
-  | ChangedDisplay (Tea.Result.Error err) ->
+  | ChangedDisplay (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | SentMessage (Tea.Result.Ok res) ->
+  | SentMessage (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
-  | SentMessage (Tea.Result.Error err) ->
+  | SentMessage (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | PaginatedBackwards (offset, Tea.Result.Ok res) ->
+  | PaginatedBackwards (offset, Ok res) ->
       let () = Js.log res in
       (model, paginated_scroll_cmd offset model.display)
-  | PaginatedBackwards (_, Tea.Result.Error err) ->
+  | PaginatedBackwards (_, Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | Focus (event_id, parent_id) ->
@@ -512,15 +512,15 @@ let update room model = function
       (* Js.log events ; *)
       (* Js.log model.timeline_windows ; *)
       (model, cmd)
-  | LoadedTimelineWindow (current_event, Tea.Result.Ok timeline_window) ->
+  | LoadedTimelineWindow (current_event, Ok timeline_window) ->
       (* Js.log room; *)
       Js.log timeline_window ;
       Js.log @@ timeline_window##getEvents () ;
       let model = {model with current_event} in
       let thread_id =
-        Tablecloth.Option.andThen current_event ~f:(fun event ->
+        Belt.Option.flatMap current_event (fun event ->
             event##getThread () |> Js.Undefined.toOption )
-        |> Tablecloth.Option.map ~f:(fun thread -> thread##id)
+        |. Belt.Option.map (fun thread -> thread##id)
         |. Belt.Option.getWithDefault ""
       in
       let events =
@@ -533,5 +533,5 @@ let update room model = function
       in
       (* Js.log events ; *)
       (model, Tea.Cmd.none)
-  | LoadedTimelineWindow (maybe_event_id, Tea.Result.Error err) ->
+  | LoadedTimelineWindow (maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)

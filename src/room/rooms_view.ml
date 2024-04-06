@@ -2,6 +2,7 @@ open Rooms
 
 let view model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   match model.current_room with
   | NoRoom ->
       div

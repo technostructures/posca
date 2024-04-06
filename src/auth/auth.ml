@@ -1,12 +1,12 @@
 type msg =
   | GoTo of Router.route
-  | Info of (string, string) Tea.Result.t
-  | RestoredSession of (string * string * string * bool, string) Tea.Result.t
-  | GotGuestParams of (Matrix_sdk.Client.guest_params, string) Tea.Result.t
+  | Info of (string, string) result
+  | RestoredSession of (string * string * string * bool, string) result
+  | GotGuestParams of (Matrix_sdk.Client.guest_params, string) result
   | Sync of string
-  | LoggedOut of (unit, string) Tea.Result.t
-  | ListInfo of (unit list, string) Tea.Result.t
-[@@bs.deriving {accessors}]
+  | LoggedOut of (unit, string) result
+  | ListInfo of (unit list, string) result
+[@@deriving accessors]
 
 let msg_to_string (msg : msg) =
   match msg with
@@ -31,11 +31,10 @@ let promiseToTask promise =
       let _ =
         promise
         |> Js.Promise.then_ (function res ->
-               let resolve = cb (Tea_result.Ok res) in
+               let resolve = cb (Ok res) in
                Js.Promise.resolve resolve )
         |> Js.Promise.catch (function err ->
-               let err_to_string err = {j|$err|j} in
-               let reject = cb (Tea_result.Error (err_to_string err)) in
+               let reject = cb (Error (Obj.magic err)) in
                Js.Promise.resolve reject )
       in
       () )
@@ -47,24 +46,27 @@ let restore_cmd () =
   ; Tea.Ex.LocalStorage.getItem "is_guest" ]
   |> Tea_task.sequence
   |> Tea_task.andThen (function
-       | [access_token; matrix_id; home_server; is_guest] -> (
-           let access_token =
-             access_token |> Js.Nullable.return |> Js.Nullable.toOption
-           in
-           let matrix_id =
-             matrix_id |> Js.Nullable.return |> Js.Nullable.toOption
-           in
-           let home_server =
-             home_server |> Js.Nullable.return |> Js.Nullable.toOption
-           in
-           let is_guest =
-             is_guest |> Js.Nullable.return |> Js.Nullable.toOption
-           in
-           match (access_token, matrix_id, home_server, is_guest) with
-           | Some a, Some b, Some c, Some d ->
-               Tea_task.succeed (a, b, c, d = "true")
-           | _, _, _, _ ->
-               Tea_task.fail "Not in LocalStorage" )
+       (* | [Some access_token; Some matrix_id; Some home_server; Some is_guest] -> ( *)
+       (*     let access_token = *)
+       (*       access_token |> Js.Nullable.return |> Js.Nullable.toOption *)
+       (*     in *)
+       (*     let matrix_id = *)
+       (*       matrix_id |> Js.Nullable.return |> Js.Nullable.toOption *)
+       (*     in *)
+       (*     let home_server = *)
+       (*       home_server |> Js.Nullable.return |> Js.Nullable.toOption *)
+       (*     in *)
+       (*     let is_guest = *)
+       (*       is_guest |> Js.Nullable.return |> Js.Nullable.toOption *)
+       (*     in *)
+       (* | [access_token; matrix_id; home_server; is_guest] -> ( *)
+       (*     match (access_token, matrix_id, home_server, is_guest) with *)
+       (*     | Some a, Some b, Some c, Some d -> *)
+       (*         Tea_task.succeed (a, b, c, d = "true") *)
+       (*     | _, _, _, _ -> *)
+       (*         Tea_task.fail "Not in LocalStorage" ) *)
+       | [Some a; Some b; Some c; Some d] ->
+           Tea_task.succeed (a, b, c, d = "true")
        | _ ->
            Tea_task.fail "Not in LocalStorage" )
   |> Tea_task.andThen (fun (access_token, matrix_id, home_server, is_guest) ->
@@ -90,8 +92,7 @@ let subscriptions () =
   (* let () = Js.log "chat subs" in *)
   match Matrix.client##clientRunning with
   | true ->
-      Matrix.subscribe_once_logged_out (fun error ->
-          loggedOut (Tea.Result.Error error) )
+      Matrix.subscribe_once_logged_out (fun error -> loggedOut (Error error))
   | false ->
       Tea.Sub.none
 
@@ -144,8 +145,7 @@ let save_cmd guest_params =
   |> Tea_task.sequence |> Tea_task.attempt listInfo
 
 let update = function
-  | RestoredSession
-      (Tea.Result.Ok (access_token, matrix_id, home_server, is_guest)) ->
+  | RestoredSession (Ok (access_token, matrix_id, home_server, is_guest)) ->
       let () = Js.log "restored access token" in
       Matrix.set_client
       @@ Matrix.create_client_with_token ~base_url:home_server matrix_id
@@ -153,10 +153,10 @@ let update = function
       Matrix.client##setGuest is_guest ;
       Matrix.trigger_client_start () ;
       Tea.Cmd.none
-  | RestoredSession (Tea.Result.Error err) ->
+  | RestoredSession (Error err) ->
       let () = Js.log ("restore failed: " ^ err) in
       register_guest_cmd ()
-  | GotGuestParams (Tea.Result.Ok guest_params) ->
+  | GotGuestParams (Ok guest_params) ->
       let () = Js.log guest_params in
       Matrix.set_client
       @@ Matrix.create_client_with_token ~base_url:Matrix.default_server
@@ -164,29 +164,29 @@ let update = function
       Matrix.client##setGuest true ;
       Matrix.trigger_client_start () ;
       save_cmd guest_params
-  | GotGuestParams (Tea.Result.Error err) ->
+  | GotGuestParams (Error err) ->
       let () = Js.log err in
       Tea.Cmd.none
-  | ListInfo (Tea.Result.Ok res) ->
+  | ListInfo (Ok res) ->
       let () = Js.log res in
       Tea.Cmd.none
-  | ListInfo (Tea.Result.Error err) ->
+  | ListInfo (Error err) ->
       let () = Js.log err in
       Tea.Cmd.none
   | GoTo _ ->
       Tea.Cmd.none
-  | Info (Tea.Result.Ok res) ->
+  | Info (Ok res) ->
       let () = Js.log res in
       Tea.Cmd.none
-  | Info (Tea.Result.Error err) ->
+  | Info (Error err) ->
       let () = Js.log err in
       Tea.Cmd.none
   | Sync _state ->
       (* let () = Js.log state in *)
       Tea.Cmd.none
-  | LoggedOut (Tea.Result.Ok res) ->
+  | LoggedOut (Ok res) ->
       let () = Js.log res in
       Tea.Cmd.batch [remove_storage_cmd; register_guest_cmd ()]
-  | LoggedOut (Tea.Result.Error err) ->
+  | LoggedOut (Error err) ->
       let () = Js.log err in
       Tea.Cmd.none

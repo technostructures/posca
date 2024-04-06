@@ -16,7 +16,7 @@ module MakeFuse (S : Item) = struct
   type result = {item: S.t; refIndex: int; score: float}
 
   external create : S.t array -> options -> fuse = "default"
-  [@@bs.new] [@@bs.module "fuse.js"]
+  [@@mel.new] [@@mel.module "fuse.js"]
 
-  external search : fuse -> string -> result array = "search" [@@bs.send]
+  external search : fuse -> string -> result array = "search" [@@mel.send]
 end

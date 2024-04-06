@@ -2,6 +2,7 @@ open Room
 
 let message_view_sender ?(large = true) ?(additional_classes = "") room event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let avatar_view =
@@ -45,13 +46,15 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
 let message_view_inner ?(large = true) room event parent is_indented left right
     =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let is_focused = match event.show_children with All -> true | _ -> false in
   let message_body_view =
     div []
       [ a ~key:event_id
-          [class' "cursor-pointer"; onClick @@ focus event_id parent]
+          [ class' "cursor-pointer"
+          ; Tea.Html.Events.onClick @@ focus event_id parent ]
           [ Common_view.message_body ~should_remove_title:(event.level = 0)
               matrix_event ] ]
   in
@@ -102,6 +105,7 @@ let message_view_inner ?(large = true) room event parent is_indented left right
 let rec message_view ?(large = true) model room event parent is_indented left
     right =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let shows_children =
@@ -115,7 +119,8 @@ let rec message_view ?(large = true) model room event parent is_indented left
             [class' "flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
-                ; onClick @@ eventMsg event.event (Event.showChild index) ]
+                ; Tea.Html.Events.onClick
+                  @@ eventMsg event.event (Event.showChild index) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode
@@ -164,15 +169,15 @@ let rec message_view ?(large = true) model room event parent is_indented left
     ; replies_view ]
 
 let parse_post_content content =
-  let regex = [%re "/^#+ (.*?)\\n\\n(.*)/s"] in
-  match Js.String.match_ regex content with
+  let regexp = [%re "/^#+ (.*?)\\n\\n(.*)/s"] in
+  match Js.String.match_ ~regexp content with
   | Some [|_; Some title; Some body|] ->
       Some (title, body)
   | _ ->
       None
 
 let filter_posts events =
-  Tablecloth.Array.filter_map events ~f:(fun event ->
+  Belt.Array.keepMap events (fun event ->
       let content = event.Event.event##getContent () in
       match Js.Dict.get content "body" with
       | None ->
@@ -197,6 +202,8 @@ let reply_root_box model room event key current_input =
 
 let send_box model room =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   (* Js.log model.new_message; *)
   (* let (thread_title, thread_body) = match parse_post_content model.new_message with *)
   (* | None -> Js.log "NOT"; ("", "") *)
@@ -247,10 +254,11 @@ let send_box model room =
 let thread_preview room (event, post_title) =
   let rec get_latest_reply e =
     match
-      Tablecloth.Array.maximum e.Event.children ~compare:(fun c1 c2 ->
+      Js.Array.sortInPlaceWith e.Event.children ~f:(fun c1 c2 ->
           let c1date = (get_latest_reply c1)##getDate () |> Js.Date.valueOf in
           let c2date = (get_latest_reply c2)##getDate () |> Js.Date.valueOf in
           Float.compare c1date c2date )
+      |. Belt.Array.get 0
     with
     | Some child ->
         child.event
@@ -260,6 +268,7 @@ let thread_preview room (event, post_title) =
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   tr
     [class' "border-b-4 border-dominant-soft-dark last:border-b-0"]
     [ td
@@ -286,6 +295,7 @@ let thread_preview room (event, post_title) =
 
 let thread_view model room events root_event root_title focused_event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   [ div
       [class' "mb-5 flex flex-row items-center"]
       [ h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]
@@ -303,6 +313,7 @@ let thread_view model room events root_event root_title focused_event =
 
 let view model room events =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   match model.current_event with
   | None ->
       let thread_list =

@@ -2,6 +2,7 @@ open Room
 
 let message_body ?(should_remove_title = false) event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   match Matrix.parse_message event with
   | Text (Body body) ->
       let body =
@@ -39,7 +40,7 @@ let all_replies_count_view ?(invert_colors = false) room event =
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let rec reply_count e =
-    Tablecloth.Array.fold e.Event.children ~initial:0 ~f:(fun acc c ->
+    Js.Array.reduce e.Event.children ~init:0 ~f:(fun acc c ->
         acc + 1 + reply_count c )
   in
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
@@ -66,6 +67,7 @@ let time_view room event link_classes time_classes =
   let date = event##getDate () in
   let iso_date = Js.Date.toISOString date in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   Router.link ~key:event_id goTo
     ~props:[class' link_classes; title (T.chat_message_date {date})]
     (Room (Id room##roomId, Some event_id))
@@ -75,6 +77,7 @@ let time_view room event link_classes time_classes =
 
 let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let avatar_view =
@@ -123,13 +126,15 @@ let message_card_reply_box event key current_input =
 
 let message_card ?(large = true) room event parent is_indented left right =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let is_focused = match event.show_children with All -> true | _ -> false in
   let message_body_view =
     div []
       [ a ~key:event_id
-          [class' "cursor-pointer"; onClick @@ focus event_id parent]
+          [ class' "cursor-pointer"
+          ; Tea.Html.Events.onClick @@ focus event_id parent ]
           [message_body matrix_event] ]
   in
   let reply_box =
@@ -162,6 +167,7 @@ let message_card ?(large = true) room event parent is_indented left right =
 
 let thread_buttons ?(additional_classes = "") model room event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let shows_children =
     match event.Event.show_children with None -> false | _ -> true
   in
@@ -232,6 +238,7 @@ let thread_buttons ?(additional_classes = "") model room event =
 let rec tree_of_cards ?(large = true) model room event parent is_indented left
     right =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   (* Js.log @@ Matrix.likes room event_id ; *)
@@ -255,7 +262,8 @@ let rec tree_of_cards ?(large = true) model room event parent is_indented left
             [class' "flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
-                ; onClick @@ eventMsg event.event (Event.showChild index) ]
+                ; Tea.Html.Events.onClick
+                  @@ eventMsg event.event (Event.showChild index) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode

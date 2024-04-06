@@ -6,7 +6,7 @@ type msg =
   | GoTo of Router.route
   | ChangeColorTheme of string
   | ChangeLocale of string
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let init () = {color_theme= Dark; locale= Locale.init}
 
@@ -26,11 +26,11 @@ let update model = function
 
 let view model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   let locale_options =
     let select_option locale =
-      option'
-        [value locale; Tea.Html2.Attributes.selected (locale = !(model.locale))]
-        [text locale]
+      option [value locale; selected (locale = !(model.locale))] [text locale]
     in
     div
       [class' ""]

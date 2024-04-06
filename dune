@@ -19,14 +19,17 @@
    (pps melange.ppx))
   (flags -w -9-27-32-20)))
 
-(subdir
- node_modules/tablecloth-bucklescript/rescript/src
- (include_subdirs unqualified)
- (library
-  (name tablecloth_bucklescript)
-  (wrapped false)
-  (modes melange)
-  (flags -w -9-27-32-20)))
+; (subdir
+;  node_modules/tablecloth-bucklescript/rescript/src
+;  (include_subdirs unqualified)
+;  (library
+;   (name tablecloth_bucklescript)
+;   (libraries melange.belt)
+;   (preprocess
+;    (pps melange.ppx))
+;   (wrapped false)
+;   (modes melange)
+;   (flags -w -9-27-32-20)))
 
 (subdir
  node_modules/mel-fluent-runtime/src
@@ -43,7 +46,8 @@
  (library
   (name matrix_sdk)
   (wrapped true)
-  (libraries tablecloth_bucklescript)
+  ; (libraries tablecloth_bucklescript)
+  (libraries melange.belt)
   (modes melange)
   (preprocess
    (pps melange.ppx))

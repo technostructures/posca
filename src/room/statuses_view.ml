@@ -2,6 +2,7 @@ open Room
 
 let input_area model room =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   if room##maySendMessage () then
     if model.show_send_box then
       div
@@ -23,6 +24,7 @@ let input_area model room =
 
 let view model room events =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let message_list =
     events
     |. Belt.Array.map (fun event ->

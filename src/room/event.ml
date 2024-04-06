@@ -31,8 +31,8 @@ type msg =
   | Like
   | SaveReply of string
   | SendReply of as_thread
-  | SentReply of (< event_id: string > Js.t, string) Tea.Result.t
-[@@bs.deriving {accessors}]
+  | SentReply of (< event_id: string > Js.t, string) result
+[@@deriving accessors]
 
 let send_reply_cmd message event as_thread =
   let matrix_event = event.event in
@@ -150,10 +150,10 @@ let update event = function
       else
         let cmd = send_reply_cmd event.new_reply event as_thread in
         ({event with new_reply= ""; show_reply_box= false}, cmd)
-  | SentReply (Tea.Result.Ok res) ->
+  | SentReply (Ok res) ->
       let () = Js.log res in
       (event, Tea.Cmd.none)
-  | SentReply (Tea.Result.Error err) ->
+  | SentReply (Error err) ->
       let () = Js.log err in
       (event, Tea.Cmd.none)
   | ChangeTraversal Depth ->
@@ -273,9 +273,7 @@ let sort events =
   events
 
 let add_if_not_present array item =
-  if
-    Tablecloth.Array.any array ~f:(fun i ->
-        i.event##getId () = item.event##getId () )
+  if Js.Array.some ~f:(fun i -> i.event##getId () = item.event##getId ()) array
   then array
   else Belt.Array.concat array [|item|] |> sort
 
@@ -367,19 +365,19 @@ let filter_for focused_event events =
       {e with children; show_children= All}
     else
       let children =
-        Tablecloth.Array.map e.children ~f:(fun child ->
+        Js.Array.map e.children ~f:(fun child ->
             filter_event focused_event child )
       in
       let show_children =
         match
-          Tablecloth.Array.find_index children ~f:(fun i child ->
+          Js.Array.findIndex children ~f:(fun child ->
               match child.show_children with None -> false | _ -> true )
         with
-        | Some (i, _) ->
-            One i
-        | None ->
+        | -1 ->
             None
+        | i ->
+            One i
       in
       {e with children; show_children}
   in
-  Tablecloth.Array.map events ~f:(fun e -> filter_event focused_event e)
+  Js.Array.map events ~f:(fun e -> filter_event focused_event e)

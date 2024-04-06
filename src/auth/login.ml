@@ -7,10 +7,10 @@ type msg =
   | SaveUserName of string
   | SavePassword of string
   | Login
-  | LoggedIn of (Matrix.login_response * string, string) Tea.Result.t
-  | ListInfo of (unit list, string) Tea.Result.t
-  | GotClientConfig of (Matrix.client_config * string, string) Tea.Result.t
-[@@bs.deriving {accessors}]
+  | LoggedIn of (Matrix.login_response * string, string) result
+  | ListInfo of (unit list, string) result
+  | GotClientConfig of (Matrix.client_config * string, string) result
+[@@deriving accessors]
 
 let login_cmd model =
   Matrix.login_with_password model.username model.password
@@ -39,9 +39,9 @@ let save_cmd login_response homeserver =
 type username = Local of string | Remote of string * string
 
 let parse_username username =
-  let regex = [%re "/@([a-z0-9\\.\\_\\=\\-\\/]+)\\:([a-z0-9\\.\\-]+)/"] in
+  let regexp = [%re "/@([a-z0-9\\.\\_\\=\\-\\/]+)\\:([a-z0-9\\.\\-]+)/"] in
   (* Js.log (Js.String.match_ regex model.username); *)
-  match Js.String.match_ regex username with
+  match Js.String.match_ ~regexp username with
   | Some [|_; Some localpart; Some domain|] ->
       Remote (localpart, domain)
   | _ ->
@@ -67,25 +67,24 @@ let update model = function
             login_cmd model
       in
       (model, cmd)
-  | LoggedIn (Tea.Result.Ok (res, homeserver)) ->
+  | LoggedIn (Ok (res, homeserver)) ->
       let () = Js.log res in
       (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver])
-  | LoggedIn (Tea.Result.Error err) ->
+  | LoggedIn (Error err) ->
       let () = Js.log ("login failed: " ^ err) in
       (model, Tea.Cmd.none)
-  | ListInfo (Tea.Result.Ok res) ->
+  | ListInfo (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
-  | ListInfo (Tea.Result.Error err) ->
+  | ListInfo (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | GotClientConfig (Tea.Result.Ok (client_config, localpart)) ->
-      let open Tablecloth.Option in
+  | GotClientConfig (Ok (client_config, localpart)) ->
       let () = Js.log client_config in
       let homeserver_url =
         Js.Dict.get client_config "m.homeserver"
-        |> map ~f:(fun config_part -> config_part##base_url)
-        |> andThen ~f:Js.Nullable.toOption
+        |. Belt.Option.map (fun config_part -> config_part##base_url)
+        |. Belt.Option.flatMap Js.Nullable.toOption
       in
       let cmd =
         match homeserver_url with
@@ -96,7 +95,7 @@ let update model = function
       in
       (* |> Tablecloth.Option.get_exn *)
       (model, cmd)
-  | GotClientConfig (Tea.Result.Error err) ->
+  | GotClientConfig (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | GoTo _ ->
@@ -105,12 +104,14 @@ let update model = function
 
 let view model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   div
     [class' "grid h-full place-content-center"]
-    [ form ~unique:"login"
+    [ Tea.Html.form ~unique:"login"
         [ id "login"
         ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10"
-        ; Tea.Html2.Events.onSubmit login ]
+        ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
         ; fieldset
             [class' "grid"]

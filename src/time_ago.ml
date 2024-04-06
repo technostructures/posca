@@ -3,20 +3,20 @@ type time_ago
 type locale
 
 external new_time_ago : string -> time_ago = "default"
-[@@bs.new] [@@bs.module "javascript-time-ago"]
+[@@mel.new] [@@mel.module "javascript-time-ago"]
 
-external js_format : time_ago -> Js_date.t -> string = "format" [@@bs.send]
+external js_format : time_ago -> Js.Date.t -> string = "format" [@@mel.send]
 
 external time_ago_module : time_ago = "default"
-[@@bs.module "javascript-time-ago"]
+[@@mel.module "javascript-time-ago"]
 
-external add_locale : time_ago -> locale -> unit = "addLocale" [@@bs.send]
+external add_locale : time_ago -> locale -> unit = "addLocale" [@@mel.send]
 
 external locale_en : locale = "default"
-[@@bs.module "javascript-time-ago/locale/en"]
+[@@mel.module "javascript-time-ago/locale/en"]
 
 external locale_fr : locale = "default"
-[@@bs.module "javascript-time-ago/locale/fr"]
+[@@mel.module "javascript-time-ago/locale/fr"]
 
 let () =
   add_locale time_ago_module locale_en ;

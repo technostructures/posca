@@ -17,15 +17,15 @@ let display_to_icon = function
 
 let display_modal model room =
   let room_id = room##roomId in
-  (* let open Tea.Html in *)
+  (*  let open Tea.Html in let open Tea.Html.Attributes in *)
   let current_display = model.display in
   let is_current_display display =
     current_display = string_to_display display
   in
   let default_display = Matrix.room_default_type room in
   let other_displays =
-    Tablecloth.List.filter [Matrix.Chat; Forum; Statuses; Media]
-      ~f:(fun display -> display != current_display )
+    Belt.List.keep [Matrix.Chat; Forum; Statuses; Media] (fun display ->
+        display != current_display )
   in
   let button_text =
     if current_display = default_display then display_to_string current_display
@@ -36,8 +36,9 @@ let display_modal model room =
       ^ ")"
   in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let other_buttons =
-    Tablecloth.List.map other_displays ~f:(fun display ->
+    Belt.List.map other_displays (fun display ->
         let classes =
           "block cursor-pointer overflow-hidden hover:bg-dominant-dark \
            active:bg-deco-blue "
@@ -66,7 +67,7 @@ let display_modal model room =
             [ class' "float-right m-4"
             ; Icons.aria_label "Close"
             ; title "Close"
-            ; onClick hideDisplayModal ]
+            ; Tea.Html.Events.onClick hideDisplayModal ]
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
@@ -94,6 +95,7 @@ let is_thread_view model =
 let view model room =
   (* let () = Js.log model.events in *)
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let avatar_view classes =
     let homeserver_url = Matrix.client##getHomeserverUrl () in
     match
@@ -156,9 +158,9 @@ let view model room =
   (* Js.log model.timeline_views; *)
   let timeline_view =
     let thread_id =
-      Tablecloth.Option.andThen model.current_event ~f:(fun event ->
+      Belt.Option.flatMap model.current_event (fun event ->
           event##getThread () |> Js.Undefined.toOption )
-      |> Tablecloth.Option.map ~f:(fun thread -> thread##id)
+      |. Belt.Option.map (fun thread -> thread##id)
       |. Belt.Option.getWithDefault ""
     in
     Js.Dict.get model.timeline_views thread_id

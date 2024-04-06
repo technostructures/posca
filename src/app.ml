@@ -1,4 +1,3 @@
-open Tea.Html
 open Router
 
 type msg =
@@ -6,16 +5,16 @@ type msg =
   | ContentMsg of Content.msg
   | HeaderMsg of Header.msg
   | SidebarMsg of Sidebar.msg
-  | LocationChanged of Web.Location.location
+  | LocationChanged of Tea.Navigation.Location.t
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
   | ResetUpdatedClient
-  | StartedClient of (unit, string) Tea.Result.t
+  | StartedClient of (unit, string) result
   | PromptRefresh
   | Refresh
   | CancelPrompt
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let msg_to_string (msg : msg) =
   match msg with
@@ -165,10 +164,10 @@ let update model = function
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
       (model, start_client_cmd ())
-  | StartedClient (Tea.Result.Ok ()) ->
+  | StartedClient (Ok ()) ->
       let () = Js.log "started client" in
       (model, Tea.Cmd.none)
-  | StartedClient (Tea.Result.Error err) ->
+  | StartedClient (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | PromptRefresh ->
@@ -180,6 +179,9 @@ let update model = function
       ({model with prompt= NoPrompt}, Tea.Cmd.none)
 
 let view model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   let prompt_view () =
     match model.prompt with
     | RefreshPrompt ->
@@ -236,9 +238,9 @@ let subscriptions model =
   in
   let subs =
     if Matrix.updated_client then
-      Tablecloth.List.append non_matrix_subs
+      Belt.List.concat non_matrix_subs
         [immediate_msg_sub "reset_updated_client" resetUpdatedClient]
-    else Tablecloth.List.append non_matrix_subs matrix_subs
+    else Belt.List.concat non_matrix_subs matrix_subs
   in
   (* Js.log @@ Tablecloth.List.to_array subs ; *)
   Tea.Sub.batch subs
