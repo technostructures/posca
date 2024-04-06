@@ -38,6 +38,8 @@
   (name bs_fluent)
   (wrapped false)
   (modes melange)
+  (preprocess
+   (pps melange.ppx))
   (flags -w -9-27-32-20)))
 
 (subdir
