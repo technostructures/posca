@@ -481,5 +481,5 @@ let remove_title body =
   Js.String.replaceByRe ~regexp ~replacement:"" body
 
 let remove_title_formatted body =
-  let regexp = [%re "/^(<h[1-5]>.+?<\/h[1-5]>\\n)/"] in
+  let regexp = [%re "/^(<h[1-5]>.+?<\\/h[1-5]>\\n)/"] in
   Js.String.replaceByRe ~regexp ~replacement:"" body
