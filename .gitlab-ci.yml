@@ -9,7 +9,7 @@ stages:
 
 format:
   stage: analysis
-  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  image: ocaml/opam:ubuntu-23.10-ocaml-5.1
   before_script:
     - make create-switch || true
     - opam install -y . --deps-only
@@ -26,7 +26,7 @@ format:
 
 build:
   stage: analysis
-  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  image: ocaml/opam:ubuntu-23.10-ocaml-5.1
   before_script:
     - sudo apt-get -y update
     - sudo apt-get -y install npm
@@ -142,7 +142,7 @@ pages:
   environment:
     name: pages
     url: https://dev.posca.pm
-  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  image: ocaml/opam:ubuntu-23.10-ocaml-5.1
   interruptible: true
   before_script:
     - sudo apt-get -y update
