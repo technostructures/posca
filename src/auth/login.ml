@@ -1,9 +1,14 @@
-type model = {username: string; password: string}
+type error = HomeserverError | CredentialsError | NoError
 
-let init () = {username= ""; password= ""}
+type model =
+  {homeserver: string; username: string; password: string; error: error}
+
+let init () =
+  {homeserver= Config.matrix_domain; username= ""; password= ""; error= NoError}
 
 type msg =
   | GoTo of Router.route
+  | SaveHomeserver of string
   | SaveUserName of string
   | SavePassword of string
   | Login
@@ -12,10 +17,10 @@ type msg =
   | GotClientConfig of (Matrix.client_config * string, string) result
 [@@deriving accessors]
 
-let login_cmd model =
-  Matrix.login_with_password model.username model.password
-  |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, Config.matrix_url))
-  |. Tea_promise.result loggedIn
+(* let login_cmd model = *)
+(*   Matrix.login_with_password model.username model.password *)
+(*   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, Config.matrix_url)) *)
+(*   |. Tea_promise.result loggedIn *)
 
 let login_to_remote_server_cmd model localpart domain =
   Matrix.set_client @@ Matrix.create_client_to_server domain ;
@@ -54,6 +59,8 @@ let find_remote_config_cmd model localpart domain =
   |. Tea_promise.result gotClientConfig
 
 let update model = function
+  | SaveHomeserver homeserver ->
+      ({model with homeserver}, Tea.Cmd.none)
   | SaveUserName username ->
       ({model with username}, Tea.Cmd.none)
   | SavePassword password ->
@@ -63,8 +70,8 @@ let update model = function
         match parse_username model.username with
         | Remote (localpart, domain) ->
             find_remote_config_cmd model localpart domain
-        | Local _ ->
-            login_cmd model
+        | Local localpart ->
+            find_remote_config_cmd model localpart model.homeserver
       in
       (model, cmd)
   | LoggedIn (Ok (res, homeserver)) ->
@@ -72,29 +79,27 @@ let update model = function
       (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver])
   | LoggedIn (Error err) ->
       let () = Js.log ("login failed: " ^ err) in
-      (model, Tea.Cmd.none)
+      ({model with error= CredentialsError}, Tea.Cmd.none)
   | ListInfo (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
   | ListInfo (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | GotClientConfig (Ok (client_config, localpart)) ->
+  | GotClientConfig (Ok (client_config, localpart)) -> (
       let () = Js.log client_config in
-      let homeserver_url =
-        Js.Dict.get client_config "m.homeserver"
-        |. Belt.Option.map (fun config_part -> config_part##base_url)
-        |. Belt.Option.flatMap Js.Nullable.toOption
+      let homeserver_wellknown =
+        Js.Dict.unsafeGet client_config "m.homeserver"
       in
-      let cmd =
-        match homeserver_url with
-        | Some url ->
-            login_to_remote_server_cmd model localpart url
-        | None ->
-            Tea.Cmd.none
-      in
-      (* |> Tablecloth.Option.get_exn *)
-      (model, cmd)
+      match homeserver_wellknown##state with
+      | "SUCCESS" ->
+          let base_url =
+            homeserver_wellknown##base_url
+            |> Js.Nullable.toOption |. Belt.Option.getUnsafe
+          in
+          (model, login_to_remote_server_cmd model localpart base_url)
+      | _ ->
+          ({model with error= HomeserverError}, Tea.Cmd.none) )
   | GotClientConfig (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
@@ -106,6 +111,14 @@ let view model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
+  let error_view = function
+    | NoError ->
+        noNode
+    | HomeserverError ->
+        div [class' "my-4 font-bold"] [text "Homeserver error"]
+    | CredentialsError ->
+        div [class' "my-4 font-bold"] [text "Invalid username or password"]
+  in
   div
     [class' "grid h-full place-content-center"]
     [ Tea.Html.form ~unique:"login"
@@ -113,9 +126,17 @@ let view model =
         ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10"
         ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
+        ; error_view model.error
         ; fieldset
             [class' "grid"]
-            [ label
+            [ label [for' "username-field"; class' "p-2"] [text "Homeserver"]
+            ; input'
+                [ type' "text"
+                ; class' "mb-4 rounded-lg bg-dominant-dark p-1 outline-none"
+                ; id "username-field"
+                ; onInput saveHomeserver ]
+                [text model.homeserver]
+            ; label
                 [for' "username-field"; class' "p-2"]
                 [text (T.login_username_label ())]
             ; input'
