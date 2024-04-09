@@ -178,6 +178,19 @@ let update model = function
   | CancelPrompt ->
       ({model with prompt= NoPrompt}, Tea.Cmd.none)
 
+let prompt_view question buttons =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [class' "left-8 top-8 dark:bg-dominant-dark dark:text-cardboard-gray"]
+    [ div
+        [class' "mx-auto w-fit"]
+        [ p []
+            [ text question
+            ; buttons
+              (* ; Components.rpill_button  *)
+              (* ; button [] [text "Cancel"] *) ] ] ]
+
 let view model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -185,7 +198,7 @@ let view model =
   let prompt_view () =
     match model.prompt with
     | RefreshPrompt ->
-        Prompt.view
+        prompt_view
           "The application has been updated. Refresh to get the new version."
           (div
              [class' "mt-2"]
