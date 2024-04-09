@@ -457,11 +457,12 @@ type thread_message_relates_to =
 
 type thread_message_content =
   { body: string
-  ; relationship: thread_message_relationship Js.Undefined.t
-        [@mel.as "m.relationship"]
-  ; relates_to: thread_message_relates_to Js.Undefined.t
-        [@mel.as "m.relates_to"]
-  ; msgtype: string }
+  ; msgtype: string
+  ; format: string option [@mel.optional]
+  ; formatted_body: string option [@mel.optional]
+  ; relates_to: thread_message_relates_to option
+        [@mel.as "m.relates_to"] [@mel.optional] }
+[@@deriving jsProperties]
 
 module ThreadMessage = Client.MakeEventAccessors (struct
   type t = thread_message_content
@@ -481,5 +482,5 @@ let remove_title body =
   Js.String.replaceByRe ~regexp ~replacement:"" body
 
 let remove_title_formatted body =
-  let regexp = [%re "/^(<h[1-5]>.+?<\\/h[1-5]>\\n)/"] in
+  let regexp = [%re "/^(<h[1-5]>.+?<\\/h[1-5]>)/"] in
   Js.String.replaceByRe ~regexp ~replacement:"" body

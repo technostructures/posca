@@ -59,8 +59,8 @@ let message_view_inner ?(large = true) room event parent is_indented left right
               matrix_event ] ]
   in
   let reply_box =
-    if event.show_reply_box && room##maySendMessage () then
-      Common_view.message_card_reply_box event.event event_id event.new_reply
+    if room##maySendMessage () && event.reply_editor.state != Closed then
+      Common_view.message_card_reply_box event event_id event.new_reply
     else noNode
   in
   let shows_children =
@@ -191,13 +191,10 @@ let filter_posts events =
 
 let reply_root_box model room event key current_input =
   let open Tea.Html in
-  if room##maySendMessage () && model.show_send_box then
-    Components.send_box
-      ~container_classes:"border-t-2 border-dominant-soft-dark"
-      ~textarea_classes:"h-40" key current_input Html.on_ctrl_enter
-      (eventMsg event (Event.sendReply true))
-      (fun text -> eventMsg event (Event.saveReply text))
-      (Some hideSendBox)
+  if room##maySendMessage () && model.send_editor.state != Closed then
+    Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
+      ~textarea_classes:"h-40" event.Event.reply_editor
+    |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
   else noNode
 
 let send_box model room =
@@ -209,7 +206,7 @@ let send_box model room =
   (* | None -> Js.log "NOT"; ("", "") *)
   (* | Some (t, b) -> (t, b) *)
   (* in *)
-  if room##maySendMessage () && model.show_send_box then
+  if room##maySendMessage () && model.send_editor.state != Closed then
     div ~unique:room##roomId
       [ id "input-area"
       ; class'
@@ -235,19 +232,13 @@ let send_box model room =
                    text-cardboard-gray shadow-none outline-none \
                    dark:text-cardboard-gray"
               ; value model.new_post_title
-              ; Html.on_ctrl_enter sendPost
+              ; Html.on_ctrl_enter (editorMsg Send)
               ; onInput ~key:room##roomId savePostTitle ]
               [text ""]
-          ; textarea
-              [ class'
-                  "mx-5 h-32 bg-dominant-soft-dark p-2 text-cardboard-gray \
-                   shadow-none outline-none dark:text-cardboard-gray"
-              ; value model.new_post_body
-              ; Html.on_ctrl_enter sendPost
-              ; onInput ~key:room##roomId savePostBody ]
-              [text ""] ]
+          ; Editor.view_inner ~border:false model.send_editor
+            |> Vdom.map editorMsg ]
       ; button
-          [class' "ml-4"; type' "submit"; onClick sendPost]
+          [class' "ml-4"; type' "submit"; onClick (editorMsg Send)]
           [Icons.icon ~class':"h-5 w-5" "send2"] ]
   else noNode
 
@@ -307,7 +298,7 @@ let thread_view model room events root_event root_title focused_event =
   ; div
       [class' "grow overflow-y-auto px-5"]
       [message_view model room root_event None false noNode noNode]
-  ; reply_root_box model room root_event.event
+  ; reply_root_box model room root_event
       (root_event.event##getId ())
       root_event.new_reply ]
 

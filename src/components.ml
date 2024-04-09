@@ -64,42 +64,6 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
        additional_link_props )
     link_inner
 
-let send_box ?(container_classes = "") ?(textarea_classes = "") identifier
-    current_value on_send send_msg save_msg maybe_hide_msg =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  let open Tea.Html.Events in
-  let hide_button =
-    match maybe_hide_msg with
-    | Some msg ->
-        button
-          [ class' "absolute right-3 top-3"
-          ; Icons.aria_label "Close"
-          ; title "Close"
-          ; onClick msg ]
-          [Icons.icon "close"]
-    | None ->
-        noNode
-  in
-  div ~unique:identifier
-    [ id "input-area"
-    ; class' ("m-t-2 relative flex shrink-0 p-4 " ^ container_classes) ]
-    [ hide_button
-    ; textarea
-        [ class'
-            ( "h-12 flex-1 rounded-[18px] bg-dominant-soft-dark p-2 \
-               text-cardboard-gray shadow-none outline-none \
-               hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
-               focus-visible:border-contrast-dark/50 dark:text-cardboard-gray "
-            ^ textarea_classes )
-        ; value current_value
-        ; on_send send_msg
-        ; onInput ~key:identifier save_msg ]
-        [text ""]
-    ; button
-        [class' "ml-4"; type' "submit"; onClick send_msg]
-        [Icons.icon ~class':"h-5 w-5" "send2"] ]
-
 let message_pill ?(invert_colors = false) identifier icon amount is_on
     maybe_link =
   let open Tea.Html in
