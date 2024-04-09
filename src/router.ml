@@ -1,7 +1,7 @@
 type route =
   | Index
   | Login
-  | Signup
+  | Register
   | Logout
   | Settings
   | CreateRoom of Matrix.room_id option
@@ -47,8 +47,8 @@ let route_of_location location =
   match route with
   | [|Some "#"; Some "login"|] ->
       Login
-  | [|Some "#"; Some "signup"|] ->
-      Signup
+  | [|Some "#"; Some "register"|] ->
+      Register
   | [|Some "#"; Some "logout"|] ->
       Logout
   | [|Some "#"; Some "settings"|] ->
@@ -94,7 +94,7 @@ let set_title_for_route = function
       set_title (T.router_title {page= "index"})
   | Login ->
       set_title (T.router_title {page= "login"})
-  | Signup ->
+  | Register ->
       set_title (T.router_title {page= "signup"})
   | Logout ->
       set_title (T.router_title {page= "logout"})
@@ -114,8 +114,8 @@ let location_of_route = function
       "#/"
   | Login ->
       "#/login"
-  | Signup ->
-      "#/signup"
+  | Register ->
+      "#/register"
   | Logout ->
       "#/logout"
   | Settings ->

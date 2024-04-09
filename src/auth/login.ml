@@ -167,5 +167,5 @@ let view model =
             [ div [class' ""] [text (T.login_no_account_yet ())]
             ; Router.link
                 ~props:[class' "font-bold underline"]
-                goTo Signup
+                goTo Register
                 [text (T.login_register_button ())] ] ] ]

@@ -70,7 +70,7 @@ let view model =
     header_button ~route:(goTo, Login) ~icon:"sign-in" (T.header_login ())
   in
   let register_button =
-    header_button ~route:(goTo, Signup) ~icon:"home"
+    header_button ~route:(goTo, Register) ~icon:"home"
       (T.login_register_button ())
   in
   let profile_button =
