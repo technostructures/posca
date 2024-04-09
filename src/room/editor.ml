@@ -329,7 +329,7 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
           [ ( "py-1 w-8 flex justify-center cursor-pointer \
                border-dominant-dark disabled:text-cardboard-gray/20 \
                text-cardboard-gray/50 hover:text-cardboard-gray \
-               disabled:cursor-default"
+               disabled:cursor-default shrink-0"
             , true )
           ; ("!text-cardboard-gray", active)
           ; ("border-r", br)
@@ -343,8 +343,8 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
     [ link_modal model
     ; div
         [ ( class'
-          @@ "rounded-t-[18px] w-full bg-dominant-soft-dark flex flex-row \
-              justify-center border-dominant-dark "
+          @@ "rounded-t-[18px] w-full overflow-x-auto bg-dominant-soft-dark \
+              flex flex-row justify-center border-dominant-dark "
           ^ if border then "border-2" else "" ) ]
         [ btn ~active:(can_undo model)
             ~disabled:(not @@ can_undo model)
@@ -454,10 +454,10 @@ let view_inner ?(send_on_enter = false) ?(border = true) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "w-full"]
+    [class' "w-full mx-2"]
     [ editor_view ~send_on_enter ~border model
     ; div
-        [class' "m-2"]
+        [class' "m-1"]
         [ label
             [class' "flex cursor-pointer text-xs float-right"]
             [ input'
