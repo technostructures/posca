@@ -198,11 +198,10 @@ let new_editor ?(send_on_enter = false) elem =
     ; editorProps=
         { attributes=
             { class'=
-                "max-w-full prose dark:prose-invert prose-headings:m-0 \
-                 prose-p:mb-2 prose-a:cursor-pointer prose-blockquote:m-0 \
-                 prose-hr:mb-4 min-h-24 w-full rounded-b-[18px] \
+                "prose min-h-24 w-full max-w-full rounded-b-[18px] \
                  bg-dominant-soft-dark p-2 text-cardboard-gray shadow-none \
-                 outline-none hover:border-contrast-dark/50 \
+                 outline-none dark:prose-invert hover:border-contrast-dark/50 \
                  focus:border-contrast-dark/50 \
-                 focus-visible:border-contrast-dark/50 \
-                 dark:text-cardboard-gray" } } }
+                 focus-visible:border-contrast-dark/50 prose-headings:m-0 \
+                 prose-p:mb-2 prose-a:cursor-pointer prose-blockquote:m-0 \
+                 prose-hr:mb-4 dark:text-cardboard-gray" } } }

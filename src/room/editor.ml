@@ -225,7 +225,7 @@ let markdown_editor ~send_on_enter ?(border = true) model =
   let open Tea.Html.Attributes in
   textarea
     [ ( class'
-      @@ "flex-1 border-dominant-dark min-h-32 w-full rounded-[18px] \
+      @@ "min-h-32 w-full flex-1 rounded-[18px] border-dominant-dark \
           bg-dominant-soft-dark p-2 text-cardboard-gray shadow-none \
           outline-none dark:text-cardboard-gray "
       ^ if border then "border-2" else "" )
@@ -281,8 +281,8 @@ let dropdown outer_button inside_buttons =
     [ outer_button
     ; div
         [ class'
-            "dropdown invisible absolute w-[34px] -left-[1px] top-full \
-             border-2 z-50 hidden border-t-0 border-dominant-dark \
+            "dropdown invisible absolute -left-[1px] top-full z-50 hidden \
+             w-[34px] border-2 border-t-0 border-dominant-dark \
              bg-dominant-soft-dark text-cardboard-gray opacity-0 hover:visible \
              hover:block hover:opacity-100 group-focus-within:visible \
              group-focus-within:block group-focus-within:opacity-100 \
@@ -311,7 +311,7 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
               ; onClick cancelLink ]
               [Icons.icon "close"] ]
       ; Tea.Html.form
-          [class' "flex flex-row m-10"; onSubmit setLink]
+          [class' "m-10 flex flex-row"; onSubmit setLink]
           [ input'
               [ type' "text"
               ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
@@ -326,10 +326,10 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
       title' msg =
     button
       [ classList
-          [ ( "py-1 w-8 flex justify-center cursor-pointer \
-               border-dominant-dark disabled:text-cardboard-gray/20 \
-               text-cardboard-gray/50 hover:text-cardboard-gray \
-               disabled:cursor-default shrink-0"
+          [ ( "flex w-8 shrink-0 cursor-pointer justify-center \
+               border-dominant-dark py-1 text-cardboard-gray/50 \
+               hover:text-cardboard-gray disabled:cursor-default \
+               disabled:text-cardboard-gray/20"
             , true )
           ; ("!text-cardboard-gray", active)
           ; ("border-r", br)
@@ -343,8 +343,8 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
     [ link_modal model
     ; div
         [ ( class'
-          @@ "rounded-t-[18px] w-full overflow-x-auto bg-dominant-soft-dark \
-              flex flex-row justify-center border-dominant-dark "
+          @@ "flex w-full flex-row justify-center overflow-x-auto \
+              rounded-t-[18px] border-dominant-dark bg-dominant-soft-dark "
           ^ if border then "border-2" else "" ) ]
         [ btn ~active:(can_undo model)
             ~disabled:(not @@ can_undo model)
@@ -355,10 +355,10 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
         ; dropdown
             (button
                [ class'
-                   "py-1 w-8 flex justify-center cursor-pointer border-l \
-                    border-r border-dominant-dark \
-                    disabled:text-cardboard-gray/20 text-cardboard-gray/50 \
-                    hover:text-cardboard-gray disabled:cursor-default"
+                   "flex w-8 cursor-pointer justify-center border-l border-r \
+                    border-dominant-dark py-1 text-cardboard-gray/50 \
+                    hover:text-cardboard-gray disabled:cursor-default \
+                    disabled:text-cardboard-gray/20"
                ; title "Heading" ]
                [Icons.icon "heading"] )
             [ btn
@@ -423,8 +423,8 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
         ; btn ~br:false "separator" "Separator" setHorizontalRule ]
     ; div
         [ ( class'
-          @@ "flex-1 min-h-24 border-dominant-dark w-full border-t-0 \
-              rounded-b-[18px] bg-dominant-soft-dark "
+          @@ "min-h-24 w-full flex-1 rounded-b-[18px] border-t-0 \
+              border-dominant-dark bg-dominant-soft-dark "
           ^ if border then "border-2" else "" )
         ; onMsg "input" gotInput
         ; Vdom.onMountCB (function
@@ -454,19 +454,19 @@ let view_inner ?(send_on_enter = false) ?(border = true) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "w-full mx-2"]
+    [class' "mx-2 w-full"]
     [ editor_view ~send_on_enter ~border model
     ; div
         [class' "m-1"]
         [ label
-            [class' "flex cursor-pointer text-xs float-right"]
+            [class' "float-right flex cursor-pointer text-xs"]
             [ input'
                 [ type' "checkbox"
                 ; class'
-                    "mr-2 bg-current toggle toggle-xs text-cardboard-gray \
-                     rounded-full border-contrast-dark/50 \
-                     focus-visible:border-contrast-dark/50 bg-contrast-dark/50 \
-                     checked:bg-cardboard-gray"
+                    "bg-current toggle toggle-xs mr-2 rounded-full \
+                     border-contrast-dark/50 bg-contrast-dark/50 \
+                     text-cardboard-gray checked:bg-cardboard-gray \
+                     focus-visible:border-contrast-dark/50"
                 ; name "editor-type"
                 ; value "rich"
                 ; Tea.Html.Events.onClick @@ toggleEditor (model.state = Md)
