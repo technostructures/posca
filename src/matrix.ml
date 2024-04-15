@@ -136,8 +136,46 @@ let login_with_password username password =
 (* let register client username password = *)
 (*   client##register username password *)
 
+type prototype
+
+type matrix_error_class = < prototype: prototype > Js.t
+
+external matrix_error_class : matrix_error_class = "MatrixError"
+[@@mel.module "matrix-js-sdk/src/http-api"]
+
 let register username password session_id auth =
   client##register username password session_id auth
+  |> Js.Promise.catch (fun e ->
+         (* we have to do this because of `instanceof MatrixError` in js-sdk returns false if MatrixError has been imported from different places (http-api or http-api/errors) *)
+         (* TODO: we probably should do it only if it's a MatrixError (has `errcode`, `data`, `name`) *)
+         (* TODO: we probably should do it somewhere else? *)
+         let set_prototype : 'a -> prototype -> unit =
+          fun a b -> [%raw {|Object.setPrototypeOf(a, b)|}]
+         in
+         set_prototype e matrix_error_class##prototype ;
+         Js.Promise.reject @@ Obj.magic e )
+
+let request_register_email_token email secret attempt =
+  client##requestRegisterEmailToken email secret attempt
+
+type client_well_known_part = {base_url: string}
+
+let find_server_config homeserver =
+  Client.find_client_config homeserver
+  |> Js.Promise.then_ (fun config ->
+         let homeserver_wellknown = Js.Dict.unsafeGet config "m.homeserver" in
+         match homeserver_wellknown##state with
+         | "SUCCESS" ->
+             Js.Promise.resolve config
+         | _ ->
+             let base_url =
+               if Js.String.includes ~search:"://" homeserver then homeserver
+               else "https://" ^ homeserver
+             in
+             let fake_config =
+               Js.Dict.fromArray [|("m.homeserver", {base_url})|]
+             in
+             Client.from_discovery_config (Obj.magic fake_config) )
 
 let logout () = client##logout true
 
