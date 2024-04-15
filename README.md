@@ -21,7 +21,7 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
 - [x] Chat rooms
 - [x] Statuses rooms
 - [x] Forum rooms
-- [ ] Media rooms
+- [x] Media rooms
 - [ ] Extensible profile rooms (using [MSC1769](https://github.com/matrix-org/matrix-spec-proposals/pull/1769))
 - [ ] Wall rooms (using [MSC1769](https://github.com/matrix-org/matrix-spec-proposals/pull/1769))
 - [ ] Feed rooms with filters (including user activity rooms)
