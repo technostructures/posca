@@ -244,6 +244,8 @@ let subscriptions model =
   in
   let matrix_subs =
     [ Auth.subscriptions () |> Tea.Sub.map authMsg
+    ; Register.subscriptions model.content.register
+      |> Tea.Sub.map (fun m -> contentMsg (Content.registerMsg m))
     ; Matrix.subscribe_on_sync gotSync
     ; Matrix.subscribe_on_room gotRoom
     ; Rooms.subscriptions model.content.rooms

@@ -109,3 +109,12 @@ let is_mobile () = window_width < 768
 let get_element_by_id id =
   let document = Webapi.Dom.document in
   Webapi.Dom.Document.getElementById id document
+
+external window_set : Webapi.Dom.Window.t -> string -> ('a -> 'b) -> unit = ""
+[@@mel.set_index]
+
+let global_callback_cmd name tagger =
+  let open Vdom in
+  Tea_cmd.call (fun callbacks ->
+      window_set Webapi.Dom.window name (fun param ->
+          !callbacks.enqueue (tagger param) ) )

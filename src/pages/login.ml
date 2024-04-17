@@ -22,13 +22,13 @@ type msg =
 (*   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, Config.matrix_url)) *)
 (*   |. Tea_promise.result loggedIn *)
 
-let login_to_remote_server_cmd model localpart domain =
-  Matrix.set_client @@ Matrix.create_client_to_server domain ;
+let login_to_remote_server_cmd model localpart base_url =
+  Matrix.set_client @@ Matrix.create_client_to_server base_url ;
   Matrix.login_with_password localpart model.password
   |> Js.Promise.then_ (fun res ->
          Js.log res ;
          Matrix.trigger_client_start () ;
-         Js.Promise.resolve (res, domain) )
+         Js.Promise.resolve (res, base_url) )
   |. Tea_promise.result loggedIn
 
 let save_cmd login_response homeserver =
@@ -97,7 +97,8 @@ let update model = function
             homeserver_wellknown##base_url
             |> Js.Nullable.toOption |. Belt.Option.getUnsafe
           in
-          (model, login_to_remote_server_cmd model localpart base_url)
+          ( {model with error= NoError}
+          , login_to_remote_server_cmd model localpart base_url )
       | _ ->
           ({model with error= HomeserverError}, Tea.Cmd.none) )
   | GotClientConfig (Error err) ->
@@ -129,13 +130,14 @@ let view model =
         ; error_view model.error
         ; fieldset
             [class' "grid"]
-            [ label [for' "username-field"; class' "p-2"] [text "Homeserver"]
+            [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
             ; input'
                 [ type' "text"
                 ; class' "mb-4 rounded-lg bg-dominant-dark p-1 outline-none"
-                ; id "username-field"
-                ; onInput saveHomeserver ]
-                [text model.homeserver]
+                ; id "homeserver-field"
+                ; onInput saveHomeserver
+                ; value model.homeserver ]
+                []
             ; label
                 [for' "username-field"; class' "p-2"]
                 [text (T.login_username_label ())]
@@ -143,8 +145,9 @@ let view model =
                 [ type' "text"
                 ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
                 ; id "username-field"
-                ; onInput saveUserName ]
-                [text model.username]
+                ; onInput saveUserName
+                ; value model.username ]
+                []
             ; label
                 [for' "password-field"; class' "p-2"]
                 [text (T.login_password_label ())]
@@ -152,8 +155,9 @@ let view model =
                 [ type' "password"
                 ; id "password-field"
                 ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
-                ; onInput savePassword ]
-                [text model.password]
+                ; onInput savePassword
+                ; value model.password ]
+                []
             ; div
                 [class' "text-center"]
                 [ button

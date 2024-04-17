@@ -26,6 +26,7 @@ type login_response =
   ; home_server: home_server
   ; device_id: device_id >
   Js.t
+(* also refresh_token and expires_in_ms *)
 
 type create_room_options =
   { room_alias_name: string Js.Undefined.t
@@ -77,8 +78,13 @@ type guest_params =
 
 type start_client_opts = {threadSupport: bool}
 
+type request_token_response = {sid: string}
+
+type auth_dict
+
 type client =
   < credentials: < userId: user_id > Js.t
+  ; baseUrl: string
   ; clientRunning: bool
   ; getHomeserverUrl: unit -> string [@mel.meth]
   ; getAccessToken: unit -> access_token [@mel.meth]
@@ -94,8 +100,11 @@ type client =
          string
       -> string
       -> string option
-      -> < session: string ; _type: string > Js.t option
+      -> auth_dict option (* -> auth_dict Js.Undefined.t *)
       -> login_response Js.Promise.t
+        [@mel.meth]
+  ; requestRegisterEmailToken:
+      string -> string -> int -> request_token_response Js.Promise.t
         [@mel.meth]
   ; logout: bool -> unit Js.Promise.t [@mel.meth]
   ; isLoggedIn: unit -> bool [@mel.meth]
@@ -155,6 +164,12 @@ type client =
 
 external find_client_config : string -> client_config Js.Promise.t
   = "findClientConfig"
+[@@mel.scope "AutoDiscovery"] [@@mel.module "matrix-js-sdk"]
+
+type client_well_known
+
+external from_discovery_config : client_well_known -> client_config Js.Promise.t
+  = "fromDiscoveryConfig"
 [@@mel.scope "AutoDiscovery"] [@@mel.module "matrix-js-sdk"]
 
 (* external sendStateEventStatement : *)
