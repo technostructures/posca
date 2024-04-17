@@ -91,6 +91,7 @@ type client =
   ; getDomain: unit -> string [@mel.meth]
   ; startClient: start_client_opts -> unit Js.Promise.t [@mel.meth]
   ; stopClient: unit -> unit [@mel.meth]
+  ; removeAllListeners: unit -> unit [@mel.meth]
   ; registerGuest: unit -> guest_params Js.Promise.t [@mel.meth]
   ; setGuest: bool -> unit [@mel.meth]
   ; login: string -> string Js.Dict.t -> login_response Js.Promise.t [@mel.meth]

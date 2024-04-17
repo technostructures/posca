@@ -101,6 +101,10 @@ let start_client () =
 
 let stop_client () = client##stopClient ()
 
+let remove_all_listeners () = client##removeAllListeners ()
+
+let destroy_store () = client##store##destroy ()
+
 let set_client new_client = [%mel.raw {|window.matrixc = new_client|}] |> ignore
 
 let trigger_client_start () =

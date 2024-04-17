@@ -111,8 +111,6 @@ let update model = function
   | GoTo route ->
       (* Js.log "GoTo" ; *)
       update_route_and_navigate model route
-  | AuthMsg (GoTo route) ->
-      update_route_and_navigate model route
   | SidebarMsg (GoTo route) ->
       let model, cmd = update_route_and_navigate model route in
       let model =
@@ -125,8 +123,7 @@ let update model = function
       let sidebar, sidebar_cmd = Sidebar.update model.sidebar sidebar_msg in
       ({model with sidebar}, Tea.Cmd.map sidebarMsg sidebar_cmd)
   | HeaderMsg (GoTo Logout) ->
-      let auth_cmd = Auth.logout () in
-      ({model with route= Index}, Tea.Cmd.map authMsg auth_cmd)
+      (model, Tea.Cmd.msg @@ AuthMsg Logout)
   | HeaderMsg (GoTo route) ->
       update_route_and_navigate model route
   | HeaderMsg ToggleMenu ->
@@ -145,6 +142,8 @@ let update model = function
   | ContentMsg content_msg ->
       let content, content_cmd = Content.update model.content content_msg in
       ({model with content}, Tea.Cmd.map contentMsg content_cmd)
+  | AuthMsg (GoTo route) ->
+      update_route_and_navigate model route
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
