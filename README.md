@@ -37,12 +37,7 @@ See the [development board](https://gitlab.com/technostructures/posca/posca/-/bo
 - The `main` branch is deployed on [posca.pm](https://posca.pm)
 - The `develop` branch is deployed on [dev.posca.pm](https://dev.posca.pm)
 
-Until we find the means to host a proper infrastructure, those instances use the `matrix.org` homeserver by default. This means that:
-
-- guest accounts are created on `matrix.org`;
-- registering does not work, since we don't handle captchas and privacy policy acceptance.
-
-Note that it is possible to login using any homeserver, by entering a full Matrix ID (`@username:homeserver`) as username.
+Until we find the means to host a proper infrastructure, those instances use the `matrix.org` homeserver by default. This means that guest accounts are created on `matrix.org`.
 
 [Here is an example of a public thread.](https://posca.pm/#/room/!WwdyqVGLhAqmBvWyBX:matrix.org/$7Jmww5ROZB6ts_iGDQQv5trWBlwI6BqhJLQ-HNCwXmU)
 
