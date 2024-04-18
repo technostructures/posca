@@ -3,6 +3,7 @@ open Room
 let thread_preview room event =
   let matrix_event = event.Event.event in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   match Matrix.parse_message matrix_event with
   | Text (Body body) ->
       noNode
@@ -56,6 +57,7 @@ let thread_preview room event =
 
 let thread_view model room events current_event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let root_event = events.(0) in
   let matrix_event = root_event.Event.event in
   match Matrix.parse_message matrix_event with
@@ -124,6 +126,7 @@ let thread_view model room events current_event =
 
 let view model room events =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   match model.current_event with
   | None ->
       let message_list =

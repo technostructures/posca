@@ -1,18 +1,18 @@
 type event
 
-external create_event : string -> event = "Event" [@@bs.new]
+external create_event : string -> event = "Event" [@@mel.new]
 
 external document_dispatch_event : event -> unit = "dispatchEvent"
-[@@bs.val] [@@bs.scope "document"]
+[@@mel.scope "document"]
 
 type register_sw_params =
-  { on_need_refresh: unit -> unit [@bs.as "onNeedRefresh"]
-  ; on_offline_ready: unit -> unit [@bs.as "onOfflineReady"] }
+  { on_need_refresh: unit -> unit [@mel.as "onNeedRefresh"]
+  ; on_offline_ready: unit -> unit [@mel.as "onOfflineReady"] }
 
 type return_register_sw = unit -> unit
 
 external register_sw : register_sw_params -> return_register_sw = "registerSW"
-[@@bs.module "virtual:pwa-register"]
+[@@mel.module "virtual:pwa-register"]
 
 let register () =
   let on_need_refresh () =

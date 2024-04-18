@@ -1,6 +1,6 @@
 (* [%raw {|require.context('../../../node_modules/bytesize-icons/dist/icons', false, /\.svg$/)|}] *)
 
-external register_icons : string = "virtual:svg-icons-register" [@@bs.module]
+external register_icons : string = "virtual:svg-icons-register" [@@mel.module]
 
 let ri = register_icons
 

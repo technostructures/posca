@@ -1,5 +1,7 @@
 let rpill_button ?key ?(icon_only = false) msg icon label' =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   let button_text = if icon_only then noNode else text label' in
   let button_other_class = if icon_only then "rounded-full" else "" in
   button ?key
@@ -14,6 +16,7 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
 
 let rpill_link msg route icon label' =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   Router.link
     ~props:[Icons.aria_label label'; class' "button icon rpill"; title label']
     msg route
@@ -22,6 +25,8 @@ let rpill_link msg route icon label' =
 let button_link ?msg ?route ?icon ?image ?(icon_only = false)
     ?(mobile_icon_only = false) ?(classes = "") label' =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   let additional_link_props =
     match (msg, route) with
     | None, None ->
@@ -53,35 +58,16 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
        [ Icons.aria_label label'
        ; class'
            ( classes
-           ^ " align-center hover:bg-contrast-dark/50/25 flex h-full flex-row \
-              items-center px-5 py-2.5" )
+           ^ " align-center cursor-pointer hover:bg-contrast-dark/50/25 flex \
+              h-full flex-row items-center px-5 py-2.5" )
        ; title label' ]
        additional_link_props )
     link_inner
 
-let send_box ?(additional_classes = "") identifier current_value on_send
-    send_msg save_msg =
+let message_pill ?(invert_colors = false) identifier icon amount is_on
+    maybe_link =
   let open Tea.Html in
-  div ~unique:identifier
-    [ id "input-area"
-    ; class' "m-t-2 flex shrink-0 border-t-2 border-dominant-soft-dark p-4" ]
-    [ textarea
-        [ class'
-            ( "h-12 flex-1 rounded-[18px] bg-dominant-soft-dark p-2 \
-               text-cardboard-gray shadow-none outline-none \
-               hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
-               focus-visible:border-contrast-dark/50 dark:text-cardboard-gray "
-            ^ additional_classes )
-        ; value current_value
-        ; on_send send_msg
-        ; onInput ~key:identifier save_msg ]
-        [text ""]
-    ; button
-        [class' "ml-4"; type' "submit"; onClick send_msg]
-        [Icons.icon ~class':"h-5 w-5" "send2"] ]
-
-let message_pill ?(invert_colors = false) identifier icon amount is_on link =
-  let open Tea.Html in
+  let open Tea.Html.Attributes in
   let bg_class =
     if invert_colors then "bg-dominant-soft-dark" else "bg-dominant-dark"
   in
@@ -96,17 +82,17 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on link =
     ; span [class' "py-1 pl-2 pr-5"] [text (string_of_int amount)] ]
   in
   let additional_classes = if is_on then "border-white border-2" else "" in
-  match link with
+  match maybe_link with
   | Some msg ->
       a ~unique:identifier
-        [ class' @@ "flex h-fit cursor-pointer rounded-3xl " ^ bg_class ^ " "
-          ^ additional_classes
-        ; onClick msg ]
+        [ class' @@ "my-1 flex h-fit w-fit cursor-pointer rounded-3xl "
+          ^ bg_class ^ " " ^ additional_classes
+        ; Tea.Html.Events.onClick msg ]
         content
   | None ->
       div
-        [ class' @@ "flex h-fit cursor-pointer rounded-3xl " ^ bg_class ^ " "
-          ^ additional_classes ]
+        [ class' @@ "my-1 flex h-fit w-fit cursor-pointer rounded-3xl "
+          ^ bg_class ^ " " ^ additional_classes ]
         content
 
 module ClickDropdown = struct
@@ -119,7 +105,7 @@ module ClickDropdown = struct
     ; left: int >
     Js.t
 
-  let opened : Web.Node.t Js.Nullable.t ref = ref Js.Nullable.null
+  let opened : Dom.node option ref = ref None
 
   let toggle_visibility _elem = [%raw {|_elem.classList.toggle('!block')|}]
 
@@ -165,41 +151,50 @@ module ClickDropdown = struct
   (*   () *)
 
   let handle_dropdown elem =
-    let dropdown = [%raw {|elem.lastChild|}] in
+    let node = Webapi.Dom.Element.asNode elem in
+    let dropdown = Webapi.Dom.Node.lastChild node in
+    (* |> Belt.Option.getUnsafe *)
+    (* let dropdown = [%raw {|elem.lastChild|}] in *)
     let () = toggle_visibility dropdown in
     opened :=
-      match Js.Nullable.toOption !opened with
+      match !opened with
       | None ->
           (* let () = position dropdown elem in *)
           dropdown
-      | Some c when c = dropdown ->
-          Js.Nullable.null
+      | c when c = dropdown ->
+          None
       | Some c ->
           let () = toggle_visibility c in
           dropdown
 
-  let handle_click : Web.Node.event_cb =
-   fun [@bs] _event ->
-    let nearest_button : Web.Node.t Js.Nullable.t =
-      [%raw {|_event.target.closest('.click-dropdown')|}]
+  let handle_click : Dom.event -> unit =
+   fun [@bs] event ->
+    let target =
+      Webapi.Dom.Event.target event |> Webapi.Dom.EventTarget.unsafeAsElement
     in
+    let nearest_button = Webapi.Dom.Element.closest ".click-dropdown" target in
+    (* let nearest_button : Web.Node.t Js.Nullable.t = *)
+    (*   [%raw {|_event.target.closest('.click-dropdown')|}] *)
+    (* in *)
     match
-      (Js.Nullable.toOption nearest_button, Js.Nullable.toOption !opened)
+      (* (Js.Nullable.toOption nearest_button, Js.Nullable.toOption !opened) *)
+      (nearest_button, !opened)
     with
     | Some e, _ ->
         handle_dropdown e
     | _, Some c ->
         let () = toggle_visibility c in
-        opened := Js.Nullable.null
+        opened := None
     | _, _ ->
         ()
 
   let _ =
-    let document = Web_node.document_node in
-    document##addEventListener "click" handle_click false
+    let document = Webapi.Dom.document |> Webapi.Dom.Document.asEventTarget in
+    Webapi.Dom.EventTarget.addEventListener "click" handle_click document
 
   let element ?button_text ?button_icon classes ~button_label ~items =
     let open Tea.Html in
+    let open Tea.Html.Attributes in
     let item_view (route, msg, icon, label, classes) =
       li [class' ("block " ^ classes)] [button_link ?route ?msg ~icon label]
     in
@@ -234,5 +229,5 @@ module ClickDropdown = struct
               "click-dropdown__menu absolute right-2 top-6 z-10 mt-3 hidden \
                w-auto overflow-hidden rounded-xl border-2 \
                bg-dominant-soft-dark" ]
-          (Tablecloth.List.map items ~f:item_view) ]
+          (Belt.List.map items item_view) ]
 end

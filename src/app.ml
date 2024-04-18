@@ -1,4 +1,3 @@
-open Tea.Html
 open Router
 
 type msg =
@@ -6,15 +5,16 @@ type msg =
   | ContentMsg of Content.msg
   | HeaderMsg of Header.msg
   | SidebarMsg of Sidebar.msg
-  | LocationChanged of Web.Location.location
+  | LocationChanged of Tea.Navigation.Location.t
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
   | ResetUpdatedClient
+  | StartedClient of (unit, string) result
   | PromptRefresh
   | Refresh
   | CancelPrompt
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let msg_to_string (msg : msg) =
   match msg with
@@ -36,6 +36,8 @@ let msg_to_string (msg : msg) =
       "got Room"
   | ResetUpdatedClient ->
       "reset updated client"
+  | StartedClient _ ->
+      "started client"
   | PromptRefresh ->
       "prompt refresh"
   | Refresh ->
@@ -67,9 +69,6 @@ let update_route model = function
       in
       ( {model with route}
       , Tea.Cmd.map (fun m -> contentMsg (Content.roomsMsg m)) chat_cmd )
-  | Logout ->
-      let auth_cmd = Auth.logout () in
-      (model, Tea.Cmd.map authMsg auth_cmd)
   | route ->
       ({model with route}, Tea.Cmd.none)
 
@@ -83,7 +82,7 @@ let update_route_and_navigate model = function
       , Tea.Cmd.batch [cmd; location_of_route route |> Tea.Navigation.newUrl] )
 
 let init () location =
-  Matrix.set_client @@ Matrix.create_client () ;
+  Matrix.set_client @@ Matrix.create_client true ;
   let auth_cmd = Auth.init () in
   let model =
     { content= Content.init ()
@@ -99,6 +98,9 @@ let init () location =
   let cmd = Tea.Cmd.batch [Tea.Cmd.map authMsg auth_cmd; location_cmd] in
   (model, cmd)
 
+let start_client_cmd () =
+  Matrix.start_client () |. Tea_promise.result startedClient
+
 let update model = function
   (* | Logout -> *)
   (*     {model with auth = Auth.logout model.auth}, Tea.Cmd.none *)
@@ -108,8 +110,6 @@ let update model = function
       route_of_location location |> update_route model
   | GoTo route ->
       (* Js.log "GoTo" ; *)
-      update_route_and_navigate model route
-  | AuthMsg (GoTo route) ->
       update_route_and_navigate model route
   | SidebarMsg (GoTo route) ->
       let model, cmd = update_route_and_navigate model route in
@@ -122,6 +122,8 @@ let update model = function
   | SidebarMsg sidebar_msg ->
       let sidebar, sidebar_cmd = Sidebar.update model.sidebar sidebar_msg in
       ({model with sidebar}, Tea.Cmd.map sidebarMsg sidebar_cmd)
+  | HeaderMsg (GoTo Logout) ->
+      (model, Tea.Cmd.msg @@ AuthMsg Logout)
   | HeaderMsg (GoTo route) ->
       update_route_and_navigate model route
   | HeaderMsg ToggleMenu ->
@@ -140,6 +142,8 @@ let update model = function
   | ContentMsg content_msg ->
       let content, content_cmd = Content.update model.content content_msg in
       ({model with content}, Tea.Cmd.map contentMsg content_cmd)
+  | AuthMsg (GoTo route) ->
+      update_route_and_navigate model route
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
@@ -152,9 +156,18 @@ let update model = function
       ({model with header}, Tea.Cmd.none)
   | GotRoom room ->
       let sidebar, _sidebar_cmd = Sidebar.update model.sidebar (AddRoom room) in
-      ({model with sidebar}, Tea.Cmd.none)
+      let rooms, rooms_cmd = Rooms.update model.content.rooms (AddRoom room) in
+      let content = {model.content with rooms} in
+      ( {model with sidebar; content}
+      , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
+      (model, start_client_cmd ())
+  | StartedClient (Ok ()) ->
+      let () = Js.log "started client" in
+      (model, Tea.Cmd.none)
+  | StartedClient (Error err) ->
+      let () = Js.log err in
       (model, Tea.Cmd.none)
   | PromptRefresh ->
       ({model with prompt= RefreshPrompt}, Tea.Cmd.none)
@@ -164,11 +177,27 @@ let update model = function
   | CancelPrompt ->
       ({model with prompt= NoPrompt}, Tea.Cmd.none)
 
+let prompt_view question buttons =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [class' "left-8 top-8 dark:bg-dominant-dark dark:text-cardboard-gray"]
+    [ div
+        [class' "mx-auto w-fit"]
+        [ p []
+            [ text question
+            ; buttons
+              (* ; Components.rpill_button  *)
+              (* ; button [] [text "Cancel"] *) ] ] ]
+
 let view model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   let prompt_view () =
     match model.prompt with
     | RefreshPrompt ->
-        Prompt.view
+        prompt_view
           "The application has been updated. Refresh to get the new version."
           (div
              [class' "mt-2"]
@@ -214,6 +243,8 @@ let subscriptions model =
   in
   let matrix_subs =
     [ Auth.subscriptions () |> Tea.Sub.map authMsg
+    ; Register.subscriptions model.content.register
+      |> Tea.Sub.map (fun m -> contentMsg (Content.registerMsg m))
     ; Matrix.subscribe_on_sync gotSync
     ; Matrix.subscribe_on_room gotRoom
     ; Rooms.subscriptions model.content.rooms
@@ -221,9 +252,9 @@ let subscriptions model =
   in
   let subs =
     if Matrix.updated_client then
-      Tablecloth.List.append non_matrix_subs
+      Belt.List.concat non_matrix_subs
         [immediate_msg_sub "reset_updated_client" resetUpdatedClient]
-    else Tablecloth.List.append non_matrix_subs matrix_subs
+    else Belt.List.concat non_matrix_subs matrix_subs
   in
   (* Js.log @@ Tablecloth.List.to_array subs ; *)
   Tea.Sub.batch subs

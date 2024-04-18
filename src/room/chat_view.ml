@@ -2,9 +2,9 @@ open Room
 
 let id_color_hash id =
   let char_code_sum =
-    Js.String.split "" id
+    Js.String.split ~sep:"" id
     |. Belt.Array.reduce 0 (fun acc char ->
-           acc + int_of_float (Js.String.charCodeAt 0 char) )
+           acc + int_of_float (Js.String.charCodeAt ~index:0 char) )
   in
   (char_code_sum mod 8) + 1
 
@@ -52,6 +52,7 @@ let reply_border_color user_id =
 
 let reply_view matrix_event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let sender = matrix_event##sender in
   let user_id = sender##userId in
   let sender_view =
@@ -102,6 +103,7 @@ let message_content room matrix_event =
 
 let message_view room event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let avatar_view =
     let homeserver_url = Matrix.client##getHomeserverUrl () in
@@ -139,8 +141,8 @@ let message_view room event =
       [ div
           [class' "flex items-center justify-between"]
           [ username_view
-          ; Common_view.time_view room matrix_event
-              "invisible p-1 italic font-light group-hover:visible" ]
+          ; Common_view.time_view room matrix_event "ml-auto"
+              "invisible p-1 font-light italic group-hover:visible" ]
       ; content_view ]
   in
   div
@@ -151,8 +153,9 @@ let message_view room event =
 let input_area model room =
   let open Tea.Html in
   if room##maySendMessage () then
-    Components.send_box room##roomId model.new_message Html.on_enter sendMessage
-      saveMessage
+    Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark pb-0"
+      ~close_button:false ~send_on_enter:true model.send_editor
+    |> Vdom.map editorMsg
   else noNode
 
 let view model room events =
@@ -162,6 +165,7 @@ let view model room events =
     |> Belt.List.fromArray
   in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   [ div
       ~unique:(room##roomId ^ "chat")
       [ id "message-list"

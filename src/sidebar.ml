@@ -6,7 +6,7 @@ type msg =
   | SetFilterName of string
   | GoTo of Router.route
   | AddRoom of Matrix.room
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let msg_to_string _msg = "content msg"
 
@@ -63,8 +63,7 @@ let filter_by_name match_fun rooms =
         if match_fun r then Some (Space (r, children))
         else
           let children =
-            Tablecloth.Array.filter_map children ~f:(fun child ->
-                filter_room child )
+            Belt.Array.keepMap children (fun child -> filter_room child)
           in
           match children with
           | [||] ->
@@ -72,7 +71,7 @@ let filter_by_name match_fun rooms =
           | filtered_children ->
               Some (Space (r, filtered_children)) )
   in
-  Tablecloth.Array.filter_map rooms ~f:(fun r -> filter_room r)
+  Belt.Array.keepMap rooms (fun r -> filter_room r)
 
 module RoomFuse = Fuse.MakeFuse (struct
   type t = Matrix.room
@@ -92,8 +91,8 @@ let update model = function
       let fuse = RoomFuse.create (room_list ()) fuse_options in
       let fuse_results = RoomFuse.search fuse filter_name in
       let match_fun room =
-        Tablecloth.Array.any fuse_results ~f:(fun result ->
-            result.item##roomId = room##roomId )
+        Js.Array.some fuse_results ~f:(fun result ->
+            result.RoomFuse.item##roomId = room##roomId )
       in
       let rooms = get_rooms () |> filter_by_name match_fun in
       ({model with filter_name; rooms}, Tea.Cmd.none)
@@ -110,42 +109,48 @@ let room_aliases room =
   | None ->
       room##getAltAliases ()
   | Some alias ->
-      Tablecloth.Array.append (room##getAltAliases ()) [|alias|]
+      Js.Array.concat (room##getAltAliases ()) ~other:[|alias|]
 
 let equal_to_room room (route : Router.route) =
   match route with
   | Room (Id room_id, _) ->
       room_id = room##roomId
   | Room (Alias room_alias, _) ->
-      Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
+      Js.Array.some (room_aliases room) ~f:(fun a -> a = room_alias)
   | _ ->
       false
 
-let header_dropdown =
-  Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
-    ~items:
-      [ ( Some (goTo, Router.CreateRoom None)
-        , None
-        , "plus"
-        , "New room/space"
-        , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
-    ~button_icon:"room-menu" ~button_label:"More"
+let header_dropdown () =
+  if Auth.is_logged_in () && not (Auth.is_guest ()) then
+    Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
+      ~items:
+        [ ( Some (goTo, Router.CreateRoom None)
+          , None
+          , "plus"
+          , "New room/space"
+          , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
+      ~button_icon:"room-menu" ~button_label:"More"
+  else Tea.Html.noNode
 
 let space_dropdown space =
-  Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block"
-    ~items:
-      [ ( Some (goTo, Router.CreateRoom (Some space##roomId))
-        , None
-        , "plus"
-        , T.sidebar_new_chat ()
-        , "font-normal hover:bg-dominant-dark active:bg-deco-blue" ) ]
-    ~button_icon:"room-menu" ~button_label:"More"
+  if Auth.is_logged_in () && not (Auth.is_guest ()) then
+    Components.ClickDropdown.element
+      "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block"
+      ~items:
+        [ ( Some (goTo, Router.CreateRoom (Some space##roomId))
+          , None
+          , "plus"
+          , T.sidebar_new_chat ()
+          , "font-normal hover:bg-dominant-dark active:bg-deco-blue" ) ]
+      ~button_icon:"room-menu" ~button_label:"More"
+  else Tea.Html.noNode
 
 let chat_dropdown _chat =
-  Components.ClickDropdown.element
-    "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block" ~items:[]
-    ~button_icon:"room-menu" ~button_label:"More"
+  if Auth.is_logged_in () && not (Auth.is_guest ()) then
+    Components.ClickDropdown.element
+      "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block" ~items:[]
+      ~button_icon:"room-menu" ~button_label:"More"
+  else Tea.Html.noNode
 
 let room_type_gradient_from room =
   match Matrix.room_type room with
@@ -175,6 +180,7 @@ let room_type_border_left room =
 
 let avatar_view room =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let homeserver_url = Matrix.client##getHomeserverUrl () in
   match
     room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
@@ -192,6 +198,7 @@ let avatar_view room =
 let rec room_view route = function
   | Room room ->
       let open Tea.Html in
+      let open Tea.Html.Attributes in
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
@@ -221,6 +228,7 @@ let rec room_view route = function
           (* ; chat_dropdown room ] *) ]
   | Space (room, children) ->
       let open Tea.Html in
+      let open Tea.Html.Attributes in
       li ~unique:room##roomId
         [class' "sidebar-item m-0 border-l-2 border-[transparent] px-0"]
         [ div
@@ -242,6 +250,7 @@ let rec room_view route = function
 let room_list_view route model =
   let tree = model.rooms in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   (* let chat_view room = *)
   (*   li ~unique:room##roomId *)
   (*     [ class' *)
@@ -267,6 +276,7 @@ let room_list_view route model =
 
 let view route model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let header =
     div
       [ id "sidebar-header"
@@ -290,9 +300,9 @@ let view route model =
                    focus-visible:border-contrast-dark/50 \
                    dark:bg-dominant-soft-dark dark:text-cardboard-gray"
               ; id "sidebar-filter-field"
-              ; onInput setFilterName ]
+              ; Tea.Html.Events.onInput setFilterName ]
               [text "Filter"] ]
-      ; header_dropdown ]
+      ; header_dropdown () ]
   in
   div
     [ id "sidebar"

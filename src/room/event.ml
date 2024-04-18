@@ -15,7 +15,7 @@ type model =
   ; children: model array
   ; show_children: children_display
   ; traversal: traversal
-  ; show_reply_box: bool
+  ; reply_editor: Editor.model
   ; new_reply: string }
 
 type as_thread = bool
@@ -30,9 +30,9 @@ type msg =
   | HideReplyBox
   | Like
   | SaveReply of string
-  | SendReply of as_thread
-  | SentReply of (< event_id: string > Js.t, string) Tea.Result.t
-[@@bs.deriving {accessors}]
+  | SentReply of (< event_id: string > Js.t, string) result
+  | EditorMsg of Editor.msg
+[@@deriving accessors]
 
 let send_reply_cmd message event as_thread =
   let matrix_event = event.event in
@@ -55,17 +55,20 @@ let send_reply_cmd message event as_thread =
   (*       parent_id *)
   (* in *)
   (* in statuses view replies in subthread should still reply to the replied message and not the last in subthread *)
+  let relates_to =
+    { Matrix.rel_type= "m.thread"
+    ; event_id= thread_id
+    ; is_falling_back= false (* true if not subthread? *)
+    ; in_reply_to= {event_id= parent_id} }
+  in
+  let msgtype = "m.text" in
   let content =
-    { Matrix.body= message
-    ; msgtype= "m.text"
-    ; relationship=
-        Js.Undefined.return {Matrix.rel_type= "m.reference"; event_id= parent_id}
-    ; relates_to=
-        Js.Undefined.return
-          { Matrix.rel_type= "m.thread"
-          ; event_id= thread_id
-          ; is_falling_back= false (* true if not subthread? *)
-          ; in_reply_to= {event_id= parent_id} } }
+    match message with
+    | Editor.Plain text ->
+        Matrix.thread_message_content ~relates_to ~msgtype ~body:text ()
+    | Html (text, html) ->
+        Matrix.thread_message_content ~relates_to ~msgtype ~body:text
+          ~format:"org.matrix.custom.html" ~formatted_body:html ()
   in
   Tea_promise.result
     (Matrix.ThreadMessage.send_message Matrix.client room_id content)
@@ -140,20 +143,17 @@ let update event = function
   | Like ->
       (event, like_cmd event)
   | ShowReplyBox ->
-      ({event with show_reply_box= true}, Tea.Cmd.none)
+      let reply_editor, _cmd = Editor.update event.reply_editor Show in
+      ({event with reply_editor}, Tea.Cmd.none)
   | HideReplyBox ->
-      ({event with show_reply_box= false}, Tea.Cmd.none)
+      let reply_editor, _cmd = Editor.update event.reply_editor Hide in
+      ({event with reply_editor}, Tea.Cmd.none)
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
-  | SendReply as_thread ->
-      if event.new_reply == "" then (event, Tea.Cmd.none)
-      else
-        let cmd = send_reply_cmd event.new_reply event as_thread in
-        ({event with new_reply= ""; show_reply_box= false}, cmd)
-  | SentReply (Tea.Result.Ok res) ->
+  | SentReply (Ok res) ->
       let () = Js.log res in
       (event, Tea.Cmd.none)
-  | SentReply (Tea.Result.Error err) ->
+  | SentReply (Error err) ->
       let () = Js.log err in
       (event, Tea.Cmd.none)
   | ChangeTraversal Depth ->
@@ -169,6 +169,19 @@ let update event = function
       (set_depth 0 event, Tea.Cmd.none)
   | ChangeTraversal Breadth ->
       (event, Tea.Cmd.none)
+  | EditorMsg Send -> (
+    match Editor.get_content event.reply_editor with
+    | Plain "" | Html ("", _) ->
+        (event, Tea.Cmd.none)
+    | _ as message_body ->
+        let cmd = send_reply_cmd message_body event true in
+        let reply_editor = Editor.after_send event.reply_editor in
+        ({event with reply_editor}, Tea.Cmd.none) )
+  | EditorMsg editor_msg ->
+      let reply_editor, editor_cmd =
+        Editor.update event.reply_editor editor_msg
+      in
+      ({event with reply_editor}, Tea.Cmd.map editorMsg editor_cmd)
 
 let rec maybe_update_event event matrix_event msg =
   if event.event##getId () = matrix_event##getId () then
@@ -190,16 +203,27 @@ let update_events events matrix_event msg =
   in
   (events, Tea.Cmd.batch @@ Belt.List.fromArray cmds)
 
-let get_parent event =
-  let content = Matrix.ThreadMessage.get_content event in
-  match content.relationship |> Js.Undefined.toOption with
-  | Some {rel_type= "m.reference"; event_id= parent_id} ->
-      Some parent_id
-  | _ -> (
-    match content.relates_to |> Js.Undefined.toOption with
-    | Some {rel_type= "m.thread"; event_id= thread_id; _} ->
+let get_parent event : string option =
+  match event##getRelation () |> Js.Nullable.toOption with
+  | None ->
+      None
+  | Some
+      { Matrix_sdk.Event_relation.in_reply_to
+      ; is_falling_back
+      ; rel_type
+      ; event_id
+      ; _ } -> (
+    match
+      ( Js.Undefined.toOption in_reply_to
+      , Js.Undefined.toOption is_falling_back
+      , Js.Undefined.toOption rel_type
+      , Js.Undefined.toOption event_id )
+    with
+    | Some {event_id}, Some false, _, _ ->
+        Some event_id
+    | _, _, Some "m.thread", Some thread_id ->
         Some thread_id
-    | _ ->
+    | _, _, _, _ ->
         None )
 
 let rec make_tree event thread level other_events =
@@ -208,6 +232,7 @@ let rec make_tree event thread level other_events =
     Belt.Array.keep other_events (fun other ->
         match get_parent other with
         | Some parent ->
+            (* Js.log parent ; *)
             parent = event##getId ()
         | None ->
             false )
@@ -220,7 +245,7 @@ let rec make_tree event thread level other_events =
   ; level
   ; show_children= None
   ; traversal= Breadth
-  ; show_reply_box= false
+  ; reply_editor= Editor.init @@ event##getId ()
   ; new_reply= "" }
 
 let build_tree events =
@@ -228,6 +253,8 @@ let build_tree events =
     Belt.Array.partition events (fun event ->
         get_parent event |> Belt.Option.isSome )
   in
+  (* Js.log rest; *)
+  (* Js.log first_level; *)
   Belt.Array.map first_level (fun event -> make_tree event None 0 rest)
   |> Belt.Array.reverse
 
@@ -259,9 +286,7 @@ let sort events =
   events
 
 let add_if_not_present array item =
-  if
-    Tablecloth.Array.any array ~f:(fun i ->
-        i.event##getId () = item.event##getId () )
+  if Js.Array.some ~f:(fun i -> i.event##getId () = item.event##getId ()) array
   then array
   else Belt.Array.concat array [|item|] |> sort
 
@@ -273,7 +298,7 @@ let add_event events event =
     ; level= 0
     ; show_children= None
     ; traversal= Breadth
-    ; show_reply_box= false
+    ; reply_editor= Editor.init @@ event##getId ()
     ; new_reply= "" }
   in
   let rec add_child current parent_id child level =
@@ -299,8 +324,9 @@ let add_event events event =
 let rec focus event event_id parent_id =
   let current_id = event.event##getId () in
   if current_id = event_id then
+    let show_children = if event.show_children = All then None else All in
     { event with
-      show_children= All
+      show_children
     ; children= Belt.Array.map event.children hide_children_rec }
   else
     let children =
@@ -352,19 +378,19 @@ let filter_for focused_event events =
       {e with children; show_children= All}
     else
       let children =
-        Tablecloth.Array.map e.children ~f:(fun child ->
+        Js.Array.map e.children ~f:(fun child ->
             filter_event focused_event child )
       in
       let show_children =
         match
-          Tablecloth.Array.find_index children ~f:(fun i child ->
+          Js.Array.findIndex children ~f:(fun child ->
               match child.show_children with None -> false | _ -> true )
         with
-        | Some (i, _) ->
-            One i
-        | None ->
+        | -1 ->
             None
+        | i ->
+            One i
       in
       {e with children; show_children}
   in
-  Tablecloth.Array.map events ~f:(fun e -> filter_event focused_event e)
+  Js.Array.map events ~f:(fun e -> filter_event focused_event e)

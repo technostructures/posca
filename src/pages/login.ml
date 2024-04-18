@@ -1,28 +1,34 @@
-type model = {username: string; password: string}
+type error = HomeserverError | CredentialsError | NoError
 
-let init () = {username= ""; password= ""}
+type model =
+  {homeserver: string; username: string; password: string; error: error}
+
+let init () =
+  {homeserver= Config.matrix_domain; username= ""; password= ""; error= NoError}
 
 type msg =
   | GoTo of Router.route
+  | SaveHomeserver of string
   | SaveUserName of string
   | SavePassword of string
   | Login
-  | LoggedIn of (Matrix.login_response * string, string) Tea.Result.t
-  | ListInfo of (unit list, string) Tea.Result.t
-  | GotClientConfig of (Matrix.client_config * string, string) Tea.Result.t
-[@@bs.deriving {accessors}]
+  | LoggedIn of (Matrix.login_response * string, string) result
+  | SavedSession of (unit list, string) result
+  | GotClientConfig of (Matrix.client_config * string, string) result
+[@@deriving accessors]
 
-let login_cmd model =
-  Matrix.login_with_password model.username model.password
-  |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, Config.matrix_url))
-  |. Tea_promise.result loggedIn
+(* let login_cmd model = *)
+(*   Matrix.login_with_password model.username model.password *)
+(*   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, Config.matrix_url)) *)
+(*   |. Tea_promise.result loggedIn *)
 
-let login_to_remote_server_cmd model localpart domain =
-  Matrix.set_client @@ Matrix.create_client_to_server domain ;
+let login_to_remote_server_cmd model localpart base_url =
+  Matrix.set_client @@ Matrix.create_client_to_server base_url ;
   Matrix.login_with_password localpart model.password
   |> Js.Promise.then_ (fun res ->
          Js.log res ;
-         Js.Promise.resolve (res, domain) )
+         Matrix.trigger_client_start () ;
+         Js.Promise.resolve (res, base_url) )
   |. Tea_promise.result loggedIn
 
 let save_cmd login_response homeserver =
@@ -33,26 +39,29 @@ let save_cmd login_response homeserver =
     (* login_response##home_server *)
     (* can't do that because synapse strips the port from the homeserver url *)
   ]
-  |> Tea_task.sequence |> Tea_task.attempt listInfo
+  |> Tea_task.sequence
+  |> Tea_task.attempt savedSession
 
 type username = Local of string | Remote of string * string
 
 let parse_username username =
-  let regex = [%re "/@([a-z0-9\\.\\_\\=\\-\\/]+)\\:([a-z0-9\\.\\-]+)/"] in
+  let regexp = [%re "/@([a-z0-9\\.\\_\\=\\-\\/]+)\\:([a-z0-9\\.\\-]+)/"] in
   (* Js.log (Js.String.match_ regex model.username); *)
-  match Js.String.match_ regex username with
+  match Js.String.match_ ~regexp username with
   | Some [|_; Some localpart; Some domain|] ->
       Remote (localpart, domain)
   | _ ->
       (* FIXME also test for invalid chararacters *)
       Local username
 
-let find_remote_config_cmd model localpart domain =
-  Matrix.Client.find_client_config domain
+let find_server_config_cmd model localpart domain =
+  Matrix.find_server_config domain
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, localpart))
   |. Tea_promise.result gotClientConfig
 
 let update model = function
+  | SaveHomeserver homeserver ->
+      ({model with homeserver}, Tea.Cmd.none)
   | SaveUserName username ->
       ({model with username}, Tea.Cmd.none)
   | SavePassword password ->
@@ -61,42 +70,39 @@ let update model = function
       let cmd =
         match parse_username model.username with
         | Remote (localpart, domain) ->
-            find_remote_config_cmd model localpart domain
-        | Local _ ->
-            login_cmd model
+            find_server_config_cmd model localpart domain
+        | Local localpart ->
+            find_server_config_cmd model localpart model.homeserver
       in
       (model, cmd)
-  | LoggedIn (Tea.Result.Ok (res, homeserver)) ->
+  | LoggedIn (Ok (res, homeserver)) ->
       let () = Js.log res in
-      let () = Matrix.start_client () in
       (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver])
-  | LoggedIn (Tea.Result.Error err) ->
+  | LoggedIn (Error err) ->
       let () = Js.log ("login failed: " ^ err) in
-      (model, Tea.Cmd.none)
-  | ListInfo (Tea.Result.Ok res) ->
+      ({model with error= CredentialsError}, Tea.Cmd.none)
+  | SavedSession (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
-  | ListInfo (Tea.Result.Error err) ->
+  | SavedSession (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | GotClientConfig (Tea.Result.Ok (client_config, localpart)) ->
-      let open Tablecloth.Option in
+  | GotClientConfig (Ok (client_config, localpart)) -> (
       let () = Js.log client_config in
-      let homeserver_url =
-        Js.Dict.get client_config "m.homeserver"
-        |> map ~f:(fun config_part -> config_part##base_url)
-        |> andThen ~f:Js.Nullable.toOption
+      let homeserver_wellknown =
+        Js.Dict.unsafeGet client_config "m.homeserver"
       in
-      let cmd =
-        match homeserver_url with
-        | Some url ->
-            login_to_remote_server_cmd model localpart url
-        | None ->
-            Tea.Cmd.none
-      in
-      (* |> Tablecloth.Option.get_exn *)
-      (model, cmd)
-  | GotClientConfig (Tea.Result.Error err) ->
+      match homeserver_wellknown##state with
+      | "SUCCESS" ->
+          let base_url =
+            homeserver_wellknown##base_url
+            |> Js.Nullable.toOption |. Belt.Option.getUnsafe
+          in
+          ( {model with error= NoError}
+          , login_to_remote_server_cmd model localpart base_url )
+      | _ ->
+          ({model with error= HomeserverError}, Tea.Cmd.none) )
+  | GotClientConfig (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | GoTo _ ->
@@ -105,24 +111,44 @@ let update model = function
 
 let view model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
+  let error_view = function
+    | NoError ->
+        noNode
+    | HomeserverError ->
+        div [class' "my-4 font-bold"] [text "Homeserver error"]
+    | CredentialsError ->
+        div [class' "my-4 font-bold"] [text "Invalid username or password"]
+  in
   div
     [class' "grid h-full place-content-center"]
-    [ form ~unique:"login"
+    [ Tea.Html.form ~unique:"login"
         [ id "login"
         ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10"
-        ; Tea.Html2.Events.onSubmit login ]
+        ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
+        ; error_view model.error
         ; fieldset
             [class' "grid"]
-            [ label
+            [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
+            ; input'
+                [ type' "text"
+                ; class' "mb-4 rounded-lg bg-dominant-dark p-1 outline-none"
+                ; id "homeserver-field"
+                ; onInput saveHomeserver
+                ; value model.homeserver ]
+                []
+            ; label
                 [for' "username-field"; class' "p-2"]
                 [text (T.login_username_label ())]
             ; input'
                 [ type' "text"
                 ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
                 ; id "username-field"
-                ; onInput saveUserName ]
-                [text model.username]
+                ; onInput saveUserName
+                ; value model.username ]
+                []
             ; label
                 [for' "password-field"; class' "p-2"]
                 [text (T.login_password_label ())]
@@ -130,8 +156,9 @@ let view model =
                 [ type' "password"
                 ; id "password-field"
                 ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
-                ; onInput savePassword ]
-                [text model.password]
+                ; onInput savePassword
+                ; value model.password ]
+                []
             ; div
                 [class' "text-center"]
                 [ button
@@ -145,5 +172,5 @@ let view model =
             [ div [class' ""] [text (T.login_no_account_yet ())]
             ; Router.link
                 ~props:[class' "font-bold underline"]
-                goTo Signup
+                goTo Register
                 [text (T.login_register_button ())] ] ] ]

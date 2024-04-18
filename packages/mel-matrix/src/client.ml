@@ -18,7 +18,7 @@ type event_emitter
 
 type event_type = string
 
-(* ([ | `room_message [@bs.as "m.room.message"] ] [@bs.string]) *)
+(* ([ | `room_message [@mel.as "m.room.message"] ] [@mel.string]) *)
 
 type login_response =
   < user_id: user_id
@@ -26,6 +26,7 @@ type login_response =
   ; home_server: home_server
   ; device_id: device_id >
   Js.t
+(* also refresh_token and expires_in_ms *)
 
 type create_room_options =
   { room_alias_name: string Js.Undefined.t
@@ -40,16 +41,35 @@ type create_room_options =
 type create_room_response =
   < room_id: Common.room_id ; room_alias: string option > Js.t
 
+type store
+
+type indexed_db
+
+type local_storage
+
+type indexed_db_worker
+
+type indexed_db_store_opts =
+  { indexedDB: indexed_db
+  ; localStorage: local_storage
+  ; dbName: string
+  ; workerFactory: unit -> indexed_db_worker }
+
+external new_indexed_db_store : indexed_db_store_opts -> store
+  = "IndexedDBStore"
+[@@mel.new] [@@mel.module "matrix-js-sdk"]
+
 type client_config_part =
   < base_url: string Js.Nullable.t
   ; error: string Js.Nullable.t
-  ; state: string >
+  ; state: string
+  ; store: store >
   Js.t
 
 type client_config = client_config_part Js.Dict.t
 
 type auto_discovery =
-  < findClientConfig: string -> client_config Js.Promise.t [@bs.meth] > Js.t
+  < findClientConfig: string -> client_config Js.Promise.t [@mel.meth] > Js.t
 
 type paginate_opts = < backwards: bool ; limit: int > Js.t
 
@@ -58,112 +78,127 @@ type guest_params =
 
 type start_client_opts = {threadSupport: bool}
 
+type request_token_response = {sid: string}
+
+type auth_dict
+
 type client =
   < credentials: < userId: user_id > Js.t
+  ; baseUrl: string
   ; clientRunning: bool
-  ; getHomeserverUrl: unit -> string [@bs.meth]
-  ; getAccessToken: unit -> access_token [@bs.meth]
-  ; getDomain: unit -> string [@bs.meth]
-  ; startClient: start_client_opts -> unit [@bs.meth]
-  ; stopClient: unit -> unit [@bs.meth]
-  ; registerGuest: unit -> guest_params Js.Promise.t [@bs.meth]
-  ; setGuest: bool -> unit [@bs.meth]
-  ; login: string -> string Js.Dict.t -> login_response Js.Promise.t [@bs.meth]
+  ; getHomeserverUrl: unit -> string [@mel.meth]
+  ; getAccessToken: unit -> access_token [@mel.meth]
+  ; getDomain: unit -> string [@mel.meth]
+  ; startClient: start_client_opts -> unit Js.Promise.t [@mel.meth]
+  ; stopClient: unit -> unit [@mel.meth]
+  ; removeAllListeners: unit -> unit [@mel.meth]
+  ; registerGuest: unit -> guest_params Js.Promise.t [@mel.meth]
+  ; setGuest: bool -> unit [@mel.meth]
+  ; login: string -> string Js.Dict.t -> login_response Js.Promise.t [@mel.meth]
   ; loginWithPassword: string -> string -> login_response Js.Promise.t
-        [@bs.meth]
+        [@mel.meth]
   ; register:
          string
       -> string
       -> string option
-      -> < session: string ; _type: string > Js.t option
+      -> auth_dict option (* -> auth_dict Js.Undefined.t *)
       -> login_response Js.Promise.t
-        [@bs.meth]
-  ; logout: unit -> string Js.Dict.t [@bs.meth]
-  ; isLoggedIn: unit -> bool [@bs.meth]
-  ; isGuest: unit -> bool [@bs.meth]
-  ; getAccountData: string -> Models.matrix_event Js.Undefined.t [@bs.meth]
+        [@mel.meth]
+  ; requestRegisterEmailToken:
+      string -> string -> int -> request_token_response Js.Promise.t
+        [@mel.meth]
+  ; logout: bool -> unit Js.Promise.t [@mel.meth]
+  ; isLoggedIn: unit -> bool [@mel.meth]
+  ; isGuest: unit -> bool [@mel.meth]
+  ; getAccountData: string -> Models.matrix_event Js.Undefined.t [@mel.meth]
   ; setRoomAccountData:
       Common.room_id -> string -> string Js.Dict.t -> bool Js.Promise.t
-        [@bs.meth]
+        [@mel.meth]
   ; createRoom: create_room_options -> create_room_response Js.Promise.t
-        [@bs.meth]
+        [@mel.meth]
   ; fetchRoomEvent: Common.room_id -> Common.event_id -> string Js.Promise.t
-        [@bs.meth]
-        (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@bs.meth] *)
-  ; getUserId: unit -> user_id [@bs.meth]
-  ; getSyncState: unit -> string [@bs.meth]
-  ; getUser: user_id -> User.t Js.Nullable.t [@bs.meth]
+        [@mel.meth]
+        (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@mel.meth] *)
+  ; getUserId: unit -> user_id [@mel.meth]
+  ; getSyncState: unit -> string [@mel.meth]
+  ; getUser: user_id -> User.t Js.Nullable.t [@mel.meth]
   ; getJoinedRooms:
       unit -> < joined_rooms: Common.room_id array > Js.t Js.Promise.t
-        [@bs.meth]
+        [@mel.meth]
   ; getThreadTimeline:
          Models.event_timeline_set
       -> Common.event_id
       -> Models.event_timeline Js.Promise.t
-        [@bs.meth]
+        [@mel.meth]
   ; getEventTimeline:
          Models.event_timeline_set
       -> Common.event_id
       -> Models.event_timeline Js.Promise.t
-        [@bs.meth]
-        (* ; getEventTimeline : Event_timeline_set.t -> Common.event_id -> (Event_timeline.t Js.Undefined.t) Js.Promise.t [@bs.meth] *)
+        [@mel.meth]
+        (* ; getEventTimeline : Event_timeline_set.t -> Common.event_id -> (Event_timeline.t Js.Undefined.t) Js.Promise.t [@mel.meth] *)
   ; redactEvent:
       Common.room_id -> string -> < event_id: string > Js.t Js.Promise.t
-        [@bs.meth]
+        [@mel.meth]
   ; sendMessage:
          Common.room_id
       -> Models.event_content
       -> < event_id: string > Js.t Js.Promise.t
-        [@bs.meth]
+        [@mel.meth]
   ; store: Store.t
   ; getRoom: Common.room_id -> Models.room Js.Nullable.t
-        [@bs.meth]
+        [@mel.meth]
         (* ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t *)
-        (*       [@bs.meth] *)
+        (*       [@mel.meth] *)
   ; getRoomIdForAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t
-        [@bs.meth]
-  ; peekInRoom: Common.room_id -> Models.room Js.Promise.t [@bs.meth]
+        [@mel.meth]
+  ; peekInRoom: Common.room_id -> Models.room Js.Promise.t [@mel.meth]
   ; _AutoDiscovery: auto_discovery
-  ; setMaxListeners: int -> unit [@bs.meth]
-  ; supportsThreads: unit -> bool [@bs.meth]
+  ; setMaxListeners: int -> unit [@mel.meth]
+  ; supportsThreads: unit -> bool [@mel.meth]
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
-        [@bs.meth] >
+        [@mel.meth] >
   Js.t
 
-(* external matrixcs : client = "matrixcs" [@@bs.val] *)
-(* external matrixcs : client = "matrixc" [@@bs.scope "window"] *)
+(* external matrixcs : client = "matrixcs"   *)
+(* external matrixcs : client = "matrixc" [@@mel.scope "window"] *)
 
 external find_client_config : string -> client_config Js.Promise.t
   = "findClientConfig"
-[@@bs.scope "AutoDiscovery"] [@@bs.module "matrix-js-sdk"]
+[@@mel.scope "AutoDiscovery"] [@@mel.module "matrix-js-sdk"]
+
+type client_well_known
+
+external from_discovery_config : client_well_known -> client_config Js.Promise.t
+  = "fromDiscoveryConfig"
+[@@mel.scope "AutoDiscovery"] [@@mel.module "matrix-js-sdk"]
 
 (* external sendStateEventStatement : *)
 (*      client *)
 (*   -> Common.room_id *)
 (*   -> string (1* event type *1) *)
-(*   -> [%bs.obj: < objects : string array > ] (1* can be anything *1) *)
+(*   -> [%mel.obj: < objects : string array > ] (1* can be anything *1) *)
 (*   -> string (1* state key *1) *)
 (*   -> string Js.Promise.t = "sendStateEvent" *)
-(*   [@@bs.send] *)
+(*   [@@mel.send] *)
 
 (* external sendStateEventType : *)
 (*      client *)
 (*   -> Common.room_id *)
 (*   -> string (1* event type *1) *)
-(*   -> [%bs.obj: < _type : string > ] (1* can be anything *1) *)
+(*   -> [%mel.obj: < _type : string > ] (1* can be anything *1) *)
 (*   -> string (1* state key *1) *)
 (*   -> string Js.Promise.t = "sendStateEvent" *)
-(*   [@@bs.send] *)
+(*   [@@mel.send] *)
 
 (* external sendStateEventId : *)
 (*      client *)
 (*   -> Common.room_id *)
 (*   -> string (1* event type *1) *)
-(*   -> [%bs.obj: < id : string > ] (1* can be anything *1) *)
+(*   -> [%mel.obj: < id : string > ] (1* can be anything *1) *)
 (*   -> string (1* state key *1) *)
 (*   -> string Js.Promise.t = "sendStateEvent" *)
-(*   [@@bs.send] *)
+(*   [@@mel.send] *)
 
 type sync_data =
   < error: string Js.Nullable.t
@@ -182,17 +217,17 @@ external on :
         -> bool (* removed *)
         -> data
         -> unit
-        [@bs.as "Room.timeline"]
+        [@mel.as "Room.timeline"]
       | `room_accountdata of
         Models.matrix_event -> Models.room -> Models.matrix_event -> unit
-        [@bs.as "Room.accountData"]
+        [@mel.as "Room.accountData"]
       | `room_redaction of Models.matrix_event -> Models.room -> unit
-        [@bs.as "Room.redaction"]
-      | `sync of string -> string -> sync_data -> unit [@bs.as "sync"]
-      | `room of Models.room -> unit [@bs.as "Room"] ]
-     [@bs.string] )
+        [@mel.as "Room.redaction"]
+      | `sync of string -> string -> sync_data -> unit [@mel.as "sync"]
+      | `room of Models.room -> unit [@mel.as "Room"] ]
+     [@mel.string] )
   -> event_emitter = "on"
-[@@bs.send]
+[@@mel.send]
 
 external off :
      client
@@ -203,10 +238,10 @@ external off :
         -> bool
         -> data
         -> unit
-        [@bs.as "Room.timeline"] ]
-     [@bs.string] )
+        [@mel.as "Room.timeline"] ]
+     [@mel.string] )
   -> event_emitter = "off"
-[@@bs.send]
+[@@mel.send]
 
 external once :
      client
@@ -215,14 +250,15 @@ external once :
         -> string (* prevState *)
         -> string (* data *)
         -> unit
-      | `logged_out of string -> unit [@bs.as "Session.logged_out"] ]
-     [@bs.string] )
+      | `logged_out of string -> unit [@mel.as "Session.logged_out"] ]
+     [@mel.string] )
   -> event_emitter = "once"
-[@@bs.send]
+[@@mel.send]
 
 external create_client :
-  < baseUrl: string ; timelineSupport: bool > Js.t -> client = "createClient"
-[@@bs.module "matrix-js-sdk"]
+  < baseUrl: string ; timelineSupport: bool ; store: store > Js.t -> client
+  = "createClient"
+[@@mel.module "matrix-js-sdk"]
 
 external get_http_uri_for_mxc :
      string
@@ -233,16 +269,17 @@ external get_http_uri_for_mxc :
   -> ?allow_direct_links:bool
   -> unit
   -> string = "getHttpUriForMxc"
-[@@bs.module "matrix-js-sdk"]
+[@@mel.module "matrix-js-sdk"]
 
 external create_client_params :
      < baseUrl: string
      ; userId: string
      ; accessToken: string
-     ; timelineSupport: bool >
+     ; timelineSupport: bool
+     ; store: store >
      Js.t
   -> client = "createClient"
-[@@bs.module "matrix-js-sdk"]
+[@@mel.module "matrix-js-sdk"]
 
 module type CustomEventContent = sig
   type t
@@ -250,34 +287,34 @@ end
 
 module MakeEventAccessors (S : CustomEventContent) = struct
   type event =
-    < getStateKey: unit -> string [@bs.meth]
-    ; getContent: unit -> S.t [@bs.meth] >
+    < getStateKey: unit -> string [@mel.meth]
+    ; getContent: unit -> S.t [@mel.meth] >
     Js.t
 
   external send_message :
     client -> string -> S.t -> < event_id: string > Js.t Js.Promise.t
     = "sendMessage"
-  [@@bs.send]
+  [@@mel.send]
 
   external send_event :
     client -> string -> string -> S.t -> < event_id: string > Js.t Js.Promise.t
     = "sendEvent"
-  [@@bs.send]
+  [@@mel.send]
 
-  external get_content : Models.matrix_event -> S.t = "getContent" [@@bs.send]
+  external get_content : Models.matrix_event -> S.t = "getContent" [@@mel.send]
 
   external get_state_events : Models.room_state -> string -> event array
     = "getStateEvents"
-  [@@bs.send]
+  [@@mel.send]
 
   external get_state_event :
     Models.room_state -> string -> string -> event Js.Nullable.t
     = "getStateEvents"
-  [@@bs.send]
+  [@@mel.send]
 
   let get_state_event_exn event type_ state_key =
     get_state_event event type_ state_key
-    |> Js.Nullable.toOption |> Tablecloth.Option.unwrap_unsafe
+    |> Js.Nullable.toOption |> Belt.Option.getUnsafe
 
   external send_state_event :
        client
@@ -286,5 +323,5 @@ module MakeEventAccessors (S : CustomEventContent) = struct
     -> S.t (* can be anything *)
     -> string (* state key *)
     -> string Js.Promise.t = "sendStateEvent"
-  [@@bs.send]
+  [@@mel.send]
 end

@@ -1,15 +1,23 @@
 open Room
 
-let message_body event =
+let message_body ?(should_remove_title = false) event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   match Matrix.parse_message event with
   | Text (Body body) ->
+      let body =
+        if should_remove_title then Matrix.remove_title body else body
+      in
       div
-        [class' "prose text-cardboard-gray dark:prose-invert"]
+        [class' "prose max-w-screen-lg text-cardboard-gray dark:prose-invert"]
         [p [class' "whitespace-pre-wrap"] [text body]]
   | Text (FormattedBody formatted_body) ->
+      let formatted_body =
+        if should_remove_title then Matrix.remove_title_formatted formatted_body
+        else formatted_body
+      in
       div
-        [ class' "prose text-cardboard-gray dark:prose-invert"
+        [ class' "prose max-w-screen-lg text-cardboard-gray dark:prose-invert"
         ; Vdom.prop "innerHTML" @@ Matrix.remove_mx_reply formatted_body ]
         []
   | Image image_params ->
@@ -19,7 +27,7 @@ let replies_count_view ?(invert_colors = false) room event =
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let key_prefix, msg =
-    if event.Event.show_reply_box then
+    if event.Event.reply_editor.state != Closed then
       ("hide", eventMsg event.event HideReplyBox)
     else ("close", eventMsg event.event ShowReplyBox)
   in
@@ -27,6 +35,16 @@ let replies_count_view ?(invert_colors = false) room event =
     (Belt.Array.length event.children)
     false
     (if room##maySendMessage () then Some msg else None)
+
+let all_replies_count_view ?(invert_colors = false) room event =
+  let matrix_event = event.Event.event in
+  let event_id = matrix_event##getId () in
+  let rec reply_count e =
+    Js.Array.reduce e.Event.children ~init:0 ~f:(fun acc c ->
+        acc + 1 + reply_count c )
+  in
+  Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
+    (reply_count event) false None
 
 let likes_count_view ?(invert_colors = false) room event =
   let matrix_event = event.Event.event in
@@ -44,20 +62,22 @@ let likes_count_view ?(invert_colors = false) room event =
     (Belt.Option.isSome personal_like)
     (if room##maySendMessage () then Some msg else None)
 
-let time_view room event classes =
+let time_view room event link_classes time_classes =
   let event_id = event##getId () in
   let date = event##getDate () in
   let iso_date = Js.Date.toISOString date in
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   Router.link ~key:event_id goTo
-    ~props:[class' "ml-auto"; title (T.chat_message_date {date})]
+    ~props:[class' link_classes; title (T.chat_message_date {date})]
     (Room (Id room##roomId, Some event_id))
     [ time
-        [class' classes; Vdom.prop "datetime" iso_date]
+        [class' time_classes; Vdom.prop "datetime" iso_date]
         [text (Time_ago.format date)] ]
 
 let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let avatar_view =
@@ -93,28 +113,31 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
         ; ("md:min-w-[430px]", large) ] ]
     [ avatar_view
     ; div [] [user_name_view; user_id_view]
-    ; time_view room matrix_event "mr-2 text-sm italic text-alternate-gray" ]
+    ; time_view room matrix_event "ml-auto"
+        "mr-2 text-sm italic text-alternate-gray" ]
 
 let message_card_reply_box event key current_input =
-  Components.send_box ~additional_classes:"h-24 !bg-dominant-dark" key
-    current_input Html.on_ctrl_enter
-    (eventMsg event (Event.sendReply true))
-    (fun text -> eventMsg event (Event.saveReply text))
+  Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
+    ~textarea_classes:"h-24 !bg-dominant-dark" ~close_button:false
+    event.Event.reply_editor
+  |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
 
 let message_card ?(large = true) room event parent is_indented left right =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let is_focused = match event.show_children with All -> true | _ -> false in
   let message_body_view =
     div []
       [ a ~key:event_id
-          [class' "cursor-pointer"; onClick @@ focus event_id parent]
+          [ class' "cursor-pointer"
+          ; Tea.Html.Events.onClick @@ focus event_id parent ]
           [message_body matrix_event] ]
   in
   let reply_box =
-    if event.show_reply_box && room##maySendMessage () then
-      message_card_reply_box event.event event_id event.new_reply
+    if room##maySendMessage () && event.reply_editor.state != Closed then
+      message_card_reply_box event event_id event.new_reply
     else noNode
   in
   div
@@ -142,6 +165,7 @@ let message_card ?(large = true) room event parent is_indented left right =
 
 let thread_buttons ?(additional_classes = "") model room event =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let shows_children =
     match event.Event.show_children with None -> false | _ -> true
   in
@@ -212,6 +236,7 @@ let thread_buttons ?(additional_classes = "") model room event =
 let rec tree_of_cards ?(large = true) model room event parent is_indented left
     right =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   (* Js.log @@ Matrix.likes room event_id ; *)
@@ -235,7 +260,8 @@ let rec tree_of_cards ?(large = true) model room event parent is_indented left
             [class' "flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
-                ; onClick @@ eventMsg event.event (Event.showChild index) ]
+                ; Tea.Html.Events.onClick
+                  @@ eventMsg event.event (Event.showChild index) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode

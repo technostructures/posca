@@ -1,26 +1,26 @@
 type model =
   { rooms: Rooms.model
   ; login: Login.model
-  ; signup: Signup.model
+  ; register: Register.model
   ; settings: Settings.model
   ; create_chat: Create_room.model }
 
 type msg =
   | RoomsMsg of Rooms.msg
   | LoginMsg of Login.msg
-  | SignupMsg of Signup.msg
+  | RegisterMsg of Register.msg
   | SettingsMsg of Settings.msg
   | CreateRoomMsg of Create_room.msg
   | GoTo of Router.route
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let msg_to_string = function
   | RoomsMsg msg ->
       "room msg: " ^ Rooms.msg_to_string msg
   | LoginMsg _msg ->
       "login msg" (*Login.msg_to_string msg*)
-  | SignupMsg msg ->
-      Signup.msg_to_string msg
+  | RegisterMsg msg ->
+      Register.msg_to_string msg
   | SettingsMsg _msg ->
       "settings msg"
   | CreateRoomMsg _msg ->
@@ -31,7 +31,7 @@ let msg_to_string = function
 let init () =
   { rooms= Rooms.init ()
   ; login= Login.init ()
-  ; signup= Signup.init ()
+  ; register= Register.init ()
   ; settings= Settings.init ()
   ; create_chat= Create_room.init () }
 
@@ -49,11 +49,13 @@ let update model = function
   | GoTo _ ->
       (* this should never match *)
       (model, Tea.Cmd.none)
-  | SignupMsg (GoTo route) ->
+  | RegisterMsg (GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
-  | SignupMsg signup_msg ->
-      let signup, signup_cmd = Signup.update model.signup signup_msg in
-      ({model with signup}, Tea.Cmd.map signupMsg signup_cmd)
+  | RegisterMsg register_msg ->
+      let register, register_cmd =
+        Register.update model.register register_msg
+      in
+      ({model with register}, Tea.Cmd.map registerMsg register_cmd)
   | SettingsMsg (GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
   | SettingsMsg settings_msg ->
@@ -71,6 +73,7 @@ let update model = function
 
 let view (route : Router.route) model =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   div
     [id "content"; class' "grow overflow-hidden"]
     [ ( match route with
@@ -78,8 +81,8 @@ let view (route : Router.route) model =
           Index_view.view model
       | Login ->
           Login.view model.login |> Vdom.map loginMsg
-      | Signup ->
-          Signup.view model.signup |> Vdom.map signupMsg
+      | Register ->
+          Register.view model.register |> Vdom.map registerMsg
       | Logout ->
           div [] []
       | Settings ->

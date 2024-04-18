@@ -7,8 +7,8 @@
  (preprocess
   (pps melange.ppx))
  (libraries
-  bucklescript_tea
-  tablecloth_bucklescript
+  melange-tea
+  ; tablecloth_bucklescript
   bs_fluent
   matrix_sdk
   locales)

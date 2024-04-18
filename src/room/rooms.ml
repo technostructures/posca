@@ -1,13 +1,14 @@
 type msg =
   | GoTo of Router.route
   | SetCurrent of Matrix.room_id * Matrix.event_id option
-  | GotRoomId of (Matrix.room_id * Matrix.event_id option, string) Tea.Result.t
-  | Peeked of (Matrix.room * Matrix.event_id option, string) Tea.Result.t
+  | GotRoomId of (Matrix.room_id * Matrix.event_id option, string) result
+  | Peeked of (Matrix.room * Matrix.event_id option, string) result
+  | AddRoom of Matrix.room
   | RoomMsg of Matrix.room * Room.msg
   | GotMessage of Matrix.matrix_event * Matrix.room Js.Nullable.t
   | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
   | GotRedaction of Matrix.matrix_event * Matrix.room
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let msg_to_string = function
   | SetCurrent _ ->
@@ -18,6 +19,8 @@ let msg_to_string = function
       "GotRoomId"
   | Peeked _ ->
       "Peeked"
+  | AddRoom _ ->
+      "AddRoom"
   | RoomMsg (_, room_msg) ->
       Room.msg_to_string room_msg
   | GotMessage (_, _) ->
@@ -117,22 +120,32 @@ let update model = function
             let _ = Js.log "not logged" in
             (model, Tea_time.delay 1000.0 (SetCurrent (room_id, maybe_event_id)))
       )
-  | GotRoomId (Tea.Result.Ok (room_id, maybe_event_id)) ->
+  | GotRoomId (Ok (room_id, maybe_event_id)) ->
       (model, Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id)))
-  | GotRoomId (Tea.Result.Error err) ->
+  | GotRoomId (Error err) ->
       let () = Js.log err in
       ({model with current_room= Error err}, Tea.Cmd.none)
-  | Peeked (Tea.Result.Ok (room, maybe_event_id)) ->
+  | Peeked (Ok (room, maybe_event_id)) ->
       let room_model, room_cmd = Room.init room maybe_event_id in
       Js.Dict.set model.rooms room##roomId room_model ;
       (* ( {model with current_room= Some room} *)
       (* , first_scroll_down room_model.scrolled_position room ) *)
       ({model with current_room= Room room}, Tea.Cmd.map (roomMsg room) room_cmd)
       (* , Tea.Cmd.msg (RoomMsg (room, Room.SetCurrent maybe_event_id)) ) *)
-  | Peeked (Tea.Result.Error err) ->
+  | Peeked (Error err) ->
       let () = Js.log "ERROR WHEN PEEKING:" in
       let () = Js.log err in
       ({model with current_room= Error err}, Tea.Cmd.none)
+  | AddRoom room ->
+      let room_model, room_cmd =
+        match Js.Dict.get model.rooms room##roomId with
+        | Some room_model ->
+            (room_model, Tea.Cmd.none)
+        | None ->
+            Room.init room None
+      in
+      Js.Dict.set model.rooms room##roomId room_model ;
+      (model, Tea.Cmd.map (roomMsg room) room_cmd)
   | GotMessage (event, nullable_room) ->
       (* let () = Js.log event in *)
       let cmd =
@@ -177,16 +190,22 @@ let update model = function
       (model, Tea.Cmd.none)
   | RoomMsg (_room, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
-  | RoomMsg (room, msg) -> (
-    match Js.Dict.get model.rooms room##roomId with
-    | Some room_model ->
-        (* Js.log @@ Room.msg_to_string msg; *)
-        let new_room_model, cmd = Room.update room room_model msg in
-        Js.Dict.set model.rooms room##roomId new_room_model ;
-        (model, Tea.Cmd.map (roomMsg room) cmd)
-    | None ->
-        Js.log "ROOM NOT FOUND (for RoomMsg)" ;
-        (model, Tea.Cmd.none) )
+  | RoomMsg (room, msg) ->
+      let before_room_model, before_room_cmd =
+        match Js.Dict.get model.rooms room##roomId with
+        | Some room_model ->
+            (room_model, Tea.Cmd.none)
+        | None ->
+            Room.init room None
+      in
+      (* Js.Dict.set model.rooms room##roomId before_room_model ; *)
+      let new_room_model, new_room_cmd =
+        Room.update room before_room_model msg
+      in
+      let () = Js.Dict.set model.rooms room##roomId new_room_model in
+      ( model
+      , Tea.Cmd.map (roomMsg room)
+          (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) )
 
 (* let view model = function *)
 (*   | Router.Room _ -> *)
