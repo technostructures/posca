@@ -13,7 +13,7 @@ type msg =
   | SavePassword of string
   | Login
   | LoggedIn of (Matrix.login_response * string, string) result
-  | ListInfo of (unit list, string) result
+  | SavedSession of (unit list, string) result
   | GotClientConfig of (Matrix.client_config * string, string) result
 [@@deriving accessors]
 
@@ -39,7 +39,8 @@ let save_cmd login_response homeserver =
     (* login_response##home_server *)
     (* can't do that because synapse strips the port from the homeserver url *)
   ]
-  |> Tea_task.sequence |> Tea_task.attempt listInfo
+  |> Tea_task.sequence
+  |> Tea_task.attempt savedSession
 
 type username = Local of string | Remote of string * string
 
@@ -53,8 +54,8 @@ let parse_username username =
       (* FIXME also test for invalid chararacters *)
       Local username
 
-let find_remote_config_cmd model localpart domain =
-  Matrix.Client.find_client_config domain
+let find_server_config_cmd model localpart domain =
+  Matrix.find_server_config domain
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, localpart))
   |. Tea_promise.result gotClientConfig
 
@@ -69,9 +70,9 @@ let update model = function
       let cmd =
         match parse_username model.username with
         | Remote (localpart, domain) ->
-            find_remote_config_cmd model localpart domain
+            find_server_config_cmd model localpart domain
         | Local localpart ->
-            find_remote_config_cmd model localpart model.homeserver
+            find_server_config_cmd model localpart model.homeserver
       in
       (model, cmd)
   | LoggedIn (Ok (res, homeserver)) ->
@@ -80,10 +81,10 @@ let update model = function
   | LoggedIn (Error err) ->
       let () = Js.log ("login failed: " ^ err) in
       ({model with error= CredentialsError}, Tea.Cmd.none)
-  | ListInfo (Ok res) ->
+  | SavedSession (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
-  | ListInfo (Error err) ->
+  | SavedSession (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | GotClientConfig (Ok (client_config, localpart)) -> (
