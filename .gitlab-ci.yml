@@ -33,7 +33,7 @@ build:
     - opam install -y . --deps-only
     - opam pin -y add posca.dev .
   script:
-    - make build
+    - make bundle
   cache:
     key: dev
     when: always
@@ -41,6 +41,7 @@ build:
     paths:
       - _opam
       - _build
+      - node_modules
 
 
 
