@@ -1,14 +1,8 @@
-FROM ocaml/opam:ubuntu-23.04-ocaml-4.14 as build-stage
-
-RUN sudo apt-get -y update
-
-RUN sudo apt-get -y install npm
-
-COPY --link --chown=1000:1000 Makefile /home/opam/
+FROM registry.gitlab.com/technostructures/docker-images/opam-npm:alpine-ocaml-5.1 as build-stage
 
 COPY --link --chown=1000:1000 posca.opam /home/opam/
 
-RUN make create-switch
+RUN opam switch create . 5.1.1 -y --deps-only
 
 RUN opam update
 
@@ -22,7 +16,7 @@ COPY --link --chown=1000:1000 packages /home/opam/packages/
 
 RUN npm install --legacy-peer-deps
 
-COPY --link --chown=1000:1000 dune dune-project index.html postcss.config.js tailwind.config.js vite.config.js /home/opam/
+COPY --link --chown=1000:1000 dune dune-project index.html postcss.config.js tailwind.config.js vite.config.js Makefile /home/opam/
 
 COPY --link --chown=1000:1000 icons /home/opam/icons/
 

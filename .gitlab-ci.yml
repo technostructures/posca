@@ -9,9 +9,9 @@ stages:
 
 format:
   stage: analysis
-  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  image: ocaml/opam:alpine-ocaml-5.1
   before_script:
-    - make create-switch || true
+    - opam switch create . 5.1.1 -y --deps-only || true
     - opam install -y . --deps-only
     - opam pin -y add posca.dev .
   script:
@@ -26,11 +26,9 @@ format:
 
 build:
   stage: analysis
-  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  image: registry.gitlab.com/technostructures/docker-images/opam-npm:alpine-ocaml-5.1
   before_script:
-    - sudo apt-get -y update
-    - sudo apt-get -y install npm
-    - make create-switch || true
+    - opam switch create . 5.1.1 -y --deps-only || true
     - npm install --legacy-peer-deps
     - opam install -y . --deps-only
     - opam pin -y add posca.dev .
@@ -98,6 +96,8 @@ Build production image:
   extends: .docker_build
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH != "main"
+      when: manual
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE:latest
@@ -142,12 +142,10 @@ pages:
   environment:
     name: pages
     url: https://dev.posca.pm
-  image: ocaml/opam:ubuntu-23.04-ocaml-4.14
+  image: registry.gitlab.com/technostructures/docker-images/opam-npm:alpine-ocaml-5.1
   interruptible: true
   before_script:
-    - sudo apt-get -y update
-    - sudo apt-get -y install npm
-    - make create-switch || true
+    - opam switch create . 5.1.1 -y --deps-only || true
     - npm install --legacy-peer-deps
     - opam install -y . --deps-only
     - opam pin -y add posca.dev .
