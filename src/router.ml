@@ -4,7 +4,7 @@ type route =
   | Register
   | Logout
   | Settings
-  | CreateRoom of Matrix.room_id option
+  | CreateRoom of Matrix.room_type * Matrix.room_id option
   | Room of Matrix.room_address * Matrix.event_id option
 
 module StringCmp = Belt.Id.MakeComparable (struct
@@ -54,10 +54,12 @@ let route_of_location location =
   | [|Some "#"; Some "settings"|] ->
       Settings
   | [|Some "#"; Some "room"; Some "new"|] ->
-      CreateRoom None
+      CreateRoom (Chat, None)
   | [|Some "#"; Some "room"; Some "new"; Some params|] ->
-      let space_id = parse_params params |. Belt.Map.get "space" in
-      CreateRoom space_id
+      let parsed_params = parse_params params in
+      let display = Belt.Map.getWithDefault parsed_params "type" "chat" in
+      let space_id = Belt.Map.get parsed_params "space" in
+      CreateRoom (Matrix.room_type_of_string display, space_id)
   | [|Some "#"; Some "room"; Some room_address|] -> (
     match
       Js.String.charAt ~index:0 (Js.Global.decodeURIComponent room_address)
@@ -100,9 +102,7 @@ let set_title_for_route = function
       set_title (T.router_title {page= "logout"})
   | Settings ->
       set_title "Settings"
-  | CreateRoom None ->
-      set_title (T.router_title {page= "create-chat"})
-  | CreateRoom (Some space_id) ->
+  | CreateRoom _ ->
       set_title (T.router_title {page= "create-chat"})
   | Room (Id room_id, _) ->
       set_title (T.router_title {page= "room"})
@@ -120,10 +120,12 @@ let location_of_route = function
       "#/logout"
   | Settings ->
       "#/settings"
-  | CreateRoom None ->
-      "#/room/new"
-  | CreateRoom (Some space_id) ->
-      "#/room/new?space=" ^ space_id
+  | CreateRoom (display, None) ->
+      "#/room/new?type=" ^ Matrix.string_of_room_type display
+  | CreateRoom (display, Some space_id) ->
+      "#/room/new?type="
+      ^ Matrix.string_of_room_type display
+      ^ "&space=" ^ space_id
   | Room (Id room_id, None) ->
       Printf.sprintf "#/room/%s" room_id
   | Room (Alias room_alias, None) ->

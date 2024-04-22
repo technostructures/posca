@@ -185,6 +185,30 @@ let logout () = client##logout true
 
 type room_type = Space | Chat | Forum | Statuses | Media
 
+let room_type_of_string = function
+  | "space" ->
+      Space
+  | "forum" ->
+      Forum
+  | "statuses" ->
+      Statuses
+  | "media" ->
+      Media
+  | _ ->
+      Chat
+
+let string_of_room_type = function
+  | Space ->
+      "space"
+  | Forum ->
+      "forum"
+  | Statuses ->
+      "statuses"
+  | Media ->
+      "media"
+  | Chat ->
+      "chat"
+
 let parse_room_type type_string =
   match type_string with
   | "m.space" ->
