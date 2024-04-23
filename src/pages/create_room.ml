@@ -150,13 +150,13 @@ let display_selector model =
     in
     label
       [ class'
-        @@ "block flex items-center justify-center cursor-pointer rounded-lg \
+        @@ "block flex cursor-pointer items-center justify-center rounded-lg \
             border-2 p-1 " ^ display_border display ^ " " ^ display_bg display
       ]
       [radio_input display; text (display_to_string display)]
   in
   div []
-    [ label [class' "p-2 block"] [text "Room type"]
+    [ label [class' "block p-2"] [text "Room type"]
     ; div
         [class' "grid grid-cols-2 grid-rows-2 gap-x-8 gap-y-4"]
         [ radio_input_and_label Matrix.Chat
