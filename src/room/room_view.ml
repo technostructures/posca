@@ -137,11 +137,8 @@ let view model room =
   let room_dropdown =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
-        [ ( None
-          , Some showDisplayModal
-          , "eye"
-          , "Change display"
-          , "cursor-pointer hover:bg-dominant-dark active:bg-deco-blue" ) ]
+        [ Components.button_link ~msg:showDisplayModal ~icon:"eye"
+            "Change display" ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =

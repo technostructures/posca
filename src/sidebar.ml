@@ -124,16 +124,12 @@ let header_dropdown () =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
     Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
       ~items:
-        [ ( Some (goTo, Router.CreateRoom (Chat, None))
-          , None
-          , "plus"
-          , "New room"
-          , "hover:bg-dominant-dark active:bg-deco-blue" )
-        ; ( Some (goTo, Router.CreateRoom (Space, None))
-          , None
-          , "plus"
-          , "New space"
-          , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
+        [ Components.button_link
+            ~route:(goTo, Router.CreateRoom (Chat, None))
+            ~icon:"plus" "New room"
+        ; Components.button_link
+            ~route:(goTo, Router.CreateRoom (Space, None))
+            ~icon:"plus" "New space" ]
       ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
@@ -142,16 +138,12 @@ let space_dropdown space =
     Components.ClickDropdown.element
       "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block"
       ~items:
-        [ ( Some (goTo, Router.CreateRoom (Chat, Some space##roomId))
-          , None
-          , "plus"
-          , "New room"
-          , "font-normal hover:bg-dominant-dark active:bg-deco-blue" )
-        ; ( Some (goTo, Router.CreateRoom (Space, Some space##roomId))
-          , None
-          , "plus"
-          , "New room"
-          , "font-normal hover:bg-dominant-dark active:bg-deco-blue" ) ]
+        [ Components.button_link
+            ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId))
+            ~icon:"plus" "New room"
+        ; Components.button_link
+            ~route:(goTo, Router.CreateRoom (Space, Some space##roomId))
+            ~icon:"plus" "New room" ]
       ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
