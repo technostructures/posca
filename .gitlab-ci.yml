@@ -33,7 +33,7 @@ build:
     - opam install -y . --deps-only
     - opam pin -y add posca.dev .
   script:
-    - make build
+    - make bundle
   cache:
     key: dev
     when: always
@@ -41,6 +41,7 @@ build:
     paths:
       - _opam
       - _build
+      - node_modules
 
 
 
@@ -98,6 +99,7 @@ Build production image:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_BRANCH != "main"
       when: manual
+  allow_failure: true
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE:latest

@@ -69,6 +69,10 @@ let update_route model = function
       in
       ( {model with route}
       , Tea.Cmd.map (fun m -> contentMsg (Content.roomsMsg m)) chat_cmd )
+  | CreateRoom (display, space) as route ->
+      ( {model with route}
+      , Tea.Cmd.msg @@ ContentMsg (CreateRoomMsg (SetParams (display, space)))
+      )
   | route ->
       ({model with route}, Tea.Cmd.none)
 

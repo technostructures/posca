@@ -364,7 +364,7 @@ let view model =
                    [ a
                        [ href policy_en.url
                        ; target "_blank"
-                       ; class' "underline cursor-pointer" ]
+                       ; class' "cursor-pointer underline" ]
                        [text policy_en.name] ] )
           |> Belt.List.fromArray
         in

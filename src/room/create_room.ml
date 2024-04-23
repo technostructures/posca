@@ -8,6 +8,7 @@ let init () = {name= ""; topic= ""; display= Chat; space= None}
 
 type msg =
   | GoTo of Router.route
+  | SetParams of Matrix.room_type * Matrix.room_id option
   | SaveName of string
   | SaveTopic of string
   | ChangeDisplay of string
@@ -80,6 +81,8 @@ let string_to_display = function
 let update model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
+  | SetParams (display, space) ->
+      ({model with display; space}, Tea.Cmd.none)
   | SaveName name ->
       ({model with name}, Tea.Cmd.none)
   | SaveTopic topic ->
@@ -104,6 +107,30 @@ let update model = function
   | SentSpaceEvents (Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
 
+let display_border = function
+  | Matrix.Space ->
+      "border-room-space"
+  | Chat ->
+      "border-room-chat"
+  | Statuses ->
+      "border-room-statuses"
+  | Forum ->
+      "border-room-forum"
+  | Media ->
+      "border-room-media"
+
+let display_bg = function
+  | Matrix.Space ->
+      "has-[:checked]:bg-room-space"
+  | Chat ->
+      "has-[:checked]:bg-room-chat"
+  | Statuses ->
+      "has-[:checked]:bg-room-statuses"
+  | Forum ->
+      "has-[:checked]:bg-room-forum"
+  | Media ->
+      "has-[:checked]:bg-room-media"
+
 let display_selector model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -114,20 +141,28 @@ let display_selector model =
     let radio_input display =
       input'
         [ type' "radio"
+        ; class' "hidden"
         ; name "display"
         ; value (display_to_identifier_string display)
         ; Tea.Html.Events.onChange ~key:"create_room" changeDisplay
         ; checked (is_current_display display) ]
         []
     in
-    span [] [radio_input display; label [] [text (display_to_string display)]]
+    label
+      [ class'
+        @@ "block flex items-center justify-center cursor-pointer rounded-lg \
+            border-2 p-1 " ^ display_border display ^ " " ^ display_bg display
+      ]
+      [radio_input display; text (display_to_string display)]
   in
   div []
-    [ radio_input_and_label Matrix.Space
-    ; radio_input_and_label Matrix.Chat
-    ; radio_input_and_label Matrix.Forum
-    ; radio_input_and_label Matrix.Statuses
-    ; radio_input_and_label Matrix.Media ]
+    [ label [class' "p-2 block"] [text "Room type"]
+    ; div
+        [class' "grid grid-cols-2 grid-rows-2 gap-x-8 gap-y-4"]
+        [ radio_input_and_label Matrix.Chat
+        ; radio_input_and_label Matrix.Statuses
+        ; radio_input_and_label Matrix.Media
+        ; radio_input_and_label Matrix.Forum ] ]
 
 let form_view model maybe_space_id =
   let open Tea.Html in
@@ -139,16 +174,17 @@ let form_view model maybe_space_id =
     Tea.Html.Events.preventDefaultOn ~key "submit"
       (Tea_json.Decoder.succeed msg)
   in
+  let title' = function Matrix.Space -> "Create space" | _ -> "Create room" in
   Tea.Html.form
     ~unique:(Belt.Option.getWithDefault maybe_space_id "")
     [ onSubmit (createRoom maybe_space_id)
     ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10" ]
     [ h1
         [class' "mb-5 text-center text-2xl font-bold"]
-        [text "Create room/space"]
+        [text @@ title' model.display]
     ; fieldset
         [class' "grid"]
-        [ display_selector model
+        [ (if model.display <> Space then display_selector model else noNode)
         ; label
             [for' "name-field"; class' "p-2"]
             [text (T.create_chat_name_label ())]
@@ -176,7 +212,7 @@ let form_view model maybe_space_id =
                 ; type' "submit" ]
                 [text (T.create_chat_submit ())] ] ] ]
 
-let view model maybe_space_id =
+let view model room_type maybe_space_id =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div ~unique:"create_chat"

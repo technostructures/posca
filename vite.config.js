@@ -6,8 +6,6 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import path from 'path'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons-next'
 
-import pluginRewriteAll from 'vite-plugin-rewrite-all';
-
 import melangePlugin from 'vite-plugin-melange'
 
 import { VitePWA } from 'vite-plugin-pwa'
@@ -49,7 +47,6 @@ export default defineConfig({
       // Specify symbolId format
       symbolId: 'icon-[name]',
     }),
-    pluginRewriteAll(),
     VitePWA({
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
       manifest: {
@@ -85,7 +82,7 @@ export default defineConfig({
     })
   ],
   worker: {
-    plugins: [
+    plugins: () => [
       melangePlugin({
         emitDir: "src",
         buildCommand: "make build",

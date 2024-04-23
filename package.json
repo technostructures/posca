@@ -4,6 +4,7 @@
   "author": "Technostructures",
   "private": true,
   "version": "0.0.1",
+  "type": "module",
   "workspaces": [
     "packages/*"
   ],
@@ -12,19 +13,18 @@
     "bundle": "vite build",
     "serve": "vite preview",
     "dev": "vite",
-    "sort_tailwind_classes": "node sort_tailwind_classes.js"
+    "sort_tailwind_classes": "node sort_tailwind_classes.cjs"
   },
   "devDependencies": {
-    "@tailwindcss/typography": "^0.5.10",
-    "autoprefixer": "^10.4.2",
+    "@tailwindcss/typography": "^0.5.12",
+    "autoprefixer": "^10.4.19",
     "buffer": "^6.0.3",
     "mel-fluent-compiler": "git+https://gitlab.com/technostructures/lib/mel-fluent-compiler.git#main",
-    "postcss": "^8.4.26",
+    "postcss": "^8.4.38",
     "postcss-import": "^16.1.0",
-    "vite": "^4.3.9",
+    "vite": "^5.2.10",
     "vite-plugin-melange": "^2.2.0",
-    "vite-plugin-pwa": "^0.16.5",
-    "vite-plugin-rewrite-all": "^1.0.1",
+    "vite-plugin-pwa": "^0.19.8",
     "vite-plugin-svg-icons-next": "^2.0.1"
   },
   "dependencies": {
@@ -39,11 +39,11 @@
     "esbuild-plugin-polyfill-node": "^0.3.0",
     "fuse.js": "^7.0.0",
     "javascript-time-ago": "^2.5.9",
-    "matrix-js-sdk": "^27.0.0",
+    "matrix-js-sdk": "^32.0.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
-    "rollup-plugin-polyfill-node": "^0.12.0",
-    "tailwindcss": "^3.3.3",
+    "rollup-plugin-polyfill-node": "^0.13.0",
+    "tailwindcss": "^3.4.3",
     "tiptap-markdown": "^0.8.10",
-    "vite-plugin-node-polyfills": "^0.12.0"
+    "vite-plugin-node-polyfills": "^0.21.0"
   }
 }
