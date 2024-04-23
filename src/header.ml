@@ -48,14 +48,16 @@ let view model =
       [ Router.link goTo Index
           ~props:[class' "flex flex-row justify-center p-0 md:justify-start"]
           [ img
-              [ class' "m-0 mt-1 h-10"
+              [ class' "m-0 h-10"
               ; src "/logo_posca.svg"
               ; Tea.Html.Attributes.alt "Posca" ]
               [] ] ]
   in
   let hamburger_button =
     Components.button_link ~icon_only:true ~msg:ToggleMenu ~icon:"main-menu"
-      ~mobile_icon_only:true (T.header_toggle_menu ())
+      ~mobile_icon_only:true
+      ~classes:"w-8 justify-center !p-0 md:w-[60px] md:!px-5 md:!py-2.5"
+      (T.header_toggle_menu ())
   in
   let login_button =
     Components.button_link ~route:(goTo, Login) ~icon:"sign-in"
@@ -110,8 +112,8 @@ let view model =
       (T.header_logout ())
   in
   let overflow_button items =
-    Components.ClickDropdown.element "mr-2 pl-3 md:hidden" ~items
-      ~button_icon:"ellipsis-vertical" ~button_label:"More"
+    Components.ClickDropdown.element "md:py-2.5mr-2 !p-0 pl-3 md:hidden md:px-5"
+      ~items ~button_icon:"ellipsis-vertical" ~button_label:"More"
   in
   let left_buttons =
     [hamburger_button; logo; sync_state_view model.sync_state]
@@ -133,9 +135,9 @@ let view model =
   in
   header
     [ class'
-        "mx-4 h-16 shrink-0 items-center border-b-4 border-contrast-dark \
+        "mx-4 h-14 shrink-0 items-center border-b-4 border-contrast-dark \
          bg-cardboard-gray text-lg text-dominant-dark dark:bg-dominant-dark \
-         dark:text-cardboard-gray md:mx-0" ]
+         dark:text-cardboard-gray md:mx-0 md:h-16" ]
     [ nav
         [class' "h-full"]
         [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] all_buttons]
