@@ -134,7 +134,7 @@ let header_dropdown () =
           , "plus"
           , "New space"
           , "hover:bg-dominant-dark active:bg-deco-blue" ) ]
-      ~button_icon:"room-menu" ~button_label:"More"
+      ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
 let space_dropdown space =
@@ -152,14 +152,14 @@ let space_dropdown space =
           , "plus"
           , "New room"
           , "font-normal hover:bg-dominant-dark active:bg-deco-blue" ) ]
-      ~button_icon:"room-menu" ~button_label:"More"
+      ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
 let chat_dropdown _chat =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
     Components.ClickDropdown.element
       "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block" ~items:[]
-      ~button_icon:"room-menu" ~button_label:"More"
+      ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
 let room_type_gradient_from room =
@@ -291,12 +291,13 @@ let view route model =
     div
       [ id "sidebar-header"
       ; classList
-          [ ("z-10 w-[15rem] bg-dominant-dark", model.show_menu)
+          [ ("z-10 w-full bg-dominant-dark md:w-[15rem]", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
           ; ( "absolute flex h-12 items-center justify-between duration-500"
             , true ) ] ]
       [ label
-          [id "sidebar-filter-label"; class' "icon-label relative m-2 block"]
+          [ id "sidebar-filter-label"
+          ; class' "icon-label relative m-2 block w-full" ]
           [ Icons.icon
               ~class':
                 "absolute left-2 top-1/2 h-5 w-5 -translate-y-1/2 transform"
@@ -304,11 +305,11 @@ let view route model =
           ; input'
               [ type' "text"
               ; class'
-                  "text-color-main-text inline h-8 w-48 w-full rounded-full \
-                   pl-8 shadow-none outline-none hover:border-contrast-dark/50 \
+                  "text-color-main-text inline h-8 w-full rounded-full pl-8 \
+                   shadow-none outline-none hover:border-contrast-dark/50 \
                    focus:border-contrast-dark/50 \
                    focus-visible:border-contrast-dark/50 \
-                   dark:bg-dominant-soft-dark dark:text-cardboard-gray"
+                   dark:bg-dominant-soft-dark dark:text-cardboard-gray md:w-48"
               ; id "sidebar-filter-field"
               ; Tea.Html.Events.onInput setFilterName ]
               [text "Filter"] ]
