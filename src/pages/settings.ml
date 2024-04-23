@@ -33,8 +33,13 @@ let view model =
       option [value locale; selected (locale = !(model.locale))] [text locale]
     in
     div
-      [class' ""]
-      [select [onChange changeLocale] [select_option "en"; select_option "fr"]]
+      [class' "grid"]
+      [ label [for' "locale-field"; class' "p-2"] [text "Interface language"]
+      ; select
+          [ class' "bg-dominant-dark p-2"
+          ; id "locale-field"
+          ; onChange changeLocale ]
+          [select_option "en"; select_option "fr"] ]
   in
   let color_theme_options =
     let color_theme_label color_theme =
@@ -51,7 +56,7 @@ let view model =
       let radio_input color_theme =
         input'
           [ type' "radio"
-          ; class' "mr-2"
+          ; class' "mr-1"
           ; name "display"
           ; value @@ color_theme_name color_theme
           ; onChange changeColorTheme
@@ -59,15 +64,23 @@ let view model =
           []
       in
       label
-        [class' "m-5"]
+        [class' "px-2"]
         [radio_input color_theme; text @@ color_theme_label color_theme]
     in
-    div [class' ""] [radio_and_label Dark; radio_and_label Light]
+    div
+      [class' "grid"]
+      [ label [for' "color-scheme-field"; class' "p-2"] [text "Color scheme"]
+      ; div
+          [class' "flex flex-row"]
+          [radio_and_label Dark; radio_and_label Light] ]
   in
   let setting name options =
     div [class' ""] [div [class' ""] [text name]; div [class' ""] [options]]
   in
-  div
-    [class' ""]
-    [ setting "Interface language" locale_options
-    ; setting "Color theme" color_theme_options ]
+  div ~unique:"settings"
+    [class' "grid h-full place-content-center"]
+    [ div
+        [class' "cut-corners mx-auto bg-dominant-soft-dark p-10"]
+        [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Settings"]
+        ; locale_options
+        ; color_theme_options ] ]
