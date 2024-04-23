@@ -339,91 +339,93 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
       ; onClick msg ]
       [Icons.icon icon]
   in
+  let buttons =
+    [ btn ~active:(can_undo model)
+        ~disabled:(not @@ can_undo model)
+        ~bl:false ~br:false "arrow-go-back-line" "Undo (Ctrl+Z)" undo
+    ; btn ~active:(can_redo model)
+        ~disabled:(not @@ can_redo model)
+        ~bl:false "arrow-go-forward-line" "Redo (Ctrl+Y)" redo
+    ; dropdown
+        (button
+           [ class'
+               "flex w-8 cursor-pointer justify-center border-l border-r \
+                border-dominant-dark py-1 text-cardboard-gray/50 \
+                hover:text-cardboard-gray disabled:cursor-default \
+                disabled:text-cardboard-gray/20"
+           ; title "Heading" ]
+           [Icons.icon "heading"] )
+        [ btn
+            ~active:(is_active_heading model 1)
+            ~bl:false ~br:false "h-1" "Heading level 1 (Ctrl+Alt+1)"
+            (toggleHeading 1)
+        ; btn
+            ~active:(is_active_heading model 2)
+            ~bl:false ~br:false "h-2" "Heading level 2 (Ctrl+Alt+2)"
+            (toggleHeading 2)
+        ; btn
+            ~active:(is_active_heading model 3)
+            ~bl:false ~br:false "h-3" "Heading level 3 (Ctrl+Alt+3)"
+            (toggleHeading 3)
+        ; btn
+            ~active:(is_active_heading model 4)
+            ~bl:false ~br:false "h-4" "Heading level 4 (Ctrl+Alt+4)"
+            (toggleHeading 4)
+        ; btn
+            ~active:(is_active_heading model 5)
+            ~bl:false ~br:false "h-5" "Heading level 5 (Ctrl+Alt+5)"
+            (toggleHeading 5)
+        ; btn
+            ~active:(is_active_heading model 6)
+            ~bl:false ~br:false "h-6" "Heading level 6 (Ctrl+Alt+6)"
+            (toggleHeading 6) ]
+    ; btn ~active:(is_active model "bold") ~br:false "bold" "Bold (Ctrl+B)"
+        toggleBold
+    ; btn ~active:(is_active model "italic") ~bl:false ~br:false "italic"
+        "Italic (Ctrl+I)" toggleItalic
+    ; btn ~active:(is_active model "strike") ~bl:false ~br:false "strikethrough"
+        "Strikethrough (Ctrl+Shift+S)" toggleStrike
+    ; btn ~active:(is_active model "code") ~bl:false ~br:false "code-view"
+        "Code (Ctrl+E)" toggleCode
+    ; btn ~active:(is_active model "link") ~bl:false "link" "Link (Ctrl+K)"
+        promptLink
+    ; btn
+        ~active:(is_active model "blockquote")
+        ~br:false "quote-text" "Quote (Ctrl+Shift+B)" toggleBlockquote
+    ; btn
+        ~active:(is_active model "codeBlock")
+        ~bl:false "code-block" "Code block (Ctrl+Alt+C)" toggleCodeBlock
+    ; btn
+        ~active:(is_active model "orderedList")
+        ~br:false "list-ordered-2" "Ordered list (Ctrl+Shift+7)"
+        toggleOrderedList
+    ; btn
+        ~active:(is_active model "bulletList")
+        ~bl:false ~br:false "list-unordered" "Bullet list (Ctrl+Shift+8)"
+        toggleBulletList
+    ; btn
+        ~active:(is_active model "taskList")
+        ~bl:false ~br:false "list-check-3" "Task list (Ctrl+Shift+9)"
+        toggleTaskList
+    ; btn ~active:(can_lift_list_item model)
+        ~disabled:(not @@ can_lift_list_item model)
+        ~bl:false ~br:false "indent-decrease" "Sink list item (Tab)"
+        liftListItem
+    ; btn ~active:(can_sink_list_item model)
+        ~disabled:(not @@ can_sink_list_item model)
+        ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
+    ; btn ~br:false "separator" "Separator" setHorizontalRule ]
+  in
   div []
     [ link_modal model
     ; div
         [class' "relative"]
         [ div
             [ ( class'
-              @@ "flex w-full flex-row justify-center overflow-x-auto \
-                  rounded-t-[18px] border-dominant-dark bg-dominant-soft-dark "
+              @@ "flex w-full flex-row justify-center rounded-t-[18px] \
+                  border-dominant-dark bg-dominant-soft-dark "
               ^ if border then "border-2" else "" ) ]
-            [ btn ~active:(can_undo model)
-                ~disabled:(not @@ can_undo model)
-                ~bl:false ~br:false "arrow-go-back-line" "Undo (Ctrl+Z)" undo
-            ; btn ~active:(can_redo model)
-                ~disabled:(not @@ can_redo model)
-                ~bl:false "arrow-go-forward-line" "Redo (Ctrl+Y)" redo
-            ; dropdown
-                (button
-                   [ class'
-                       "flex w-8 cursor-pointer justify-center border-l \
-                        border-r border-dominant-dark py-1 \
-                        text-cardboard-gray/50 hover:text-cardboard-gray \
-                        disabled:cursor-default \
-                        disabled:text-cardboard-gray/20"
-                   ; title "Heading" ]
-                   [Icons.icon "heading"] )
-                [ btn
-                    ~active:(is_active_heading model 1)
-                    ~bl:false ~br:false "h-1" "Heading level 1 (Ctrl+Alt+1)"
-                    (toggleHeading 1)
-                ; btn
-                    ~active:(is_active_heading model 2)
-                    ~bl:false ~br:false "h-2" "Heading level 2 (Ctrl+Alt+2)"
-                    (toggleHeading 2)
-                ; btn
-                    ~active:(is_active_heading model 3)
-                    ~bl:false ~br:false "h-3" "Heading level 3 (Ctrl+Alt+3)"
-                    (toggleHeading 3)
-                ; btn
-                    ~active:(is_active_heading model 4)
-                    ~bl:false ~br:false "h-4" "Heading level 4 (Ctrl+Alt+4)"
-                    (toggleHeading 4)
-                ; btn
-                    ~active:(is_active_heading model 5)
-                    ~bl:false ~br:false "h-5" "Heading level 5 (Ctrl+Alt+5)"
-                    (toggleHeading 5)
-                ; btn
-                    ~active:(is_active_heading model 6)
-                    ~bl:false ~br:false "h-6" "Heading level 6 (Ctrl+Alt+6)"
-                    (toggleHeading 6) ]
-            ; btn ~active:(is_active model "bold") ~br:false "bold"
-                "Bold (Ctrl+B)" toggleBold
-            ; btn ~active:(is_active model "italic") ~bl:false ~br:false
-                "italic" "Italic (Ctrl+I)" toggleItalic
-            ; btn ~active:(is_active model "strike") ~bl:false ~br:false
-                "strikethrough" "Strikethrough (Ctrl+Shift+S)" toggleStrike
-            ; btn ~active:(is_active model "code") ~bl:false ~br:false
-                "code-view" "Code (Ctrl+E)" toggleCode
-            ; btn ~active:(is_active model "link") ~bl:false "link"
-                "Link (Ctrl+K)" promptLink
-            ; btn
-                ~active:(is_active model "blockquote")
-                ~br:false "quote-text" "Quote (Ctrl+Shift+B)" toggleBlockquote
-            ; btn
-                ~active:(is_active model "codeBlock")
-                ~bl:false "code-block" "Code block (Ctrl+Alt+C)" toggleCodeBlock
-            ; btn
-                ~active:(is_active model "orderedList")
-                ~br:false "list-ordered-2" "Ordered list (Ctrl+Shift+7)"
-                toggleOrderedList
-            ; btn
-                ~active:(is_active model "bulletList")
-                ~bl:false ~br:false "list-unordered"
-                "Bullet list (Ctrl+Shift+8)" toggleBulletList
-            ; btn
-                ~active:(is_active model "taskList")
-                ~bl:false ~br:false "list-check-3" "Task list (Ctrl+Shift+9)"
-                toggleTaskList
-            ; btn ~active:(can_lift_list_item model)
-                ~disabled:(not @@ can_lift_list_item model)
-                ~bl:false ~br:false "indent-decrease" "Sink list item (Tab)"
-                liftListItem
-            ; btn ~active:(can_sink_list_item model)
-                ~disabled:(not @@ can_sink_list_item model)
-                ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
-            ; btn ~br:false "separator" "Separator" setHorizontalRule ] ]
+            [div [class' "flex flex-row overflow-x-auto"] buttons] ]
     ; div
         [ ( class'
           @@ "min-h-24 w-full flex-1 rounded-b-[18px] border-t-0 \
