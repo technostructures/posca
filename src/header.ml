@@ -17,15 +17,6 @@ let update model = function
   | SetSync sync_state ->
       ({sync_state}, Tea.Cmd.none)
 
-let header_button ?msg ?route ?icon ?image ?(icon_only = false) ?(classes = "")
-    label' =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  li
-    [class' "clear-both m-0"]
-    [ Components.button_link ?msg ?route ?icon ?image ~icon_only
-        ~mobile_icon_only:true ~classes label' ]
-
 let sync_state_view sync_state =
   let sync_state_class =
     match sync_state with
@@ -55,7 +46,7 @@ let view model =
     li
       [class' "relative m-0 flex grow flex-col justify-center"]
       [ Router.link goTo Index
-          ~props:[class' "flex flex-row p-0"]
+          ~props:[class' "flex flex-row justify-center p-0 md:justify-start"]
           [ img
               [ class' "m-0 mt-1 h-10"
               ; src "/logo_posca.svg"
@@ -63,14 +54,15 @@ let view model =
               [] ] ]
   in
   let hamburger_button =
-    header_button ~icon_only:true ~msg:ToggleMenu ~icon:"main-menu"
-      (T.header_toggle_menu ())
+    Components.button_link ~icon_only:true ~msg:ToggleMenu ~icon:"main-menu"
+      ~mobile_icon_only:true (T.header_toggle_menu ())
   in
   let login_button =
-    header_button ~route:(goTo, Login) ~icon:"sign-in" (T.header_login ())
+    Components.button_link ~route:(goTo, Login) ~icon:"sign-in"
+      (T.header_login ())
   in
   let register_button =
-    header_button ~route:(goTo, Register) ~icon:"home"
+    Components.button_link ~route:(goTo, Register) ~icon:"home"
       (T.login_register_button ())
   in
   let profile_button =
@@ -107,30 +99,44 @@ let view model =
       | None ->
           (Some "user", None)
     in
-    header_button ~route:(goTo, Index) ?icon ?image username
+    Components.button_link ~route:(goTo, Index) ?icon ?image username
   in
   let settings_button =
-    header_button ~route:(goTo, Settings) ~icon:"settings"
+    Components.button_link ~route:(goTo, Settings) ~icon:"settings"
       (T.header_settings ())
   in
   let logout_button =
-    header_button ~msg:(GoTo Logout) ~icon:"sign-out" (T.header_logout ())
+    Components.button_link ~msg:(GoTo Logout) ~icon:"sign-out"
+      (T.header_logout ())
   in
-  let items_list =
+  let overflow_button items =
+    Components.ClickDropdown.element "mr-2 pl-3 md:hidden" ~items
+      ~button_icon:"ellipsis-vertical" ~button_label:"More"
+  in
+  let left_buttons =
+    [hamburger_button; logo; sync_state_view model.sync_state]
+  in
+  let right_buttons =
     if Auth.is_logged_in () && not (Auth.is_guest ()) then
-      [ hamburger_button
-      ; logo
-      ; sync_state_view model.sync_state
-      ; profile_button
-      ; settings_button
-      ; logout_button ]
-    else [hamburger_button; logo; login_button; register_button; settings_button]
+      [profile_button; settings_button; logout_button]
+    else [login_button; register_button; settings_button]
+  in
+  let all_buttons =
+    left_buttons
+    |. Belt.List.concat
+         (Belt.List.map right_buttons (fun item ->
+              li [class' "clear-both m-0 hidden md:flex"] [item] ) )
+    |. Belt.List.concat
+         [ li
+             [class' "flex content-center items-center justify-center"]
+             [overflow_button right_buttons] ]
   in
   header
     [ class'
-        "h-16 shrink-0 items-center border-b-4 border-contrast-dark \
+        "mx-4 h-16 shrink-0 items-center border-b-4 border-contrast-dark \
          bg-cardboard-gray text-lg text-dominant-dark dark:bg-dominant-dark \
-         dark:text-cardboard-gray" ]
+         dark:text-cardboard-gray md:mx-0" ]
     [ nav
         [class' "h-full"]
-        [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] items_list] ]
+        [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] all_buttons]
+    ]

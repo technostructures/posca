@@ -195,8 +195,12 @@ module ClickDropdown = struct
   let element ?button_text ?button_icon classes ~button_label ~items =
     let open Tea.Html in
     let open Tea.Html.Attributes in
-    let item_view (route, msg, icon, label, classes) =
-      li [class' ("block " ^ classes)] [button_link ?route ?msg ~icon label]
+    let item_view item =
+      li
+        [ class'
+            "block cursor-pointer font-normal hover:bg-dominant-dark \
+             active:bg-deco-blue" ]
+        [item]
     in
     let button_classes =
       match button_text with None -> "h-8 w-8 rounded-full" | Some _ -> ""
@@ -226,7 +230,7 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu absolute right-2 top-6 z-10 mt-3 hidden \
+              "click-dropdown__menu absolute right-2 top-6 z-50 mt-3 hidden \
                w-auto overflow-hidden rounded-xl border-2 \
                bg-dominant-soft-dark" ]
           (Belt.List.map items item_view) ]
