@@ -459,7 +459,7 @@ let view_inner ?(send_on_enter = false) ?(border = true) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "mx-2 w-full"]
+    [class' "mx-2 overflow-hidden"]
     [ editor_view ~send_on_enter ~border model
     ; div
         [class' "m-1"]
