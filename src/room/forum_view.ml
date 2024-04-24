@@ -208,10 +208,7 @@ let send_box model room =
   (* in *)
   if room##maySendMessage () && model.send_editor.state != Closed then
     div ~unique:room##roomId
-      [ id "input-area"
-      ; class'
-          "m-t-2 relative flex shrink-0 border-t-2 border-dominant-soft-dark \
-           p-4" ]
+      [id "input-area"; class' "m-t-2 relative flex shrink-0 p-4"]
       [ button
           [ class' "absolute right-3 top-3"
           ; Icons.aria_label "Close"
@@ -220,14 +217,15 @@ let send_box model room =
           [Icons.icon "close"]
       ; div
           [ class'
-              "h-46 flex flex-1 flex-col rounded-[18px] bg-dominant-soft-dark \
-               text-cardboard-gray shadow-none outline-none \
-               hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
+              "h-46 flex flex-1 flex-col overflow-hidden rounded-[18px] \
+               bg-dominant-soft-dark text-cardboard-gray shadow-none \
+               outline-none hover:border-contrast-dark/50 \
+               focus:border-contrast-dark/50 \
                focus-visible:border-contrast-dark/50 dark:text-cardboard-gray"
           ]
           [ textarea
               [ class'
-                  "mx-5 h-14 resize-none border-b-4 border-dominant-dark \
+                  "mx-5 h-14 resize-none border-b-2 border-dominant-dark \
                    bg-dominant-soft-dark p-2 text-2xl font-bold \
                    text-cardboard-gray shadow-none outline-none \
                    dark:text-cardboard-gray"

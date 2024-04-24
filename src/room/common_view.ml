@@ -117,10 +117,15 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
         "mr-2 text-sm italic text-alternate-gray" ]
 
 let message_card_reply_box event key current_input =
-  Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
-    ~textarea_classes:"h-24 !bg-dominant-dark" ~close_button:false
-    event.Event.reply_editor
-  |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [class' "p-2"]
+    [ Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
+        ~textarea_classes:"h-24 !bg-dominant-dark" ~close_button:false
+        event.Event.reply_editor
+      |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
+    ]
 
 let message_card ?(large = true) room event parent is_indented left right =
   let open Tea.Html in
@@ -142,7 +147,7 @@ let message_card ?(large = true) room event parent is_indented left right =
   in
   div
     [ classList
-        [ ("grow p-5", true)
+        [ ("grow overflow-hidden p-5", true)
         ; ("cut-corners bg-dominant-soft-dark", not is_focused)
         ; ( "cut-corners-borders border-contrast-dark bg-dominant-dark"
           , is_focused )
