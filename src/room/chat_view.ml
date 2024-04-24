@@ -152,10 +152,13 @@ let message_view room event =
 
 let input_area model room =
   let open Tea.Html in
+  let open Tea.Html.Attributes in
   if room##maySendMessage () then
-    Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark pb-0"
-      ~close_button:false ~send_on_enter:true model.send_editor
-    |> Vdom.map editorMsg
+    div
+      [class' "mx-2"]
+      [ Editor.view ~close_button:false ~send_on_enter:true ~thin:true
+          model.send_editor
+        |> Vdom.map editorMsg ]
   else noNode
 
 let view model room events =

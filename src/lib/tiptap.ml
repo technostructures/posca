@@ -198,7 +198,7 @@ let new_editor ?(send_on_enter = false) elem =
     ; editorProps=
         { attributes=
             { class'=
-                "prose min-h-24 w-full max-w-full rounded-b-[18px] \
+                "prose w-full max-w-full rounded-b-[18px] \
                  bg-dominant-soft-dark p-2 text-cardboard-gray shadow-none \
                  outline-none dark:prose-invert hover:border-contrast-dark/50 \
                  focus:border-contrast-dark/50 \

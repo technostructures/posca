@@ -220,14 +220,15 @@ let update model = function
 let send_property send_on_enter =
   if send_on_enter then Html.on_enter send else Html.on_ctrl_enter send
 
-let markdown_editor ~send_on_enter ?(border = true) model =
+let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  let height_class = if thin then "min-h-16" else "min-h-32" in
   textarea
     [ ( class'
-      @@ "min-h-32 w-full flex-1 rounded-[18px] border-dominant-dark \
+      @@ "w-full flex-1 rounded-[18px] border-dominant-dark \
           bg-dominant-soft-dark p-2 text-cardboard-gray shadow-none \
-          outline-none dark:text-cardboard-gray "
+          outline-none dark:text-cardboard-gray " ^ height_class ^ " "
       ^ if border then "border-2" else "" )
       (* ^ textarea_classes ) *)
     ; value model.md (* ; on_send send_msg *)
@@ -289,7 +290,7 @@ let dropdown outer_button inside_buttons =
              group-hover:visible group-hover:block group-hover:opacity-100" ]
         inside_buttons ]
 
-let tiptap_editor ~send_on_enter ?(border = true) model =
+let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -416,6 +417,7 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
         ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
     ; btn ~br:false "separator" "Separator" setHorizontalRule ]
   in
+  let height_class = if thin then "min-h-8" else "min-h-24" in
   div []
     [ link_modal model
     ; div
@@ -428,8 +430,8 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
             [div [class' "flex flex-row overflow-x-auto"] buttons] ]
     ; div
         [ ( class'
-          @@ "min-h-24 w-full flex-1 rounded-b-[18px] border-t-0 \
-              border-dominant-dark bg-dominant-soft-dark "
+          @@ "w-full flex-1 rounded-b-[18px] border-t-0 border-dominant-dark \
+              bg-dominant-soft-dark " ^ height_class ^ " "
           ^ if border then "border-2" else "" )
         ; onMsg "input" gotInput
         ; Vdom.onMountCB (function
@@ -448,19 +450,19 @@ let tiptap_editor ~send_on_enter ?(border = true) model =
               else None ) ]
         [] ]
 
-let editor_view ~send_on_enter ?(border = true) model =
+let editor_view ~send_on_enter ?(thin = false) ?(border = true) model =
   match !default_editor with
   | Markdown ->
-      markdown_editor ~send_on_enter ~border model
+      markdown_editor ~send_on_enter ~thin ~border model
   | Tiptap ->
-      tiptap_editor ~send_on_enter ~border model
+      tiptap_editor ~send_on_enter ~thin ~border model
 
-let view_inner ?(send_on_enter = false) ?(border = true) model =
+let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "mx-2 overflow-hidden"]
-    [ editor_view ~send_on_enter ~border model
+    [class' "grow overflow-hidden"]
+    [ editor_view ~send_on_enter ~thin ~border model
     ; div
         [class' "m-1"]
         [ label
@@ -480,14 +482,14 @@ let view_inner ?(send_on_enter = false) ?(border = true) model =
             ; text "Rich text" ] ] ]
 
 let view ?(container_classes = "") ?(textarea_classes = "")
-    ?(close_button = true) ?(send_on_enter = false) model =
+    ?(close_button = true) ?(send_on_enter = false) ?(thin = false) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
   let hide_button =
     if close_button then
       button
-        [ class' "absolute right-3 top-3"
+        [ class' "absolute right-0 top-3"
         ; Icons.aria_label "Close"
         ; title "Close"
         ; onClick hide ]
@@ -495,9 +497,9 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     else noNode
   in
   div
-    [class' ("m-t-2 relative flex min-h-24 shrink-0 p-4 " ^ container_classes)]
+    [class' ("relative flex shrink-0 " ^ container_classes)]
     [ hide_button
-    ; view_inner ~send_on_enter model
+    ; view_inner ~send_on_enter ~thin model
     ; button
-        [class' "ml-4"; type' "submit"; onClick send]
+        [class' "ml-2"; type' "submit"; onClick send]
         [Icons.icon ~class':"h-5 w-5" "send2"] ]

@@ -6,7 +6,7 @@ let input_area model room =
   if room##maySendMessage () then
     if model.send_editor.state != Closed then
       div
-        [class' "flex flex-col items-center"]
+        [class' "flex flex-col items-center p-2"]
         [ Editor.view
             ~container_classes:
               "w-full max-w-screen-md items-center justify-center"
