@@ -36,6 +36,7 @@
     "@tiptap/pm": "^2.2.4",
     "@tiptap/starter-kit": "^2.2.4",
     "bytesize-icons": "^1.4.0",
+    "dompurify": "^3.1.0",
     "esbuild-plugin-polyfill-node": "^0.3.0",
     "fuse.js": "^7.0.0",
     "javascript-time-ago": "^2.5.9",
