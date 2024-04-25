@@ -1,3 +1,6 @@
+external sanitize : string -> string = "sanitize"
+[@@mel.module "dompurify"] [@@mel.scope "default"]
+
 open Room
 
 let message_body ?(should_remove_title = false) event =
@@ -18,7 +21,7 @@ let message_body ?(should_remove_title = false) event =
       in
       div
         [ class' "prose max-w-screen-lg text-cardboard-gray dark:prose-invert"
-        ; Vdom.prop "innerHTML" @@ Matrix.remove_mx_reply formatted_body ]
+        ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
         []
   | Image image_params ->
       Matrix.image_to_html image_params
