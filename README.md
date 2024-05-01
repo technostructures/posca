@@ -117,3 +117,19 @@ JavaScript dependencies
 - `make bundle`: bundle a production build in the `dist/` directory
 - `make format`: format
 - `npm run sort_tailwind_classes`: sort Tailwind classes inside views (you should format afterwards)
+
+## Thanks
+
+Posca leverages the following open-source dependencies – thanks to them!
+
+- [bytesize-icons](https://github.com/danklammer/bytesize-icons)
+- [DOMPurify](https://github.com/cure53/DOMPurify)
+- [Fuse.js](https://www.fusejs.io)
+- [javascript-time-ago](https://gitlab.com/catamphetamine/javascript-time-ago)
+- [markdown-it](https://github.com/markdown-it/markdown-it)
+- [matrix-js-sdk](https://github.com/matrix-org/matrix-js-sdk)
+- [Melange](https://melange.re)
+- [Remix Icon](https://remixicon.com)
+- [Tailwind CSS](https://tailwindcss.com)
+- [Tiptap](https://tiptap.dev)
+- [Vite](https://vitejs.dev)
