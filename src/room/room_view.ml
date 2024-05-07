@@ -71,17 +71,17 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let dispatch_display model room events = function
+let dispatch_display (model: Room.model) subroom room events = function
   | Matrix.Chat ->
-      Chat_view.view model room events
+      Chat_view.view model subroom room events
   | Media ->
-      Media_view.view model room events
+      Media_view.view model subroom room events
   | Statuses ->
-      Statuses_view.view model room events
+      Statuses_view.view model subroom room events
   | Forum ->
-      Forum_view.view model room events
+      Forum_view.view model subroom room events
   | _ ->
-      Chat_view.view model room events
+      Chat_view.view model subroom room events
 
 let is_thread_view model =
   match (model.display, model.current_event) with
@@ -152,23 +152,13 @@ let view model room =
           [] ]
   in
   (* Js.log model.current_event; *)
-  (* Js.log model.timeline_views; *)
-  let timeline_view =
-    let thread_id =
-      Belt.Option.flatMap model.current_event (fun event ->
-          event##getThread () |> Js.Undefined.toOption )
-      |. Belt.Option.map (fun thread -> thread##id)
-      |. Belt.Option.getWithDefault ""
-    in
-    (* Js.log thread_id; *)
-    Js.Dict.get model.timeline_views thread_id
-  in
-  let events = match timeline_view with Some tv -> tv.events | None -> [||] in
+  (* Js.log model.subrooms; *)
+  let maybe_subroom = get_current_subroom room model in
   let display_if_loaded display_callback =
-    (* Js.log timeline_view; *)
-    match timeline_view with
-    | Some {status= Loaded; _} ->
-        display_callback ()
+    (* Js.log subroom; *)
+    match maybe_subroom with
+    | Some ({status= Loaded; id; events; _} as subroom) ->
+        display_callback subroom events |> List.map (fun v -> Vdom.map (subRoomMsg id) v)
     | _ ->
         [spinner_view]
   in
@@ -203,9 +193,9 @@ let view model room =
         ; room_dropdown ]
   in
   (* Js.log events ; *)
-  (* Js.log model.timeline_views; *)
+  (* Js.log model.subrooms; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [display_modal model room; room_header]
-    @ display_if_loaded (fun () ->
-          dispatch_display model room events model.display ) )
+    @ display_if_loaded (fun subroom events ->
+          dispatch_display model subroom room events model.display ) )

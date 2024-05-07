@@ -1,4 +1,4 @@
-open Room
+open Subroom
 
 let message_view_sender ?(large = true) ?(additional_classes = "") room event =
   let open Tea.Html in
@@ -189,15 +189,15 @@ let filter_posts events =
         | None ->
             None ) )
 
-let reply_root_box model room event key current_input =
+let reply_root_box model subroom room event key current_input =
   let open Tea.Html in
-  if room##maySendMessage () && model.send_editor.state != Closed then
+  if room##maySendMessage () && subroom.send_editor.state != Closed then
     Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
       ~textarea_classes:"h-40" event.Event.reply_editor
     |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
   else noNode
 
-let send_box model room =
+let send_box (model: Room.model) subroom room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -206,7 +206,7 @@ let send_box model room =
   (* | None -> Js.log "NOT"; ("", "") *)
   (* | Some (t, b) -> (t, b) *)
   (* in *)
-  if room##maySendMessage () && model.send_editor.state != Closed then
+  if room##maySendMessage () && subroom.send_editor.state != Closed then
     div ~unique:room##roomId
       [id "input-area"; class' "m-t-2 relative flex shrink-0 p-4"]
       [ button
@@ -229,11 +229,11 @@ let send_box model room =
                    bg-dominant-soft-dark p-2 text-2xl font-bold \
                    text-cardboard-gray shadow-none outline-none \
                    dark:text-cardboard-gray"
-              ; value model.new_post_title
+              ; value subroom.new_post_title
               ; Html.on_ctrl_enter (editorMsg Send)
               ; onInput ~key:room##roomId savePostTitle ]
               [text ""]
-          ; Editor.view_inner ~border:false model.send_editor
+          ; Editor.view_inner ~border:false subroom.send_editor
             |> Vdom.map editorMsg ]
       ; button
           [class' "ml-4"; type' "submit"; onClick (editorMsg Send)]
@@ -282,7 +282,7 @@ let thread_preview room (event, post_title) =
              text-cardboard-gray/50 md:table-cell md:pb-0" ]
         [Common_view.time_view room (get_latest_reply event) "" "italic"] ]
 
-let thread_view model room events root_event root_title focused_event =
+let thread_view model subroom room events root_event root_title focused_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   [ div
@@ -296,11 +296,11 @@ let thread_view model room events root_event root_title focused_event =
   ; div
       [class' "grow overflow-y-auto px-5"]
       [message_view model room root_event None false noNode noNode]
-  ; reply_root_box model room root_event
+  ; reply_root_box model subroom room root_event
       (root_event.event##getId ())
       root_event.new_reply ]
 
-let view model room events =
+let view (model: Room.model) subroom room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   match model.current_event with
@@ -330,11 +330,11 @@ let view model room events =
                       ; th [class' "whitespace-nowrap"] []
                       ; th [class' "whitespace-nowrap"] [] ] ]
               ; tbody [] thread_list ] ]
-      ; send_box model room ]
+      ; send_box model subroom room ]
   | Some focused_event -> (
     match filter_posts events with
     | [|(root_event, title)|] ->
-        thread_view model room events root_event title focused_event
+        thread_view model subroom room events root_event title focused_event
     | _ ->
         [ div []
             [ text

@@ -1,7 +1,7 @@
 external sanitize : string -> string = "sanitize"
 [@@mel.module "dompurify"] [@@mel.scope "default"]
 
-open Room
+open Subroom
 
 let message_body ?(should_remove_title = false) event =
   let open Tea.Html in
@@ -171,7 +171,7 @@ let message_card ?(large = true) room event parent is_indented left right =
             [replies_count_view room event; likes_count_view room event] ]
     ; reply_box ]
 
-let thread_buttons ?(additional_classes = "") model room event =
+let thread_buttons ?(additional_classes = "") (model: Room.model) room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let shows_children =
@@ -241,7 +241,7 @@ let thread_buttons ?(additional_classes = "") model room event =
       ; change_traversal_button ]
   else noNode
 
-let rec tree_of_cards ?(large = true) model room event parent is_indented left
+let rec tree_of_cards ?(large = true) (model: Room.model) room event parent is_indented left
     right =
   let open Tea.Html in
   let open Tea.Html.Attributes in
