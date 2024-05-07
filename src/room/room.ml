@@ -270,6 +270,8 @@ let update room model = function
         Matrix_sdk.Timeline_window.create Matrix.client timeline_set
       in
       Js.log "3" ;
+      let subroom = Subroom.init "" model.current_event timeline_window in
+      let () = Js.Dict.set model.subrooms "" subroom in
       (model, load_timeline_window_live_cmd timeline_window)
   | InitializedRoom (Some event_id) ->
       (model, fetch_event_cmd room event_id)
@@ -307,6 +309,9 @@ let update room model = function
             in
             Matrix_sdk.Timeline_window.create Matrix.client timeline_set
       in
+      let subroom_id = subroom_id_of_event model.display event in
+      let subroom = Subroom.init subroom_id model.current_event timeline_window in
+      let () = Js.Dict.set model.subrooms subroom_id subroom in
       ( {model with current_event= Some event}
       , load_timeline_window_event_cmd model.display timeline_window event )
   | FetchedEvent (Error err) ->
@@ -357,6 +362,8 @@ let update room model = function
   | SubRoomMsg (subroom_id, msg) -> (
     match Js.Dict.get model.subrooms subroom_id with
     | None ->
+        let () = Js.log "subroommsg for non existing subroom" in
+        let () = Js.log msg in
         (model, Tea.Cmd.none)
     | Some subroom ->
         let subroom_model, subroom_cmd =
