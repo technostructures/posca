@@ -143,6 +143,7 @@ let load_timeline_window_event_cmd timeline_window event =
   |. Tea_promise.result (loadedTimelineWindow (Some event))
 
 let init room ?timeline_set maybe_event_id =
+  let () = Js.log "INIT ROOM" in
   ( { new_post_title= ""
     ; send_editor= Editor.init room##roomId
     ; scrolled_position= Down
@@ -526,7 +527,8 @@ let update room model = function
   | LoadedTimelineWindow (current_event, Ok timeline_window) ->
       (* Js.log room; *)
       (* Js.log timeline_window ; *)
-      Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ^ " thread " ^ [%mel.raw {| timeline_window$3.timelineSet.thread|}];
+      (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ^ " thread " ^ [%mel.raw {| timeline_window$3.timelineSet.thread|}]; *)
+      Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ;
       (* Js.log @@ timeline_window##getEvents () ; *)
       (* let model = {model with current_event} in *)
       let thread_id =

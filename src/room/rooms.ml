@@ -5,7 +5,7 @@ type msg =
   | Peeked of (Matrix.room * Matrix.event_id option, string) result
   | AddRoom of Matrix.room
   | RoomMsg of Matrix.room * Room.msg
-  | GotMessage of Matrix.matrix_event * Matrix.room Js.Nullable.t
+  | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
   | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
   | GotRedaction of Matrix.matrix_event * Matrix.room
 [@@deriving accessors]
@@ -23,8 +23,8 @@ let msg_to_string = function
       "AddRoom"
   | RoomMsg (_, room_msg) ->
       Room.msg_to_string room_msg
-  | GotMessage (_, _) ->
-      "GotMessage"
+  | GotEvent (_, _) ->
+      "GotEvent"
   | GotAccountData (_, _, _) ->
       "GotAccountData"
   | GotRedaction (_, _) ->
@@ -56,7 +56,7 @@ let init () = {current_room= NoRoom; rooms= Js.Dict.empty ()}
 
 let subscriptions model =
   Tea.Sub.batch
-    [ Matrix.subscribe_to_timeline gotMessage
+    [ Matrix.subscribe_to_timeline gotEvent
     ; Matrix.subscribe_to_room_accountdata gotAccountData
     ; Matrix.subscribe_to_room_redaction gotRedaction ]
 
@@ -126,7 +126,12 @@ let update model = function
       let () = Js.log err in
       ({model with current_room= Error err}, Tea.Cmd.none)
   | Peeked (Ok (room, maybe_event_id)) ->
-      let room_model, room_cmd = Room.init room maybe_event_id in
+      let room_model, room_cmd =
+        match Js.Dict.get model.rooms room##roomId with
+        | Some room_model ->
+            (room_model, Tea.Cmd.none)
+        | None ->
+        Room.init room maybe_event_id in
       Js.Dict.set model.rooms room##roomId room_model ;
       (* ( {model with current_room= Some room} *)
       (* , first_scroll_down room_model.scrolled_position room ) *)
@@ -146,7 +151,7 @@ let update model = function
       in
       Js.Dict.set model.rooms room##roomId room_model ;
       (model, Tea.Cmd.map (roomMsg room) room_cmd)
-  | GotMessage (event, nullable_room) ->
+  | GotEvent (event, nullable_room) ->
       (* let () = Js.log event in *)
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with

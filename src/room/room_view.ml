@@ -160,10 +160,12 @@ let view model room =
       |. Belt.Option.map (fun thread -> thread##id)
       |. Belt.Option.getWithDefault ""
     in
+    (* Js.log thread_id; *)
     Js.Dict.get model.timeline_views thread_id
   in
   let events = match timeline_view with Some tv -> tv.events | None -> [||] in
   let display_if_loaded display_callback =
+    (* Js.log timeline_view; *)
     match timeline_view with
     | Some {status= Loaded; _} ->
         display_callback ()
