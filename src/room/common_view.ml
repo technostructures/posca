@@ -280,7 +280,7 @@ let rec tree_of_cards ?(large = true) (model: Room.model) room event parent is_i
     | One index -> (
       match Belt.Array.get event.children index with
       | Some e ->
-          div []
+          div [noProp]
             [ tree_of_cards model room e (Some event_id) false
                 (maybe_sibling_button "chevron-left" (index - 1))
                 (maybe_sibling_button "chevron-right" (index + 1)) ]

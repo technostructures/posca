@@ -258,6 +258,7 @@ let thread_preview room (event, post_title) =
   let event_id = matrix_event##getId () in
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  (* Js.log event; *)
   tr
     [class' "border-b-4 border-dominant-soft-dark last:border-b-0"]
     [ td
@@ -336,7 +337,7 @@ let view (model: Room.model) subroom room events =
     | [|(root_event, title)|] ->
         thread_view model subroom room events root_event title focused_event
     | _ ->
-        [ div []
+        [ div [noProp]
             [ text
                 "Thread is not a forum thread, use another display mode to see \
                  it." ] ] )

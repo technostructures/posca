@@ -142,15 +142,16 @@ let update model = function
       let () = Js.log err in
       ({model with current_room= Error err}, Tea.Cmd.none)
   | AddRoom room ->
-      let room_model, room_cmd =
-        match Js.Dict.get model.rooms room##roomId with
-        | Some room_model ->
-            (room_model, Tea.Cmd.none)
-        | None ->
-            Room.init room None
-      in
-      Js.Dict.set model.rooms room##roomId room_model ;
-      (model, Tea.Cmd.map (roomMsg room) room_cmd)
+      (* let room_model, room_cmd = *)
+      (*   match Js.Dict.get model.rooms room##roomId with *)
+      (*   | Some room_model -> *)
+      (*       (room_model, Tea.Cmd.none) *)
+      (*   | None -> *)
+      (*       Room.init room None *)
+      (* in *)
+      (* Js.Dict.set model.rooms room##roomId room_model ; *)
+      (* (model, Tea.Cmd.map (roomMsg room) room_cmd) *)
+      (model, Tea.Cmd.none)
   | GotEvent (event, nullable_room) ->
       (* let () = Js.log event in *)
       let cmd =
@@ -196,14 +197,26 @@ let update model = function
   | RoomMsg (_room, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
   | RoomMsg (room, msg) ->
-      let before_room_model, before_room_cmd =
-        match Js.Dict.get model.rooms room##roomId with
+      (* let before_room_model, before_room_cmd = *)
+      (*   match Js.Dict.get model.rooms room##roomId with *)
+      (*   | Some room_model -> *)
+      (*       (room_model, Tea.Cmd.none) *)
+      (*   | None -> *)
+      (*       Room.init room None *)
+      (* in *)
+      (* (* Js.Dict.set model.rooms room##roomId before_room_model ; *) *)
+      (* let new_room_model, new_room_cmd = *)
+      (*   Room.update room before_room_model msg *)
+      (* in *)
+      (* let () = Js.Dict.set model.rooms room##roomId new_room_model in *)
+      (* ( model *)
+      (* , Tea.Cmd.map (roomMsg room) *)
+      (*     (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) ) *)
+        (match Js.Dict.get model.rooms room##roomId with
         | Some room_model ->
+      let before_room_model, before_room_cmd =
             (room_model, Tea.Cmd.none)
-        | None ->
-            Room.init room None
       in
-      (* Js.Dict.set model.rooms room##roomId before_room_model ; *)
       let new_room_model, new_room_cmd =
         Room.update room before_room_model msg
       in
@@ -211,6 +224,9 @@ let update model = function
       ( model
       , Tea.Cmd.map (roomMsg room)
           (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) )
+        | None ->
+            (model, Tea.Cmd.none))
+      (* Js.Dict.set model.rooms room##roomId before_room_model ; *)
 
 (* let view model = function *)
 (*   | Router.Room _ -> *)
