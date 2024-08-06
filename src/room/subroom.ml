@@ -213,7 +213,7 @@ let update room display model = function
       let events =
         init_events (timeline_window##getEvents ()) timeline_window model
       in
-      (* Js.log events ; *)
+      Js.log events ;
       ({model with timeline_window; events; status= Loaded}, Tea.Cmd.none)
   | LoadedTimelineWindow (maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)

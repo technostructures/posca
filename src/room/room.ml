@@ -117,17 +117,19 @@ let fetch_event_cmd room event_id =
 
 let load_timeline_window_live_cmd timeline_window =
   timeline_window##load Js.Undefined.empty
-  |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
-  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 200)
-  |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
+  |> Js.Promise.then_ (fun _ -> Js.log "loaded live"; timeline_window##paginate "b" 200)
+  |> Js.Promise.then_ (fun _ -> Js.log "paginated live"; Js.Promise.resolve timeline_window)
   (* |. Tea_promise.result (loadedTimelineWindow None) *)
   |. Tea_promise.result (fun result ->
+      Js.log "end of live load cmd"; 
          SubRoomMsg ("", Subroom.LoadedTimelineWindow (None, result)) )
 
 let load_timeline_window_event_cmd display timeline_window event =
+  Js.log "0";
   let event_id = event##getId () in
   timeline_window##load (Js.Undefined.return event_id)
   |> Js.Promise.then_ (fun _ -> timeline_window##paginate "f" 200)
+  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 200)
   |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
   (* |. Tea_promise.result (loadedTimelineWindow (Some event)) *)
   |. Tea_promise.result (fun result ->

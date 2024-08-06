@@ -113,12 +113,12 @@ let update model = function
           ( {model with current_room= Room room}
           , Tea.Cmd.map (roomMsg room) room_cmd )
       | None ->
-          if Matrix.client##isLoggedIn () then
-            let _ = Js.log "logged" in
+          if Matrix.client##clientRunning then
+            let _ = Js.log "client running" in
             (model, peek_room_cmd room_id maybe_event_id peeked)
           else
-            let _ = Js.log "not logged" in
-            (model, Tea_time.delay 1000.0 (SetCurrent (room_id, maybe_event_id)))
+            let _ = Js.log "client not running, try again in 100 ms" in
+            (model, Tea_time.delay 100.0 (SetCurrent (room_id, maybe_event_id)))
       )
   | GotRoomId (Ok (room_id, maybe_event_id)) ->
       (model, Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id)))
