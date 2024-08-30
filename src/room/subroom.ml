@@ -1,9 +1,9 @@
 type msg =
   | GoTo of Router.route
-  | SetCurrent of Matrix.matrix_event option
+  | SetCurrent of string option
   | GotEvent of Matrix.matrix_event * bool
   | LoadedTimelineWindow of
-      Matrix.matrix_event option * (Matrix.timeline_window, string) result
+      string option * (Matrix.timeline_window, string) result
   | Scrolled of Scroll.scroll_position
   | PaginatedBackwards of int option * (bool, string) result
   | Focus of Matrix.event_id * Matrix.event_id option
@@ -25,8 +25,10 @@ type model =
   ; events: Event.model array
   ; timeline_window: Matrix.timeline_window
   ; scrolled_position: Scroll.scroll_position
+  (* maybe change to end/beginning/event? *)
   ; status: status
-  ; current_event: Matrix.matrix_event option }
+  (* ; current_event: Matrix.matrix_event option } *)
+  ; current_event: string option }
 
 let init ?(events=[||]) id current_event timeline_window =
   { new_post_title= ""
@@ -118,11 +120,11 @@ let filter_context model timeline_window events =
       if
         Matrix.client##supportsThreads ()
         && Js.Undefined.testAny timeline_window##timelineSet##thread
-      then [|event|]
+      then Belt.Array.keep events (fun e -> e##getId () == event)
       else events
 
 let filter_displayable model events =
-  Js.log events;
+  Js.log @@ Belt.Array.map events (fun e -> e##getContent ());
   Belt.Array.keep events (fun event ->
       match
         ( event##isRedaction ()
@@ -137,7 +139,7 @@ let filter_displayable model events =
           false )
 
 let build_event_tree model events =
-  Js.log events;
+  Js.log @@ Belt.Array.map events (fun e -> e##getContent ());
   match model.current_event with
   | Some event ->
       Js.log "a";
@@ -149,7 +151,7 @@ let build_event_tree model events =
       else Event.build_tree events
 
 let init_events events timeline_window model =
-  Js.log events;
+  Js.log @@ Belt.Array.map events (fun e -> e##getContent ());
   filter_context model timeline_window events
   |> filter_displayable model |> build_event_tree model
 
@@ -213,7 +215,7 @@ let update room display model = function
       let events =
         init_events (timeline_window##getEvents ()) timeline_window model
       in
-      Js.log events ;
+      Js.log @@ Event.debug_many events ;
       ({model with timeline_window; events; status= Loaded}, Tea.Cmd.none)
   | LoadedTimelineWindow (maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)

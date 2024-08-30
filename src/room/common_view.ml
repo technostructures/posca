@@ -46,6 +46,8 @@ let all_replies_count_view ?(invert_colors = false) room event =
     Js.Array.reduce e.Event.children ~init:0 ~f:(fun acc c ->
         acc + 1 + reply_count c )
   in
+  (* Js.log @@ reply_count event; *)
+  (* Js.log @@ event.Event.children; *)
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
     (reply_count event) false None
 

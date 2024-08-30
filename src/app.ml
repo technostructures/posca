@@ -64,6 +64,7 @@ let update_route model = function
   (*     let auth, route = Auth.update_route model.auth auth_route in *)
   (*     {auth; route}, location_of_route route |> Tea.Navigation.newUrl *)
   | Room (room_address, maybe_event) as route ->
+      (* Js.log "update route Room"; *)
       let chat_cmd =
         Rooms.set_route model.content.rooms (room_address, maybe_event)
       in

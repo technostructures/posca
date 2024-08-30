@@ -370,7 +370,7 @@ let focus_list events event_id parent_id =
 
 let filter_for focused_event events =
   let rec filter_event focused_event e =
-    if e.event##getId () = focused_event##getId () then
+    if e.event##getId () = focused_event then
       let children =
         Belt.Array.map e.children (fun child ->
             {child with show_children= None} )
@@ -394,3 +394,26 @@ let filter_for focused_event events =
       {e with children; show_children}
   in
   Js.Array.map events ~f:(fun e -> filter_event focused_event e)
+
+let debug event =
+  let debug_content event =
+    match Matrix.parse_message event.event with
+  | Text (Body body) ->
+      body
+  | Text (FormattedBody formatted_body) ->
+      formatted_body
+  | Image image_params ->
+      "image"
+  in
+  let rec string_of_event e level =
+    [| 
+      (Js.String.repeat ~count:level "-" ^ (if level = 0 then "" else ">") ^ debug_content e)
+    (* ; "\n" *)
+    ; Belt.Array.joinWith e.children "" (fun ee -> string_of_event ee (level + 1))
+    |]
+    |. Belt.Array.joinWith "\n" Fun.id
+  in
+  string_of_event event 0
+
+let debug_many events =
+  Belt.Array.joinWith events "\n" debug

@@ -93,7 +93,8 @@ let create_client_with_token ?(base_url = default_server) user_id access_token
 
 let start_client () =
   client##setMaxListeners 500 ;
-  let threadSupport = not @@ client##isGuest () in
+  (* let threadSupport = not @@ client##isGuest () in *)
+  let threadSupport = false in
   client##store##startup ()
   |> Js.Promise.then_ (fun _ -> Js.log "START CLIENT"; client##startClient {threadSupport})
 

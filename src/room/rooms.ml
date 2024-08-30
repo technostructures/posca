@@ -105,13 +105,15 @@ let update model = function
           let room_model, room_cmd =
             match Js.Dict.get model.rooms room_id with
             | Some room_model ->
-                Room.update room room_model @@ Room.SetCurrent maybe_event_id
+                (* Room.update room room_model @@ Room.SetCurrent maybe_event_id *)
+                room_model, Tea.Cmd.none
             | None ->
                 Room.init room maybe_event_id
           in
           Js.Dict.set model.rooms room_id room_model ;
           ( {model with current_room= Room room}
-          , Tea.Cmd.map (roomMsg room) room_cmd )
+          (* , Tea.Cmd.map (roomMsg room) room_cmd ) *)
+          , Tea.Cmd.batch [Tea.Cmd.msg (RoomMsg (room, Room.SetCurrent maybe_event_id)) ; Tea.Cmd.map (roomMsg room) room_cmd] ) 
       | None ->
           if Matrix.client##clientRunning then
             let _ = Js.log "client running" in
