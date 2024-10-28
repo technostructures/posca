@@ -197,7 +197,7 @@ let reply_root_box model subroom room event key current_input =
     |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
   else noNode
 
-let send_box (model: Room.model) subroom room =
+let send_box (model : Room.model) subroom room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -242,8 +242,10 @@ let send_box (model: Room.model) subroom room =
 
 let thread_preview room (event, post_title) =
   let get_latest_reply e =
-    e##getThread() |> Js.Undefined.toOption
-    |. Belt.Option.flatMap (fun thread -> thread##replyToEvent |> Js.Undefined.toOption)
+    e##getThread ()
+    |> Js.Undefined.toOption
+    |. Belt.Option.flatMap (fun thread ->
+           thread##replyToEvent |> Js.Undefined.toOption )
     |. Belt.Option.getWithDefault e
   in
   let matrix_event = event.Event.event in
@@ -268,12 +270,15 @@ let thread_preview room (event, post_title) =
         [ class'
             "flex justify-center whitespace-nowrap px-4 py-2 md:table-cell \
              md:py-0" ]
-        [Common_view.all_replies_count_view_thread ~invert_colors:true room event]
+        [ Common_view.all_replies_count_view_thread ~invert_colors:true room
+            event ]
     ; td
         [ class'
             "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
              text-cardboard-gray/50 md:table-cell md:pb-0" ]
-        [Common_view.time_view room (get_latest_reply event.Event.event) "" "italic"] ]
+        [ Common_view.time_view room
+            (get_latest_reply event.Event.event)
+            "" "italic" ] ]
 
 let thread_view model subroom room events root_event root_title focused_event =
   let open Tea.Html in
@@ -293,7 +298,7 @@ let thread_view model subroom room events root_event root_title focused_event =
       (root_event.event##getId ())
       root_event.new_reply ]
 
-let view (model: Room.model) subroom room events =
+let view (model : Room.model) subroom room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   match model.current_event with

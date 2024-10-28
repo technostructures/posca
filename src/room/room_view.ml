@@ -71,7 +71,7 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let dispatch_display (model: Room.model) subroom room events = function
+let dispatch_display (model : Room.model) subroom room events = function
   | Matrix.Chat ->
       Chat_view.view model subroom room events
   | Media ->
@@ -158,7 +158,8 @@ let view model room =
     (* Js.log maybe_subroom; *)
     match maybe_subroom with
     | Some ({status= Loaded; id; events; _} as subroom) ->
-        display_callback subroom events |> List.map (fun v -> Vdom.map (subRoomMsg id) v)
+        display_callback subroom events
+        |> List.map (fun v -> Vdom.map (subRoomMsg id) v)
     | _ ->
         [spinner_view]
   in

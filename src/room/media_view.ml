@@ -55,7 +55,7 @@ let thread_preview room event =
             [img_tag; sender_over; pills_over]
         ; pills_after ]
 
-let thread_view (model: Room.model) room events current_event =
+let thread_view (model : Room.model) room events current_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let root_event = events.(0) in
@@ -124,7 +124,7 @@ let thread_view (model: Room.model) room events current_event =
                     model room root_event
                 ; comments_part ] ] ]
 
-let view (model: Room.model) subroom room events =
+let view (model : Room.model) subroom room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   match model.current_event with
