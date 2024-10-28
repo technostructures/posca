@@ -120,7 +120,7 @@ type client =
         [@mel.meth]
         (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@mel.meth] *)
   ; getUserId: unit -> user_id [@mel.meth]
-  ; getSyncState: unit -> string [@mel.meth]
+  ; getSyncState: unit -> string Js.Nullable.t [@mel.meth]
   ; getUser: user_id -> User.t Js.Nullable.t [@mel.meth]
   ; getJoinedRooms:
       unit -> < joined_rooms: Common.room_id array > Js.t Js.Promise.t

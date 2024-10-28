@@ -1,16 +1,16 @@
-open Room
+open Subroom
 
-let input_area model room =
+let input_area model subroom room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   if room##maySendMessage () then
-    if model.send_editor.state != Closed then
+    if subroom.send_editor.state != Closed then
       div
         [class' "flex flex-col items-center p-2"]
         [ Editor.view
             ~container_classes:
               "w-full max-w-screen-md items-center justify-center"
-            ~textarea_classes:"h-24" model.send_editor
+            ~textarea_classes:"h-24" subroom.send_editor
           |> Vdom.map editorMsg ]
     else
       div
@@ -22,7 +22,7 @@ let input_area model room =
             "New status" ]
   else noNode
 
-let view model room events =
+let view model subroom room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let message_list =
@@ -32,7 +32,7 @@ let view model room events =
            Common_view.tree_of_cards model room event None false noNode noNode )
     |> Belt.List.fromArray
   in
-  [ input_area model room
+  [ input_area model subroom room
   ; div
       ~unique:(room##roomId ^ "statuses")
       [ id "message-list"

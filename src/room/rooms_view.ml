@@ -12,6 +12,15 @@ let view model =
       div
         [class' "flex h-full place-content-center items-center"]
         [text "Room not found"]
+  | Loading ->
+      div
+        [class' "flex h-full place-content-center items-center"]
+        [ span
+            [ id "room-loading-spinner"
+            ; class'
+                "h-32 w-32 animate-spin rounded-full border-8 \
+                 border-paper-white border-b-beware-orange" ]
+            [] ]
   | Room room -> (
     match Js.Dict.get model.rooms room##roomId with
     | None ->
