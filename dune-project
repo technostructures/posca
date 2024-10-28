@@ -4,18 +4,19 @@
 
 (name posca)
 
-(license "MIT")
+(license "AGPL-3.0-or-later")
 
 (maintainers "Technostructures")
 
 (authors "Technostructures")
 
-(homepage https://github.com/your/project)
+(homepage https://gitlab.com/technostructures/posca/posca)
 
-(bug_reports https://github.com/your/project/issues)
+(bug_reports https://gitlab.com/technostructures/posca/posca/-/issues)
 
 (package
  (allow_empty)
  (name posca)
  (synopsis "Posca")
- (description "Posca"))
+ (description "An experimental social network based on Matrix")
+ (tags (matrix decentralized "social network" melange)))

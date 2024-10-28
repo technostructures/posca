@@ -166,7 +166,10 @@ let update model = function
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
-      (model, start_client_cmd ())
+      let sc = Matrix.start_client () in
+      Js.log sc;
+      (model, Tea.Cmd.none)
+      (* (model, start_client_cmd ()) *)
   | StartedClient (Ok ()) ->
       let () = Js.log "started client" in
       (model, Tea.Cmd.none)

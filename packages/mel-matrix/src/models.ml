@@ -48,6 +48,9 @@ type matrix_event =
 and thread =
   < (* lastReply: (Event.event -> bool) -> Event.event Js.Undefined.t [@mel.meth] *)
   id: string
+  ; length: int
+  (* TODO: replyToEvent can also return null, use external with mel.return nullable *)
+  ; replyToEvent: matrix_event Js.Undefined.t
   ; getUnfilteredTimelineSet: unit -> event_timeline_set [@mel.meth]
   ; liveTimeline: event_timeline >
   Js.t
@@ -63,6 +66,7 @@ and event_timeline =
 
 and event_timeline_set =
   < thread: thread Js.Undefined.t
+  ; room: room
   ; getLiveTimeline: unit -> event_timeline [@mel.meth] >
   Js.t
 
@@ -78,7 +82,7 @@ and room =
   ; fetchRoomThreads: unit -> unit Js.Promise.t
         [@mel.meth]
         (* ; processThreadedEvents: matrix_event array -> unit [@mel.meth] *)
-  ; createThread: string -> matrix_event -> matrix_event array -> thread
+  ; createThread: string -> matrix_event -> matrix_event array -> bool -> thread
         [@mel.meth]
   ; oldState: room_state
   ; reEmitter: re_emitter
