@@ -1,7 +1,7 @@
 external sanitize : string -> string = "sanitize"
 [@@mel.module "dompurify"] [@@mel.scope "default"]
 
-open Room
+open Subroom
 
 let message_body ?(should_remove_title = false) event =
   let open Tea.Html in
@@ -29,13 +29,20 @@ let message_body ?(should_remove_title = false) event =
 let replies_count_view ?(invert_colors = false) room event =
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
+  let count =
+    match matrix_event##getThread () |> Js.Undefined.toOption with
+    | None ->
+        Belt.Array.length event.children
+    | Some thread ->
+        if thread##id = event_id then thread##length
+        else Belt.Array.length event.children
+  in
   let key_prefix, msg =
     if event.Event.reply_editor.state != Closed then
       ("hide", eventMsg event.event HideReplyBox)
     else ("close", eventMsg event.event ShowReplyBox)
   in
-  Components.message_pill ~invert_colors (key_prefix ^ event_id) "reply2"
-    (Belt.Array.length event.children)
+  Components.message_pill ~invert_colors (key_prefix ^ event_id) "reply2" count
     false
     (if room##maySendMessage () then Some msg else None)
 
@@ -48,6 +55,18 @@ let all_replies_count_view ?(invert_colors = false) room event =
   in
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
     (reply_count event) false None
+
+let all_replies_count_view_thread ?(invert_colors = false) room event =
+  let matrix_event = event.Event.event in
+  let event_id = matrix_event##getId () in
+  let maybe_thread = matrix_event##getThread () |> Js.Undefined.toOption in
+  let reply_count =
+    maybe_thread
+    |. Belt.Option.map (fun thread -> thread##length)
+    |. Belt.Option.getWithDefault 0
+  in
+  Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
+    reply_count false None
 
 let likes_count_view ?(invert_colors = false) room event =
   let matrix_event = event.Event.event in
@@ -137,10 +156,18 @@ let message_card ?(large = true) room event parent is_indented left right =
   let event_id = matrix_event##getId () in
   let is_focused = match event.show_children with All -> true | _ -> false in
   let message_body_view =
+    let click_action =
+      match matrix_event##getThread () |> Js.Undefined.toOption with
+      | None ->
+          focus event_id parent
+      | Some thread ->
+          if thread##id = event_id then
+            goTo (Room (Id room##roomId, Some event_id))
+          else focus event_id parent
+    in
     div []
       [ a ~key:event_id
-          [ class' "cursor-pointer"
-          ; Tea.Html.Events.onClick @@ focus event_id parent ]
+          [class' "cursor-pointer"; Tea.Html.Events.onClick @@ click_action]
           [message_body matrix_event] ]
   in
   let reply_box =
@@ -171,7 +198,7 @@ let message_card ?(large = true) room event parent is_indented left right =
             [replies_count_view room event; likes_count_view room event] ]
     ; reply_box ]
 
-let thread_buttons ?(additional_classes = "") model room event =
+let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let shows_children =
@@ -241,8 +268,8 @@ let thread_buttons ?(additional_classes = "") model room event =
       ; change_traversal_button ]
   else noNode
 
-let rec tree_of_cards ?(large = true) model room event parent is_indented left
-    right =
+let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
+    is_indented left right =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
@@ -280,7 +307,7 @@ let rec tree_of_cards ?(large = true) model room event parent is_indented left
     | One index -> (
       match Belt.Array.get event.children index with
       | Some e ->
-          div []
+          div [noProp]
             [ tree_of_cards model room e (Some event_id) false
                 (maybe_sibling_button "chevron-left" (index - 1))
                 (maybe_sibling_button "chevron-right" (index + 1)) ]
