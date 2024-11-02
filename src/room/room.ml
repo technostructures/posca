@@ -11,13 +11,13 @@ type msg =
   | ChangedDisplay of (bool, string) result
   | GotEvent of Matrix.matrix_event * bool
   | FetchedEvent of (Matrix.matrix_event, string) result
-  | SubRoomMsg of string * Subroom.msg
+  | TimelineMsg of string * Timeline.msg
 [@@deriving accessors]
 
 type model =
   { display: Matrix.room_type
   ; room: Matrix.room
-  ; subrooms: Subroom.model Js.Dict.t
+  ; timelines: Timeline.model Js.Dict.t
   ; current_event: Matrix.matrix_event option }
 
 let display_to_string = function
@@ -77,8 +77,8 @@ let msg_to_string = function
       "GotEvent 2"
   | FetchedEvent _ ->
       "FetchedEvent"
-  | SubRoomMsg (room_id, msg) ->
-      Subroom.msg_to_string msg
+  | TimelineMsg (room_id, msg) ->
+      Timeline.msg_to_string msg
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -92,16 +92,16 @@ let timeline_set_for_event display (room : Matrix.room) event =
         let thread = room##createThread (event##getId ()) event [||] false in
         thread##getUnfilteredTimelineSet () )
 
-let subroom_id_of_event_option maybe_event =
+let timeline_id_of_event_option maybe_event =
   maybe_event
   |. Belt.Option.map (fun event -> event##getId ())
   |. Belt.Option.getWithDefault ""
 
-let get_subroom model maybe_event =
-  let subroom_id = subroom_id_of_event_option maybe_event in
-  Js.Dict.get model.subrooms subroom_id
+let get_timeline model maybe_event =
+  let timeline_id = timeline_id_of_event_option maybe_event in
+  Js.Dict.get model.timelines timeline_id
 
-let get_current_subroom model = get_subroom model model.current_event
+let get_current_timeline model = get_timeline model model.current_event
 
 let init_room_cmd room maybe_event_id =
   (* let () = Js.log "init_room_cmd" in *)
@@ -140,15 +140,15 @@ let load_timeline_window_event_cmd timeline_window event =
   |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
   (* |. Tea_promise.result (loadedTimelineWindow (Some event)) *)
   |. Tea_promise.result (fun result ->
-         (* SubRoomMsg *)
-         (*   ( subroom_id_of_event display event *)
-         (*   , Subroom.LoadedTimelineWindow (Some event, result) ) ) *)
+         (* TimelineMsg *)
+         (*   ( timeline_id_of_event display event *)
+         (*   , Timeline.LoadedTimelineWindow (Some event, result) ) ) *)
          LoadedTimelineWindow (Some event, result) )
 
 let init room ?timeline_set maybe_event_id =
   let () = Js.log "INIT ROOM" in
   ( { display= Matrix.room_type room
-    ; subrooms= Js.Dict.empty ()
+    ; timelines= Js.Dict.empty ()
     ; room
     ; current_event= None }
   , init_room_cmd room maybe_event_id )
@@ -166,7 +166,7 @@ let update (room : Matrix.room) model = function
   | SetCurrent None ->
       Js.log "n" ;
       ( {model with current_event= None}
-      , Tea.Cmd.msg (SubRoomMsg ("", Subroom.SetCurrent None)) )
+      , Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent None)) )
   | SetCurrent (Some event_id) ->
       Js.log "s" ;
       (model, fetch_event_cmd room event_id)
@@ -179,10 +179,10 @@ let update (room : Matrix.room) model = function
       (model, load_timeline_window_live_cmd timeline_window)
   | FetchedEvent (Ok event) ->
       Js.log "f" ;
-      let subroom_id = event##getId () in
+      let timeline_id = event##getId () in
       let cmd1 =
-        match Js.Dict.get model.subrooms subroom_id with
-        | Some _subroom ->
+        match Js.Dict.get model.timelines timeline_id with
+        | Some _timeline ->
             Tea.Cmd.none
         | None ->
             let timeline_set =
@@ -195,7 +195,7 @@ let update (room : Matrix.room) model = function
             load_timeline_window_event_cmd timeline_window event
       in
       let cmd2 =
-        Tea.Cmd.msg (SubRoomMsg (subroom_id, Subroom.SetCurrent (Some event)))
+        Tea.Cmd.msg (TimelineMsg (timeline_id, Timeline.SetCurrent (Some event)))
       in
       ({model with current_event= Some event}, Tea.Cmd.batch [cmd1; cmd2])
   | FetchedEvent (Error err) ->
@@ -229,7 +229,7 @@ let update (room : Matrix.room) model = function
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | GotEvent (event, _is_current) ->
-      let subroom_index =
+      let timeline_index =
         match event##getThread () |> Js.Undefined.toOption with
         | None ->
             ""
@@ -237,37 +237,40 @@ let update (room : Matrix.room) model = function
             thread##id
       in
       (* TODO *)
-      let is_current_subroom = false in
+      let is_current_timeline = false in
       ( model
       , Tea.Cmd.msg
-          (SubRoomMsg
-             (subroom_index, Subroom.GotEvent (event, is_current_subroom)) ) )
+          (TimelineMsg
+             (timeline_index, Timeline.GotEvent (event, is_current_timeline)) ) )
   | LoadedTimelineWindow (current_event, Ok timeline_window) ->
       (* Js.log room; *)
-      (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ^ " subroom_id " ^ model.id ; *)
+      (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ^ " timeline_id " ^ model.id ; *)
       (* Js.log current_event; *)
       (* Js.log timeline_window ; *)
       (* Js.log (timeline_window##getEvents ()); *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
-      let subroom_index = subroom_id_of_event_option current_event in
-      let subroom_model, subroom_cmd =
-        Subroom.init subroom_index model.current_event timeline_window
+      let timeline_index = timeline_id_of_event_option current_event in
+      let timeline_model, timeline_cmd =
+        Timeline.init timeline_index model.current_event timeline_window
       in
-      Js.Dict.set model.subrooms subroom_index subroom_model ;
-      (model, Tea.Cmd.map (subRoomMsg subroom_index) subroom_cmd)
+      Js.Dict.set model.timelines timeline_index timeline_model ;
+      (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd)
   | LoadedTimelineWindow (maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
-  | SubRoomMsg (_subroom_id, GoTo route) ->
+  | TimelineMsg (_timeline_id, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
-  | SubRoomMsg (subroom_id, msg) -> (
-    match Js.Dict.get model.subrooms subroom_id with
+  | TimelineMsg (timeline_id, msg) -> (
+    match Js.Dict.get model.timelines timeline_id with
     | None ->
-        let () = Js.log "subroommsg for non existing subroom" in
-        (* let () = Js.log msg in *)
-        (model, Tea.Cmd.none)
-    | Some subroom ->
-        let subroom_model, subroom_cmd =
-          Subroom.update room model.display subroom msg
+        let () =
+          Js.log @@ "TimelineMsg for non existing timeline\n" ^ room##roomId
+          ^ "\n" ^ timeline_id
         in
-        let () = Js.Dict.set model.subrooms subroom_id subroom_model in
-        (model, Tea.Cmd.map (subRoomMsg subroom_id) subroom_cmd) )
+        let () = Js.log msg in
+        (model, Tea.Cmd.none)
+    | Some timeline ->
+        let timeline_model, timeline_cmd =
+          Timeline.update room model.display timeline msg
+        in
+        let () = Js.Dict.set model.timelines timeline_id timeline_model in
+        (model, Tea.Cmd.map (timelineMsg timeline_id) timeline_cmd) )

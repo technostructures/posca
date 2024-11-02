@@ -71,17 +71,17 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let dispatch_display (model : Room.model) subroom room events = function
+let dispatch_display (model : Room.model) timeline room events = function
   | Matrix.Chat ->
-      Chat_view.view model subroom room events
+      Chat_view.view model timeline room events
   | Media ->
-      Media_view.view model subroom room events
+      Media_view.view model timeline room events
   | Statuses ->
-      Statuses_view.view model subroom room events
+      Statuses_view.view model timeline room events
   | Forum ->
-      Forum_view.view model subroom room events
+      Forum_view.view model timeline room events
   | _ ->
-      Chat_view.view model subroom room events
+      Chat_view.view model timeline room events
 
 let is_thread_view model =
   match (model.display, model.current_event) with
@@ -152,14 +152,14 @@ let view model room =
           [] ]
   in
   (* Js.log model.current_event; *)
-  (* Js.log model.subrooms; *)
-  let maybe_subroom = get_current_subroom model in
+  (* Js.log model.timelines; *)
+  let maybe_timeline = get_current_timeline model in
   let display_if_loaded display_callback =
-    (* Js.log maybe_subroom; *)
-    match maybe_subroom with
-    | Some ({status= Loaded; id; events; _} as subroom) ->
-        display_callback subroom events
-        |> List.map (fun v -> Vdom.map (subRoomMsg id) v)
+    (* Js.log maybe_timeline; *)
+    match maybe_timeline with
+    | Some ({status= Loaded; id; events; _} as timeline) ->
+        display_callback timeline events
+        |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->
         [spinner_view]
   in
@@ -194,9 +194,9 @@ let view model room =
         ; room_dropdown ]
   in
   (* Js.log events ; *)
-  (* Js.log model.subrooms; *)
+  (* Js.log model.timelines; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [display_modal model room; room_header]
-    @ display_if_loaded (fun subroom events ->
-          dispatch_display model subroom room events model.display ) )
+    @ display_if_loaded (fun timeline events ->
+          dispatch_display model timeline room events model.display ) )

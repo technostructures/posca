@@ -1,4 +1,4 @@
-open Subroom
+open Timeline
 
 let thread_preview room event =
   let matrix_event = event.Event.event in
