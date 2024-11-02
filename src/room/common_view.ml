@@ -1,7 +1,7 @@
 external sanitize : string -> string = "sanitize"
 [@@mel.module "dompurify"] [@@mel.scope "default"]
 
-open Subroom
+open Timeline
 
 let message_body ?(should_remove_title = false) event =
   let open Tea.Html in

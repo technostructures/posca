@@ -1,4 +1,4 @@
-open Subroom
+open Timeline
 
 let input_area model subroom room =
   let open Tea.Html in

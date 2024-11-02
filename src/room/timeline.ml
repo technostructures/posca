@@ -234,7 +234,7 @@ let update room display model = function
           (model.timeline_window##getEvents ())
           model.timeline_window model
       in
-      Js.log @@ Event.debug_many events ;
+      (* Js.log @@ Event.debug_many events ; *)
       ({model with events; status= Loaded}, Tea.Cmd.none)
   | Scrolled direction ->
       (* let cmd = scrolled_cmd model.display direction room in *)

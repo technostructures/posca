@@ -1,4 +1,4 @@
-open Subroom
+open Timeline
 
 let message_view_sender ?(large = true) ?(additional_classes = "") room event =
   let open Tea.Html in
