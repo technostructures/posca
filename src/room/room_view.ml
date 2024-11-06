@@ -71,18 +71,29 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let dispatch_display (model : Room.model) timeline room events = function
-  | Matrix.Chat ->
-      Chat_view.view model timeline room events
-  | Media ->
-      Media_view.view model timeline room events
-  | Statuses ->
-      Statuses_view.view model timeline room events
-  | Forum ->
-      Forum_view.view model timeline room events
-  | _ ->
-      Chat_view.view model timeline room events
+let dispatch_display (model : Room.model) timeline room events =
+  match (model.display, model.current_thread) with
+  | Matrix.Chat, None ->
+      Chat_index_view.view model timeline room events
+  | Matrix.Chat, Some _ ->
+      Chat_thread_view.view model timeline room events
+  | Media, None ->
+      Media_index_view.view model timeline room events
+  | Media, Some _ ->
+      Media_thread_view.view model timeline room events
+  | Statuses, None ->
+      Statuses_index_view.view model timeline room events
+  | Statuses, Some _ ->
+      Statuses_thread_view.view model timeline room events
+  | Forum, None ->
+      Forum_index_view.view model timeline room events
+  | Forum, Some _ ->
+      Forum_thread_view.view model timeline room events
+  | Space, _ ->
+      (* TODO *)
+      []
 
+(* TODO *)
 let is_thread_view model =
   match (model.display, model.current_event) with
   | _, None ->
@@ -199,4 +210,4 @@ let view model room =
     [class' "flex h-full flex-col"]
     ( [display_modal model room; room_header]
     @ display_if_loaded (fun timeline events ->
-          dispatch_display model timeline room events model.display ) )
+          dispatch_display model timeline room events ) )
