@@ -17,7 +17,8 @@ type msg =
 type model =
   { display: Matrix.room_type
   ; room: Matrix.room
-  ; timelines: Timeline.model Js.Dict.t
+  ; thread_timelines: Timeline.model Js.Dict.t
+  ; current_thread: string option
   ; current_event: Matrix.matrix_event option }
 
 let display_to_string = function
@@ -99,7 +100,8 @@ let timeline_id_of_event_option maybe_event =
 
 let get_timeline model maybe_event =
   let timeline_id = timeline_id_of_event_option maybe_event in
-  Js.Dict.get model.timelines timeline_id
+  (* TODO *)
+  Js.Dict.get model.thread_timelines timeline_id
 
 let get_current_timeline model = get_timeline model model.current_event
 
@@ -148,8 +150,9 @@ let load_timeline_window_event_cmd timeline_window event =
 let init room ?timeline_set maybe_event_id =
   let () = Js.log "INIT ROOM" in
   ( { display= Matrix.room_type room
-    ; timelines= Js.Dict.empty ()
+    ; thread_timelines= Js.Dict.empty ()
     ; room
+    ; current_thread= None
     ; current_event= None }
   , init_room_cmd room maybe_event_id )
 
@@ -181,7 +184,8 @@ let update (room : Matrix.room) model = function
       Js.log "f" ;
       let timeline_id = event##getId () in
       let cmd1 =
-        match Js.Dict.get model.timelines timeline_id with
+        (* TODO *)
+        match Js.Dict.get model.thread_timelines timeline_id with
         | Some _timeline ->
             Tea.Cmd.none
         | None ->
@@ -241,7 +245,8 @@ let update (room : Matrix.room) model = function
       ( model
       , Tea.Cmd.msg
           (TimelineMsg
-             (timeline_index, Timeline.GotEvent (event, is_current_timeline)) ) )
+             (timeline_index, Timeline.GotEvent (event, is_current_timeline)) )
+      )
   | LoadedTimelineWindow (current_event, Ok timeline_window) ->
       (* Js.log room; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ^ " timeline_id " ^ model.id ; *)
@@ -253,14 +258,16 @@ let update (room : Matrix.room) model = function
       let timeline_model, timeline_cmd =
         Timeline.init timeline_index model.current_event timeline_window
       in
-      Js.Dict.set model.timelines timeline_index timeline_model ;
+      (* TODO *)
+      Js.Dict.set model.thread_timelines timeline_index timeline_model ;
       (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd)
   | LoadedTimelineWindow (maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
   | TimelineMsg (_timeline_id, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
   | TimelineMsg (timeline_id, msg) -> (
-    match Js.Dict.get model.timelines timeline_id with
+    (* TODO *)
+    match Js.Dict.get model.thread_timelines timeline_id with
     | None ->
         let () =
           Js.log @@ "TimelineMsg for non existing timeline\n" ^ room##roomId
@@ -272,5 +279,7 @@ let update (room : Matrix.room) model = function
         let timeline_model, timeline_cmd =
           Timeline.update room model.display timeline msg
         in
-        let () = Js.Dict.set model.timelines timeline_id timeline_model in
+        let () =
+          Js.Dict.set model.thread_timelines timeline_id timeline_model
+        in
         (model, Tea.Cmd.map (timelineMsg timeline_id) timeline_cmd) )

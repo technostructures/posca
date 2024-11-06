@@ -1,0 +1,69 @@
+open Timeline
+
+let thread_preview room event =
+  let matrix_event = event.Event.event in
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  match Matrix.parse_message matrix_event with
+  | Text (Body body) ->
+      noNode
+  | Text (FormattedBody formatted_body) ->
+      noNode
+  | Image image_params ->
+      let event_id = matrix_event##getId () in
+      let img_tag =
+        Router.link ~key:event_id goTo
+          (Room (Id room##roomId, Some event_id))
+          [ Matrix.image_to_html
+              ~classes:"max-h-full min-w-full object-cover align-bottom"
+              image_params ]
+      in
+      let sender_before =
+        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
+          room event
+      in
+      let sender_over =
+        Common_view.message_card_sender
+          ~additional_classes:
+            "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
+             bg-dominant-dark/50 p-2 opacity-0 transition-opacity duration-300 \
+             group-hover:opacity-100 md:flex"
+          ~large:false room event
+      in
+      let pills_over =
+        div
+          [ class'
+              "absolute bottom-2 hidden w-full justify-around opacity-0 \
+               transition-opacity duration-300 group-hover:opacity-100 md:flex"
+          ]
+          [ Common_view.replies_count_view room event
+          ; Common_view.likes_count_view room event ]
+      in
+      let pills_after =
+        div
+          [class' "flex justify-around p-2 md:hidden"]
+          [ Common_view.replies_count_view ~invert_colors:true room event
+          ; Common_view.likes_count_view ~invert_colors:true room event ]
+      in
+      div
+        ~unique:(matrix_event##getId ())
+        [class' "flex grow flex-col"]
+        [ sender_before
+        ; div
+            [ class' "group relative grow md:m-2 md:h-[30vh]"
+            ; id (matrix_event##getId ()) ]
+            [img_tag; sender_over; pills_over]
+        ; pills_after ]
+
+let view (model : Room.model) timeline room events =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let message_list =
+    events |. Belt.Array.map (thread_preview room) |> Belt.List.fromArray
+  in
+  [ div
+      ~unique:(room##roomId ^ "media")
+      [ id "message-grid"
+      ; class' "flex flex-wrap overflow-y-scroll"
+      ; Scroll.on_scroll scrolled ]
+      (message_list @ [div [class' "grow-[10]"] []]) ]
