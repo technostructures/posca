@@ -150,18 +150,18 @@ let message_view room event =
     [class' "group mt-2 block flex flex-row"; id (matrix_event##getId ())]
     [avatar_view; message_view]
 
-let input_area model subroom room =
+let input_area model timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   if room##maySendMessage () then
     div
       [class' "mx-2"]
       [ Editor.view ~close_button:false ~send_on_enter:true ~thin:true
-          subroom.send_editor
+          timeline.send_editor
         |> Vdom.map editorMsg ]
   else noNode
 
-let view model subroom room events =
+let view model timeline room events =
   let message_list =
     events |> Belt.Array.reverse
     |. Belt.Array.map (message_view room)
@@ -175,4 +175,4 @@ let view model subroom room events =
       ; class' "grow overflow-y-scroll pl-4"
       ; Scroll.on_scroll scrolled ]
       message_list
-  ; input_area model subroom room ]
+  ; input_area model timeline room ]

@@ -1,8 +1,8 @@
 open Timeline
+open Tea.Html
+open Tea.Html.Attributes
 
 let message_view_sender ?(large = true) ?(additional_classes = "") room event =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let avatar_view =
@@ -45,8 +45,6 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
 
 let message_view_inner ?(large = true) room event parent is_indented left right
     =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let is_focused = match event.show_children with All -> true | _ -> false in
@@ -104,8 +102,6 @@ let message_view_inner ?(large = true) room event parent is_indented left right
 
 let rec message_view ?(large = true) model room event parent is_indented left
     right =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
   let matrix_event = event.Event.event in
   let event_id = matrix_event##getId () in
   let shows_children =
@@ -280,7 +276,7 @@ let thread_preview room (event, post_title) =
             (get_latest_reply event.Event.event)
             "" "italic" ] ]
 
-let thread_view model subroom room events root_event root_title focused_event =
+let thread_view model timeline room events root_event root_title =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   [ div
@@ -294,47 +290,16 @@ let thread_view model subroom room events root_event root_title focused_event =
   ; div
       [class' "grow overflow-y-auto px-5"]
       [message_view model room root_event None false noNode noNode]
-  ; reply_root_box model subroom room root_event
+  ; Forum_index_view.reply_root_box model timeline room root_event
       (root_event.event##getId ())
       root_event.new_reply ]
 
-let view (model : Room.model) subroom room events =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  match model.current_event with
-  | None ->
-      let thread_list =
-        events |> filter_posts
-        |. Belt.Array.map (thread_preview room)
-        |> Belt.List.fromArray
-      in
-      [ div
-          ~unique:(room##roomId ^ "forum")
-          [ class' "flex grow flex-wrap overflow-y-auto"
-          ; Scroll.on_scroll scrolled ]
-          [ table
-              [class' "mx-8 h-max w-full"]
-              [ thead
-                  [class' "sticky left-0 top-0 bg-dominant-dark"]
-                  [ tr []
-                      [ th
-                          [class' "w-full"]
-                          [ Components.button_link ~msg:ShowSendBox
-                              ~classes:
-                                "mb-4 mt-8 w-fit cursor-pointer rounded-lg \
-                                 border px-8 py-2 hover:bg-dominant-soft-dark"
-                              "New thread" ]
-                      ; th [class' "whitespace-nowrap"] []
-                      ; th [class' "whitespace-nowrap"] []
-                      ; th [class' "whitespace-nowrap"] [] ] ]
-              ; tbody [] thread_list ] ]
-      ; send_box model subroom room ]
-  | Some focused_event -> (
-    match filter_posts events with
-    | [|(root_event, title)|] ->
-        thread_view model subroom room events root_event title focused_event
-    | _ ->
-        [ div [noProp]
-            [ text
-                "Thread is not a forum thread, use another display mode to see \
-                 it." ] ] )
+let view (model : Room.model) timeline room events =
+  match Forum_index_view.filter_posts events with
+  | [|(root_event, title)|] ->
+      thread_view model timeline room events root_event title
+  | _ ->
+      [ div [noProp]
+          [ text
+              "Thread is not a forum thread, use another display mode to see \
+               it." ] ]
