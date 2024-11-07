@@ -150,8 +150,8 @@ let update event = function
       ({event with reply_editor}, Tea.Cmd.none)
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
-  | SentReply (Ok res) ->
-      let () = Js.log res in
+  | SentReply (Ok result) ->
+      let () = Js.log result in
       (event, Tea.Cmd.none)
   | SentReply (Error err) ->
       let () = Js.log err in
