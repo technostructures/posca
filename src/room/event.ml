@@ -150,9 +150,6 @@ let update event = function
       ({event with reply_editor}, Tea.Cmd.none)
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
-  | SentReply (Ok result) ->
-      let () = Js.log result in
-      (event, Tea.Cmd.none)
   | SentReply (Error err) ->
       let () = Js.log err in
       (event, Tea.Cmd.none)
@@ -167,6 +164,9 @@ let update event = function
         ; children= Belt.Array.mapWithIndex e.children set_depth }
       in
       (set_depth 0 event, Tea.Cmd.none)
+  | SentReply (Ok result) ->
+      let () = Js.log result in
+      (event, Tea.Cmd.none)
   | ChangeTraversal Breadth ->
       (event, Tea.Cmd.none)
   | EditorMsg Send -> (
