@@ -259,7 +259,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   in
   if event.level = 0 then
     div
-      [ class' @@ "sticky left-8 top-12 float-left flex flex-row "
+      [ class' @@ "absolute m-1 right-6 top-48 float-right flex flex-row "
         ^ additional_classes ]
       [ collapse_thread_button
       ; back_to_room_button
