@@ -150,8 +150,8 @@ let update event = function
       ({event with reply_editor}, Tea.Cmd.none)
   | SaveReply reply ->
       ({event with new_reply= reply}, Tea.Cmd.none)
-  | SentReply (Error err) ->
-      let () = Js.log err in
+  | SentReply (Error problem) ->
+      let () = Js.log problem in
       (event, Tea.Cmd.none)
   | ChangeTraversal Depth ->
       let rec set_depth index e =
