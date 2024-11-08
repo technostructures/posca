@@ -170,6 +170,7 @@ let update model = function
           ^ " in "
           ^ data##timeline##toString () )
       in
+      let () = Js.log @@ data##timeline##getTimelineSet () in
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
         | Some event_room, "m.room.message" ->
