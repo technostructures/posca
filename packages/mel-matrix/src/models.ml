@@ -64,7 +64,11 @@ and event_timeline =
          (* [`forwards [@mel.as "f"] | `backwards [@mel.as "b"]] *)
          string
       -> room_state Js.Undefined.t
-        [@mel.meth] >
+        [@mel.meth]
+  ; getBaseIndex: unit -> int [@mel.meth]
+  ; getRoomId: unit -> string [@mel.meth]
+  ; getTimelineSet: unit -> event_timeline_set [@mel.meth]
+  ; toString: unit -> string [@mel.meth] >
   Js.t
 
 and event_timeline_set =

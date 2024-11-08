@@ -58,8 +58,10 @@ let string_to_display = function
 let msg_to_string = function
   | GoTo _ ->
       "GoTo"
-  | SetCurrent _ ->
-      "SetCurrent"
+  | SetCurrent None ->
+      "Room.SetCurrent None"
+  | SetCurrent (Some room_id) ->
+      "Room.SetCurrent " ^ room_id
   | InitializedRoom _ ->
       "InitializedRoom"
   | LoadedTimelineWindow _ ->
