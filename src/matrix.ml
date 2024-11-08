@@ -348,9 +348,12 @@ let subscribe_to_timeline tagger =
   let enableCall callbacks =
     let args =
       `timeline
-        (fun event room _toStartOfTimeline _removed _data ->
-          callbacks.enqueue (tagger event room) )
+        (fun event room to_start_of_timeline removed data ->
+          (* Js.log "immediat got event"; *)
+          callbacks.enqueue
+            (tagger event room to_start_of_timeline removed data) )
     in
+    (* Js.log "Sub to timeline"; *)
     let _ = Matrix_sdk.Client.on client args in
     fun () ->
       (* let _ = off client args in *)

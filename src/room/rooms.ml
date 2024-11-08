@@ -5,14 +5,19 @@ type msg =
   | Peeked of (Matrix.room * Matrix.event_id option, string) result
   | AddRoom of Matrix.room
   | RoomMsg of Matrix.room * Room.msg
-  | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
+  | GotEvent of
+      Matrix.matrix_event
+      * Matrix.room Js.Nullable.t
+      * bool Js.Undefined.t
+      * bool
+      * Matrix_sdk.Client.room_timeline_data
   | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
   | GotRedaction of Matrix.matrix_event * Matrix.room
 [@@deriving accessors]
 
 let msg_to_string = function
-  | SetCurrent _ ->
-      "SetCurrentRoom"
+  | SetCurrent (room_id, _) ->
+      "Rooms.SetCurrent " ^ room_id
   | GoTo _ ->
       "GoTo"
   | GotRoomId _ ->
@@ -23,8 +28,8 @@ let msg_to_string = function
       "AddRoom"
   | RoomMsg (_, room_msg) ->
       Room.msg_to_string room_msg
-  | GotEvent (_, _) ->
-      "GotEvent 1"
+  | GotEvent _ ->
+      "Rooms.GotEvent"
   | GotAccountData (_, _, _) ->
       "GotAccountData"
   | GotRedaction (_, _) ->
@@ -70,6 +75,7 @@ let resolve_alias_cmd room_alias msg =
 
 let set_route model = function
   | Matrix.Id room_id, maybe_event_id ->
+      let () = Js.log "Rooms.set_route" in
       Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id))
   | Alias room_alias, maybe_event_id ->
       Matrix.client##getRoomIdForAlias room_alias
@@ -155,8 +161,15 @@ let update model = function
         let room_model, room_cmd = Room.init room None in
         Js.Dict.set model.rooms room##roomId room_model ;
         (model, Tea.Cmd.map (roomMsg room) room_cmd) )
-  | GotEvent (event, nullable_room) ->
+  | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
       (* let () = Js.log event in *)
+      let () =
+        Js.log
+          ( "Rooms.GotEvent\n  "
+          ^ event##getType ()
+          ^ " in "
+          ^ data##timeline##toString () )
+      in
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
         | Some event_room, "m.room.message" ->
