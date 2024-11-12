@@ -328,7 +328,7 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
         ~unique:(matrix_event##getId ())
         [ classList
             [ ("mx-auto max-w-screen-md", true)
-            ; ("relative my-20 block", event.level = 0)
+            ; ("relative my-16 block", event.level = 0)
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
                  before:border-l-2"
               , event.level = 0 && shows_children
