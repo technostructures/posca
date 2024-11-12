@@ -20,7 +20,7 @@ let thread_preview room event =
       in
       let sender_before =
         Common_view.message_card_sender
-          ~additional_classes:"flex justify-around p-2 md:hidden" room event
+          ~additional_classes:"flex justify-around p-4 md:hidden" room event
       in
       let sender_over =
         Common_view.message_card_sender
@@ -52,7 +52,7 @@ let thread_preview room event =
         ; div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (matrix_event##getId ()) ]
-            [img_tag; sender_over; pills_over]
+            [img_tag; sender_before; pills_over]
         ; pills_after ]
 
 let thread_view (model : Room.model) room events current_event =

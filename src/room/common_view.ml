@@ -131,7 +131,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   in
   div
     [ classList
-        [ ("mb-4 flex items-center " ^ additional_classes, true)
+        [ ("m-4 flex items-center " ^ additional_classes, true)
         ; ("md:min-w-[430px]", large) ] ]
     [ avatar_view
     ; div [] [user_name_view; user_id_view]
