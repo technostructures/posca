@@ -44,7 +44,7 @@ let view model =
   let open Tea.Html.Attributes in
   let logo =
     li
-      [class' "relative m-0 flex grow flex-col justify-center"]
+      [class' "relative mt-1 flex grow flex-col justify-center"]
       [ Router.link goTo Index
           ~props:[class' "flex flex-row justify-center p-0 md:justify-start"]
           [ img
@@ -135,7 +135,7 @@ let view model =
   in
   header
     [ class'
-        "mx-4 h-14 shrink-0 items-center border-b-4 border-contrast-dark \
+        "mx-4 h-14 shrink-0 items-center border-b-2 border-contrast-dark \
          bg-cardboard-gray text-lg text-dominant-dark dark:bg-dominant-dark \
          dark:text-cardboard-gray md:mx-0 md:h-16" ]
     [ nav
