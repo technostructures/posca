@@ -1,16 +1,15 @@
 open Timeline
 
 let thread_preview room event =
-  let matrix_event = event.Event.event in
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  match Matrix.parse_message matrix_event with
+  match Matrix.parse_message event with
   | Text (Body body) ->
       noNode
   | Text (FormattedBody formatted_body) ->
       noNode
   | Image image_params ->
-      let event_id = matrix_event##getId () in
+      let event_id = event##getId () in
       let img_tag =
         Router.link ~key:event_id goTo
           (Room (Id room##roomId, Some event_id))
@@ -46,12 +45,12 @@ let thread_preview room event =
           ; Common_view.likes_count_view ~invert_colors:true room event ]
       in
       div
-        ~unique:(matrix_event##getId ())
+        ~unique:(event##getId ())
         [class' "flex grow flex-col"]
         [ sender_before
         ; div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
-            ; id (matrix_event##getId ()) ]
+            ; id (event##getId ()) ]
             [img_tag; sender_over; pills_over]
         ; pills_after ]
 

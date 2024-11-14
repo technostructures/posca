@@ -3,13 +3,12 @@ open Tea.Html
 open Tea.Html.Attributes
 
 let message_view_sender ?(large = true) ?(additional_classes = "") room event =
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
+  let event_id = event##getId () in
   let avatar_view =
     let homeserver_url = Matrix.client##getHomeserverUrl () in
     let img =
       match
-        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+        event##sender##getAvatarUrl homeserver_url 100 100 "scale"
         |> Js.Nullable.toOption
       with
       | Some url ->
@@ -27,12 +26,12 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
   let user_name_view =
     div
       [class' "mr-2 flex-auto text-xl font-bold"]
-      [text matrix_event##sender##rawDisplayName]
+      [text event##sender##rawDisplayName]
   in
   let user_id_view =
     div
       [class' "mr-2 flex-auto text-xs italic text-cardboard-gray/50"]
-      [text matrix_event##sender##userId]
+      [text event##sender##userId]
   in
   div
     [ class'
@@ -40,40 +39,40 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
     ]
     [ avatar_view
     ; div [] [user_name_view; user_id_view]
-    ; Common_view.time_view room matrix_event "my-2 ml-auto md:ml-0"
+    ; Common_view.time_view room event "my-2 ml-auto md:ml-0"
         "mr-2 text-sm italic text-alternate-gray" ]
 
 let message_view_inner ?(large = true) room event parent is_indented left right
     =
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
-  let is_focused = match event.show_children with All -> true | _ -> false in
+  let event_id = event##getId () in
+  let state = Event.get_state event in
+  let is_focused = match state.show_children with All -> true | _ -> false in
   let message_body_view =
     div []
       [ a ~key:event_id
           [ class' "cursor-pointer"
           ; Tea.Html.Events.onClick @@ focus event_id parent ]
-          [ Common_view.message_body ~should_remove_title:(event.level = 0)
-              matrix_event ] ]
+          [ Common_view.message_body ~should_remove_title:(state.level = 0)
+              event ] ]
   in
   let reply_box =
-    if room##maySendMessage () && event.reply_editor.state != Closed then
-      Common_view.message_card_reply_box event event_id event.new_reply
+    if room##maySendMessage () && state.reply_editor.state != Closed then
+      Common_view.message_card_reply_box state event_id state.new_reply
     else noNode
   in
   let shows_children =
-    match event.show_children with None -> false | _ -> true
+    match state.show_children with None -> false | _ -> true
   in
   div
     [ classList
-        [ ("border-t-4 border-dominant-soft-dark", event.level = 1)
+        [ ("border-t-4 border-dominant-soft-dark", state.level = 1)
         ; ( "border-t-2 border-dominant-soft-dark"
-          , event.level > 1 && not is_indented )
+          , state.level > 1 && not is_indented )
         ; ("grow p-5", true)
         ; ( "relative before:absolute before:bottom-0  before:left-0 \
              before:top-0 before:border-l-4 before:border-l-dominant-soft-dark"
-          , event.level >= 1 && shows_children
-            && Belt.Array.length event.children != 0 )
+          , state.level >= 1 && shows_children
+            && Belt.Array.length state.children != 0 )
         ; ("bg-dominant-soft-dark", is_focused)
         ; ("border-contrast-dark bg-dominant-dark", not is_focused)
         ; ("ml-4", (not is_indented) && left = noNode)
@@ -102,41 +101,41 @@ let message_view_inner ?(large = true) room event parent is_indented left right
 
 let rec message_view ?(large = true) model room event parent is_indented left
     right =
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
+  let event_id = event##getId () in
+  let state = Event.get_state event in
   let shows_children =
-    match event.show_children with None -> false | _ -> true
+    match state.show_children with None -> false | _ -> true
   in
   let replies_view =
     let maybe_sibling_button icon index =
-      match Belt.Array.get event.children index with
+      match Belt.Array.get state.children index with
       | Some e ->
           div
             [class' "flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick
-                  @@ eventMsg event.event (Event.showChild index) ]
+                  @@ eventMsg event (Event.showChild index) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode
     in
-    match (event.show_children, event.level) with
+    match (state.show_children, state.level) with
     | All, _ | _, 0 ->
         div
           [ classList
-              [ ("ml-5 mr-5", event.level > 0)
-              ; ("md:ml-5", event.level > 0 && large)
+              [ ("ml-5 mr-5", state.level > 0)
+              ; ("md:ml-5", state.level > 0 && large)
               ; ( "relative before:absolute before:-top-5 before:bottom-0 \
                    before:border-l-4 before:border-l-dominant-soft-dark"
-                , event.level >= 1 && shows_children
-                  && Belt.Array.length event.children != 0 ) ] ]
-          ( Belt.Array.map event.children (fun child ->
-                message_view model room child (Some event_id) (event.level >= 1)
+                , state.level >= 1 && shows_children
+                  && Belt.Array.length state.children != 0 ) ] ]
+          ( Belt.Array.map state.children (fun child ->
+                message_view model room child (Some event_id) (state.level >= 1)
                   noNode noNode )
           |> Belt.List.fromArray )
     | One index, _ -> (
-      match Belt.Array.get event.children index with
+      match Belt.Array.get state.children index with
       | Some e ->
           div []
             [ message_view model room e (Some event_id) false
@@ -148,14 +147,14 @@ let rec message_view ?(large = true) model room event parent is_indented left
         noNode
   in
   div
-    ~unique:(matrix_event##getId ())
+    ~unique:(event##getId ())
     [ classList
         [ ( "before:absolute before:left-[4px] before:mt-8 before:h-0 \
              before:w-0 before:border-y-[8px] before:border-l-[8px] \
              before:border-y-[transparent] before:border-l-dominant-soft-dark"
           , is_indented )
           (* ; ("relative block", event.level <= 1) *)
-        ; ("block", event.level > 1) ]
+        ; ("block", state.level > 1) ]
     ; id event_id ]
     [ div
         [class' "flex flex-row items-stretch"]
@@ -290,8 +289,8 @@ let thread_view model timeline room events root_event root_title =
       [class' "grow overflow-y-auto px-5"]
       [message_view model room root_event None false noNode noNode]
   ; Forum_index_view.reply_root_box model timeline room root_event
-      (root_event.event##getId ())
-      root_event.new_reply ]
+      (root_event##getId ())
+      (Event.get_state root_event).new_reply ]
 
 let view (model : Room.model) timeline room events =
   match Forum_index_view.filter_posts events with
