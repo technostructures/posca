@@ -176,7 +176,8 @@ let rec update (event : model) = function
   | HideChildren ->
       (* traverse event (fun state -> {state with show_children= None}) ; *)
       (* Tea.Cmd.none *)
-      Belt.Array.forEach event.children (fun child -> update_event child HideChildren |> ignore) ;
+      Belt.Array.forEach event.children (fun child ->
+          update_event child HideChildren |> ignore ) ;
       ({event with show_children= None}, Tea.Cmd.none)
       (* (hide_children_rec event, Tea.Cmd.none) *)
   | ShowChild index ->
@@ -194,12 +195,16 @@ let rec update (event : model) = function
       (*       if i = index then set_traversal event.traversal e else e ) *)
       (* in *)
       (* ({event with children; show_children= One index}, Tea.Cmd.none) *)
-      Belt.Array.forEachWithIndex event.children (fun i child -> if i = index then update_event child (ChangeTraversal event.traversal) |> ignore else ()) ;
+      Belt.Array.forEachWithIndex event.children (fun i child ->
+          if i = index then
+            update_event child (ChangeTraversal event.traversal) |> ignore
+          else () ) ;
       ({event with show_children= One index}, Tea.Cmd.none)
-  | CollapseOne ->
+  | CollapseOne -> (
       (* collapse_one event ; Tea.Cmd.none (* (collapse_one event, Tea.Cmd.none) *) *)
-      Belt.Array.forEach event.children (fun child -> update_event child CollapseOne |> ignore) ;
-      ( match event.show_children with
+      Belt.Array.forEach event.children (fun child ->
+          update_event child CollapseOne |> ignore ) ;
+      match event.show_children with
       | One _
         when Belt.Array.some event.children (fun c ->
                  match (get_state c).show_children with
@@ -207,11 +212,11 @@ let rec update (event : model) = function
                      true
                  | _ ->
                      false ) ->
-          {event with show_children= All; traversal= Breadth}, Tea.Cmd.none
+          ({event with show_children= All; traversal= Breadth}, Tea.Cmd.none)
       | All ->
-          {event with show_children= None}, Tea.Cmd.none
+          ({event with show_children= None}, Tea.Cmd.none)
       | _ ->
-          event, Tea.Cmd.none)
+          (event, Tea.Cmd.none) )
   | Like ->
       failwith "gated"
   | ShowReplyBox ->
@@ -241,7 +246,8 @@ let rec update (event : model) = function
       (*   ; children= Belt.Array.mapWithIndex e.children set_depth } *)
       (* in *)
       (* (set_depth 0 event, Tea.Cmd.none) *)
-      Belt.Array.forEach event.children (fun child -> update_event child (ChangeTraversal Depth) |> ignore) ;
+      Belt.Array.forEach event.children (fun child ->
+          update_event child (ChangeTraversal Depth) |> ignore ) ;
       ({event with show_children= One 0}, Tea.Cmd.none)
   | ChangeTraversal Breadth ->
       (* Tea.Cmd.none *)
@@ -264,11 +270,10 @@ and update_event (event : Matrix.matrix_event) = function
   | Like ->
       like_cmd event
   | _ as msg ->
-    (* update_state event (fun state -> update state msg) *)
-    let state = get_state event in
-    let new_state, cmd = update state msg in
-    set_state event new_state;
-    cmd
+      (* update_state event (fun state -> update state msg) *)
+      let state = get_state event in
+      let new_state, cmd = update state msg in
+      set_state event new_state ; cmd
 
 (* let rec maybe_update_event event matrix_event msg = *)
 (*   if event.event##getId () = matrix_event##getId () then *)

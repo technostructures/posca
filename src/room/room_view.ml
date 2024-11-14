@@ -71,7 +71,8 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let dispatch_display (model : Room.model) timeline room (events: Matrix.matrix_event array) =
+let dispatch_display (model : Room.model) timeline room
+    (events : Matrix.matrix_event array) =
   match (model.display, model.current_thread) with
   | Matrix.Chat, None ->
       Chat_index_view.view model timeline room events

@@ -74,8 +74,7 @@ let reply_view event =
     in
     let username_view =
       span
-        [ class' @@ "mr-2 font-bold "
-          ^ username_color event##sender##userId ]
+        [class' @@ "mr-2 font-bold " ^ username_color event##sender##userId]
         [text event##sender##rawDisplayName]
     in
     div [class' ""] [avatar_view; username_view]
