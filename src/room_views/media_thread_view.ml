@@ -2,8 +2,7 @@ let thread_view (model : Room.model) room events current_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let root_event = events.(0) in
-  let matrix_event = root_event.Event.event in
-  match Matrix.parse_message matrix_event with
+  match Matrix.parse_message root_event with
   | Text (Body body) ->
       div []
         [ text
@@ -15,7 +14,7 @@ let thread_view (model : Room.model) room events current_event =
             "Thread is not an image thread, use another display mode to see it."
         ]
   | Image image_params ->
-      let event_id = matrix_event##getId () in
+      let event_id = root_event##getId () in
       let img_tag =
         Matrix.image_to_html ~classes:"max-h-full max-w-full" ~width:None
           ~height:None ~resize_method:None image_params
@@ -26,7 +25,7 @@ let thread_view (model : Room.model) room events current_event =
       (* "message-sender \ *) (* absolute right-2 top-2
          opacity-0          transition-opacity duration-300 group-hover:opacity-100" ] *)
       (*     [ text "from " *)
-      (*     ; span [class' "font-bold"] [text matrix_event##sender##rawDisplayName] *)
+      (*     ; span [class' "font-bold"] [text root_event##sender##rawDisplayName] *)
       (*     ] *)
       (* in *)
       let pills_after =
@@ -37,7 +36,7 @@ let thread_view (model : Room.model) room events current_event =
       in
       let comments_part =
         let message_list =
-          root_event.children
+          (Event.get_state root_event).children
           |. Belt.Array.map (fun event ->
                  (* comment_view event |> Vdom.map (eventMsg event.Event.event) ) *)
                  Common_view.tree_of_cards ~large:false model room event None
@@ -51,12 +50,12 @@ let thread_view (model : Room.model) room events current_event =
           room root_event
       in
       div
-        ~unique:(matrix_event##getId ())
+        ~unique:(root_event##getId ())
         [class' "flex grow flex-col overflow-auto md:flex-row"]
         [ sender_before
         ; div
             [ class' "mb-4 flex grow items-center justify-center"
-            ; id (matrix_event##getId ()) ]
+            ; id (root_event##getId ()) ]
             [img_tag]
           (* bg-dominant-soft-dark *)
         ; div
