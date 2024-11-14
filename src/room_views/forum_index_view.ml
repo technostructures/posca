@@ -73,7 +73,7 @@ let send_box (model : Room.model) timeline room =
           [Icons.icon ~class':"h-5 w-5" "send2"] ]
   else noNode
 
-let thread_preview room ((event: Matrix.matrix_event), post_title) =
+let thread_preview room ((event : Matrix.matrix_event), post_title) =
   let get_latest_reply e =
     e##getThread ()
     |> Js.Undefined.toOption
@@ -109,11 +109,10 @@ let thread_preview room ((event: Matrix.matrix_event), post_title) =
         [ class'
             "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
              text-cardboard-gray/50 md:table-cell md:pb-0" ]
-        [ Common_view.time_view room
-            (get_latest_reply event)
-            "" "italic" ] ]
+        [Common_view.time_view room (get_latest_reply event) "" "italic"] ]
 
-let view (model : Room.model) timeline room (events: Matrix.matrix_event array) =
+let view (model : Room.model) timeline room (events : Matrix.matrix_event array)
+    =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let thread_list =
