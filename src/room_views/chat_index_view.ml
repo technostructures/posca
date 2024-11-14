@@ -50,46 +50,52 @@ let reply_border_color user_id =
   | _ ->
       ""
 
-let reply_view matrix_event =
+let reply_view event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let sender = matrix_event##sender in
-  let user_id = sender##userId in
+  let user_id =
+    event##sender |> Js.Nullable.toOption
+    |. Belt.Option.map (fun sender -> sender##userId)
+    |. Belt.Option.getWithDefault ""
+  in
   let sender_view =
-    let avatar_view =
-      let homeserver_url = Matrix.client##getHomeserverUrl () in
-      match
-        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-        |> Js.Nullable.toOption
-      with
-      | Some url ->
-          img
-            [ class'
-                "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
-                 border-dominant-soft-dark text-right"
-            ; src url ]
-            []
-      | None ->
-          noNode
-    in
-    let username_view =
-      span
-        [ class' @@ "mr-2 font-bold "
-          ^ username_color matrix_event##sender##userId ]
-        [text matrix_event##sender##rawDisplayName]
-    in
-    div [class' ""] [avatar_view; username_view]
+    match event##sender |> Js.Nullable.toOption with
+    | None ->
+        Tea.Html.noNode
+    | Some sender ->
+        let avatar_view =
+          let homeserver_url = Matrix.client##getHomeserverUrl () in
+          match
+            sender##getAvatarUrl homeserver_url 100 100 "scale"
+            |> Js.Nullable.toOption
+          with
+          | Some url ->
+              img
+                [ class'
+                    "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
+                     border-dominant-soft-dark text-right"
+                ; src url ]
+                []
+          | None ->
+              noNode
+        in
+        let username_view =
+          span
+            [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
+            [text sender##rawDisplayName]
+        in
+        div [class' ""] [avatar_view; username_view]
   in
   div
     [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
-    [sender_view; div [] [Common_view.message_body matrix_event]]
+    [sender_view; div [] [Common_view.message_body event]]
 
-let message_content room matrix_event =
+let message_content room event =
   let open Tea.Html in
-  (* Js.log matrix_event ; *)
-  let own_body = Common_view.message_body matrix_event in
+  (* Js.log event ; *)
+  let own_body = Common_view.message_body event in
   let reply =
-    match matrix_event##replyEventId |> Js.Undefined.toOption with
+    match event##replyEventId |> Js.Undefined.toOption with
     | None ->
         noNode
     | Some event_id -> (
@@ -104,13 +110,14 @@ let message_content room matrix_event =
 let message_view room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let matrix_event = event.Event.event in
   let avatar_view =
     let homeserver_url = Matrix.client##getHomeserverUrl () in
     let image_tag =
       match
-        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-        |> Js.Nullable.toOption
+        event##sender |> Js.Nullable.toOption
+        |. Belt.Option.flatMap (fun sender ->
+               sender##getAvatarUrl homeserver_url 100 100 "scale"
+               |> Js.Nullable.toOption )
       with
       | Some url ->
           img
@@ -125,15 +132,19 @@ let message_view room event =
     div [class' "mr-4 h-10 w-10"] [image_tag]
   in
   let username_view =
-    span
-      [class' @@ "mr-2 font-bold " ^ username_color matrix_event##sender##userId]
-      [text matrix_event##sender##rawDisplayName]
+    match event##sender |> Js.Nullable.toOption with
+    | None ->
+        Tea.Html.noNode
+    | Some sender ->
+        span
+          [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
+          [text sender##rawDisplayName]
   in
   (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
   let content_view =
     div
       [class' "rounded-lg p-1 group-hover:bg-dominant-soft-dark"]
-      [message_content room matrix_event]
+      [message_content room event]
   in
   let message_view =
     div
@@ -141,13 +152,13 @@ let message_view room event =
       [ div
           [class' "flex items-center justify-between"]
           [ username_view
-          ; Common_view.time_view room matrix_event "ml-auto"
+          ; Common_view.time_view room event "ml-auto"
               "invisible p-1 font-light italic group-hover:visible" ]
       ; content_view ]
   in
   div
-    ~unique:(matrix_event##getId ())
-    [class' "group mt-2 block flex flex-row"; id (matrix_event##getId ())]
+    ~unique:(event##getId ())
+    [class' "group mt-2 block flex flex-row"; id (event##getId ())]
     [avatar_view; message_view]
 
 let input_area model timeline room =
@@ -163,7 +174,7 @@ let input_area model timeline room =
 
 let view model timeline room events =
   let message_list =
-    events |> Belt.Array.reverse
+    events |> Event.sort_reverse
     |. Belt.Array.map (message_view room)
     |> Belt.List.fromArray
   in

@@ -8,8 +8,8 @@ type msg =
   | GotEvent of
       Matrix.matrix_event
       * Matrix.room Js.Nullable.t
-      * bool Js.Undefined.t
-      * bool
+      * bool Js.Undefined.t (* toStartOfTimeline *)
+      * bool (* removed *)
       * Matrix_sdk.Client.room_timeline_data
   | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
   | GotRedaction of Matrix.matrix_event * Matrix.room
@@ -112,6 +112,7 @@ let update model = function
       match Matrix.client##getSyncState () |> Js.Nullable.toOption with
       | None ->
           let _ = Js.log "sync not prepared, try again in 100 ms" in
+          (* Js.log @@ Matrix.client##getRoom room_id ; *)
           ( {model with current_room= Loading}
           , Tea_time.delay 100.0 (SetCurrent (room_id, maybe_event_id)) )
       | Some _ -> (
@@ -162,19 +163,27 @@ let update model = function
         Js.Dict.set model.rooms room##roomId room_model ;
         (model, Tea.Cmd.map (roomMsg room) room_cmd) )
   | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
-      (* let () = Js.log event in *)
-      let () =
-        Js.log
-          ( "Rooms.GotEvent\n  "
-          ^ event##getType ()
-          ^ " in "
-          ^ data##timeline##toString () )
-      in
+      (* let () = Js.log @@ event in *)
+      (* let () = Js.log @@ event##getContent () in *)
+      (* let () = *)
+      (*   Js.log *)
+      (*     ( "Rooms.GotEvent\n  " *)
+      (*     ^ event##getType () *)
+      (*     ^ " in " *)
+      (*     ^ data##timeline##toString () ) *)
+      (* in *)
+      (* let () = Js.log @@ data##timeline##getTimelineSet () in *)
+      (* let () = Js.log @@ event##getType () in *)
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
         | Some event_room, "m.room.message" ->
             let is_current = model.current_room = Room event_room in
-            Tea.Cmd.msg (RoomMsg (event_room, Room.GotEvent (event, is_current)))
+            Tea.Cmd.msg
+              (RoomMsg
+                 ( event_room
+                 , Room.GotEvent
+                     (event, to_start_of_timeline, removed, data, is_current) )
+              )
         | _ ->
             Tea.Cmd.none
       in
@@ -203,16 +212,21 @@ let update model = function
       (model, Tea.Cmd.none)
   | RoomMsg (_room, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
-  | RoomMsg (room, msg) -> (
-    match Js.Dict.get model.rooms room##roomId with
-    | Some room_model ->
-        let before_room_model, before_room_cmd = (room_model, Tea.Cmd.none) in
-        let new_room_model, new_room_cmd =
-          Room.update room before_room_model msg
-        in
-        let () = Js.Dict.set model.rooms room##roomId new_room_model in
-        ( model
-        , Tea.Cmd.map (roomMsg room)
-            (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) )
-    | None ->
-        (model, Tea.Cmd.none) )
+  | RoomMsg (room, msg) ->
+      (* Js.log "room msg" ; *)
+      let before_room_model, before_room_cmd =
+        match Js.Dict.get model.rooms room##roomId with
+        | Some room_model ->
+            (* Js.log "found" ; *)
+            (room_model, Tea.Cmd.none)
+        | None ->
+            (* Js.log "not found" ; *)
+            Room.init room None
+      in
+      let new_room_model, new_room_cmd =
+        Room.update room before_room_model msg
+      in
+      let () = Js.Dict.set model.rooms room##roomId new_room_model in
+      ( model
+      , Tea.Cmd.map (roomMsg room)
+          (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) )

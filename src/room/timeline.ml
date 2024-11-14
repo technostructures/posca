@@ -2,10 +2,16 @@ type msg =
   | GoTo of Router.route
   | SetCurrent of Matrix.matrix_event option
   | LoadEvents
-  | GotEvent of Matrix.matrix_event * bool
+  | GotEvent of
+      Matrix.matrix_event
+      * bool Js.Undefined.t (* toStartOfTimeline *)
+      * bool (* removed *)
+      * Matrix_sdk.Client.room_timeline_data
+      * bool
   | Scrolled of Scroll.scroll_position
   | PaginatedBackwards of int option * (bool, string) result
-  | Focus of Matrix.event_id * Matrix.event_id option
+  | PaginatedForwards of (bool, string) result
+  (* | Focus of Matrix.event_id * Matrix.event_id option *)
   | Redact of Matrix.matrix_event
   | SentMessage of (< event_id: string > Js.t, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
@@ -30,8 +36,10 @@ let msg_to_string = function
       "Scrolled"
   | PaginatedBackwards _ ->
       "PaginatedBackwards"
-  | Focus _ ->
-      "Focus"
+  | PaginatedForwards _ ->
+      "PaginatedForwards"
+  (* | Focus _ -> *)
+  (*     "Focus" *)
   | Redact _ ->
       "Redact"
   | SentMessage _ ->
@@ -50,8 +58,7 @@ let msg_to_string = function
 type model =
   { new_post_title: string
   ; send_editor: Editor.model
-  ; id: string
-  ; events: Event.model array
+  ; id: string (* ; events: Event.model array *)
   ; timeline_window: Matrix.timeline_window
   ; scrolled_position: Scroll.scroll_position
   ; status: status
@@ -61,8 +68,7 @@ let init ?(events = [||]) id current_event timeline_window =
   let model =
     { new_post_title= ""
     ; send_editor= Editor.init ("sub" ^ id)
-    ; id
-    ; events
+    ; id (* ; events *)
     ; timeline_window
     ; scrolled_position= Down
     ; status= (if events = [||] then Loaded else Loaded)
@@ -71,8 +77,8 @@ let init ?(events = [||]) id current_event timeline_window =
   (model, Tea.Cmd.msg LoadEvents)
 
 let paginate_backwards_cmd timeline_window scroll_height =
-  Js.log "PAGINATE" ;
-  timeline_window##paginate "b" 40
+  (* Js.log "PAGINATE" ; *)
+  timeline_window##paginate "b" 40 true
   (* |> Js.Promise.then_ (fun result -> *)
   (*        let _ = *)
   (*          Scroll.timeout_scroll_down ~offset:(Scroll.current_height ()) () *)
@@ -142,18 +148,18 @@ let new_event_scroll_cmd scrolled_position = function
   | Space ->
       Tea.Cmd.none
 
-let filter_context model timeline_window events =
-  match model.current_event with
-  | None ->
-      events
-  | Some event ->
-      if
-        Matrix.client##supportsThreads ()
-        && Js.Undefined.testAny timeline_window##timelineSet##thread
-      then [|event|]
-      else events
+(* let filter_context model timeline_window events = *)
+(*   match model.current_event with *)
+(*   | None -> *)
+(*       events *)
+(*   | Some event -> *)
+(*       if *)
+(*         Matrix.client##supportsThreads () *)
+(*         && Js.Undefined.testAny timeline_window##timelineSet##thread *)
+(*       then [|event|] *)
+(*       else events *)
 
-let filter_displayable model events =
+let filter_displayable events =
   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
   Belt.Array.keep events (fun event ->
       match
@@ -168,32 +174,32 @@ let filter_displayable model events =
       | _ ->
           false )
 
-let build_event_tree model events =
-  (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
-  match model.current_event with
-  | Some event ->
-      Js.log "a" ;
-      Event.build_tree events |> Event.filter_for event
-  | None ->
-      Js.log "b" ;
-      if Matrix.client##supportsThreads () then
-        Event.build_tree_from_thread_roots events
-      else Event.build_tree events
+(* let build_event_tree model events = *)
+(*   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *) *)
+(*   match model.current_event with *)
+(*   | Some event -> *)
+(*       Js.log "a" ; *)
+(*       Event.build_tree events |> Event.filter_for event *)
+(*   | None -> *)
+(*       Js.log "b" ; *)
+(*       if Matrix.client##supportsThreads () then *)
+(*         Event.build_tree_from_thread_roots events *)
+(*       else Event.build_tree events *)
 
-let init_events events timeline_window model =
-  (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
-  events
-  (* |> filter_context model timeline_window *)
-  |> filter_displayable model
-  |> build_event_tree model
+(* let init_events events timeline_window model = *)
+(*   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *) *)
+(*   events *)
+(*   (* |> filter_context model timeline_window *) *)
+(*   |> filter_displayable model *)
+(*   |> build_event_tree model *)
 
-let redact_cmd matrix_event =
-  let room_id = matrix_event##getRoomId () in
+let redact_cmd event =
+  let room_id = event##getRoomId () in
   Tea_promise.result
-    (Matrix.client##redactEvent room_id (matrix_event##getId ()))
+    (Matrix.client##redactEvent room_id (event##getId ()))
     sentMessage
 
-let send_message_cmd message room =
+let send_root_message_cmd message room =
   let content =
     match message with
     | Editor.Plain text ->
@@ -220,22 +226,84 @@ let maybe_add_post_title model message_body =
   | title, Editor.Html (text, html) ->
       Html ("## " ^ title ^ "\n\n" ^ text, "<h2>" ^ title ^ "</h2>" ^ html)
 
+let send_threaded_message_cmd model room message =
+  let room_id = room##roomId in
+  let thread =
+    room##getThread model.id |> Js.Nullable.toOption |. Belt.Option.getExn
+  in
+  let last_event_id =
+    thread##lastReply ()
+    |> Js.Nullable.toOption
+    |. Belt.Option.map (fun e -> e##getId ())
+    |. Belt.Option.getWithDefault model.id
+  in
+  let relates_to =
+    { Matrix.rel_type= "m.thread"
+    ; event_id= model.id
+    ; is_falling_back= true
+    ; in_reply_to= {event_id= last_event_id} }
+  in
+  let msgtype = "m.text" in
+  let content =
+    match message with
+    | Editor.Plain text ->
+        Matrix.thread_message_content ~relates_to ~msgtype ~body:text ()
+    | Html (text, html) ->
+        Matrix.thread_message_content ~relates_to ~msgtype ~body:text
+          ~format:"org.matrix.custom.html" ~formatted_body:html ()
+  in
+  Tea_promise.result
+    (Matrix.ThreadMessage.send_message Matrix.client room_id content)
+    sentMessage
+
+let send_message_cmd model room message_body =
+  if model.id = "" then
+    let message_body = maybe_add_post_title model message_body in
+    send_root_message_cmd message_body room
+  else send_threaded_message_cmd model room message_body
+
+let paginate_forward_cmd model size make_request =
+  (* Js.log "PAGINATE fw" ; *)
+  model.timeline_window##paginate "f" size make_request
+  (* |> Js.Promise.then_ (fun result -> *)
+  (*        let _ = *)
+  (*          Scroll.timeout_scroll_down ~offset:(Scroll.current_height ()) () *)
+  (*        in *)
+  (*        Js.Promise.resolve result ) *)
+  |. Tea_promise.result paginatedForwards
+
 let update room display model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
   | SetCurrent current_event ->
       ({model with current_event}, Tea.Cmd.none)
-  | GotEvent (matrix_event, is_current) ->
-      ( {model with events= Event.add_event model.events matrix_event}
-      , new_event_scroll_cmd model.scrolled_position display )
+  (* | SetCurrent None -> *)
+  (*     ({model with current_event=None}, Tea.Cmd.none) *)
+  (* | SetCurrent ( Some current_event) -> *)
+  (*     Js.log "FOCUS SENT"; *)
+  (*     ({model with current_event = Some current_event}, Tea.Cmd.msg (EventMsg (current_event, Event.Focus))) *)
+  | GotEvent (event, to_start_of_timeline, removed, data, is_current) ->
+      (* ( {model with events= Event.add_event model.events event} *)
+      (* , new_event_scroll_cmd model.scrolled_position display ) *)
+      (* TODO: use paginate *)
+      (* Js.log @@ event##getContent () ; *)
+      (* Event.add_in_tree room event; *)
+      (* Js.log to_start_of_timeline ; *)
+      (* Js.log data ; *)
+      if
+        (not (Js.Undefined.toOption to_start_of_timeline = Some true))
+        && Js.Undefined.toOption data##liveEvent = Some true
+      then (model, paginate_forward_cmd model 1 false)
+      else (model, Tea.Cmd.none)
   | LoadEvents ->
-      let events =
-        init_events
-          (model.timeline_window##getEvents ())
-          model.timeline_window model
-      in
+      (* let events = *)
+      (*   init_events *)
+      (*     (model.timeline_window##getEvents ()) *)
+      (*     model.timeline_window model *)
+      (* in *)
       (* Js.log @@ Event.debug_many events ; *)
-      ({model with events; status= Loaded}, Tea.Cmd.none)
+      (* ({model with events; status= Loaded}, Tea.Cmd.none) *)
+      ({model with status= Loaded}, Tea.Cmd.none)
   | Scrolled direction ->
       (* let cmd = scrolled_cmd model.display direction room in *)
       (* let cmd = *)
@@ -253,9 +321,16 @@ let update room display model = function
   | PaginatedBackwards (_, Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | Focus (event_id, parent_id) ->
-      let events = Event.focus_list model.events event_id parent_id in
-      ({model with events}, Tea.Cmd.none)
+  | PaginatedForwards (Ok res) ->
+      let () = Js.log res in
+      (model, paginated_scroll_cmd None display)
+  | PaginatedForwards (Error err) ->
+      let () = Js.log err in
+      (model, Tea.Cmd.none)
+  (* | Focus (event_id, parent_id) -> *)
+  (*     (* let events = Event.focus_list model.events event_id parent_id in *) *)
+  (*     (* ({model with events}, Tea.Cmd.none) *) *)
+  (*     (model, Tea.Cmd.none) *)
   | Redact event ->
       (model, redact_cmd event)
   | SentMessage (Ok res) ->
@@ -264,11 +339,19 @@ let update room display model = function
   | SentMessage (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | EventMsg (matrix_event, event_msg) ->
-      let events, cmd =
-        Event.update_events model.events matrix_event event_msg
-      in
-      ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd)
+  | EventMsg (event, event_msg) ->
+      failwith "gated"
+      (* let event_cmd = Event.update_event room event event_msg in *)
+      (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
+      (* let event_state = Event.get_state event in *)
+      (* let event_new_state, event_cmd = *)
+      (*   Event.update event_state event_msg in *)
+      (* Event.set_state event event_new_state; *)
+      (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
+      (* let events, cmd = *)
+      (*   Event.update_events model.events event event_msg *)
+      (* in *)
+      (* ({model with events}, Tea.Cmd.map (eventMsg event) cmd) *)
   | ShowSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Show in
       ({model with send_editor}, Tea.Cmd.none)
@@ -282,8 +365,7 @@ let update room display model = function
     | Plain "" | Html ("", _) ->
         (model, Tea.Cmd.none)
     | _ as message_body ->
-        let message_body = maybe_add_post_title model message_body in
-        let cmd = send_message_cmd message_body room in
+        let cmd = send_message_cmd model room message_body in
         let send_editor = Editor.after_send model.send_editor in
         ({model with send_editor; new_post_title= ""}, Tea.Cmd.none) )
   | EditorMsg editor_msg ->
