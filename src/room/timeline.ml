@@ -50,8 +50,7 @@ let msg_to_string = function
 type model =
   { new_post_title: string
   ; send_editor: Editor.model
-  ; id: string
-  (* ; events: Event.model array *)
+  ; id: string (* ; events: Event.model array *)
   ; timeline_window: Matrix.timeline_window
   ; scrolled_position: Scroll.scroll_position
   ; status: status
@@ -61,8 +60,7 @@ let init ?(events = [||]) id current_event timeline_window =
   let model =
     { new_post_title= ""
     ; send_editor= Editor.init ("sub" ^ id)
-    ; id
-    (* ; events *)
+    ; id (* ; events *)
     ; timeline_window
     ; scrolled_position= Down
     ; status= (if events = [||] then Loaded else Loaded)
@@ -269,8 +267,7 @@ let update room display model = function
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | EventMsg (matrix_event, event_msg) ->
-      let event_cmd =
-        Event.update_event matrix_event event_msg in
+      let event_cmd = Event.update_event matrix_event event_msg in
       (model, Tea.Cmd.map (eventMsg matrix_event) event_cmd)
       (* let event_state = Event.get_state matrix_event in *)
       (* let event_new_state, event_cmd = *)
