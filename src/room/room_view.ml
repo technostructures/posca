@@ -71,7 +71,7 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let dispatch_display (model : Room.model) timeline room events =
+let dispatch_display (model : Room.model) timeline room (events: Matrix.matrix_event array) =
   match (model.display, model.current_thread) with
   | Matrix.Chat, None ->
       Chat_index_view.view model timeline room events
@@ -168,7 +168,8 @@ let view model room =
   let display_if_loaded display_callback =
     (* Js.log maybe_timeline; *)
     match maybe_timeline with
-    | Some ({status= Loaded; id; events; _} as timeline) ->
+    | Some ({status= Loaded; id; timeline_window; _} as timeline) ->
+        let events = timeline_window##getEvents () in
         display_callback timeline events
         |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->

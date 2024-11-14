@@ -27,39 +27,37 @@ let message_body ?(should_remove_title = false) event =
       Matrix.image_to_html image_params
 
 let replies_count_view ?(invert_colors = false) room event =
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
+  let event_id = event##getId () in
+  let state = Event.get_state event in
   let count =
-    match matrix_event##getThread () |> Js.Undefined.toOption with
+    match event##getThread () |> Js.Undefined.toOption with
     | None ->
-        Belt.Array.length event.children
+        Belt.Array.length state.children
     | Some thread ->
         if thread##id = event_id then thread##length
-        else Belt.Array.length event.children
+        else Belt.Array.length state.children
   in
   let key_prefix, msg =
-    if event.Event.reply_editor.state != Closed then
-      ("hide", eventMsg event.event HideReplyBox)
-    else ("close", eventMsg event.event ShowReplyBox)
+    if state.reply_editor.state != Closed then
+      ("hide", eventMsg state.event HideReplyBox)
+    else ("close", eventMsg event ShowReplyBox)
   in
   Components.message_pill ~invert_colors (key_prefix ^ event_id) "reply2" count
     false
     (if room##maySendMessage () then Some msg else None)
 
 let all_replies_count_view ?(invert_colors = false) room event =
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
+  let event_id = event##getId () in
   let rec reply_count e =
-    Js.Array.reduce e.Event.children ~init:0 ~f:(fun acc c ->
+    Js.Array.reduce (Event.get_state e).Event.children ~init:0 ~f:(fun acc c ->
         acc + 1 + reply_count c )
   in
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
     (reply_count event) false None
 
 let all_replies_count_view_thread ?(invert_colors = false) room event =
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
-  let maybe_thread = matrix_event##getThread () |> Js.Undefined.toOption in
+  let event_id = event##getId () in
+  let maybe_thread = event##getThread () |> Js.Undefined.toOption in
   let reply_count =
     maybe_thread
     |. Belt.Option.map (fun thread -> thread##length)
@@ -69,15 +67,14 @@ let all_replies_count_view_thread ?(invert_colors = false) room event =
     reply_count false None
 
 let likes_count_view ?(invert_colors = false) room event =
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
+  let event_id = event##getId () in
   let personal_like = Matrix.personal_like room event_id in
   let key_prefix, msg =
     match personal_like with
     | Some reaction ->
         ("unlike", redact reaction)
     | None ->
-        ("like", eventMsg event.event Like)
+        ("like", eventMsg event Like)
   in
   Components.message_pill ~invert_colors (key_prefix ^ event_id) "heart"
     (Matrix.like_count room event_id)
@@ -100,13 +97,12 @@ let time_view room event link_classes time_classes =
 let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
+  let event_id = event##getId () in
   let avatar_view =
     let homeserver_url = Matrix.client##getHomeserverUrl () in
     let img =
       match
-        matrix_event##sender##getAvatarUrl homeserver_url 100 100 "scale"
+        event##sender##getAvatarUrl homeserver_url 100 100 "scale"
         |> Js.Nullable.toOption
       with
       | Some url ->
@@ -122,14 +118,14 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   let user_name_view =
     div
       [class' "flex-auto text-xl font-bold"]
-      [text matrix_event##sender##rawDisplayName]
+      [text event##sender##rawDisplayName]
   in
   let user_id_view =
     div
       [class' "flex w-full flex-wrap items-center justify-between"]
       [ div
           [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
-          [text matrix_event##sender##userId] ]
+          [text event##sender##userId] ]
   in
   div
     [ classList
@@ -137,7 +133,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
         ; ("md:min-w-[430px]", large) ] ]
     [ avatar_view
     ; div [] [user_name_view; user_id_view]
-    ; time_view room matrix_event "ml-auto"
+    ; time_view room event "ml-auto"
         "whitespace-nowrap text-sm italic text-alternate-gray" ]
 
 let message_card_reply_box event key current_input =
@@ -154,12 +150,12 @@ let message_card_reply_box event key current_input =
 let message_card ?(large = true) room event parent is_indented left right =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
-  let is_focused = match event.show_children with All -> true | _ -> false in
+  let event_id = event##getId () in
+  let state = Event.get_state event in
+  let is_focused = match state.show_children with All -> true | _ -> false in
   let message_body_view =
     let click_action =
-      match matrix_event##getThread () |> Js.Undefined.toOption with
+      match event##getThread () |> Js.Undefined.toOption with
       | None ->
           focus event_id parent
       | Some thread ->
@@ -170,11 +166,11 @@ let message_card ?(large = true) room event parent is_indented left right =
     div []
       [ a ~key:event_id
           [class' "cursor-pointer"; Tea.Html.Events.onClick @@ click_action]
-          [message_body matrix_event] ]
+          [message_body event] ]
   in
   let reply_box =
-    if room##maySendMessage () && event.reply_editor.state != Closed then
-      message_card_reply_box event event_id event.new_reply
+    if room##maySendMessage () && state.reply_editor.state != Closed then
+      message_card_reply_box state event_id state.new_reply
     else noNode
   in
   div
@@ -204,14 +200,15 @@ let message_card ?(large = true) room event parent is_indented left right =
 let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  let state = Event.get_state event in
   let shows_children =
-    match event.Event.show_children with None -> false | _ -> true
+    match state.show_children with None -> false | _ -> true
   in
   let collapse_thread_button =
     match model.current_event with
-    | None when shows_children && Belt.Array.length event.children != 0 ->
+    | None when shows_children && Belt.Array.length state.children != 0 ->
         Components.rpill_button ~icon_only:true
-          (eventMsg event.event HideChildren)
+          (eventMsg event HideChildren)
           "chevron-left" "Collapse thread"
     | _ ->
         noNode
@@ -226,41 +223,41 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
         noNode
   in
   let collapse_one_button =
-    match event.traversal with
+    match state.traversal with
     | Breadth
       when shows_children
-           && Belt.Array.some event.children (fun e ->
-                  match e.show_children with None -> false | _ -> true ) ->
+           && Belt.Array.some state.children (fun e ->
+                  match state.show_children with None -> false | _ -> true ) ->
         Components.rpill_button ~icon_only:true
-          (eventMsg event.event CollapseOne)
+          (eventMsg event CollapseOne)
           "chevron-top" "Collapse one level"
     | _ ->
         noNode
   in
   let change_order_button =
-    if shows_children && Belt.Array.length event.children != 0 then
+    if shows_children && Belt.Array.length state.children != 0 then
       Components.rpill_button ~icon_only:true
-        (eventMsg event.event (ChangeTraversal Depth))
+        (eventMsg event (ChangeTraversal Depth))
         "heart" "Sort by likes (NOT IMPLEMENTED)"
     else noNode
   in
   let change_traversal_button =
-    match event.traversal with
-    | Breadth when shows_children && Belt.Array.length event.children != 0 ->
-        Components.rpill_button (* ~key:("depth-" ^ matrix_event##getId ()) *)
+    match state.traversal with
+    | Breadth when shows_children && Belt.Array.length state.children != 0 ->
+        Components.rpill_button (* ~key:("depth-" ^ event##getId ()) *)
           ~icon_only:true
-          (eventMsg event.event (ChangeTraversal Depth))
+          (eventMsg event (ChangeTraversal Depth))
           "arrow-bottom" "Linear mode"
-    (* | Depth when shows_children && Belt.Array.length event.children != 0 -> *)
+    (* | Depth when shows_children && Belt.Array.length state.children != 0 -> *)
     (*     Components.rpill_button *)
-    (*     (* ~key:("breadth-" ^ matrix_event##getId ()) *) *)
+    (*     (* ~key:("breadth-" ^ event##getId ()) *) *)
     (*       ~icon_only:true *)
-    (*       (eventMsg event.event (ChangeTraversal Breadth)) *)
+    (*       (eventMsg event (ChangeTraversal Breadth)) *)
     (*       "room-menu" "traverse breadth-first" *)
     | _ ->
         noNode
   in
-  if event.level = 0 then
+  if state.level = 0 then
     div
       [ class' @@ "m-4 flex flex-row items-center justify-evenly "
         ^ additional_classes ]
@@ -275,40 +272,40 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
     is_indented left right =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
+  let event_id = event##getId () in
+  let state = Event.get_state event in
   (* Js.log @@ Matrix.likes room event_id ; *)
-  (* let () = Js.log matrix_event in *)
-  (* Js.log @@ message_body matrix_event ; *)
-  (* Js.log @@ matrix_event##getRelation () ; *)
+  (* let () = Js.log event in *)
+  (* Js.log @@ message_body event ; *)
+  (* Js.log @@ event##getRelation () ; *)
   (* let message_display = *)
   (*   Printf.sprintf *)
   (*     "<%s> %s" *)
-  (*     matrix_event##sender##rawDisplayName *)
-  (*     matrix_event##event##content##body *)
+  (*     event##sender##rawDisplayName *)
+  (*     event##event##content##body *)
   (* in *)
   let shows_children =
-    match event.show_children with None -> false | _ -> true
+    match state.show_children with None -> false | _ -> true
   in
   let replies_view =
     let maybe_sibling_button icon index =
-      match Belt.Array.get event.children index with
+      match Belt.Array.get state.children index with
       | Some e ->
           div
             [class' "flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick
-                  @@ eventMsg event.event (Event.showChild index) ]
+                  @@ eventMsg event (Event.showChild index) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode
     in
-    match event.show_children with
+    match state.show_children with
     | None ->
         noNode
     | One index -> (
-      match Belt.Array.get event.children index with
+      match Belt.Array.get state.children index with
       | Some e ->
           div [noProp]
             [ tree_of_cards model room e (Some event_id) false
@@ -319,8 +316,8 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
     | All ->
         div
           [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
-          ( Belt.Array.map event.children (fun child ->
-                (* comment_view child |> Vdom.map (eventMsg child.event) ) *)
+          ( Belt.Array.map state.children (fun child ->
+                (* comment_view child |> Vdom.map (eventMsg child) ) *)
                 tree_of_cards model room child (Some event_id) true noNode
                   noNode )
           |> Belt.List.fromArray )
@@ -328,19 +325,19 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
   div []
     [ thread_buttons ~additional_classes:"md:!flex" model room event
     ; div
-        ~unique:(matrix_event##getId ())
+        ~unique:(event##getId ())
         [ classList
             [ ("mx-auto max-w-screen-md", true)
-            ; ("relative mb-8 block", event.level = 0)
+            ; ("relative mb-8 block", state.level = 0)
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
                  before:border-l-2"
-              , event.level = 0 && shows_children
-                && Belt.Array.length event.children != 0 )
+              , state.level = 0 && shows_children
+                && Belt.Array.length state.children != 0 )
             ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
                  before:w-0 before:border-y-[8px] before:border-l-[8px] \
                  before:border-y-[transparent] before:border-l-contrast-dark"
               , is_indented )
-            ; ("my-5 block", event.level != 0) ]
+            ; ("my-5 block", state.level != 0) ]
         ; id event_id ]
         [ div
             [class' "flex flex-row items-stretch"]

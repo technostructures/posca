@@ -10,7 +10,7 @@ let parse_post_content content =
 
 let filter_posts events =
   Belt.Array.keepMap events (fun event ->
-      let content = event.Event.event##getContent () in
+      let content = event##getContent () in
       match Js.Dict.get content "body" with
       | None ->
           None
@@ -22,11 +22,12 @@ let filter_posts events =
             None ) )
 
 let reply_root_box model timeline room event key current_input =
+  let state = Event.get_state event in
   let open Tea.Html in
   if room##maySendMessage () && timeline.send_editor.state != Closed then
     Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
-      ~textarea_classes:"h-40" event.Event.reply_editor
-    |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
+      ~textarea_classes:"h-40" state.reply_editor
+    |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg))
   else noNode
 
 let send_box (model : Room.model) timeline room =
@@ -72,7 +73,7 @@ let send_box (model : Room.model) timeline room =
           [Icons.icon ~class':"h-5 w-5" "send2"] ]
   else noNode
 
-let thread_preview room (event, post_title) =
+let thread_preview room ((event: Matrix.matrix_event), post_title) =
   let get_latest_reply e =
     e##getThread ()
     |> Js.Undefined.toOption
@@ -80,8 +81,8 @@ let thread_preview room (event, post_title) =
            thread##replyToEvent |> Js.Undefined.toOption )
     |. Belt.Option.getWithDefault e
   in
-  let matrix_event = event.Event.event in
-  let event_id = matrix_event##getId () in
+  let event_id = event##getId () in
+  let state = Event.get_state event in
   let open Tea.Html in
   let open Tea.Html.Attributes in
   (* Js.log event; *)
@@ -109,10 +110,10 @@ let thread_preview room (event, post_title) =
             "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
              text-cardboard-gray/50 md:table-cell md:pb-0" ]
         [ Common_view.time_view room
-            (get_latest_reply event.Event.event)
+            (get_latest_reply event)
             "" "italic" ] ]
 
-let view (model : Room.model) timeline room events =
+let view (model : Room.model) timeline room (events: Matrix.matrix_event array) =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let thread_list =
