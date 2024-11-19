@@ -267,6 +267,8 @@ external get_http_uri_for_mxc :
   -> ?height:int Js.Undefined.t
   -> ?resize_method:string Js.Undefined.t
   -> ?allow_direct_links:bool
+  -> ?allow_redirects:bool
+  -> ?use_authentication:bool
   -> unit
   -> string = "getHttpUriForMxc"
 [@@mel.module "matrix-js-sdk"]
