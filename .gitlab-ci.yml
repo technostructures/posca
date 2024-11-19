@@ -167,18 +167,18 @@ deploy-pages:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Run on default branch (with default PAGES_PREFIX)
       variables:
-        ENVIRONMENT_NAME: "Production"
+        ENVIRONMENT_NAME: "production"
     - if: $CI_COMMIT_BRANCH == "develop" # Run on develop
       variables:
-        ENVIRONMENT_NAME: "Development"
+        ENVIRONMENT_NAME: "development"
         PAGES_PREFIX: 'develop' # Prefix with develop for the develop branch
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" # Conditionally change the prefix for Merge Requests
       when: manual # Run pages manually on Merge Requests
       variables:
-        ENVIRONMENT_NAME: "Review/$CI_COMMIT_REF_SLUG" # Use the branch name
+        ENVIRONMENT_NAME: "review/$CI_COMMIT_REF_SLUG" # Use the branch name
         PAGES_PREFIX: 'mr-$CI_MERGE_REQUEST_IID' # Prefix with the mr-<iid>, like `mr-123`
   environment:
-    name: "Pages ${PAGES_PREFIX}"
+    name: "$ENVIRONMENT_NAME"
     url: "https://posca.pm/${PAGES_PREFIX}"
   interruptible: true
   script:
