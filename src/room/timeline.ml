@@ -151,7 +151,7 @@ let filter_context model timeline_window events =
       then [|event|]
       else events
 
-let filter_displayable model events =
+let filter_displayable events =
   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
   Belt.Array.keep events (fun event ->
       match

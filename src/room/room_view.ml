@@ -170,7 +170,9 @@ let view model room =
     (* Js.log maybe_timeline; *)
     match maybe_timeline with
     | Some ({status= Loaded; id; timeline_window; _} as timeline) ->
-        let events = timeline_window##getEvents () in
+        let events =
+          timeline_window##getEvents () |> Timeline.filter_displayable
+        in
         display_callback timeline events
         |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->
