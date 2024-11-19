@@ -51,7 +51,7 @@ build:
     - make bundle
   cache:
     - <<: *global_cache_deps
-    - key: ${CI_JOB_NAME}
+    - key: "$CI_JOB_NAME-$CI_COMMIT_BRANCH"
       paths:
         - _build/
       when: on_success
@@ -148,17 +148,31 @@ Tag tagged production image:
 
 # === Deploy ===
 
-pages:
+deploy-pages:
   stage: deploy
-  # needs: ["Build production image"]
-  # needs:
-  #   - job: build_builder_image
-  #     optional: true
+  variables:
+    PAGES_PREFIX: "" # No prefix by default (main)
+  pages:  # specifies that this is a Pages job
+    path_prefix: "$PAGES_PREFIX"
+  artifacts:
+    paths:
+    - public
   rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Run on default branch (with default PAGES_PREFIX)
+      variables:
+        ENVIRONMENT_NAME: "Production"
+    - if: $CI_COMMIT_BRANCH == "develop" # Run on develop
+      variables:
+        ENVIRONMENT_NAME: "Development"
+        PAGES_PREFIX: 'develop' # Prefix with develop for the develop branch
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" # Conditionally change the prefix for Merge Requests
+      when: manual # Run pages manually on Merge Requests
+      variables:
+        ENVIRONMENT_NAME: "Review/$CI_COMMIT_REF_SLUG" # Use the branch name
+        PAGES_PREFIX: 'mr-$CI_MERGE_REQUEST_IID' # Prefix with the mr-<iid>, like `mr-123`
   environment:
-    name: pages
-    url: https://dev.posca.pm
+    name: "Pages ${PAGES_PREFIX}"
+    url: "https://posca.pm/${PAGES_PREFIX}"
   interruptible: true
   script:
     - rm -rf dist
@@ -166,13 +180,11 @@ pages:
     - rm -rf public
     - mv dist public
     - cp public/index.html public/404.html
+    - echo "Pages accessible through ${CI_PAGES_URL}/${PAGES_PREFIX}"
   cache:
     - <<: *global_cache_deps
-    - key: ${CI_JOB_NAME}
+    - key: "$CI_JOB_NAME-$CI_COMMIT_BRANCH"
       paths:
         - _build/
       when: on_success
       policy: pull-push
-  artifacts:
-    paths:
-    - public
