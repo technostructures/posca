@@ -11,6 +11,7 @@ import melangePlugin from 'vite-plugin-melange'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  base: "",
   build: {
     rollupOptions: {
       output: {
