@@ -17,6 +17,7 @@ let container =
   Html.get_element_by_id "main" |. Belt.Option.map Webapi.Dom.Element.asNode
 
 let run () =
+  let () = Js.log @@ "Running Posca version " ^ Config.version in
   if Config.is_dev then
     if is_hot then
       let shutdown_fun = ref (App.start_hot_debug_app container None) in
