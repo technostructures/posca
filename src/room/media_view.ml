@@ -107,7 +107,7 @@ let thread_view (model : Room.model) room events current_event =
         ~unique:(matrix_event##getId ())
         [class' "flex grow flex-col overflow-auto md:flex-row"]
         [ div
-            [ class' "flex grow items-center justify-center"
+            [ class' "mb-4 flex grow items-center justify-center"
             ; id (matrix_event##getId ()) ]
             [img_tag]
           (* bg-dominant-soft-dark *)
@@ -117,11 +117,11 @@ let thread_view (model : Room.model) room events current_event =
                 [class' "max-h-full overflow-y-auto md:w-[500px]"]
                 [ Common_view.message_card_sender room root_event
                 ; pills_after
-                ; Common_view.thread_buttons
+                (* ; Common_view.thread_buttons
                     ~additional_classes:
                       "!left-8 !top-0 z-50 !float-none justify-center \
-                       bg-dominant-dark py-2"
-                    model room root_event
+                       bg-transparent py-2 "
+                    model room root_event *)
                 ; comments_part ] ] ]
 
 let view (model : Room.model) subroom room events =

@@ -121,22 +121,24 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   in
   let user_name_view =
     div
-      [class' "mr-2 flex-auto text-xl font-bold"]
+      [class' "flex-auto text-xl font-bold"]
       [text matrix_event##sender##rawDisplayName]
   in
   let user_id_view =
     div
-      [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
-      [text matrix_event##sender##userId]
+    [class' "flex items-center flex-wrap w-full justify-between"]
+    [ div 
+        [class' "flex-auto text-base italic text-cardboard-gray/50 mr-2"] 
+        [text matrix_event##sender##userId]
+        ;time_view room matrix_event "ml-auto"
+          "text-sm italic text-alternate-gray whitespace-nowrap"]
   in
   div
     [ classList
-        [ ("m-4 flex items-center " ^ additional_classes, true)
+        [ ("m-2 flex items-center" ^ additional_classes, true)
         ; ("md:min-w-[430px]", large) ] ]
     [ avatar_view
-    ; div [] [user_name_view; user_id_view]
-    ; time_view room matrix_event "ml-auto"
-        "mr-2 text-sm italic text-alternate-gray" ]
+    ; div [] [user_name_view; user_id_view] ]
 
 let message_card_reply_box event key current_input =
   let open Tea.Html in
@@ -259,8 +261,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   in
   if event.level = 0 then
     div
-      [ class' @@ "absolute m-1 right-6 top-48 float-right flex flex-row "
-        ^ additional_classes ]
+      [ class' @@ "flex flex-row items-center justify-end m-4" ]
       [ collapse_thread_button
       ; back_to_room_button
       ; collapse_one_button
@@ -328,7 +329,7 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
         ~unique:(matrix_event##getId ())
         [ classList
             [ ("mx-auto max-w-screen-md", true)
-            ; ("relative my-16 block", event.level = 0)
+            ; ("relative mb-8 block", event.level = 0)
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
                  before:border-l-2"
               , event.level = 0 && shows_children
@@ -344,9 +345,4 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
             [ left
             ; message_card ~large room event parent is_indented left right
             ; right ]
-        ; thread_buttons
-            ~additional_classes:
-              "!top-0 z-50 !float-none -mb-2 ml-10 mt-4 justify-center \
-               bg-dominant-dark md:!hidden"
-            model room event
         ; replies_view ] ]
