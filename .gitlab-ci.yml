@@ -135,9 +135,9 @@ Tag latest production image:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   needs: ["Build production image"]
-  environment:
-    name: production
-    url: https://posca.pm
+  # environment:
+  #   name: production
+  #   url: https://posca.pm
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:latest
