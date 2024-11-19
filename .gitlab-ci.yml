@@ -54,6 +54,8 @@ format:
 
 build:
   stage: analysis
+  variables:
+    VITE_VERSION: $CI_COMMIT_SHA
   script:
     - make bundle
   cache:
@@ -159,6 +161,7 @@ deploy-pages:
   stage: deploy
   variables:
     PAGES_PREFIX: "" # No prefix by default (main)
+    VITE_VERSION: $CI_COMMIT_SHA
   pages:  # specifies that this is a Pages job
     path_prefix: "$PAGES_PREFIX"
   artifacts:
