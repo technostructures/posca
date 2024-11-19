@@ -3,6 +3,13 @@ stages:
   - docker
   - deploy
 
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
 default:
   image: registry.gitlab.com/technostructures/docker-images/opam-npm:alpine-ocaml-5.1
   cache: &global_cache_deps
@@ -47,11 +54,13 @@ format:
 
 build:
   stage: analysis
+  variables:
+    VITE_VERSION: $CI_COMMIT_SHA
   script:
     - make bundle
   cache:
     - <<: *global_cache_deps
-    - key: ${CI_JOB_NAME}
+    - key: "$CI_JOB_NAME-$CI_COMMIT_BRANCH"
       paths:
         - _build/
       when: on_success
@@ -128,9 +137,9 @@ Tag latest production image:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   needs: ["Build production image"]
-  environment:
-    name: production
-    url: https://posca.pm
+  # environment:
+  #   name: production
+  #   url: https://posca.pm
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     IMAGE_NEW_TAG: $CI_REGISTRY_IMAGE:latest
@@ -148,31 +157,48 @@ Tag tagged production image:
 
 # === Deploy ===
 
-pages:
+deploy-pages:
   stage: deploy
-  # needs: ["Build production image"]
-  # needs:
-  #   - job: build_builder_image
-  #     optional: true
+  variables:
+    PAGES_PREFIX: "" # No prefix by default (main)
+    VITE_VERSION: $CI_COMMIT_SHA
+  pages:  # specifies that this is a Pages job
+    path_prefix: "$PAGES_PREFIX"
+  artifacts:
+    paths:
+    - public
   rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Run on default branch (with default PAGES_PREFIX)
+      variables:
+        ENVIRONMENT_NAME: "production"
+        ENVIRONMENT_DOMAIN: "posca.pm"
+    - if: $CI_COMMIT_BRANCH == "develop" # Run on develop
+      variables:
+        ENVIRONMENT_NAME: "development"
+        ENVIRONMENT_DOMAIN: "dev.posca.pm"
+        PAGES_PREFIX: 'develop' # Prefix with develop for the develop branch
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" # Conditionally change the prefix for Merge Requests
+      when: manual # Run pages manually on Merge Requests
+      variables:
+        ENVIRONMENT_NAME: "review/$CI_COMMIT_REF_SLUG" # Use the branch name
+        ENVIRONMENT_DOMAIN: "dev.posca.pm"
+        PAGES_PREFIX: 'mr-$CI_MERGE_REQUEST_IID' # Prefix with the mr-<iid>, like `mr-123`
   environment:
-    name: pages
-    url: https://dev.posca.pm
+    name: "$ENVIRONMENT_NAME"
+    url: "https://${ENVIRONMENT_DOMAIN}/${PAGES_PREFIX}"
   interruptible: true
+  allow_failure: true
   script:
     - rm -rf dist
     - make bundle
     - rm -rf public
     - mv dist public
     - cp public/index.html public/404.html
+    - echo "Pages accessible through ${CI_PAGES_URL}/${PAGES_PREFIX}"
   cache:
     - <<: *global_cache_deps
-    - key: ${CI_JOB_NAME}
+    - key: "$CI_JOB_NAME-$CI_COMMIT_BRANCH"
       paths:
         - _build/
       when: on_success
       policy: pull-push
-  artifacts:
-    paths:
-    - public
