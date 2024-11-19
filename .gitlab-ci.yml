@@ -178,7 +178,7 @@ deploy-pages:
         ENVIRONMENT_NAME: "Review/$CI_COMMIT_REF_SLUG" # Use the branch name
         PAGES_PREFIX: 'mr-$CI_MERGE_REQUEST_IID' # Prefix with the mr-<iid>, like `mr-123`
   environment:
-    name: "Pages ${PAGES_PREFIX}"
+    name: "$PAGES_PREFIX"
     url: "https://posca.pm/${PAGES_PREFIX}"
   interruptible: true
   script:
