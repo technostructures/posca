@@ -52,7 +52,7 @@ let thread_preview room event =
         ; div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (matrix_event##getId ()) ]
-            [img_tag; sender_before; pills_over]
+            [img_tag; sender_over; pills_over]
         ; pills_after ]
 
 let thread_view (model : Room.model) room events current_event =
@@ -117,10 +117,10 @@ let thread_view (model : Room.model) room events current_event =
                 [class' "max-h-full overflow-y-auto md:w-[500px]"]
                 [ Common_view.message_card_sender room root_event
                 ; pills_after
-                  (* ; Common_view.thread_buttons
+                  ; Common_view.thread_buttons
                       ~additional_classes:
                         "bg-transparent !left-8 !top-0 z-50 !float-none justify-center py-2 "
-                      model room root_event *)
+                      model room root_event
                 ; comments_part ] ] ]
 
 let view (model : Room.model) subroom room events =
