@@ -19,7 +19,8 @@ type access_token_request = {responseKey: string; messageType: string}
 
 type event = {data: access_token_request; source: event_source}
 
-external sw_add_event_listener : string -> (event -> unit) -> unit = "addEventListener"
+external sw_add_event_listener : string -> (event -> unit) -> unit
+  = "addEventListener"
 [@@mel.scope "navigator", "serviceWorker"]
 
 external post_message : event_source -> _ -> unit = "postMessage" [@@mel.send]
@@ -29,12 +30,11 @@ let container =
 
 let subscribe_to_sw_token_request () =
   sw_add_event_listener "message" (fun event ->
-    Js.log "ACCESS asked";
-    if event.data.messageType = "accesstoken" then
-      let accessToken = Matrix.client##getAccessToken () in
-      let responseKey = event.data.responseKey in
-      post_message event.source [%mel.obj { responseKey; accessToken} ]
-  )
+      Js.log "ACCESS asked" ;
+      if event.data.messageType = "accesstoken" then
+        let accessToken = Matrix.client##getAccessToken () in
+        let responseKey = event.data.responseKey in
+        post_message event.source [%mel.obj {responseKey; accessToken}] )
 
 let run () =
   let () = Js.log @@ "Running Posca version " ^ Config.version in
