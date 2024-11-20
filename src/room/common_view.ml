@@ -130,15 +130,16 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       [ div
           [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
           [text matrix_event##sender##userId]
-      ; time_view room matrix_event "ml-auto"
-          "whitespace-nowrap text-sm italic text-alternate-gray" ]
+      ]
   in
   div
     [ classList
         [ ("flex items-center " ^ additional_classes, true)
         ; ("md:min-w-[430px]", large) ] ]
     [avatar_view
-    ; div [] [user_name_view; user_id_view]]
+    ; div [] [user_name_view; user_id_view]
+    ; time_view room matrix_event "ml-auto"
+          "whitespace-nowrap text-sm italic text-alternate-gray" ]
 
 let message_card_reply_box event key current_input =
   let open Tea.Html in

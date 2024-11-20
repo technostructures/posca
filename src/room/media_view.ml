@@ -20,7 +20,7 @@ let thread_preview room event =
       in
       let sender_before =
         Common_view.message_card_sender
-          ~additional_classes:"flex justify-around p-4 md:hidden" room event
+          ~additional_classes:"flex p-4 md:hidden" room event
       in
       let sender_over =
         Common_view.message_card_sender
