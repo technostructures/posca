@@ -135,6 +135,7 @@ const serverSupportMap: {
 // of trying to make it do the thing, we force-cast to something close enough where we can (and ignore errors otherwise).
 self.addEventListener("fetch", (event: FetchEvent) => {
     // This is the authenticated media (MSC3916) check, proxying what was unauthenticated to the authenticated variants.
+  console.log("ACCESS fetch")
 
     if (event.request.method !== "GET") {
         return; // not important to us
@@ -167,6 +168,7 @@ self.addEventListener("fetch", (event: FetchEvent) => {
                 // @ts-expect-error - service worker types are not available. See 'fetch' event handler.
                 const client = await self.clients.get(event.clientId);
                 accessToken = await getAccessToken(client);
+                console.log("ACCESS" + accessToken)
 
                 // Update or populate the server support map using a (usually) authenticated `/versions` call.
                 await tryUpdateServerSupportMap(csApi, accessToken);
@@ -224,13 +226,13 @@ async function getAccessToken(client: unknown): Promise<string | undefined> {
         const listener = (event: MessageEvent): void => {
             if (event.data?.responseKey !== responseKey) return; // not for us
             clearTimeout(timeoutId); // do this as soon as possible, avoiding a race between resolve and reject.
-            resolve(event.data); // "unblock" the remainder of the thread, if that were such a thing in JavaScript.
+            resolve(event.data.accessToken); // "unblock" the remainder of the thread, if that were such a thing in JavaScript.
             self.removeEventListener("message", listener); // cleanup, since we're not going to do anything else.
         };
         self.addEventListener("message", listener);
 
         // Ask the tab for the information we need. This is handled by WebPlatform.
-        (client as Window).postMessage({ responseKey, type: "accesstoken" });
+        (client as Window).postMessage({ responseKey, messageType: "accesstoken" });
     });
 }
 
