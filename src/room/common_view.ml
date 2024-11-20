@@ -126,19 +126,18 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   in
   let user_id_view =
     div
-    [class' "flex items-center flex-wrap w-full justify-between"]
-    [ div 
-        [class' "flex-auto text-base italic text-cardboard-gray/50 mr-2"] 
-        [text matrix_event##sender##userId]
-        ;time_view room matrix_event "ml-auto"
-          "text-sm italic text-alternate-gray whitespace-nowrap"]
+      [class' "flex w-full flex-wrap items-center justify-between"]
+      [ div
+          [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
+          [text matrix_event##sender##userId]
+      ; time_view room matrix_event "ml-auto"
+          "whitespace-nowrap text-sm italic text-alternate-gray" ]
   in
   div
     [ classList
         [ ("m-2 flex items-center" ^ additional_classes, true)
         ; ("md:min-w-[430px]", large) ] ]
-    [ avatar_view
-    ; div [] [user_name_view; user_id_view] ]
+    [avatar_view; div [] [user_name_view; user_id_view]]
 
 let message_card_reply_box event key current_input =
   let open Tea.Html in
@@ -261,7 +260,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   in
   if event.level = 0 then
     div
-      [ class' @@ "flex flex-row items-center justify-end m-4" ]
+      [class' @@ "m-4 flex flex-row items-center justify-end"]
       [ collapse_thread_button
       ; back_to_room_button
       ; collapse_one_button
