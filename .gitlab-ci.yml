@@ -168,7 +168,7 @@ deploy-pages:
     paths:
     - public
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Run on default branch (with default PAGES_PREFIX)
+    - if: $CI_COMMIT_BRANCH == "main" # Run on main
       variables:
         ENVIRONMENT_NAME: "production"
         ENVIRONMENT_DOMAIN: "posca.pm"
