@@ -135,9 +135,10 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   in
   div
     [ classList
-        [ ("m-2 flex items-center" ^ additional_classes, true)
+        [ ("flex items-center " ^ additional_classes, true)
         ; ("md:min-w-[430px]", large) ] ]
-    [avatar_view; div [] [user_name_view; user_id_view]]
+    [avatar_view
+    ; div [] [user_name_view; user_id_view]]
 
 let message_card_reply_box event key current_input =
   let open Tea.Html in
@@ -260,7 +261,8 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   in
   if event.level = 0 then
     div
-      [class' @@ "m-4 flex flex-row items-center justify-end"]
+      [class' @@ "m-4 flex flex-row items-center justify-evenly "
+      ^ additional_classes]
       [ collapse_thread_button
       ; back_to_room_button
       ; collapse_one_button
@@ -323,7 +325,7 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
           |> Belt.List.fromArray )
   in
   div []
-    [ thread_buttons ~additional_classes:"!hidden md:!flex" model room event
+    [ thread_buttons ~additional_classes:"md:!flex" model room event
     ; div
         ~unique:(matrix_event##getId ())
         [ classList
