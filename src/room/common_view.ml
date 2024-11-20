@@ -192,8 +192,9 @@ let message_card ?(large = true) room event parent is_indented left right =
     [ div
         [classList [("flex grow flex-col", true); ("md:flex-row", large)]]
         [ div
-            [classList [("grow", true); ("md:mr-10", large)]]
-            [message_card_sender ~large room event; message_body_view]
+          [classList [("grow", true); ("md:mr-10", large)]]
+          [message_card_sender ~large room event; 
+            div [class' "mt-2"] [message_body_view]] 
         ; div
             [ classList
                 [("flex flex-row justify-around", true); ("md:flex-col", large)]
