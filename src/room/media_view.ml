@@ -48,11 +48,11 @@ let thread_preview room event =
       div
         ~unique:(matrix_event##getId ())
         [class' "flex grow flex-col"]
-        [ sender_before
-        ; div
+        [ div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (matrix_event##getId ()) ]
             [img_tag; sender_over; pills_over]
+            ; sender_before
         ; pills_after ]
 
 let thread_view (model : Room.model) room events current_event =
@@ -115,7 +115,10 @@ let thread_view (model : Room.model) room events current_event =
             [class' ""]
             [ div
                 [class' "max-h-full overflow-y-auto md:w-[500px]"]
-                [ Common_view.message_card_sender room root_event
+                [ Common_view.message_card_sender 
+                    ~additional_classes: 
+                      "ml-2" 
+                    room root_event
                 ; pills_after
                   ; Common_view.thread_buttons
                       ~additional_classes:
