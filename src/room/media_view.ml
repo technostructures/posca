@@ -19,8 +19,8 @@ let thread_preview room event =
               image_params ]
       in
       let sender_before =
-        Common_view.message_card_sender
-          ~additional_classes:"flex justify-around p-2 md:hidden" room event
+        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
+          room event
       in
       let sender_over =
         Common_view.message_card_sender
@@ -103,11 +103,16 @@ let thread_view (model : Room.model) room events current_event =
         in
         div [class' ""] message_list
       in
+      let sender_before =
+        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
+          room root_event
+      in
       div
         ~unique:(matrix_event##getId ())
         [class' "flex grow flex-col overflow-auto md:flex-row"]
-        [ div
-            [ class' "flex grow items-center justify-center"
+        [ sender_before
+        ; div
+            [ class' "mb-4 flex grow items-center justify-center"
             ; id (matrix_event##getId ()) ]
             [img_tag]
           (* bg-dominant-soft-dark *)
@@ -115,12 +120,15 @@ let thread_view (model : Room.model) room events current_event =
             [class' ""]
             [ div
                 [class' "max-h-full overflow-y-auto md:w-[500px]"]
-                [ Common_view.message_card_sender room root_event
+                [ Common_view.message_card_sender
+                    ~additional_classes:
+                      "m-4 hidden md:block md:flex md:justify-between" room
+                    root_event
                 ; pills_after
                 ; Common_view.thread_buttons
                     ~additional_classes:
-                      "!left-8 !top-0 z-50 !float-none justify-center \
-                       bg-dominant-dark py-2"
+                      "bg-transparent !left-8 !top-0 z-50 !float-none \
+                       justify-center py-2 "
                     model room root_event
                 ; comments_part ] ] ]
 
