@@ -1,106 +1,83 @@
-import { cacheNames, clientsClaim } from 'workbox-core'
-import { registerRoute, setCatchHandler, setDefaultHandler } from 'workbox-routing'
-import type { StrategyHandler } from 'workbox-strategies'
+import { clientsClaim } from 'workbox-core'
+import { registerRoute, NavigationRoute, setCatchHandler, setDefaultHandler } from 'workbox-routing'
+import { ExpirationPlugin } from 'workbox-expiration';
 import {
-  NetworkFirst,
   NetworkOnly,
-  Strategy
+  NetworkFirst
 } from 'workbox-strategies'
-import type { ManifestEntry } from 'workbox-build'
-
-// This mostly comes from
-// https://vite-pwa-org.netlify.app/workbox/inject-manifest.html#network-first-strategy
+import { precacheAndRoute, createHandlerBoundToURL, matchPrecache } from 'workbox-precaching'
 
 // Give TypeScript the correct global.
 declare let self: ServiceWorkerGlobalScope
-declare type ExtendableEvent = any
 
-const race = false
-const debug = import.meta.env.DEV
-const credentials = 'same-origin'
-const networkTimeoutSeconds =  0
-const fallback = 'index.html'
+// Necessary for Prompt For Update
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING')
+    self.skipWaiting()
+})
 
-const cacheName = cacheNames.runtime
+const fallback_html = 'index.html'
 
-function buildStrategy(): Strategy {
-  if (race) {
-    class CacheNetworkRace extends Strategy {
-      _handle(request: Request, handler: StrategyHandler): Promise<Response | undefined> {
-        const fetchAndCachePutDone: Promise<Response> = handler.fetchAndCachePut(request)
-        const cacheMatchDone: Promise<Response | undefined> = handler.cacheMatch(request)
+const mediaCacheParams = {cacheName: 'media', plugins: [
+    new ExpirationPlugin({
+      maxEntries: 50,
+    })
+  ]}
 
-        return new Promise((resolve, reject) => {
-          fetchAndCachePutDone.then(resolve).catch((e) => {
-            if (debug)
-              console.log(`Cannot fetch resource: ${request.url}`, e)
-          })
-          cacheMatchDone.then(response => response && resolve(response))
+// Precache assets
+precacheAndRoute(self.__WB_MANIFEST)
 
-          // Reject if both network and cache error or find no response.
-          Promise.allSettled([fetchAndCachePutDone, cacheMatchDone]).then((results) => {
-            const [fetchAndCachePutResult, cacheMatchResult] = results
-            if (fetchAndCachePutResult.status === 'rejected' && !cacheMatchResult.value)
-              reject(fetchAndCachePutResult.reason)
-          })
-        })
-      }
-    }
-    return new CacheNetworkRace()
+registerRoute(new RegExp(".*/_matrix/media/v3/download/.*"), authMediaHandler)
+registerRoute(new RegExp(".*/_matrix/media/v3/thumbnail/.*"), authMediaHandler)
+
+// registerRoute(new RegExp(".*/_matrix/client/v1/media/download/.*"), new CacheFirst(mediaCacheParams))
+// registerRoute(new RegExp(".*/_matrix/client/v1/media/thumbnail/.*"), new CacheFirst(mediaCacheParams))
+
+registerRoute(new NavigationRoute(createHandlerBoundToURL(fallback_html)))
+
+setDefaultHandler(new NetworkOnly())
+
+// This "catch" handler is triggered when any of the other routes fail to
+// generate a response.
+setCatchHandler(async ({request}) => {
+  // Fallback assets are precached when the service worker is installed, and are
+  // served in the event of an error below. Use `event`, `request`, and `url` to
+  // figure out how to respond, or use request.destination to match requests for
+  // specific resource types.
+  switch (request.destination) {
+    case 'document':
+      // FALLBACK_HTML_URL must be defined as a precached URL for this to work:
+      return matchPrecache(fallback_html)
+
+    // case 'image':
+      // FALLBACK_IMAGE_URL must be defined as a precached URL for this to work:
+      // return matchPrecache(fallback_image)
+
+    default:
+      // If we don't have a fallback, return an error response.
+      return Response.error()
   }
-  else {
-    if (networkTimeoutSeconds > 0)
-      return new NetworkFirst({ cacheName, networkTimeoutSeconds })
-    else
-      return new NetworkFirst({ cacheName })
-  }
+})
+
+const uncachedMediaStrategy = new NetworkFirst(mediaCacheParams)
+
+async function authMediaHandler({event}) {
+  // const request = new Request(request, {
+  //   mode: 'cors',
+  //   credentials: 'omit',
+  // })
+  const request = await createAuthedMediaRequest(event)
+
+  const cachedResponse = await caches.match(request, {
+    cacheName: mediaCacheParams.cacheName
+  })
+
+  return cachedResponse || uncachedMediaStrategy.handle({
+    event,
+    request,
+  })
 }
 
-const manifest = self.__WB_MANIFEST as Array<ManifestEntry>
-
-const cacheEntries: RequestInfo[] = []
-
-const manifestURLs = manifest.map(
-  (entry) => {
-    const url = new URL(entry.url, self.location)
-    cacheEntries.push(new Request(url.href, {
-      credentials: credentials as any
-    }))
-    return url.href
-  }
-)
-
-self.addEventListener('install', (event: ExtendableEvent) => {
-  event.waitUntil(
-    caches.open(cacheName).then((cache) => {
-      return cache.addAll(cacheEntries)
-    })
-  )
-})
-
-self.addEventListener('activate', (event: ExtendableEvent) => {
-  // - clean up outdated runtime cache
-  event.waitUntil(
-    caches.open(cacheName).then((cache) => {
-      // clean up those who are not listed in manifestURLs
-      cache.keys().then((keys) => {
-        keys.forEach((request) => {
-          debug && console.log(`Checking cache entry to be removed: ${request.url}`)
-          if (!manifestURLs.includes(request.url)) {
-            cache.delete(request).then((deleted) => {
-              if (debug) {
-                if (deleted)
-                  console.log(`Precached data removed: ${request.url || request}`)
-                else
-                  console.log(`No precache found: ${request.url || request}`)
-              }
-            })
-          }
-        })
-      })
-    })
-  )
-})
 
 // This mostly comes from element-web
 
@@ -111,34 +88,8 @@ const serverSupportMap: {
     };
 } = {};
 
-// @ts-expect-error - the service worker types conflict with the DOM types available through TypeScript. Many hours
-// have been spent trying to convince the type system that there's no actual conflict, but it has yet to work. Instead
-// of trying to make it do the thing, we force-cast to something close enough where we can (and ignore errors otherwise).
-self.addEventListener("fetch", (event: FetchEvent) => {
-    // This is the authenticated media (MSC3916) check, proxying what was unauthenticated to the authenticated variants.
-
-    if (event.request.method !== "GET") {
-        return; // not important to us
-    }
-
-    // Note: ideally we'd keep the request headers etc, but in practice we can't even see those details.
-    // See https://stackoverflow.com/a/59152482
+async function createAuthedMediaRequest(event: FetchEvent) {
     const url = new URL(event.request.url);
-
-    // We only intercept v3 download and thumbnail requests as presumably everything else is deliberate.
-    // For example, `/_matrix/media/unstable` or `/_matrix/media/v3/preview_url` are something well within
-    // the control of the application, and appear to be choices made at a higher level than us.
-    if (
-        !url.pathname.startsWith("/_matrix/media/v3/download") &&
-        !url.pathname.startsWith("/_matrix/media/v3/thumbnail")
-    ) {
-        return; // not a URL we care about
-    }
-
-    // We need to call respondWith synchronously, otherwise we may never execute properly. This means
-    // later on we need to proxy the request through if it turns out the server doesn't support authentication.
-    event.respondWith(
-        (async (): Promise<Response> => {
             let auth: { accessToken?: string; homeserver: string } | undefined;
             try {
                 // Figure out which homeserver we're communicating with
@@ -174,10 +125,8 @@ self.addEventListener("fetch", (event: FetchEvent) => {
             // Add authentication and send the request. We add authentication even if MSC3916 endpoints aren't
             // being used to ensure patches like this work:
             // https://github.com/matrix-org/synapse/commit/2390b66bf0ec3ff5ffb0c7333f3c9b239eeb92bb
-            return fetch(url, fetchConfigForToken(auth?.accessToken));
-        })(),
-    );
-});
+            return new Request(url, fetchConfigForToken(auth?.accessToken));
+}
 
 async function tryUpdateServerSupportMap(clientApiUrl: string, accessToken?: string): Promise<void> {
     // only update if we don't know about it, or if the data is stale
@@ -242,24 +191,6 @@ function fetchConfigForToken(accessToken?: string): RequestInit | undefined {
     };
 }
 
-registerRoute(
-  ({ url }) => manifestURLs.includes(url.href),
-  buildStrategy()
-)
-
-setDefaultHandler(new NetworkOnly())
-
-// fallback to app-shell for document request
-setCatchHandler(({ event }): Promise<Response> => {
-  switch (event.request.destination) {
-    case 'document':
-      return caches.match(fallback).then((r) => {
-        return r ? Promise.resolve(r) : Promise.resolve(Response.error())
-      })
-    default:
-      return Promise.resolve(Response.error())
-  }
-})
 
 
 // this is necessary, since the new service worker will keep on skipWaiting state
