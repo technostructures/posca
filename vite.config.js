@@ -50,6 +50,14 @@ export default defineConfig({
     }),
     VitePWA({
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      devOptions: {
+        enabled: true,
+        navigateFallback: 'index.html',
+        type: 'module'
+      },
       manifest: {
         name: 'Posca',
         short_name: 'Posca',
