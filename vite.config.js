@@ -55,6 +55,7 @@ export default defineConfig({
       filename: 'sw.ts',
       devOptions: {
         enabled: true,
+        navigateFallback: 'index.html',
         type: 'module'
       },
       manifest: {

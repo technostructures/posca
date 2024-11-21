@@ -15,11 +15,11 @@ import type { ManifestEntry } from 'workbox-build'
 declare let self: ServiceWorkerGlobalScope
 declare type ExtendableEvent = any
 
-const race =  false
+const race = false
 const debug = import.meta.env.DEV
-const credentials =  'same-origin'
+const credentials = 'same-origin'
 const networkTimeoutSeconds =  0
-const fallback =  'index.html'
+const fallback = 'index.html'
 
 const cacheName = cacheNames.runtime
 
@@ -102,30 +102,11 @@ self.addEventListener('activate', (event: ExtendableEvent) => {
   )
 })
 
-registerRoute(
-  ({ url }) => manifestURLs.includes(url.href),
-  buildStrategy()
-)
-
-setDefaultHandler(new NetworkOnly())
-
-// fallback to app-shell for document request
-setCatchHandler(({ event }): Promise<Response> => {
-  switch (event.request.destination) {
-    case 'document':
-      return caches.match(fallback).then((r) => {
-        return r ? Promise.resolve(r) : Promise.resolve(Response.error())
-      })
-    default:
-      return Promise.resolve(Response.error())
-  }
-})
-
 // This mostly comes from element-web
 
 const serverSupportMap: {
     [serverUrl: string]: {
-        supportsMSC3916: boolean;
+        supportsAuthedMedia: boolean;
         cacheExpiryTimeMs: number;
     };
 } = {};
@@ -135,7 +116,6 @@ const serverSupportMap: {
 // of trying to make it do the thing, we force-cast to something close enough where we can (and ignore errors otherwise).
 self.addEventListener("fetch", (event: FetchEvent) => {
     // This is the authenticated media (MSC3916) check, proxying what was unauthenticated to the authenticated variants.
-  console.log("ACCESS fetch")
 
     if (event.request.method !== "GET") {
         return; // not important to us
@@ -143,12 +123,15 @@ self.addEventListener("fetch", (event: FetchEvent) => {
 
     // Note: ideally we'd keep the request headers etc, but in practice we can't even see those details.
     // See https://stackoverflow.com/a/59152482
-    let url = event.request.url;
+    const url = new URL(event.request.url);
 
     // We only intercept v3 download and thumbnail requests as presumably everything else is deliberate.
     // For example, `/_matrix/media/unstable` or `/_matrix/media/v3/preview_url` are something well within
     // the control of the application, and appear to be choices made at a higher level than us.
-    if (!url.includes("/_matrix/media/v3/download") && !url.includes("/_matrix/media/v3/thumbnail")) {
+    if (
+        !url.pathname.startsWith("/_matrix/media/v3/download") &&
+        !url.pathname.startsWith("/_matrix/media/v3/thumbnail")
+    ) {
         return; // not a URL we care about
     }
 
@@ -156,37 +139,42 @@ self.addEventListener("fetch", (event: FetchEvent) => {
     // later on we need to proxy the request through if it turns out the server doesn't support authentication.
     event.respondWith(
         (async (): Promise<Response> => {
-            let accessToken: string | undefined;
+            let auth: { accessToken?: string; homeserver: string } | undefined;
             try {
                 // Figure out which homeserver we're communicating with
-                const csApi = url.substring(0, url.indexOf("/_matrix/media/v3"));
+                const csApi = url.origin;
 
                 // Add jitter to reduce request spam, particularly to `/versions` on initial page load
                 await new Promise<void>((resolve) => setTimeout(() => resolve(), Math.random() * 10));
 
-                // Locate our access token, and populate the fetchConfig with the authentication header.
+                // Locate the access token and homeserver url
                 // @ts-expect-error - service worker types are not available. See 'fetch' event handler.
-                const client = await self.clients.get(event.clientId);
-                accessToken = await getAccessToken(client);
-                console.log("ACCESS" + accessToken)
+                const client = await global.clients.get(event.clientId);
+                auth = await getAuthData(client);
+
+                // Is this request actually going to the homeserver?
+                const isRequestToHomeServer = url.origin === new URL(auth.homeserver).origin;
+                if (!isRequestToHomeServer) {
+                    throw new Error("Request appears to be for media endpoint but wrong homeserver!");
+                }
 
                 // Update or populate the server support map using a (usually) authenticated `/versions` call.
-                await tryUpdateServerSupportMap(csApi, accessToken);
+                await tryUpdateServerSupportMap(csApi, auth.accessToken);
 
                 // If we have server support (and a means of authentication), rewrite the URL to use MSC3916 endpoints.
-                if (serverSupportMap[csApi].supportsMSC3916 && accessToken) {
-                    // Currently unstable only.
-                    // TODO: Support stable endpoints when available.
-                    url = url.replace(/\/media\/v3\/(.*)\//, "/client/unstable/org.matrix.msc3916/media/$1/");
+                if (serverSupportMap[csApi].supportsAuthedMedia && auth.accessToken) {
+                    url.href = url.href.replace(/\/media\/v3\/(.*)\//, "/client/v1/media/$1/");
                 } // else by default we make no changes
             } catch (err) {
+                // In case of some error, we stay safe by not adding the access-token to the request.
+                auth = undefined;
                 console.error("SW: Error in request rewrite.", err);
             }
 
             // Add authentication and send the request. We add authentication even if MSC3916 endpoints aren't
             // being used to ensure patches like this work:
             // https://github.com/matrix-org/synapse/commit/2390b66bf0ec3ff5ffb0c7333f3c9b239eeb92bb
-            return fetch(url, fetchConfigForToken(accessToken));
+            return fetch(url, fetchConfigForToken(auth?.accessToken));
         })(),
     );
 });
@@ -199,16 +187,22 @@ async function tryUpdateServerSupportMap(clientApiUrl: string, accessToken?: str
 
     const config = fetchConfigForToken(accessToken);
     const versions = await (await fetch(`${clientApiUrl}/_matrix/client/versions`, config)).json();
+    console.log(`[ServiceWorker] /versions response for '${clientApiUrl}': ${JSON.stringify(versions)}`);
 
     serverSupportMap[clientApiUrl] = {
-        supportsMSC3916: Boolean(versions?.unstable_features?.["org.matrix.msc3916"]),
+        supportsAuthedMedia: Boolean(versions?.versions?.includes("v1.11")),
         cacheExpiryTimeMs: new Date().getTime() + 2 * 60 * 60 * 1000, // 2 hours from now
     };
+    console.log(
+        `[ServiceWorker] serverSupportMap update for '${clientApiUrl}': ${JSON.stringify(serverSupportMap[clientApiUrl])}`,
+    );
 }
 
 // Ideally we'd use the `Client` interface for `client`, but since it's not available (see 'fetch' listener), we use
 // unknown for now and force-cast it to something close enough later.
-async function getAccessToken(client: unknown): Promise<string | undefined> {
+async function getAuthData(
+    client: unknown,
+): Promise<{ accessToken: string; homeserver: string }> {
     return new Promise((resolve, reject) => {
         // Dev note: this uses postMessage, which is a highly insecure channel. postMessage is typically visible to other
         // tabs, windows, browser extensions, etc, making it far from ideal for sharing sensitive information.
@@ -226,7 +220,7 @@ async function getAccessToken(client: unknown): Promise<string | undefined> {
         const listener = (event: MessageEvent): void => {
             if (event.data?.responseKey !== responseKey) return; // not for us
             clearTimeout(timeoutId); // do this as soon as possible, avoiding a race between resolve and reject.
-            resolve(event.data.accessToken); // "unblock" the remainder of the thread, if that were such a thing in JavaScript.
+            resolve(event.data); // "unblock" the remainder of the thread, if that were such a thing in JavaScript.
             self.removeEventListener("message", listener); // cleanup, since we're not going to do anything else.
         };
         self.addEventListener("message", listener);
@@ -247,6 +241,25 @@ function fetchConfigForToken(accessToken?: string): RequestInit | undefined {
         },
     };
 }
+
+registerRoute(
+  ({ url }) => manifestURLs.includes(url.href),
+  buildStrategy()
+)
+
+setDefaultHandler(new NetworkOnly())
+
+// fallback to app-shell for document request
+setCatchHandler(({ event }): Promise<Response> => {
+  switch (event.request.destination) {
+    case 'document':
+      return caches.match(fallback).then((r) => {
+        return r ? Promise.resolve(r) : Promise.resolve(Response.error())
+      })
+    default:
+      return Promise.resolve(Response.error())
+  }
+})
 
 
 // this is necessary, since the new service worker will keep on skipWaiting state
