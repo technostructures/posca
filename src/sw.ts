@@ -15,6 +15,7 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING')
     self.skipWaiting()
 })
+clientsClaim()
 
 const fallback_html = 'index.html'
 
@@ -37,7 +38,7 @@ registerRoute(new RegExp(".*/_matrix/media/v3/thumbnail/.*"), authMediaHandler)
 
 registerRoute(new NavigationRoute(createHandlerBoundToURL(fallback_html)))
 
-setDefaultHandler(new NetworkOnly())
+// setDefaultHandler(new NetworkOnly())
 
 // This "catch" handler is triggered when any of the other routes fail to
 // generate a response.
@@ -193,10 +194,3 @@ function fetchConfigForToken(accessToken?: string): RequestInit | undefined {
     },
   };
 }
-
-
-
-// this is necessary, since the new service worker will keep on skipWaiting state
-// and then, caches will not be cleared since it is not activated
-self.skipWaiting()
-clientsClaim()

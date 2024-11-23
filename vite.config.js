@@ -53,6 +53,9 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
+      injectManifest: {
+        maximumFileSizeToCacheInBytes: 15000000
+      },
       devOptions: {
         enabled: true,
         navigateFallback: 'index.html',
