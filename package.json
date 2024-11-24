@@ -25,7 +25,7 @@
     "typescript": "^5.6.3",
     "vite": "^5.4.0",
     "vite-plugin-melange": "^3.9.0",
-    "vite-plugin-pwa": "^0.19.8",
+    "vite-plugin-pwa": "^0.21.0",
     "vite-plugin-svg-icons-next": "^2.0.1"
   },
   "dependencies": {
