@@ -5,7 +5,7 @@ type msg =
   | GotEvent of Matrix.matrix_event * bool
   | Scrolled of Scroll.scroll_position
   | PaginatedBackwards of int option * (bool, string) result
-  | Focus of Matrix.event_id * Matrix.event_id option
+  (* | Focus of Matrix.event_id * Matrix.event_id option *)
   | Redact of Matrix.matrix_event
   | SentMessage of (< event_id: string > Js.t, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
@@ -30,8 +30,8 @@ let msg_to_string = function
       "Scrolled"
   | PaginatedBackwards _ ->
       "PaginatedBackwards"
-  | Focus _ ->
-      "Focus"
+  (* | Focus _ -> *)
+  (*     "Focus" *)
   | Redact _ ->
       "Redact"
   | SentMessage _ ->
@@ -185,10 +185,10 @@ let filter_displayable events =
 (*   |> filter_displayable model *)
 (*   |> build_event_tree model *)
 
-let redact_cmd matrix_event =
-  let room_id = matrix_event##getRoomId () in
+let redact_cmd event =
+  let room_id = event##getRoomId () in
   Tea_promise.result
-    (Matrix.client##redactEvent room_id (matrix_event##getId ()))
+    (Matrix.client##redactEvent room_id (event##getId ()))
     sentMessage
 
 let send_message_cmd message room =
@@ -223,10 +223,12 @@ let update room display model = function
       (model, Tea.Cmd.none)
   | SetCurrent current_event ->
       ({model with current_event}, Tea.Cmd.none)
-  | GotEvent (matrix_event, is_current) ->
-      (* ( {model with events= Event.add_event model.events matrix_event} *)
+  | GotEvent (event, is_current) ->
+      (* ( {model with events= Event.add_event model.events event} *)
       (* , new_event_scroll_cmd model.scrolled_position display ) *)
       (* TODO: use paginate *)
+      (* Js.log event; *)
+      (* Event.add_in_tree room event; *)
       (model, Tea.Cmd.none)
   | LoadEvents ->
       (* let events = *)
@@ -254,10 +256,10 @@ let update room display model = function
   | PaginatedBackwards (_, Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | Focus (event_id, parent_id) ->
-      (* let events = Event.focus_list model.events event_id parent_id in *)
-      (* ({model with events}, Tea.Cmd.none) *)
-      (model, Tea.Cmd.none)
+  (* | Focus (event_id, parent_id) -> *)
+  (*     (* let events = Event.focus_list model.events event_id parent_id in *) *)
+  (*     (* ({model with events}, Tea.Cmd.none) *) *)
+  (*     (model, Tea.Cmd.none) *)
   | Redact event ->
       (model, redact_cmd event)
   | SentMessage (Ok res) ->
@@ -266,18 +268,18 @@ let update room display model = function
   | SentMessage (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | EventMsg (matrix_event, event_msg) ->
-      let event_cmd = Event.update_event matrix_event event_msg in
-      (model, Tea.Cmd.map (eventMsg matrix_event) event_cmd)
-      (* let event_state = Event.get_state matrix_event in *)
+  | EventMsg (event, event_msg) ->
+      let event_cmd = Event.update_event room event event_msg in
+      (model, Tea.Cmd.map (eventMsg event) event_cmd)
+      (* let event_state = Event.get_state event in *)
       (* let event_new_state, event_cmd = *)
       (*   Event.update event_state event_msg in *)
-      (* Event.set_state matrix_event event_new_state; *)
-      (* (model, Tea.Cmd.map (eventMsg matrix_event) event_cmd) *)
+      (* Event.set_state event event_new_state; *)
+      (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
       (* let events, cmd = *)
-      (*   Event.update_events model.events matrix_event event_msg *)
+      (*   Event.update_events model.events event event_msg *)
       (* in *)
-      (* ({model with events}, Tea.Cmd.map (eventMsg matrix_event) cmd) *)
+      (* ({model with events}, Tea.Cmd.map (eventMsg event) cmd) *)
   | ShowSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Show in
       ({model with send_editor}, Tea.Cmd.none)

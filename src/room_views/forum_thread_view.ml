@@ -51,7 +51,7 @@ let message_view_inner ?(large = true) room event parent is_indented left right
     div []
       [ a ~key:event_id
           [ class' "cursor-pointer"
-          ; Tea.Html.Events.onClick @@ focus event_id parent ]
+          ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
           [Common_view.message_body ~should_remove_title:(state.level = 0) event]
       ]
   in
