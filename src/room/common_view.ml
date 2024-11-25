@@ -157,11 +157,11 @@ let message_card ?(large = true) room event parent is_indented left right =
     let click_action =
       match event##getThread () |> Js.Undefined.toOption with
       | None ->
-          focus event_id parent
+          eventMsg event Event.focus
       | Some thread ->
           if thread##id = event_id then
             goTo (Room (Id room##roomId, Some event_id))
-          else focus event_id parent
+          else eventMsg event Event.focus
     in
     div []
       [ a ~key:event_id

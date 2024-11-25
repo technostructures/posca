@@ -237,6 +237,7 @@ let update (room : Matrix.room) model = function
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | GotEvent (event, _is_current) ->
+      Event.add_in_tree room event;
       let timeline_index =
         match event##getThread () |> Js.Undefined.toOption with
         | None ->
