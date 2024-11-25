@@ -1,7 +1,6 @@
-let thread_view (model : Room.model) room events current_event =
+let thread_view (model : Room.model) room root_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let root_event = events.(0) in
   match Matrix.parse_message root_event with
   | Text (Body body) ->
       div []
@@ -74,6 +73,5 @@ let thread_view (model : Room.model) room events current_event =
                     model room root_event
                 ; comments_part ] ] ]
 
-let view (model : Room.model) timeline room events =
-  let event = Belt.Option.getUnsafe model.current_event in
-  [thread_view model room events event]
+let view (model : Room.model) timeline room event =
+  [thread_view model room event]

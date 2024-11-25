@@ -71,28 +71,48 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let dispatch_display (model : Room.model) timeline room
-    (events : Matrix.matrix_event array) =
-  match (model.display, model.current_thread) with
-  | Matrix.Chat, None ->
+let dispatch_display_index (model : Room.model) timeline room =
+  let events =
+    timeline.Timeline.timeline_window##getEvents ()
+    |> Timeline.filter_displayable
+  in
+  match model.display with
+  | Matrix.Chat ->
       Chat_index_view.view model timeline room events
-  | Matrix.Chat, Some _ ->
-      Chat_thread_view.view model timeline room events
-  | Media, None ->
+  | Media ->
       Media_index_view.view model timeline room events
-  | Media, Some _ ->
-      Media_thread_view.view model timeline room events
-  | Statuses, None ->
+  | Statuses ->
       Statuses_index_view.view model timeline room events
-  | Statuses, Some _ ->
-      Statuses_thread_view.view model timeline room events
-  | Forum, None ->
+  | Forum ->
       Forum_index_view.view model timeline room events
-  | Forum, Some _ ->
-      Forum_thread_view.view model timeline room events
-  | Space, _ ->
+  | Space ->
       (* TODO *)
       []
+
+let dispatch_display_thread (model : Room.model) thread_id timeline room =
+  let event =
+    timeline.Timeline.timeline_window##timelineSet##findEventById thread_id
+    |> Js.Undefined.getExn
+  in
+  match model.display with
+  | Matrix.Chat ->
+      Chat_thread_view.view model timeline room event
+  | Media ->
+      Media_thread_view.view model timeline room event
+  | Statuses ->
+      Statuses_thread_view.view model timeline room event
+  | Forum ->
+      Forum_thread_view.view model timeline room event
+  | Space ->
+      (* TODO *)
+      []
+
+let dispatch_display (model : Room.model) =
+  match model.current_thread with
+  | None ->
+      dispatch_display_index model
+  | Some thread_id ->
+      dispatch_display_thread model thread_id
 
 (* TODO *)
 let is_thread_view model =
@@ -170,10 +190,7 @@ let view model room =
     (* Js.log maybe_timeline; *)
     match maybe_timeline with
     | Some ({status= Loaded; id; timeline_window; _} as timeline) ->
-        let events =
-          timeline_window##getEvents () |> Timeline.filter_displayable
-        in
-        display_callback timeline events
+        display_callback timeline
         |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->
         [spinner_view]
@@ -213,5 +230,5 @@ let view model room =
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [display_modal model room; room_header]
-    @ display_if_loaded (fun timeline events ->
-          dispatch_display model timeline room events ) )
+    @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
+    )

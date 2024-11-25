@@ -195,19 +195,25 @@ let traverse_many events f = Belt.Array.forEach events (fun e -> traverse e f)
 let rec update room (event : state) = function
   | Focus ->
       let () =
-        (match get_parent event.event with
-        | None -> ()
-        | Some parent_id ->
-            (match room##findEventById parent_id |> Js.Undefined.toOption with
+        match get_parent event.event with
+        | None ->
+            ()
+        | Some parent_id -> (
+          match room##findEventById parent_id |> Js.Undefined.toOption with
           | None ->
-            Js.log "Failed to find parent event"
+              Js.log "Failed to find parent event"
           | Some parent ->
               update_state parent (fun parent_state ->
-                Js.log parent; Js.log parent_state.children;
-                match Belt.Array.getIndexBy parent_state.children (fun child -> child##getId () = event.event##getId()) with
-                | None -> failwith "this should not happen"
-                | Some index -> 
-                {parent_state with show_children = One index})))
+                  Js.log parent ;
+                  Js.log parent_state.children ;
+                  match
+                    Belt.Array.getIndexBy parent_state.children (fun child ->
+                        child##getId () = event.event##getId () )
+                  with
+                  | None ->
+                      failwith "this should not happen"
+                  | Some index ->
+                      {parent_state with show_children= One index} ) )
       in
       Belt.Array.forEach event.children (fun child ->
           update_event room child HideChildren |> ignore ) ;
@@ -404,17 +410,18 @@ let add_if_not_present array item =
 
 let add_in_tree room event =
   match get_parent event with
-  | None -> Js.log "no parent found"; ()
-  | Some parent_id ->
-      match room##findEventById parent_id |> Js.Undefined.toOption with
+  | None ->
+      Js.log "no parent found" ; ()
+  | Some parent_id -> (
+    match room##findEventById parent_id |> Js.Undefined.toOption with
     | None ->
-      Js.log "Failed to find parent event"
+        Js.log "Failed to find parent event"
     | Some parent ->
         update_state parent (fun state ->
-          Belt.Array.push state.children event; Js.log parent; Js.log state.children;
-          state
-        )
-
+            Belt.Array.push state.children event ;
+            Js.log parent ;
+            Js.log state.children ;
+            state ) )
 
 (* let add_event events event = *)
 (*   let new_model = *)
