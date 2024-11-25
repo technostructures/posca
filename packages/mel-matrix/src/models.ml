@@ -72,6 +72,7 @@ and event_timeline =
 and event_timeline_set =
   < thread: thread Js.Undefined.t
   ; room: room
+  ; findEventById: Common.event_id -> matrix_event Js.Undefined.t [@mel.meth]
   ; getLiveTimeline: unit -> event_timeline [@mel.meth] >
   Js.t
 

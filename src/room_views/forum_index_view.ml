@@ -8,18 +8,19 @@ let parse_post_content content =
   | _ ->
       None
 
-let filter_posts events =
-  Belt.Array.keepMap events (fun event ->
-      let content = event##getContent () in
-      match Js.Dict.get content "body" with
-      | None ->
-          None
-      | Some body -> (
-        match parse_post_content body with
-        | Some (title, _body) ->
-            Some (event, title)
-        | None ->
-            None ) )
+let filter_post event =
+  let content = event##getContent () in
+  match Js.Dict.get content "body" with
+  | None ->
+      None
+  | Some body -> (
+    match parse_post_content body with
+    | Some (title, _body) ->
+        Some (event, title)
+    | None ->
+        None )
+
+let filter_posts events = Belt.Array.keepMap events filter_post
 
 let reply_root_box model timeline room event key current_input =
   let state = Event.get_state event in
