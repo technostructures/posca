@@ -1,1 +1,15 @@
-let view = Statuses_index_view.view
+open Timeline
+
+let view model timeline room event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let tree =
+    (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
+    Common_view.tree_of_cards model room event None false noNode noNode
+  in
+  [ div
+      ~unique:(room##roomId ^ "statuses")
+      [ id "message-list"
+      ; class' "grow overflow-y-scroll"
+      ; Scroll.on_scroll scrolled ]
+      [div [class' ""] [tree]] ]
