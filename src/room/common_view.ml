@@ -147,25 +147,18 @@ let message_card_reply_box event key current_input =
       |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
     ]
 
-let message_card ?(large = true) room event parent is_indented left right =
+let message_card ?(large = true) ~room ~event ?(parent = None)
+    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ~on_click
+    () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
   let message_body_view =
-    let click_action =
-      match event##getThread () |> Js.Undefined.toOption with
-      | None ->
-          focus event_id parent
-      | Some thread ->
-          if thread##id = event_id then
-            goTo (Room (Id room##roomId, Some event_id))
-          else focus event_id parent
-    in
     div []
       [ a ~key:event_id
-          [class' "cursor-pointer"; Tea.Html.Events.onClick @@ click_action]
+          [class' "cursor-pointer"; Tea.Html.Events.onClick @@ on_click room event]
           [message_body event] ]
   in
   let reply_box =
@@ -268,8 +261,9 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
       ; change_traversal_button ]
   else noNode
 
-let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
-    is_indented left right =
+let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
+    ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
+    ?(right = Tea.Html.noNode) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -308,9 +302,11 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
       match Belt.Array.get state.children index with
       | Some e ->
           div [noProp]
-            [ tree_of_cards model room e (Some event_id) false
-                (maybe_sibling_button "chevron-left" (index - 1))
-                (maybe_sibling_button "chevron-right" (index + 1)) ]
+            [ tree_of_cards ~model ~room ~event:e ~parent:(Some event_id)
+                ~is_indented:false
+                ~left:(maybe_sibling_button "chevron-left" (index - 1))
+                ~right:(maybe_sibling_button "chevron-right" (index + 1))
+                ~on_click () ]
       | None ->
           noNode )
     | All ->
@@ -318,8 +314,8 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
           [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
           ( Belt.Array.map state.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child) ) *)
-                tree_of_cards model room child (Some event_id) true noNode
-                  noNode )
+                tree_of_cards ~model ~room ~event:child ~parent:(Some event_id)
+                  ~is_indented:true ~on_click () )
           |> Belt.List.fromArray )
   in
   div []
@@ -342,6 +338,7 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
         [ div
             [class' "flex flex-row items-stretch"]
             [ left
-            ; message_card ~large room event parent is_indented left right
+            ; message_card ~large ~room ~event ~parent ~is_indented ~left ~right ~on_click
+                ()
             ; right ]
         ; replies_view ] ]

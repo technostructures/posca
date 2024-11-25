@@ -29,13 +29,16 @@ let view model timeline room events =
     events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           Common_view.tree_of_cards model room event None false noNode noNode )
+           Common_view.message_card ~room ~event
+             ~on_click:(fun room event ->
+               goTo @@ Room (Id room##roomId, Some (event##getId ())) )
+             () )
     |> Belt.List.fromArray
   in
   [ input_area model timeline room
   ; div
       ~unique:(room##roomId ^ "statuses")
       [ id "message-list"
-      ; class' "grow overflow-y-scroll"
+      ; class' "grow overflow-y-scroll mx-auto max-w-screen-md"
       ; Scroll.on_scroll scrolled ]
       [div [class' ""] message_list] ]

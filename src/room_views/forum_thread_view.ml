@@ -51,7 +51,7 @@ let message_view_inner ?(large = true) room event parent is_indented left right
     div []
       [ a ~key:event_id
           [ class' "cursor-pointer"
-          ; Tea.Html.Events.onClick @@ focus event_id parent ]
+          ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
           [Common_view.message_body ~should_remove_title:(state.level = 0) event]
       ]
   in
@@ -293,10 +293,10 @@ let thread_view model timeline room events root_event root_title =
       (root_event##getId ())
       (Event.get_state root_event).new_reply ]
 
-let view (model : Room.model) timeline room events =
-  match Forum_index_view.filter_posts events with
-  | [|(root_event, title)|] ->
-      thread_view model timeline room events root_event title
+let view (model : Room.model) timeline room event =
+  match Forum_index_view.filter_post event with
+  | Some (root_event, title) ->
+      thread_view model timeline room event root_event title
   | _ ->
       [ div [noProp]
           [ text

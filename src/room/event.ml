@@ -8,7 +8,7 @@ type children_display =
   (* | All of traversal * order *)
   | All
 
-type model =
+type state =
   { event: Matrix.matrix_event
   ; level: int
   ; thread: Matrix.matrix_event option
@@ -19,7 +19,7 @@ type model =
   ; new_reply: string }
 
 (* and ev = *)
-(*   < posca: model> Js.t *)
+(*   < posca: state> Js.t *)
 
 let init event =
   { event
@@ -31,9 +31,9 @@ let init event =
   ; reply_editor= Editor.init @@ event##getId ()
   ; new_reply= "" }
 
-external set_state : Matrix.matrix_event -> model -> unit = "posca" [@@mel.set]
+external set_state : Matrix.matrix_event -> state -> unit = "posca" [@@mel.set]
 
-external get_state_option : Matrix.matrix_event -> model option = "posca"
+external get_state_option : Matrix.matrix_event -> state option = "posca"
 [@@mel.get] [@@mel.return nullable]
 
 let get_state event =
@@ -53,6 +53,7 @@ type msg =
   | CollapseOne
   | ShowReplyBox
   | HideReplyBox
+  | Focus
   | Like
   | SaveReply of string
   | SentReply of (< event_id: string > Js.t, string) result
@@ -111,6 +112,29 @@ let like_cmd event =
        content )
     sentReply
 
+let get_parent event : string option =
+  match event##getRelation () |> Js.Nullable.toOption with
+  | None ->
+      None
+  | Some
+      { Matrix_sdk.Event_relation.in_reply_to
+      ; is_falling_back
+      ; rel_type
+      ; event_id
+      ; _ } -> (
+    match
+      ( Js.Undefined.toOption in_reply_to
+      , Js.Undefined.toOption is_falling_back
+      , Js.Undefined.toOption rel_type
+      , Js.Undefined.toOption event_id )
+    with
+    | Some {event_id}, Some false, _, _ ->
+        Some event_id
+    | _, _, Some "m.thread", Some thread_id ->
+        Some thread_id
+    | _, _, _, _ ->
+        None )
+
 let rec set_depth event =
   update_state event (fun state ->
       Belt.Array.forEach state.children (fun child -> set_depth child) ;
@@ -165,10 +189,47 @@ let traverse_many events f = Belt.Array.forEach events (fun e -> traverse e f)
 (* | _ -> *)
 (*     {event with children} *)
 
-(* TODO create update_event that calls update with update_state *)
 (* TODO rename argument event -> state *)
 (* let update (event : Matrix.matrix_event) = function *)
-let rec update (event : model) = function
+(* let rec update room (event : state) = function *)
+let rec update room (event : state) msg =
+  Js.log msg ;
+  match msg with
+  | Focus ->
+      Js.log "FOCUS GOT" ;
+      let cmd =
+        match get_parent event.event with
+        | None ->
+            Tea.Cmd.none
+        | Some parent_id -> (
+          match room##findEventById parent_id |> Js.Undefined.toOption with
+          | None ->
+              Js.log "Failed to find parent event" ;
+              Tea_time.delay 100.0 Focus
+          | Some parent -> (
+            (* update_state parent (fun parent_state -> *)
+            (*     Js.log parent ; *)
+            (*     Js.log parent_state.children ; *)
+            match
+              Belt.Array.getIndexBy (get_state parent).children (fun child ->
+                  child##getId () = event.event##getId () )
+            with
+            | None ->
+                Js.log "Found parent event but it does not contain child" ;
+                Tea_time.delay 100.0 Focus
+                (* TODO: parent can not be loaded yet
+                   we should launch a msg where this logic is
+                   and the msg would refire if not possible
+                   with delay *)
+                (* parent_state *)
+            | Some index ->
+                Js.log "good" ;
+                update_event room parent (ShowChild index) ) )
+        (* {parent_state with show_children= One index} )  ) *)
+      in
+      Belt.Array.forEach event.children (fun child ->
+          update_event room child HideChildren |> ignore ) ;
+      ({event with show_children= All}, cmd)
   | ShowChildren ->
       (* update_state event (fun state -> {state with show_children= All}) ; *)
       (* Tea.Cmd.none *)
@@ -177,7 +238,7 @@ let rec update (event : model) = function
       (* traverse event (fun state -> {state with show_children= None}) ; *)
       (* Tea.Cmd.none *)
       Belt.Array.forEach event.children (fun child ->
-          update_event child HideChildren |> ignore ) ;
+          update_event room child HideChildren |> ignore ) ;
       ({event with show_children= None}, Tea.Cmd.none)
       (* (hide_children_rec event, Tea.Cmd.none) *)
   | ShowChild index ->
@@ -197,13 +258,12 @@ let rec update (event : model) = function
       (* ({event with children; show_children= One index}, Tea.Cmd.none) *)
       Belt.Array.forEachWithIndex event.children (fun i child ->
           if i = index then
-            update_event child (ChangeTraversal event.traversal) |> ignore
-          else () ) ;
+            update_event room child (ChangeTraversal event.traversal) |> ignore ) ;
       ({event with show_children= One index}, Tea.Cmd.none)
   | CollapseOne -> (
       (* collapse_one event ; Tea.Cmd.none (* (collapse_one event, Tea.Cmd.none) *) *)
       Belt.Array.forEach event.children (fun child ->
-          update_event child CollapseOne |> ignore ) ;
+          update_event room child CollapseOne |> ignore ) ;
       match event.show_children with
       | One _
         when Belt.Array.some event.children (fun c ->
@@ -247,7 +307,7 @@ let rec update (event : model) = function
       (* in *)
       (* (set_depth 0 event, Tea.Cmd.none) *)
       Belt.Array.forEach event.children (fun child ->
-          update_event child (ChangeTraversal Depth) |> ignore ) ;
+          update_event room child (ChangeTraversal Depth) |> ignore ) ;
       ({event with show_children= One 0}, Tea.Cmd.none)
   | ChangeTraversal Breadth ->
       (* Tea.Cmd.none *)
@@ -266,13 +326,13 @@ let rec update (event : model) = function
       in
       ({event with reply_editor}, Tea.Cmd.map editorMsg editor_cmd)
 
-and update_event (event : Matrix.matrix_event) = function
+and update_event room (event : Matrix.matrix_event) = function
   | Like ->
       like_cmd event
   | _ as msg ->
       (* update_state event (fun state -> update state msg) *)
       let state = get_state event in
-      let new_state, cmd = update state msg in
+      let new_state, cmd = update room state msg in
       set_state event new_state ; cmd
 
 (* let rec maybe_update_event event matrix_event msg = *)
@@ -294,29 +354,6 @@ and update_event (event : Matrix.matrix_event) = function
 (*     |> Belt.Array.unzip *)
 (*   in *)
 (*   (events, Tea.Cmd.batch @@ Belt.List.fromArray cmds) *)
-
-let get_parent event : string option =
-  match event##getRelation () |> Js.Nullable.toOption with
-  | None ->
-      None
-  | Some
-      { Matrix_sdk.Event_relation.in_reply_to
-      ; is_falling_back
-      ; rel_type
-      ; event_id
-      ; _ } -> (
-    match
-      ( Js.Undefined.toOption in_reply_to
-      , Js.Undefined.toOption is_falling_back
-      , Js.Undefined.toOption rel_type
-      , Js.Undefined.toOption event_id )
-    with
-    | Some {event_id}, Some false, _, _ ->
-        Some event_id
-    | _, _, Some "m.thread", Some thread_id ->
-        Some thread_id
-    | _, _, _, _ ->
-        None )
 
 (* let rec make_tree event thread level other_events = *)
 (*   let thread = match thread with Some t -> Some t | None -> Some event in *)
@@ -381,6 +418,25 @@ let add_if_not_present array item =
   if Js.Array.some ~f:(fun i -> i.event##getId () = item.event##getId ()) array
   then array
   else Belt.Array.concat array [|item|] |> sort
+
+let rec add_in_tree room event =
+  Js.log "ADDING IN TREE";
+  match get_parent event with
+  | None ->
+      Js.log "event has no parent" ; ()
+  | Some parent_id -> (
+    match room##findEventById parent_id |> Js.Undefined.toOption with
+    | None ->
+        Js.log "Failed to find parent event";
+    Js.log room;
+    Js.log parent_id;
+        Js.Global.setTimeout 100 ~f:(fun () -> add_in_tree room event) |> ignore
+    | Some parent ->
+        update_state parent (fun state ->
+            Belt.Array.push state.children event ;
+            Js.log parent ;
+            Js.log state.children ;
+            state ) )
 
 (* let add_event events event = *)
 (*   let new_model = *)
