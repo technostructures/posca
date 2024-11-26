@@ -147,7 +147,9 @@ let message_card_reply_box event key current_input =
       |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
     ]
 
-let message_card ?(large = true) room event parent is_indented left right =
+let message_card ?(large = true) ~room ~event ?(parent = None)
+    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
+    () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -268,8 +270,9 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
       ; change_traversal_button ]
   else noNode
 
-let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
-    is_indented left right =
+let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
+    ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
+    ?(right = Tea.Html.noNode) () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -308,9 +311,11 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
       match Belt.Array.get state.children index with
       | Some e ->
           div [noProp]
-            [ tree_of_cards model room e (Some event_id) false
-                (maybe_sibling_button "chevron-left" (index - 1))
-                (maybe_sibling_button "chevron-right" (index + 1)) ]
+            [ tree_of_cards ~model ~room ~event:e ~parent:(Some event_id)
+                ~is_indented:false
+                ~left:(maybe_sibling_button "chevron-left" (index - 1))
+                ~right:(maybe_sibling_button "chevron-right" (index + 1))
+                () ]
       | None ->
           noNode )
     | All ->
@@ -318,8 +323,8 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
           [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
           ( Belt.Array.map state.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child) ) *)
-                tree_of_cards model room child (Some event_id) true noNode
-                  noNode )
+                tree_of_cards ~model ~room ~event:child ~parent:(Some event_id)
+                  ~is_indented:true () )
           |> Belt.List.fromArray )
   in
   div []
@@ -342,6 +347,7 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
         [ div
             [class' "flex flex-row items-stretch"]
             [ left
-            ; message_card ~large room event parent is_indented left right
+            ; message_card ~large ~room ~event ~parent ~is_indented ~left ~right
+                ()
             ; right ]
         ; replies_view ] ]

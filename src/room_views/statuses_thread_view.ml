@@ -5,7 +5,7 @@ let view model timeline room event =
   let open Tea.Html.Attributes in
   let tree =
     (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-    Common_view.tree_of_cards model room event None false noNode noNode
+    Common_view.tree_of_cards ~model ~room ~event ()
   in
   [ div
       ~unique:(room##roomId ^ "statuses" ^ event##getId ())

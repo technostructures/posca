@@ -189,7 +189,6 @@ let traverse_many events f = Belt.Array.forEach events (fun e -> traverse e f)
 (* | _ -> *)
 (*     {event with children} *)
 
-(* TODO create update_event that calls update with update_state *)
 (* TODO rename argument event -> state *)
 (* let update (event : Matrix.matrix_event) = function *)
 let rec update room (event : state) = function
