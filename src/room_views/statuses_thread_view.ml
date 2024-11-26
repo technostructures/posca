@@ -8,8 +8,8 @@ let view model timeline room event =
     Common_view.tree_of_cards model room event None false noNode noNode
   in
   [ div
-      ~unique:(room##roomId ^ "statuses")
-      [ id "message-list"
+      ~unique:(room##roomId ^ "statuses" ^ event##getId ())
+      [ id "message-list2"
       ; class' "grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
       [div [class' ""] [tree]] ]

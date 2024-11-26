@@ -72,6 +72,7 @@ let display_modal model room =
     ; ul [class' ""] other_buttons ]
 
 let dispatch_display_index (model : Room.model) timeline room =
+  Js.log "INDEX" ;
   let events =
     timeline.Timeline.timeline_window##getEvents ()
     |> Timeline.filter_displayable
@@ -90,29 +91,45 @@ let dispatch_display_index (model : Room.model) timeline room =
       []
 
 let dispatch_display_thread (model : Room.model) thread_id timeline room =
-  let event =
+  Js.log "THREAD" ;
+  match
     timeline.Timeline.timeline_window##timelineSet##findEventById thread_id
-    |> Js.Undefined.getExn
-  in
-  match model.display with
-  | Matrix.Chat ->
-      Chat_thread_view.view model timeline room event
-  | Media ->
-      Media_thread_view.view model timeline room event
-  | Statuses ->
-      Statuses_thread_view.view model timeline room event
-  | Forum ->
-      Forum_thread_view.view model timeline room event
-  | Space ->
-      (* TODO *)
-      []
+    |> Js.Undefined.toOption
+  with
+  | None ->
+      [Tea.Html.text "Can't find thread"]
+  | Some event -> (
+    match model.display with
+    | Matrix.Chat ->
+        Chat_thread_view.view model timeline room event
+    | Media ->
+        Media_thread_view.view model timeline room event
+    | Statuses ->
+        Statuses_thread_view.view model timeline room event
+    | Forum ->
+        Forum_thread_view.view model timeline room event
+    | Space ->
+        (* TODO *)
+        [] )
+
+(* let dispatch_display (model : Room.model) = *)
+(*   Js.log model.current_thread ; *)
+(*   match model.current_thread with *)
+(*   | None -> *)
+(*       dispatch_display_index model *)
+(*   | Some thread_id -> *)
+(*       dispatch_display_thread model thread_id *)
 
 let dispatch_display (model : Room.model) =
-  match model.current_thread with
+  match model.current_event with
   | None ->
       dispatch_display_index model
-  | Some thread_id ->
-      dispatch_display_thread model thread_id
+  | Some event -> (
+    match event##getThread () |> Js.Undefined.toOption with
+    | None ->
+        dispatch_display_index model
+    | Some thread ->
+        dispatch_display_thread model thread##id )
 
 (* TODO *)
 let is_thread_view model =
