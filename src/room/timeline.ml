@@ -229,7 +229,7 @@ let update room display model = function
       (* TODO: use paginate *)
       (* Js.log event; *)
       (* Event.add_in_tree room event; *)
-      (model, Tea.Cmd.none)
+      (model, Tea.Cmd.msg (EventMsg (event, Event.Focus)))
   | LoadEvents ->
       (* let events = *)
       (*   init_events *)

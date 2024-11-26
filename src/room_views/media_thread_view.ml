@@ -38,8 +38,7 @@ let thread_view (model : Room.model) room root_event =
           (Event.get_state root_event).children
           |. Belt.Array.map (fun event ->
                  (* comment_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-                 Common_view.tree_of_cards ~large:false model room event None
-                   false noNode noNode )
+                 Common_view.tree_of_cards ~large:false ~model ~room ~event () )
           |> Belt.List.fromArray
         in
         div [class' ""] message_list
