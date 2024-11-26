@@ -29,7 +29,7 @@ let view model timeline room events =
     events
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-           Common_view.message_card room event None false noNode noNode )
+           Common_view.message_card ~room ~event () )
     |> Belt.List.fromArray
   in
   [ input_area model timeline room
