@@ -278,16 +278,13 @@ let dropdown outer_button inside_buttons =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "group m-0 flex flex-col justify-center"]
+    [class' "group m-0 relative flex flex-col justify-center"]
     [ outer_button
     ; div
         [ class'
-            "dropdown invisible absolute z-50 hidden w-[34px] border-2 \
-             border-t-0 border-dominant-dark bg-dominant-soft-dark \
-             text-cardboard-gray opacity-0 hover:visible hover:block \
-             hover:opacity-100 group-focus-within:visible \
-             group-focus-within:block group-focus-within:opacity-100 \
-             group-hover:visible group-hover:block group-hover:opacity-100" ]
+            "dropdown absolute hidden my-1 flex flex-row min-w-[150px] border-2 \
+             border-t-0 border-dominant-dark bg-dominant-soft-dark text-cardboard-gray \
+             hover:flex group-focus-within:flex group-hover:flex " ]
         inside_buttons ]
 
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
@@ -424,10 +421,10 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         [class' "relative"]
         [ div
             [ ( class'
-              @@ "flex w-full flex-row justify-center rounded-t-[18px] \
+              @@ "flex w-full flex-row md:justify-center rounded-t-[18px] \
                   border-dominant-dark bg-dominant-soft-dark "
               ^ if border then "border-2" else "" ) ]
-            [div [class' "flex flex-row overflow-x-auto"] buttons] ]
+            [div [class' "flex flex-row"] buttons] ]
     ; div
         [ ( class'
           @@ "w-full flex-1 rounded-b-[18px] border-t-0 border-dominant-dark \
