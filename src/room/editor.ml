@@ -414,20 +414,23 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
     ; btn ~br:false "separator" "Separator" setHorizontalRule ]
   in
-  let height_class = if thin then "min-h-8" else "min-h-24" in
-  div []
-    [ link_modal model
-    ; div
-        [class' "relative"]
-        [ div
-            [ ( class'
-              @@ "flex w-full flex-row md:justify-center rounded-t-[18px] \
-                  border-dominant-dark bg-dominant-soft-dark "
-              ^ if border then "border-2" else "" ) ]
-            [div [class' "flex flex-row"] buttons] ]
-    ; div
+  let height_class = if thin then "min-h-8" else "min-h-24" 
+  in
+  let button_bar = 
+    div
+      [class' "relative"]
+      [ div
+      [ ( class'
+      @@ "flex w-full flex-row md:justify-center \
+          border-dominant-dark bg-dominant-soft-dark "
+      ^ if border then "border-2" else "" ) ]
+    [div [class' "flex flex-row"] buttons] ]
+  in
+  
+  let editor_area = 
+    div
         [ ( class'
-          @@ "w-full flex-1 rounded-b-[18px] border-t-0 border-dominant-dark \
+          @@ "w-full flex-1 border-t-0 border-dominant-dark \
               bg-dominant-soft-dark " ^ height_class ^ " "
           ^ if border then "border-2" else "" )
         ; onMsg "input" gotInput
@@ -445,7 +448,17 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
                 let () = Webapi.Dom.Event.preventDefault ev in
                 Some PromptLink
               else None ) ]
-        [] ]
+        []
+  in
+
+  let main_content = 
+    if Html.is_mobile () then
+      [editor_area; button_bar]
+    else
+      [button_bar; editor_area]
+    in 
+  div [(class' "relative overflow-hidden rounded-[18px]")]
+    (link_modal model :: main_content)
 
 let editor_view ~send_on_enter ?(thin = false) ?(border = true) model =
   match !default_editor with
