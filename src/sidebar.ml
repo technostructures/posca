@@ -535,7 +535,7 @@ let room_list_view route model =
   (* in *)
   ul
     [ id "sidebar-list"
-    ; class' "sidebar-list sidebar-group-list min-h-full overflow-auto pt-12" ]
+    ; class' "sidebar-list sidebar-group-list min-h-full overflow-auto pt-24" ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
@@ -561,25 +561,25 @@ let view route model =
             ; Tea.Html.Events.onInput setFilterName ]
             [text "Filter"] ]
     in
-    let filter_checkbox label' ?icon ?(classes = "") checked' msg =
-      let label_content =
-        match icon with
-        | Some icon_name ->
-            Icons.icon ~class':"inline-block" icon_name
-        | None ->
-            (* text "&nbsp;" *)
-            Icons.icon ~class':"inline-block" "eye"
+    let filter_checkbox label' ~icon ?(classes = "") checked' msg =
+      let icon_classes =
+        if checked' then
+          "inline-block cursor-pointer !w-8 !h-8 mx-1 fill-cardboard-gray"
+        else "inline-block cursor-pointer !w-8 !h-8 mx-1 fill-none"
       in
-      span []
+      label
+        [title label']
+        (* ; class' ("w-5 " ^ classes)] *)
         [ input'
             [ type' "checkbox"
             ; name label'
             ; title label'
             ; value label'
+            ; class' "sr-only"
             ; checked checked'
             ; Tea.Html.Events.onChange (fun _ -> msg) ]
             []
-        ; label [title label'; class' ("w-5 " ^ classes)] [label_content] ]
+        ; Icons.icon ~class':icon_classes icon ]
     in
     div
       [ id "sidebar-header"
@@ -592,13 +592,13 @@ let view route model =
           [filter_name_field; header_dropdown ()]
       ; div
           [class' "flex"]
-          [ filter_checkbox "Filter spaces" ~icon:"creditcard"
+          [ filter_checkbox "Filter spaces" ~icon:"filter-space"
               model.filter_space toggleFilterSpace
-          ; filter_checkbox "Filter rooms" ~icon:"info" model.filter_room
+          ; filter_checkbox "Filter rooms" ~icon:"filter-room" model.filter_room
               toggleFilterRoom
-          ; filter_checkbox "Filter direct" ~icon:"alert" model.filter_direct
-              toggleFilterDirect
-          ; filter_checkbox "Filter favorites" ~icon:"star"
+          ; filter_checkbox "Filter direct" ~icon:"filter-direct"
+              model.filter_direct toggleFilterDirect
+          ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
               model.filter_favorites toggleFilterFavorites
             (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
             (*     model.filter_chat *)
