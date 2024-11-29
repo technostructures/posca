@@ -164,6 +164,7 @@ deploy-pages:
     VITE_VERSION: $CI_COMMIT_SHA
   pages:  # specifies that this is a Pages job
     path_prefix: "$PAGES_PREFIX"
+    expire_in: never
   artifacts:
     paths:
     - public
