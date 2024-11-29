@@ -7,6 +7,7 @@ type model =
   ; filter_favorites: bool
   ; filter_direct: bool
   ; filter_space: bool
+  ; filter_room: bool
   ; filter_chat: bool
   ; filter_forum: bool
   ; filter_statuses: bool
@@ -17,6 +18,7 @@ type msg =
   | ToggleFilterFavorites
   | ToggleFilterDirect
   | ToggleFilterSpace
+  | ToggleFilterRoom
   | ToggleFilterChat
   | ToggleFilterForum
   | ToggleFilterStatuses
@@ -24,7 +26,7 @@ type msg =
   | ResetFilters
   | GoTo of Router.route
   | AddRoom of Matrix.room
-[@@bs.deriving {accessors}]
+[@@deriving accessors]
 
 let msg_to_string _msg = "content msg"
 
@@ -32,80 +34,15 @@ let init () =
   let show_menu = if Html.is_mobile () then false else true in
   { show_menu
   ; filter_name= ""
-  ; rooms = [||]
+  ; rooms= [||]
   ; filter_favorites= false
   ; filter_direct= false
   ; filter_space= false
+  ; filter_room= false
   ; filter_chat= false
   ; filter_forum= false
   ; filter_statuses= false
   ; filter_media= false }
-
-let update model = function
-  | SetFilterName name_filter ->
-      ({model with filter_favorites= not model.filter_favorites}, Tea.Cmd.none)
-  | ToggleFilterFavorites ->
-      ({model with filter_favorites= not model.filter_favorites}, Tea.Cmd.none)
-  | ToggleFilterDirect ->
-      ({model with filter_direct= not model.filter_direct}, Tea.Cmd.none)
-  | ToggleFilterSpace ->
-      ({model with filter_space= not model.filter_space}, Tea.Cmd.none)
-  | ToggleFilterChat ->
-      ({model with filter_chat= not model.filter_chat}, Tea.Cmd.none)
-  | ToggleFilterForum ->
-      ({model with filter_forum= not model.filter_forum}, Tea.Cmd.none)
-  | ToggleFilterStatuses ->
-      ({model with filter_statuses= not model.filter_statuses}, Tea.Cmd.none)
-  | ToggleFilterMedia ->
-      ({model with filter_media= not model.filter_media}, Tea.Cmd.none)
-  | ResetFilters ->
-      ( { model with
-          filter_name= None
-        ; filter_favorites= false
-        ; filter_direct= false
-        ; filter_space= false
-        ; filter_chat= false
-        ; filter_forum= false
-        ; filter_statuses= false
-        ; filter_media= false }
-      , Tea.Cmd.none )
-  | GoTo _ ->
-      (model, Tea.Cmd.none)
-
-let equal_to_option value = function None -> false | Some v -> v = value
-
-let room_aliases room =
-  match room##getCanonicalAlias () |> Js.Nullable.toOption with
-  | None ->
-      room##getAltAliases ()
-  | Some alias ->
-      Tablecloth.Array.append (room##getAltAliases ()) [|alias|]
-
-let equal_to_room room (route : Router.route) =
-  match route with
-  | Room (Id room_id, _) ->
-      room_id = room##roomId
-  | Room (Alias room_alias, _) ->
-      Tablecloth.Array.any (room_aliases room) ~f:(fun a -> a = room_alias)
-  | _ ->
-      false
-
-(* module RoomCmp = Belt.Id.MakeComparable (struct *)
-(*   type t = Matrix.room option *)
-(**)
-(*   let cmp ao bo = *)
-(*     match (ao, bo) with *)
-(*     | Some a, Some b -> *)
-(*         String.compare a##roomId b##roomId *)
-(*     | Some _, None -> *)
-(*         -1 *)
-(*     | None, Some _ -> *)
-(*         1 *)
-(*     | None, None -> *)
-(*         0 *)
-(* end) *)
-(**)
-(* type room_tree = (RoomCmp.t, Matrix.room list, RoomCmp.identity) Belt.Map.t *)
 
 let get_parents room =
   let room_state = room##currentState in
@@ -170,6 +107,63 @@ module RoomFuse = Fuse.MakeFuse (struct
   type t = Matrix.room
 end)
 
+let should_be_displayed model room =
+  match room##getType () |> Js.Undefined.toOption with
+  | Some "m.space" ->
+      model.filter_space
+  | _ ->
+      model.filter_room
+
+let filter_space_or_room model rooms =
+  let rec filter_room = function
+    | Room r ->
+        if model.filter_room then Some (Room r) else None
+    | Space (r, children) -> (
+        if model.filter_space then Some (Space (r, children))
+        else
+          let children =
+            Belt.Array.keepMap children (fun child -> filter_room child)
+          in
+          match children with
+          | [||] ->
+              None
+          | filtered_children ->
+              Some (Space (r, filtered_children)) )
+  in
+  Belt.Array.keepMap rooms (fun r -> filter_room r)
+
+let make_space_tree rooms =
+  let rec filter_room = function
+    | Room r ->
+        None
+    | Space (r, children) ->
+        let filtered_children = Belt.Array.keepMap children filter_room in
+        Some (Space (r, filtered_children))
+  in
+  Belt.Array.keepMap rooms filter_room
+
+let rec make_room_list rooms =
+  Belt.Array.reduce rooms [||] (fun acc room ->
+      match room with
+      | Room r ->
+          Belt.Array.concat acc [|Room r|]
+      | Space (r, children) ->
+          Belt.Array.concat acc (make_room_list children) )
+
+let filter_space_or_room model rooms =
+  match (model.filter_space, model.filter_room) with
+  | true, true ->
+      rooms
+  | false, false ->
+      rooms
+  | true, false ->
+      make_space_tree rooms
+  | false, true ->
+      make_room_list rooms
+
+(* let apply_filters model rooms = filter_by_name (should_be_displayed model) rooms *)
+let apply_filters model rooms = filter_space_or_room model rooms
+
 let update model = function
   | SetFilterName "" ->
       let rooms = get_rooms () in
@@ -192,6 +186,49 @@ let update model = function
   | AddRoom _ ->
       let rooms = get_rooms () in
       ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterFavorites ->
+      let model = {model with filter_favorites= not model.filter_favorites} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterDirect ->
+      let model = {model with filter_direct= not model.filter_direct} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterSpace ->
+      let model = {model with filter_space= not model.filter_space} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterRoom ->
+      let model = {model with filter_room= not model.filter_room} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterChat ->
+      let model = {model with filter_chat= not model.filter_chat} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterForum ->
+      let model = {model with filter_forum= not model.filter_forum} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterStatuses ->
+      let model = {model with filter_statuses= not model.filter_statuses} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterMedia ->
+      let model = {model with filter_media= not model.filter_media} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ResetFilters ->
+      ( { model with
+          filter_name= ""
+        ; filter_favorites= false
+        ; filter_direct= false
+        ; filter_space= false
+        ; filter_chat= false
+        ; filter_forum= false
+        ; filter_statuses= false
+        ; filter_media= false }
+      , Tea.Cmd.none )
   | GoTo _ ->
       (model, Tea.Cmd.none)
 
@@ -374,26 +411,25 @@ let view route model =
   let open Tea.Html.Attributes in
   let header =
     let filter_name_field =
-label
-          [ id "sidebar-filter-label"
-          ; class' "icon-label relative m-2 block w-full" ]
-          [ Icons.icon
-              ~class':
-                "absolute left-2 top-1/2 h-5 w-5 -translate-y-1/2 transform"
-              "search"
-          ; input'
-              [ type' "text"
-              ; class'
-                  "text-color-main-text inline h-8 w-full rounded-full pl-8 \
-                   shadow-none outline-none hover:border-contrast-dark/50 \
-                   focus:border-contrast-dark/50 \
-                   focus-visible:border-contrast-dark/50 \
-                   dark:bg-dominant-soft-dark dark:text-cardboard-gray md:w-48"
-              ; id "sidebar-filter-field"
-              ; Tea.Html.Events.onInput setFilterName ]
-              [text "Filter"] ]
+      label
+        [ id "sidebar-filter-label"
+        ; class' "icon-label relative m-2 block w-full" ]
+        [ Icons.icon
+            ~class':"absolute left-2 top-1/2 h-5 w-5 -translate-y-1/2 transform"
+            "search"
+        ; input'
+            [ type' "text"
+            ; class'
+                "text-color-main-text inline h-8 w-full rounded-full pl-8 \
+                 shadow-none outline-none hover:border-contrast-dark/50 \
+                 focus:border-contrast-dark/50 \
+                 focus-visible:border-contrast-dark/50 \
+                 dark:bg-dominant-soft-dark dark:text-cardboard-gray md:w-48"
+            ; id "sidebar-filter-field"
+            ; Tea.Html.Events.onInput setFilterName ]
+            [text "Filter"] ]
     in
-    let filter_checkbox label' ?icon ?(classes = "") checked' =
+    let filter_checkbox label' ?icon ?(classes = "") checked' msg =
       let label_content =
         match icon with
         | Some icon_name ->
@@ -408,9 +444,10 @@ label
             ; name label'
             ; title label'
             ; value label'
-            ; checked checked' (* ; onChange  *) ]
+            ; checked checked'
+            ; Tea.Html.Events.onChange (fun _ -> msg) ]
             []
-            ; label [title label'; class' ("w-5 " ^ classes)] [label_content] ]
+        ; label [title label'; class' ("w-5 " ^ classes)] [label_content] ]
     in
     div
       [ id "sidebar-header"
@@ -423,19 +460,22 @@ label
           [filter_name_field; header_dropdown ()]
       ; div
           [class' "flex"]
-          [ filter_checkbox "Filter favorites" ~icon:"star"
-              model.filter_favorites
-          ; filter_checkbox "Filter direct" ~icon:"user" model.filter_direct
-          ; filter_checkbox "Filter spaces" ~classes:"bg-room-space"
-              model.filter_space
-          ; filter_checkbox "Filter chats" ~classes:"bg-room-chat"
-              model.filter_chat
-          ; filter_checkbox "Filter forums" ~classes:"bg-room-forum"
-              model.filter_forum
-          ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses"
-              model.filter_statuses
-          ; filter_checkbox "Filter media" ~classes:"bg-room-media"
-              model.filter_media ] ]
+          [ filter_checkbox "Filter spaces" ~icon:"creditcard"
+              model.filter_space toggleFilterSpace
+          ; filter_checkbox "Filter rooms" ~icon:"info" model.filter_room
+              toggleFilterRoom
+          ; filter_checkbox "Filter direct" ~icon:"alert" model.filter_direct
+              toggleFilterDirect
+          ; filter_checkbox "Filter favorites" ~icon:"star"
+              model.filter_favorites toggleFilterFavorites
+            (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
+            (*     model.filter_chat *)
+            (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
+            (*     model.filter_forum *)
+            (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
+            (*     model.filter_statuses *)
+            (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
+            (*     model.filter_media ] *) ] ]
   in
   div
     [ id "sidebar"
