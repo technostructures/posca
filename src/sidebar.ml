@@ -405,7 +405,7 @@ let space_dropdown space =
             ~icon:"plus" "New room"
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, Some space##roomId))
-            ~icon:"plus" "New room" ]
+            ~icon:"plus" "New subspace" ]
       ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
@@ -453,11 +453,17 @@ let avatar_view room =
       img
         [ class'
             "mr-2 inline-block h-8 w-8 rounded-full border-2 \
-             border-dominant-soft-dark"
+             border-cardboard-gray/50"
         ; src url ]
         []
   | None ->
-      noNode
+      let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
+      div
+        [ class'
+            "mr-2 inline-block h-8 w-8 rounded-full border-2 \
+             border-cardboard-gray/50 flex shrink-0 justify-center \
+             items-center bg-dominant-soft-dark" ]
+        [text avatar_letter]
 
 let rec room_view route = function
   | Room room ->
@@ -466,9 +472,9 @@ let rec room_view route = function
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
-                 justify-between border-l-4 border-y-[transparent] px-0 \
-                 transition duration-100 hover:bg-contrast-dark/10 "
-                ^ room_type_border_left room
+                 justify-between border-l-4 overflow-hidden \
+                 border-y-[transparent] px-0 transition duration-100 \
+                 hover:bg-contrast-dark/10 " ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "to-transparentbg-gradient-to-r to-transparent border-y-0 \
@@ -482,13 +488,12 @@ let rec room_view route = function
         [ Router.link
             ~props:
               [ class'
-                  "my-1 flex flex-grow items-center overflow-hidden \
-                   overflow-ellipsis whitespace-nowrap p-1 pl-6" ]
+                  "my-1 flex flex-grow items-center overflow-ellipsis \
+                   whitespace-nowrap p-1 pl-6" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
-            [ span
-                [class' "room-name overflow-hidden"]
-                [avatar_view room; text room##name] ]
+            [ avatar_view room
+            ; div [class' "room-name overflow-hidden"] [text room##name] ]
           (* ; chat_dropdown room ] *) ]
   | Space (room, children) ->
       let open Tea.Html in
@@ -499,9 +504,10 @@ let rec room_view route = function
             [ class'
                 "align-stretch group m-1 ml-1  flex justify-between rounded \
                  p-1 font-bold text-contrast-dark" ]
-            [ span
-                [class' "room-name overflow-hidden p-1"]
-                [avatar_view room; text room##name]
+            [ div
+                [class' "flex flex-row overflow-hidden"]
+                [ avatar_view room
+                ; span [class' "room-name shrink p-1"] [text room##name] ]
             ; space_dropdown room ]
           (* Old design *)
           (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)
