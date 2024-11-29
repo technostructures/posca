@@ -191,32 +191,45 @@ let traverse_many events f = Belt.Array.forEach events (fun e -> traverse e f)
 
 (* TODO rename argument event -> state *)
 (* let update (event : Matrix.matrix_event) = function *)
-let rec update room (event : state) = function
+(* let rec update room (event : state) = function *)
+let rec update room (event : state) msg =
+  Js.log msg ;
+  match msg with
   | Focus ->
-      let () =
+      Js.log "FOCUS GOT" ;
+      let cmd =
         match get_parent event.event with
         | None ->
-            ()
+            Tea.Cmd.none
         | Some parent_id -> (
           match room##findEventById parent_id |> Js.Undefined.toOption with
           | None ->
-              Js.log "Failed to find parent event"
-          | Some parent ->
-              update_state parent (fun parent_state ->
-                  Js.log parent ;
-                  Js.log parent_state.children ;
-                  match
-                    Belt.Array.getIndexBy parent_state.children (fun child ->
-                        child##getId () = event.event##getId () )
-                  with
-                  | None ->
-                      failwith "this should not happen"
-                  | Some index ->
-                      {parent_state with show_children= One index} ) )
+              Js.log "Failed to find parent event" ;
+              Tea_time.delay 100.0 Focus
+          | Some parent -> (
+            (* update_state parent (fun parent_state -> *)
+            (*     Js.log parent ; *)
+            (*     Js.log parent_state.children ; *)
+            match
+              Belt.Array.getIndexBy (get_state parent).children (fun child ->
+                  child##getId () = event.event##getId () )
+            with
+            | None ->
+                Js.log "Found parent event but it does not contain child" ;
+                Tea_time.delay 100.0 Focus
+                (* TODO: parent can not be loaded yet
+                   we should launch a msg where this logic is
+                   and the msg would refire if not possible
+                   with delay *)
+                (* parent_state *)
+            | Some index ->
+                Js.log "good" ;
+                update_event room parent (ShowChild index) ) )
+        (* {parent_state with show_children= One index} )  ) *)
       in
       Belt.Array.forEach event.children (fun child ->
           update_event room child HideChildren |> ignore ) ;
-      ({event with show_children= All}, Tea.Cmd.none)
+      ({event with show_children= All}, cmd)
   | ShowChildren ->
       (* update_state event (fun state -> {state with show_children= All}) ; *)
       (* Tea.Cmd.none *)
@@ -245,8 +258,7 @@ let rec update room (event : state) = function
       (* ({event with children; show_children= One index}, Tea.Cmd.none) *)
       Belt.Array.forEachWithIndex event.children (fun i child ->
           if i = index then
-            update_event room child (ChangeTraversal event.traversal) |> ignore
-          else () ) ;
+            update_event room child (ChangeTraversal event.traversal) |> ignore ) ;
       ({event with show_children= One index}, Tea.Cmd.none)
   | CollapseOne -> (
       (* collapse_one event ; Tea.Cmd.none (* (collapse_one event, Tea.Cmd.none) *) *)
@@ -407,14 +419,18 @@ let add_if_not_present array item =
   then array
   else Belt.Array.concat array [|item|] |> sort
 
-let add_in_tree room event =
+let rec add_in_tree room event =
+  Js.log "ADDING IN TREE";
   match get_parent event with
   | None ->
-      Js.log "no parent found" ; ()
+      Js.log "event has no parent" ; ()
   | Some parent_id -> (
     match room##findEventById parent_id |> Js.Undefined.toOption with
     | None ->
-        Js.log "Failed to find parent event"
+        Js.log "Failed to find parent event";
+    Js.log room;
+    Js.log parent_id;
+        Js.Global.setTimeout 100 ~f:(fun () -> add_in_tree room event) |> ignore
     | Some parent ->
         update_state parent (fun state ->
             Belt.Array.push state.children event ;
