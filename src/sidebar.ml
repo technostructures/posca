@@ -142,13 +142,13 @@ let make_space_tree rooms =
   in
   Belt.Array.keepMap rooms filter_room
 
-let rec make_room_list rooms =
+let rec remove_spaces rooms =
   Belt.Array.reduce rooms [||] (fun acc room ->
       match room with
       | Room r ->
           Belt.Array.concat acc [|Room r|]
       | Space (r, children) ->
-          Belt.Array.concat acc (make_room_list children) )
+          Belt.Array.concat acc (remove_spaces children) )
 
 let filter_space_or_room model rooms =
   match (model.filter_space, model.filter_room) with
@@ -159,10 +159,138 @@ let filter_space_or_room model rooms =
   | true, false ->
       make_space_tree rooms
   | false, true ->
-      make_room_list rooms
+      remove_spaces rooms
+
+let is_direct room =
+  match Matrix.client##getAccountData "m.direct" |> Js.Undefined.toOption with
+  | None ->
+      false
+  | Some direct_data_event ->
+      let direct_data_content = direct_data_event##getContent () in
+      (* dirty hack because we have event_content = string Js.Dict.t but here it is a string array Js.Dict.t *)
+      direct_data_content |> Obj.magic |> Js.Dict.values
+      |> Belt.Array.concatMany
+      |. Belt.Array.some (fun room_id -> room_id = room##roomId)
+
+type tag = {order: float Js.Undefined.t}
+
+type tag_data_content = {tags: tag Js.Dict.t}
+
+let is_favorite room =
+  match room##getAccountData "m.tag" |> Js.Undefined.toOption with
+  | None ->
+      false
+  | Some tag_data_event ->
+      (* dirty hack because we have event_content = string Js.Dict.t but here it is a {tags: {order: order}} Js.Dict.t *)
+      let tag_data_content : tag_data_content =
+        tag_data_event##getContent () |> Obj.magic
+      in
+      if
+        Js.Dict.keys tag_data_content.tags
+        |. Belt.Array.some (fun tag_name -> tag_name = "m.favourite")
+      then true
+      else false
+
+let remove_not_direct rooms =
+  let rec filter_room = function
+    | Room r ->
+        if is_direct r then Some (Room r) else None
+    | Space (r, children) -> (
+        let children =
+          Belt.Array.keepMap children (fun child -> filter_room child)
+        in
+        match children with
+        | [||] ->
+            None
+        | filtered_children ->
+            Some (Space (r, filtered_children)) )
+  in
+  Belt.Array.keepMap rooms (fun r -> filter_room r)
+
+let remove_direct rooms =
+  let rec filter_room = function
+    | Room r ->
+        if not (is_direct r) then Some (Room r) else None
+    | Space (r, children) -> (
+        let children =
+          Belt.Array.keepMap children (fun child -> filter_room child)
+        in
+        match children with
+        | [||] ->
+            None
+        | filtered_children ->
+            Some (Space (r, filtered_children)) )
+  in
+  Belt.Array.keepMap rooms (fun r -> filter_room r)
+
+let remove_not_favorite rooms =
+  let rec filter_room = function
+    | Room r ->
+        if is_favorite r then Some (Room r) else None
+    | Space (r, children) -> (
+        let children =
+          Belt.Array.keepMap children (fun child -> filter_room child)
+        in
+        match children with
+        | [||] ->
+            None
+        | filtered_children ->
+            Some (Space (r, filtered_children)) )
+  in
+  Belt.Array.keepMap rooms (fun r -> filter_room r)
+
+(* let maybe_filter_space model rooms = *)
+(*   if (not model.filter_space) && not (model.filter_room && model.filter_direct) *)
+(*   then remove_spaces rooms *)
+(*   else rooms *)
+(**)
+(* let maybe_filter_room model rooms = *)
+(*   if (not model.filter_room) && not (model.filter_space && model.filter_direct) *)
+(*   then remove_not_direct rooms *)
+(*   else rooms *)
+(**)
+(* let maybe_filter_direct model rooms = *)
+(*   if (not model.filter_direct) && not (model.filter_space && model.filter_room) *)
+(*   then remove_direct rooms *)
+(*   else rooms *)
+
+let maybe_filter_space model rooms =
+  if
+    model.filter_space
+    || not (model.filter_room || model.filter_direct || model.filter_favorites)
+  then rooms
+  else remove_spaces rooms
+
+let maybe_filter_room model rooms =
+  if
+    model.filter_room
+    || (not (model.filter_space || model.filter_direct))
+    || (model.filter_favorites && not model.filter_direct)
+  then rooms
+  else remove_not_direct rooms
+
+let maybe_filter_direct model rooms =
+  if
+    model.filter_direct
+    || (not (model.filter_space || model.filter_room))
+    || (model.filter_favorites && not model.filter_room)
+  then rooms
+  else remove_direct rooms
+
+let maybe_filter_favorite model rooms =
+  if model.filter_favorites then remove_not_favorite rooms else rooms
 
 (* let apply_filters model rooms = filter_by_name (should_be_displayed model) rooms *)
-let apply_filters model rooms = filter_space_or_room model rooms
+let apply_filters model rooms =
+  (* filter_space_or_room model rooms *)
+  if
+    model.filter_space
+    && not (model.filter_room || model.filter_direct || model.filter_favorites)
+  then make_space_tree rooms
+  else
+    rooms |> maybe_filter_space model |> maybe_filter_room model
+    |> maybe_filter_direct model
+    |> maybe_filter_favorite model
 
 let update model = function
   | SetFilterName "" ->
@@ -191,7 +319,11 @@ let update model = function
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterDirect ->
-      let model = {model with filter_direct= not model.filter_direct} in
+      let filter_direct = not model.filter_direct in
+      (* let filter_space = not filter_direct in *)
+      (* let filter_room = true in *)
+      (* let model = {model with filter_direct; filter_space; filter_room} in *)
+      let model = {model with filter_direct} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterSpace ->
