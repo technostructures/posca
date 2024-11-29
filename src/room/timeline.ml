@@ -140,16 +140,16 @@ let new_event_scroll_cmd scrolled_position = function
   | Space ->
       Tea.Cmd.none
 
-let filter_context model timeline_window events =
-  match model.current_event with
-  | None ->
-      events
-  | Some event ->
-      if
-        Matrix.client##supportsThreads ()
-        && Js.Undefined.testAny timeline_window##timelineSet##thread
-      then [|event|]
-      else events
+(* let filter_context model timeline_window events = *)
+(*   match model.current_event with *)
+(*   | None -> *)
+(*       events *)
+(*   | Some event -> *)
+(*       if *)
+(*         Matrix.client##supportsThreads () *)
+(*         && Js.Undefined.testAny timeline_window##timelineSet##thread *)
+(*       then [|event|] *)
+(*       else events *)
 
 let filter_displayable events =
   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
@@ -223,13 +223,18 @@ let update room display model = function
       (model, Tea.Cmd.none)
   | SetCurrent current_event ->
       ({model with current_event}, Tea.Cmd.none)
+  (* | SetCurrent None -> *)
+  (*     ({model with current_event=None}, Tea.Cmd.none) *)
+  (* | SetCurrent ( Some current_event) -> *)
+  (*     Js.log "FOCUS SENT"; *)
+  (*     ({model with current_event = Some current_event}, Tea.Cmd.msg (EventMsg (current_event, Event.Focus))) *)
   | GotEvent (event, is_current) ->
       (* ( {model with events= Event.add_event model.events event} *)
       (* , new_event_scroll_cmd model.scrolled_position display ) *)
       (* TODO: use paginate *)
       (* Js.log event; *)
       (* Event.add_in_tree room event; *)
-      (model, Tea.Cmd.msg (EventMsg (event, Event.Focus)))
+      (model, Tea.Cmd.none)
   | LoadEvents ->
       (* let events = *)
       (*   init_events *)
@@ -269,8 +274,9 @@ let update room display model = function
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | EventMsg (event, event_msg) ->
-      let event_cmd = Event.update_event room event event_msg in
-      (model, Tea.Cmd.map (eventMsg event) event_cmd)
+      failwith "gated"
+      (* let event_cmd = Event.update_event room event event_msg in *)
+      (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
       (* let event_state = Event.get_state event in *)
       (* let event_new_state, event_cmd = *)
       (*   Event.update event_state event_msg in *)
