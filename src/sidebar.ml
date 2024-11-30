@@ -428,7 +428,7 @@ let rec room_view route = function
                 "align-stretch group m-1 ml-1  flex justify-between rounded \
                  p-1 font-bold text-contrast-dark" ]
             [ div
-                [class' "flex flex-row overflow-hidden"]
+                [class' "flex flex-row shrink-0 overflow-hidden"]
                 [ avatar_view room
                 ; span [class' "room-name shrink p-1"] [text room##name] ]
             ; space_dropdown room ]
