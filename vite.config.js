@@ -11,6 +11,7 @@ import melangePlugin from 'vite-plugin-melange'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  base: "",
   build: {
     rollupOptions: {
       output: {
@@ -49,6 +50,17 @@ export default defineConfig({
     }),
     VitePWA({
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: {
+        maximumFileSizeToCacheInBytes: 15000000
+      },
+      devOptions: {
+        enabled: true,
+        navigateFallback: 'index.html',
+        type: 'module'
+      },
       manifest: {
         name: 'Posca',
         short_name: 'Posca',
@@ -89,14 +101,5 @@ export default defineConfig({
         watchCommand: "make watch",
       })
     ]
-  },
-  server: {
-    host: '0.0.0.0',
-    watch: {
-      awaitWriteFinish: {
-        stabilityThreshold: 500,
-        pollInterval: 20
-      }
-    }
   },
 })

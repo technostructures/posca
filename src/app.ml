@@ -167,8 +167,7 @@ let update model = function
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
       let sc = Matrix.start_client () in
-      Js.log sc;
-      (model, Tea.Cmd.none)
+      Js.log sc ; (model, Tea.Cmd.none)
       (* (model, start_client_cmd ()) *)
   | StartedClient (Ok ()) ->
       let () = Js.log "started client" in

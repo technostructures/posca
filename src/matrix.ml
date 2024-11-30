@@ -95,7 +95,9 @@ let start_client () =
   client##setMaxListeners 500 ;
   let threadSupport = not @@ client##isGuest () in
   client##store##startup ()
-  |> Js.Promise.then_ (fun _ -> Js.log "START CLIENT"; client##startClient {threadSupport})
+  |> Js.Promise.then_ (fun _ ->
+         Js.log "START CLIENT" ;
+         client##startClient {threadSupport} )
 
 (* external stop_client : client -> unit = "stopClient" [@@mel.send] *)
 

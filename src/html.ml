@@ -92,8 +92,7 @@ let registerGlobal name key tagger =
     let fn ev = Some (tagger ev) in
     let handler = EventHandlerCallback (key, fn) in
     let elem =
-      Webapi.Dom.document |> Webapi.Dom.Document.documentElement
-      |> Webapi.Dom.Element.asEventTarget
+      Webapi.Dom.document |> Obj.magic |> Webapi.Dom.Element.asEventTarget
     in
     let cache = eventHandlerRegister callbacks elem name handler in
     fun () ->

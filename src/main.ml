@@ -13,10 +13,36 @@ external hot_accept_deps : string array -> (string array -> unit) -> unit
 external hot_dispose : (unit -> unit) -> unit = "dispose"
 [@@mel.scope "import", "meta", "hot"]
 
+type event_source
+
+type access_token_request = {responseKey: string; messageType: string}
+
+type event = {data: access_token_request; source: event_source; origin: string}
+
+external sw_add_event_listener : string -> (event -> unit) -> unit
+  = "addEventListener"
+[@@mel.scope "navigator", "serviceWorker"]
+
+external window_origin : string = "origin" [@@mel.scope "window", "location"]
+
+external post_message : event_source -> _ -> unit = "postMessage" [@@mel.send]
+
 let container =
   Html.get_element_by_id "main" |. Belt.Option.map Webapi.Dom.Element.asNode
 
+let subscribe_to_sw_token_request () =
+  sw_add_event_listener "message" (fun event ->
+      if event.data.messageType = "accesstoken" && event.origin = window_origin
+      then
+        let accessToken = Matrix.client##getAccessToken () in
+        let homeserver = Matrix.client##getHomeserverUrl () in
+        let responseKey = event.data.responseKey in
+        post_message event.source
+          [%mel.obj {responseKey; accessToken; homeserver}] )
+
 let run () =
+  let () = Js.log @@ "Running Posca version " ^ Config.version in
+  let () = subscribe_to_sw_token_request () in
   if Config.is_dev then
     if is_hot then
       let shutdown_fun = ref (App.start_hot_debug_app container None) in
