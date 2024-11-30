@@ -445,25 +445,38 @@ let room_type_border_left room =
 let avatar_view room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  (* rounded-full h-8 w-8 *)
+  let shape_outer, shape_between, shape_inner =
+    if room##getType () |> Js.Undefined.toOption = Some "m.space" then
+      ("rounded-sm h-8 w-8", "", "")
+    else if is_direct room then
+      ( "rotate-45 h-6 w-6 rounded-sm"
+      , "top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 relative h-8 w-8"
+      , "-rotate-45" )
+    else ("rounded-full h-8 w-8", "", "")
+  in
   let homeserver_url = Matrix.client##getHomeserverUrl () in
   match
     room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
   with
   | Some url ->
-      img
+      div
         [ class'
-            "mr-2 inline-block h-8 w-8 rounded-full border-2 \
-             border-cardboard-gray/50"
-        ; src url ]
-        []
+            ( "mr-2 inline-block border-[1px] overflow-hidden \
+               border-cardboard-gray/50 " ^ shape_outer ) ]
+        [ div
+            [class' shape_between]
+            [img [class' ("" ^ shape_inner); src url] []] ]
   | None ->
       let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
       div
         [ class'
-            "mr-2 inline-block h-8 w-8 rounded-full border-2 \
-             border-cardboard-gray/50 flex shrink-0 justify-center \
-             items-center bg-dominant-soft-dark" ]
-        [text avatar_letter]
+            ( "mr-2 inline-block border-[1px] border-cardboard-gray/50 flex \
+               shrink-0 justify-center items-center bg-dominant-soft-dark "
+            ^ shape_outer ) ]
+        [div [class' shape_inner] [text avatar_letter]]
+
+(* TODO: avatar for direct rooms *)
 
 let rec room_view route = function
   | Room room ->
