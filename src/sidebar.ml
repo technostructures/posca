@@ -85,7 +85,7 @@ let room_list () = Js.Dict.values Matrix.client##store##rooms
 
 let get_rooms () = room_list () |> build_tree
 
-let filter_by_name match_fun rooms =
+let filter_tree match_fun rooms =
   let rec filter_room = function
     | Room r ->
         if match_fun r then Some (Room r) else None
@@ -120,7 +120,7 @@ let filter_name name rooms =
     Js.Array.some fuse_results ~f:(fun result ->
         result.RoomFuse.item##roomId = room##roomId )
   in
-  filter_by_name match_fun rooms
+  filter_tree match_fun rooms
 
 let make_space_tree rooms =
   let rec filter_room = function
@@ -170,53 +170,11 @@ let is_favorite room =
       then true
       else false
 
-let remove_not_direct rooms =
-  let rec filter_room = function
-    | Room r ->
-        if is_direct r then Some (Room r) else None
-    | Space (r, children) -> (
-        let children =
-          Belt.Array.keepMap children (fun child -> filter_room child)
-        in
-        match children with
-        | [||] ->
-            None
-        | filtered_children ->
-            Some (Space (r, filtered_children)) )
-  in
-  Belt.Array.keepMap rooms (fun r -> filter_room r)
+let remove_not_direct rooms = filter_tree is_direct rooms
 
-let remove_direct rooms =
-  let rec filter_room = function
-    | Room r ->
-        if not (is_direct r) then Some (Room r) else None
-    | Space (r, children) -> (
-        let children =
-          Belt.Array.keepMap children (fun child -> filter_room child)
-        in
-        match children with
-        | [||] ->
-            None
-        | filtered_children ->
-            Some (Space (r, filtered_children)) )
-  in
-  Belt.Array.keepMap rooms (fun r -> filter_room r)
+let remove_direct rooms = filter_tree (fun r -> not (is_direct r)) rooms
 
-let remove_not_favorite rooms =
-  let rec filter_room = function
-    | Room r ->
-        if is_favorite r then Some (Room r) else None
-    | Space (r, children) -> (
-        let children =
-          Belt.Array.keepMap children (fun child -> filter_room child)
-        in
-        match children with
-        | [||] ->
-            None
-        | filtered_children ->
-            Some (Space (r, filtered_children)) )
-  in
-  Belt.Array.keepMap rooms (fun r -> filter_room r)
+let remove_not_favorite rooms = filter_tree is_favorite rooms
 
 let maybe_filter_space model rooms =
   if
