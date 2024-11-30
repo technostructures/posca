@@ -107,30 +107,20 @@ module RoomFuse = Fuse.MakeFuse (struct
   type t = Matrix.room
 end)
 
-let should_be_displayed model room =
-  match room##getType () |> Js.Undefined.toOption with
-  | Some "m.space" ->
-      model.filter_space
-  | _ ->
-      model.filter_room
-
-let filter_space_or_room model rooms =
-  let rec filter_room = function
-    | Room r ->
-        if model.filter_room then Some (Room r) else None
-    | Space (r, children) -> (
-        if model.filter_space then Some (Space (r, children))
-        else
-          let children =
-            Belt.Array.keepMap children (fun child -> filter_room child)
-          in
-          match children with
-          | [||] ->
-              None
-          | filtered_children ->
-              Some (Space (r, filtered_children)) )
+let filter_name name rooms =
+  let fuse_options =
+    { RoomFuse.includeScore= true
+    ; threshold= 0.4
+    ; useExtendedSearch= true
+    ; keys= [|{name= "name"; getFn= (fun room -> room##name)}|] }
   in
-  Belt.Array.keepMap rooms (fun r -> filter_room r)
+  let fuse = RoomFuse.create (room_list ()) fuse_options in
+  let fuse_results = RoomFuse.search fuse name in
+  let match_fun room =
+    Js.Array.some fuse_results ~f:(fun result ->
+        result.RoomFuse.item##roomId = room##roomId )
+  in
+  filter_by_name match_fun rooms
 
 let make_space_tree rooms =
   let rec filter_room = function
@@ -149,17 +139,6 @@ let rec remove_spaces rooms =
           Belt.Array.concat acc [|Room r|]
       | Space (r, children) ->
           Belt.Array.concat acc (remove_spaces children) )
-
-let filter_space_or_room model rooms =
-  match (model.filter_space, model.filter_room) with
-  | true, true ->
-      rooms
-  | false, false ->
-      rooms
-  | true, false ->
-      make_space_tree rooms
-  | false, true ->
-      remove_spaces rooms
 
 let is_direct room =
   match Matrix.client##getAccountData "m.direct" |> Js.Undefined.toOption with
@@ -239,21 +218,6 @@ let remove_not_favorite rooms =
   in
   Belt.Array.keepMap rooms (fun r -> filter_room r)
 
-(* let maybe_filter_space model rooms = *)
-(*   if (not model.filter_space) && not (model.filter_room && model.filter_direct) *)
-(*   then remove_spaces rooms *)
-(*   else rooms *)
-(**)
-(* let maybe_filter_room model rooms = *)
-(*   if (not model.filter_room) && not (model.filter_space && model.filter_direct) *)
-(*   then remove_not_direct rooms *)
-(*   else rooms *)
-(**)
-(* let maybe_filter_direct model rooms = *)
-(*   if (not model.filter_direct) && not (model.filter_space && model.filter_room) *)
-(*   then remove_direct rooms *)
-(*   else rooms *)
-
 let maybe_filter_space model rooms =
   if
     model.filter_space
@@ -280,37 +244,25 @@ let maybe_filter_direct model rooms =
 let maybe_filter_favorite model rooms =
   if model.filter_favorites then remove_not_favorite rooms else rooms
 
-(* let apply_filters model rooms = filter_by_name (should_be_displayed model) rooms *)
+let maybe_filter_name model rooms =
+  match model.filter_name with "" -> rooms | name -> filter_name name rooms
+
 let apply_filters model rooms =
-  (* filter_space_or_room model rooms *)
   if
     model.filter_space
     && not (model.filter_room || model.filter_direct || model.filter_favorites)
-  then make_space_tree rooms
+  then make_space_tree rooms |> maybe_filter_name model
   else
     rooms |> maybe_filter_space model |> maybe_filter_room model
     |> maybe_filter_direct model
     |> maybe_filter_favorite model
+    |> maybe_filter_name model
 
 let update model = function
-  | SetFilterName "" ->
-      let rooms = get_rooms () in
-      ({model with filter_name= ""; rooms}, Tea.Cmd.none)
   | SetFilterName filter_name ->
-      let fuse_options =
-        { RoomFuse.includeScore= true
-        ; threshold= 0.4
-        ; useExtendedSearch= true
-        ; keys= [|{name= "name"; getFn= (fun room -> room##name)}|] }
-      in
-      let fuse = RoomFuse.create (room_list ()) fuse_options in
-      let fuse_results = RoomFuse.search fuse filter_name in
-      let match_fun room =
-        Js.Array.some fuse_results ~f:(fun result ->
-            result.RoomFuse.item##roomId = room##roomId )
-      in
-      let rooms = get_rooms () |> filter_by_name match_fun in
-      ({model with filter_name; rooms}, Tea.Cmd.none)
+      let model = {model with filter_name} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
   | AddRoom _ ->
       let rooms = get_rooms () in
       ({model with rooms}, Tea.Cmd.none)
