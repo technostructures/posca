@@ -9,7 +9,8 @@ type model =
   ; state: state
   ; md: string
   ; current_link: string
-  ; tiptap: Tiptap.editor option }
+  ; tiptap: Tiptap.editor option
+  ; current_file: Webapi.File.t option }
 
 type msg =
   | ToggleEditor of bool
@@ -39,6 +40,11 @@ type msg =
   | UnmountedTiptap
   | SaveMd of string
   | Send
+  | ShowUploadModal
+  | PromptUpload
+  | CancelUpload
+  | SetUpload of Webapi.File.t option
+  | SaveUpload
 [@@deriving accessors]
 
 let init ?(opened = false) key =
@@ -46,7 +52,7 @@ let init ?(opened = false) key =
     if opened then match !default_editor with Markdown -> Md | Tiptap -> Tt
     else Closed
   in
-  {key; state; tiptap= None; current_link= ""; md= ""}
+  {key; state; tiptap= None; current_link= ""; md= ""; current_file= None}
 
 let after_send model =
   let () =
@@ -56,7 +62,7 @@ let after_send model =
     | None ->
         ()
   in
-  {model with state= Closed; current_link= ""; md= ""}
+  {model with state= Closed; current_link= ""; md= ""; current_file= None}
 
 let focus_and_exec fn editor =
   editor |> Tiptap.chain |> Tiptap.focus |> fn |> Tiptap.run
@@ -216,6 +222,42 @@ let update model = function
             model.md
       in
       ({model with md; tiptap= None}, Tea.Cmd.none)
+  | ShowUploadModal ->
+      let modal = Html.get_element_by_id "upload_modal" in
+      let () = Html.show_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | PromptUpload ->
+      let modal = Html.get_element_by_id "upload_modal" in
+      let input = Html.get_element_by_id "file_input" in
+      (match (modal, input) with
+      | Some modal, Some input ->
+          let () = Html.show_modal_unsafe (Some modal) in
+          let () = Html.focus (Some input) in
+          (model, Tea.Cmd.none)
+      | _ -> (model, Tea.Cmd.none))
+  | CancelUpload ->
+      let modal = Html.get_element_by_id "upload_modal" in
+      (match modal with
+      | Some modal ->
+          let () = Html.close_modal_unsafe (Some modal) in
+          (model, Tea.Cmd.none)
+      | None -> (model, Tea.Cmd.none))
+  | SetUpload file ->
+      ({model with current_file= file}, Tea.Cmd.none)
+  | SaveUpload ->
+      let modal = Html.get_element_by_id "upload_modal" in
+      (match modal with
+      | Some modal ->
+          let () = Html.close_modal_unsafe (Some modal) in
+          (model, Tea.Cmd.none)
+      | None -> (model, Tea.Cmd.none))
+      |> fun (model, cmd) ->
+      let promise =
+        match model.current_file with
+        | Some file -> Matrix.upload_file file
+        | None -> Js.Promise.resolve "" (* Return an empty string promise when no file *)
+      in
+      (model, cmd)
 
 let send_property send_on_enter =
   if send_on_enter then Html.on_enter send else Html.on_ctrl_enter send
@@ -323,6 +365,41 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
               [class' "ml-4"; type' "submit"]
               [Icons.icon ~class':"h-5 w-5" "send2"] ] ]
   in
+  let upload_modal model =
+    Vdom.fullnode "" "dialog" "" ""
+      [ id "upload_modal"
+      ; class'
+          "modal modal-bottom sm:modal-middle bg-dominant-dark text-cardboard-gray" ]
+      [ div
+          [class' "modal-box bg-dominant-dark"]
+          [ h3
+              [class' "font-bold text-lg"]
+              [text "Upload a file"]
+          ; div
+              [class' "modal-action"]
+              [ (input'
+                  [ type' "file"
+                  ; id "file_input"
+                  ; Tea.Html.Events.onCB ~key:"file_input" "change" (fun e ->
+                      let target = Webapi.Dom.Event.target e in
+                      let element = Webapi.Dom.EventTarget.unsafeAsElement target in
+                      match Webapi.Dom.HtmlInputElement.ofElement element with
+                      | None -> Some (SetUpload None)
+                      | Some input ->
+                          let input = File.input_element_of_dom element in
+                          let files = File.files input in
+                          let file = Js.Nullable.toOption (files##item 0) in
+                          Some (SetUpload file)) ]
+                  [])
+              ; (button
+                  [ class' "btn"
+                  ; onClick CancelUpload ]
+                  [text "Cancel"])
+              ; (button
+                  [ class' "btn btn-primary"
+                  ; onClick SaveUpload ]
+                  [text "Upload"]) ] ] ]
+  in
   let btn ?(active = false) ?(disabled = false) ?(bl = true) ?(br = true) icon
       title' msg =
     button
@@ -415,11 +492,13 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     ; btn ~active:(can_sink_list_item model)
         ~disabled:(not @@ can_sink_list_item model)
         ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
-    ; btn ~br:false "separator" "Separator" setHorizontalRule ]
+    ; btn ~br:false "separator" "Separator" setHorizontalRule
+    ; btn "upload" "Upload file" promptUpload ]
   in
   let height_class = if thin then "min-h-8" else "min-h-24" in
   div []
     [ link_modal model
+    ; upload_modal model
     ; div
         [class' "relative"]
         [ div

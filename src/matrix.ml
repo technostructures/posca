@@ -552,3 +552,11 @@ let remove_title body =
 let remove_title_formatted body =
   let regexp = [%re "/^(<h[1-5]>.+?<\\/h[1-5]>)/"] in
   Js.String.replaceByRe ~regexp ~replacement:"" body
+
+let upload_file file =
+  client##uploadContent file (Js.Dict.empty ())
+  |> Js.Promise.then_ (fun res -> Js.Promise.resolve res##content_uri)
+
+(* let send_file_message room file_name content_uri =
+  let content = [%mel.obj {msgtype= "m.file"; body= file_name; url= content_uri}] in
+  room##send "m.room.message" content *)

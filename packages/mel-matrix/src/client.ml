@@ -1,5 +1,7 @@
 type user_id = string
 
+type upload_response = < content_uri: string > Js.t
+
 type sync_state =
   [`CATCHUP | `ERROR | `PREPARED | `RECONNECTING | `STOPPED | `SYNCING]
 [@@deriving jsConverter]
@@ -144,6 +146,8 @@ type client =
       -> Models.event_content
       -> < event_id: string > Js.t Js.Promise.t
         [@mel.meth]
+  ; uploadContent:
+      Webapi.File.t -> string Js.Dict.t -> upload_response Js.Promise.t [@mel.meth]
   ; store: Store.t
   ; getRoom: Common.room_id -> Models.room Js.Nullable.t
         [@mel.meth]
