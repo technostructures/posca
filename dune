@@ -49,7 +49,7 @@
   (name matrix_sdk)
   (wrapped true)
   ; (libraries tablecloth_bucklescript)
-  (libraries melange.belt)
+  (libraries melange.belt melange-webapi)
   (modes melange)
   (preprocess
    (pps melange.ppx))
