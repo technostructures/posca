@@ -6,7 +6,7 @@
 
 Posca is an experimental social network based on Matrix.
 
-For a description of the project, see [our article](https://technostructures.org/en/projects/posca/).
+For a description of the project, see [our introduction](https://technostructures.org/en/projects/posca/).
 
 Specifications can be found in [the wiki](https://gitlab.com/technostructures/posca/posca/-/wikis/Home).
 
@@ -40,8 +40,17 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
         - [x] Username and password
         - [x] With email confirmation
         - [x] With captcha
+    - [x] Room list
+        - [x] Filter by name
+        - [x] Filter by space/room/direct/favourite
+        - [ ] Filter by room type
+        - [ ] Order by last message
+        - [ ] Focus on a single space
+        - [ ] Show unread messages
+        - [ ] Show notifications
     - [x] WYSIWYG editor
     - [x] Likes
+    - [x] Authenticated media
     - [ ] Reactions
     - [ ] Mentions
     - [ ] Joins and leaves
@@ -68,12 +77,12 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
 - [ ] Moderation tools
 - [ ] Keyboard navigation
 
-See the [development board](https://gitlab.com/technostructures/posca/posca/-/boards/5918980).
+See also the [planning board](https://gitlab.com/technostructures/posca/posca/-/boards/8956755).
 
 ## Try it
 
-- The `main` branch is deployed on [posca.pm](https://posca.pm)
-- The `develop` branch is deployed on [dev.posca.pm](https://dev.posca.pm)
+- The `main` branch is deployed on [posca.pm](https://posca.pm) ([history](https://gitlab.com/technostructures/posca/posca/-/environments/17009951))
+- The `develop` branch is deployed on [dev.posca.pm/develop](https://dev.posca.pm/develop) ([history](https://gitlab.com/technostructures/posca/posca/-/environments/24787667))
 
 Until we find the means to host a proper infrastructure, those instances use the `matrix.org` homeserver by default. This means that guest accounts are created on `matrix.org`.
 
