@@ -282,7 +282,7 @@ let dropdown outer_button inside_buttons =
     [ outer_button
     ; div
         [ class'
-            "dropdown absolute hidden my-1 flex flex-row min-w-[150px] border-2 \
+            "dropdown absolute hidden flex flex-row min-w-[150px] -left-[1px] border-x-2 \
              border-t-0 border-dominant-dark bg-dominant-soft-dark text-cardboard-gray \
              hover:flex group-focus-within:flex group-hover:flex " ]
         inside_buttons ]
@@ -422,17 +422,18 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ div
       [ ( class'
       @@ "flex w-full flex-row md:justify-center \
-          border-dominant-dark bg-dominant-soft-dark "
-      ^ if border then "border-2" else "" ) ]
+          border-dominant-dark bg-dominant-soft-dark 
+          overflow-x-auto overflow-y-hidden"
+      ^ if border then "border-y-2" else "" ) ]
     [div [class' "flex flex-row"] buttons] ]
   in
   
   let editor_area = 
     div
         [ ( class'
-          @@ "w-full flex-1 border-t-0 border-dominant-dark \
+          @@ "w-full flex-1 border-dominant-dark \
               bg-dominant-soft-dark " ^ height_class ^ " "
-          ^ if border then "border-2" else "" )
+          ^ if border then "border-y-2" else "" )
         ; onMsg "input" gotInput
         ; Vdom.onMountCB (function
             | Some elem ->
