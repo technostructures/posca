@@ -358,12 +358,12 @@ let avatar_view room =
   (* rounded-full h-8 w-8 *)
   let shape_outer, shape_between, shape_inner =
     if room##getType () |> Js.Undefined.toOption = Some "m.space" then
-      ("rounded-sm h-8 w-8", "", "")
+      ("h-8 w-8 rounded-sm", "", "")
     else if is_direct room then
-      ( "rotate-45 h-6 w-6 rounded-sm"
-      , "top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 relative h-8 w-8"
+      ( "h-6 w-6 rotate-45 rounded-sm"
+      , "relative left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2"
       , "-rotate-45" )
-    else ("rounded-full h-8 w-8", "", "")
+    else ("h-8 w-8 rounded-full", "", "")
   in
   let homeserver_url = Matrix.client##getHomeserverUrl () in
   match
@@ -372,7 +372,7 @@ let avatar_view room =
   | Some url ->
       div
         [ class'
-            ( "mr-2 inline-block border-[1px] overflow-hidden \
+            ( "mr-2 inline-block overflow-hidden border-[1px] \
                border-cardboard-gray/50 " ^ shape_outer ) ]
         [ div
             [class' shape_between]
@@ -381,8 +381,8 @@ let avatar_view room =
       let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
       div
         [ class'
-            ( "mr-2 inline-block border-[1px] border-cardboard-gray/50 flex \
-               shrink-0 justify-center items-center bg-dominant-soft-dark "
+            ( "mr-2 inline-block flex shrink-0 items-center justify-center \
+               border-[1px] border-cardboard-gray/50 bg-dominant-soft-dark "
             ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
 
@@ -395,7 +395,7 @@ let rec room_view route = function
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
-                 justify-between border-l-4 overflow-hidden \
+                 justify-between overflow-hidden border-l-4 \
                  border-y-[transparent] px-0 transition duration-100 \
                  hover:bg-contrast-dark/10 " ^ room_type_border_left room
               , true )
@@ -428,7 +428,7 @@ let rec room_view route = function
                 "align-stretch group m-1 ml-1  flex justify-between rounded \
                  p-1 font-bold text-contrast-dark" ]
             [ div
-                [class' "flex flex-row shrink-0 overflow-hidden"]
+                [class' "flex shrink-0 flex-row overflow-hidden"]
                 [ avatar_view room
                 ; span [class' "room-name shrink p-1"] [text room##name] ]
             ; space_dropdown room ]
@@ -493,8 +493,8 @@ let view route model =
     let filter_checkbox label' ~icon ?(classes = "") checked' msg =
       let icon_classes =
         if checked' then
-          "inline-block cursor-pointer !w-8 !h-8 mx-1 fill-cardboard-gray"
-        else "inline-block cursor-pointer !w-8 !h-8 mx-1 fill-none"
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-cardboard-gray"
+        else "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-none"
       in
       label
         [title label']
