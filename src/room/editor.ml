@@ -278,13 +278,14 @@ let dropdown outer_button inside_buttons =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "group m-0 relative flex flex-col justify-center"]
+    [class' "group relative m-0 flex flex-col justify-center"]
     [ outer_button
     ; div
         [ class'
-            "dropdown absolute hidden flex flex-row min-w-[150px] -left-[1px] border-x-2 \
-             border-t-0 border-dominant-dark bg-dominant-soft-dark text-cardboard-gray \
-             hover:flex group-focus-within:flex group-hover:flex " ]
+            "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
+             border-x-2 border-t-0 border-dominant-dark bg-dominant-soft-dark \
+             text-cardboard-gray hover:flex group-focus-within:flex \
+             group-hover:flex " ]
         inside_buttons ]
 
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
@@ -414,51 +415,46 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
     ; btn ~br:false "separator" "Separator" setHorizontalRule ]
   in
-  let height_class = if thin then "min-h-8" else "min-h-24" 
-  in
-  let button_bar = 
+  let height_class = if thin then "min-h-8" else "min-h-24" in
+  let button_bar =
     div
       [class' "relative"]
       [ div
-      [ ( class'
-      @@ "flex w-full flex-row md:justify-center \
-          border-dominant-dark bg-dominant-soft-dark 
-          overflow-x-auto overflow-y-hidden"
-      ^ if border then "border-y-2" else "" ) ]
-    [div [class' "flex flex-row"] buttons] ]
+          [ ( class'
+            @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
+                border-dominant-dark \n\
+               \          bg-dominant-soft-dark md:justify-center "
+            ^ if border then "border-y-2" else "" ) ]
+          [div [class' "flex flex-row"] buttons] ]
   in
-  
-  let editor_area = 
+  let editor_area =
     div
-        [ ( class'
-          @@ "w-full flex-1 border-dominant-dark \
-              bg-dominant-soft-dark " ^ height_class ^ " "
-          ^ if border then "border-y-2" else "" )
-        ; onMsg "input" gotInput
-        ; Vdom.onMountCB (function
-            | Some elem ->
-                Some (MountedTiptap (elem, send_on_enter))
-            | None ->
-                None )
-        ; Vdom.onUnmountMsg UnmountedTiptap
-        ; Html.on_ctrl_enter send
-        ; (if send_on_enter then Html.on_enter send else noProp)
-        ; send_property send_on_enter
-        ; onCB "keydown" ~key:"link_shortcut" (fun ev ->
-              if [%raw {|ev.keyCode|}] = 75 && [%raw {|ev.ctrlKey|}] then
-                let () = Webapi.Dom.Event.preventDefault ev in
-                Some PromptLink
-              else None ) ]
-        []
+      [ ( class' @@ "w-full flex-1 border-dominant-dark bg-dominant-soft-dark "
+        ^ height_class ^ " "
+        ^ if border then "border-y-2" else "" )
+      ; onMsg "input" gotInput
+      ; Vdom.onMountCB (function
+          | Some elem ->
+              Some (MountedTiptap (elem, send_on_enter))
+          | None ->
+              None )
+      ; Vdom.onUnmountMsg UnmountedTiptap
+      ; Html.on_ctrl_enter send
+      ; (if send_on_enter then Html.on_enter send else noProp)
+      ; send_property send_on_enter
+      ; onCB "keydown" ~key:"link_shortcut" (fun ev ->
+            if [%raw {|ev.keyCode|}] = 75 && [%raw {|ev.ctrlKey|}] then
+              let () = Webapi.Dom.Event.preventDefault ev in
+              Some PromptLink
+            else None ) ]
+      []
   in
-
-  let main_content = 
-    if Html.is_mobile () then
-      [editor_area; button_bar]
-    else
-      [button_bar; editor_area]
-    in 
-  div [(class' "relative overflow-hidden rounded-[18px]")]
+  let main_content =
+    if Html.is_mobile () then [editor_area; button_bar]
+    else [button_bar; editor_area]
+  in
+  div
+    [class' "relative overflow-hidden rounded-[18px]"]
     (link_modal model :: main_content)
 
 let editor_view ~send_on_enter ?(thin = false) ?(border = true) model =
