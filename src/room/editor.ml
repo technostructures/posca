@@ -472,7 +472,7 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
     ; div
         [class' "m-1"]
         [ label
-            [class' "float-right flex cursor-pointer text-xs"]
+            [class' "float-right flex cursor-pointer text-xs m-2"]
             [ input'
                 [ type' "checkbox"
                 ; class'
