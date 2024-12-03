@@ -420,18 +420,17 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     div
       [class' "relative"]
       [ div
-          [ ( class'
+          [ class'
             @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
-                border-dominant-dark \n\
-               \          bg-dominant-soft-dark md:justify-center "
-            ^ if border then "border-y-2" else "" ) ]
+                border-dominant-dark bg-dominant-soft-dark md:justify-center "
+          ]
           [div [class' "flex flex-row"] buttons] ]
   in
   let editor_area =
     div
       [ ( class' @@ "w-full flex-1 border-dominant-dark bg-dominant-soft-dark "
         ^ height_class ^ " "
-        ^ if border then "border-y-2" else "" )
+        ^ if border && Html.is_mobile () then "border-b-2" else "border-t-2" )
       ; onMsg "input" gotInput
       ; Vdom.onMountCB (function
           | Some elem ->
@@ -454,7 +453,9 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     else [button_bar; editor_area]
   in
   div
-    [class' "relative overflow-hidden rounded-[18px]"]
+    [ class'
+        "relative overflow-hidden rounded-[18px] border-2 border-dominant-dark "
+        ]
     (link_modal model :: main_content)
 
 let editor_view ~send_on_enter ?(thin = false) ?(border = true) model =
