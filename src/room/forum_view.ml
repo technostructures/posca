@@ -218,16 +218,15 @@ let send_box (model : Room.model) subroom room =
       ; div
           [ class'
               "h-46 flex flex-1 flex-col overflow-hidden rounded-[18px] \
-               bg-dominant-soft-dark text-cardboard-gray shadow-none \
-               outline-none hover:border-contrast-dark/50 \
-               focus:border-contrast-dark/50 \
+               text-cardboard-gray shadow-none outline-none \
+               hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
                focus-visible:border-contrast-dark/50 dark:text-cardboard-gray"
           ]
           [ textarea
               [ class'
-                  "mx-5 h-14 resize-none border-b-2 border-dominant-dark \
-                   bg-dominant-soft-dark p-2 text-2xl font-bold \
-                   text-cardboard-gray shadow-none outline-none \
+                  "w-full h-14 resize-none border-b-2 rounded-[18px] \
+                   border-dominant-dark bg-dominant-soft-dark p-2 text-2xl \
+                   font-bold text-cardboard-gray shadow-none outline-none \
                    dark:text-cardboard-gray"
               ; value subroom.new_post_title
               ; Html.on_ctrl_enter (editorMsg Send)
