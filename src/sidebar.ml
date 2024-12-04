@@ -3,6 +3,7 @@ type room = Room of Matrix.room | Space of Matrix.room * room array
 type model =
   { show_menu: bool
   ; rooms: room array
+  ; focus_space: Matrix.room option
   ; filter_name: string
   ; filter_favorites: bool
   ; filter_direct: bool
@@ -15,6 +16,7 @@ type model =
 
 type msg =
   | SetFilterName of string
+  | FocusSpace of Matrix.room option
   | ToggleFilterFavorites
   | ToggleFilterDirect
   | ToggleFilterSpace
@@ -33,8 +35,9 @@ let msg_to_string _msg = "content msg"
 let init () =
   let show_menu = if Html.is_mobile () then false else true in
   { show_menu
-  ; filter_name= ""
   ; rooms= [||]
+  ; focus_space= None
+  ; filter_name= ""
   ; filter_favorites= false
   ; filter_direct= false
   ; filter_space= false
@@ -205,14 +208,42 @@ let maybe_filter_favorite model rooms =
 let maybe_filter_name model rooms =
   match model.filter_name with "" -> rooms | name -> filter_name name rooms
 
+let focus_space space rooms =
+  let rec filter_room = function
+    | Room r ->
+        None
+    | Space (r, children) -> (
+        if r##roomId = space##roomId then Some (Space (r, children))
+        else
+          match Belt.Array.keepMap children filter_room with
+          | [|s|] ->
+              Some s
+          | _ ->
+              None )
+  in
+  match Belt.Array.keepMap rooms (fun r -> filter_room r) with
+  | [|Space (_, children)|] ->
+      children
+  | _ ->
+      [||]
+
+let maybe_focus_space model rooms =
+  match model.focus_space with
+  | None ->
+      rooms
+  | Some room ->
+      focus_space room rooms
+
 let apply_filters model rooms =
   if
     model.filter_space
     && not (model.filter_room || model.filter_direct || model.filter_favorites)
-  then make_space_tree rooms |> maybe_filter_name model
+  then
+    rooms |> maybe_focus_space model |> make_space_tree
+    |> maybe_filter_name model
   else
-    rooms |> maybe_filter_space model |> maybe_filter_room model
-    |> maybe_filter_direct model
+    rooms |> maybe_focus_space model |> maybe_filter_space model
+    |> maybe_filter_room model |> maybe_filter_direct model
     |> maybe_filter_favorite model
     |> maybe_filter_name model
 
@@ -224,16 +255,16 @@ let update model = function
   | AddRoom _ ->
       let rooms = get_rooms () in
       ({model with rooms}, Tea.Cmd.none)
+  | FocusSpace maybe_room ->
+      let model = {model with focus_space= maybe_room} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterFavorites ->
       let model = {model with filter_favorites= not model.filter_favorites} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterDirect ->
-      let filter_direct = not model.filter_direct in
-      (* let filter_space = not filter_direct in *)
-      (* let filter_room = true in *)
-      (* let model = {model with filter_direct; filter_space; filter_room} in *)
-      let model = {model with filter_direct} in
+      let model = {model with filter_direct= not model.filter_direct} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterSpace ->
@@ -307,8 +338,7 @@ let header_dropdown () =
 
 let space_dropdown space =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
-    Components.ClickDropdown.element
-      "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block"
+    Components.ClickDropdown.element "sidebar-item__dropdown mr-2"
       ~items:
         [ Components.button_link
             ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId))
@@ -322,7 +352,7 @@ let space_dropdown space =
 let chat_dropdown _chat =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
     Components.ClickDropdown.element
-      "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block" ~items:[]
+      "sidebar-item__dropdown mr-2 hidden group-hover:block" ~items:[]
       ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
@@ -352,13 +382,16 @@ let room_type_border_left room =
   | Media ->
       "border-l-room-media"
 
-let avatar_view room =
+let avatar_view ?(on_hover_hide = false) room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   (* rounded-full h-8 w-8 *)
   let shape_outer, shape_between, shape_inner =
     if room##getType () |> Js.Undefined.toOption = Some "m.space" then
-      ("h-8 w-8 rounded-sm", "", "")
+      let on_hover_classes =
+        if on_hover_hide then "group-hover:hidden" else ""
+      in
+      ("h-8 w-8 rounded-sm " ^ on_hover_classes, "", "")
     else if is_direct room then
       ( "h-6 w-6 rotate-45 rounded-sm"
       , "relative left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2"
@@ -425,13 +458,28 @@ let rec room_view route = function
         [class' "sidebar-item m-0 border-l-2 border-[transparent] px-0"]
         [ div
             [ class'
-                "align-stretch group m-1 ml-1  flex justify-between rounded \
-                 p-1 font-bold text-contrast-dark" ]
+                "align-stretch group relative m-1 ml-1 flex w-full \
+                 justify-between rounded p-1 font-bold text-contrast-dark" ]
             [ div
-                [class' "flex shrink-0 flex-row overflow-hidden"]
-                [ avatar_view room
-                ; span [class' "room-name shrink p-1"] [text room##name] ]
-            ; space_dropdown room ]
+                [class' "flex shrink flex-row overflow-hidden"]
+                [ div
+                    [ class'
+                        "mr-2 hidden h-8 w-8 shrink-0 items-center \
+                         justify-center rounded-sm border-[1px] \
+                         border-cardboard-gray/50 group-hover:flex " ]
+                    [Icons.icon ~class':"h-5 w-5" "arrow-right"]
+                ; avatar_view ~on_hover_hide:true room
+                ; a
+                    [ Tea.Html.Events.onClick (focusSpace (Some room))
+                    ; Icons.aria_label "Focus on space"
+                    ; title "Focus on space"
+                    ; class'
+                        "room-name shrink cursor-pointer p-1 after:absolute \
+                         after:inset-0 after:content-['']" ]
+                    [text room##name] ]
+            ; div
+                [class' "hidden flex-row group-hover:flex"]
+                [space_dropdown room] ]
           (* Old design *)
           (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)
           (* [ span [class' "room-name bg-bleu-gris block rounded-t-lg"] [text room##name] *)
@@ -462,9 +510,14 @@ let room_list_view route model =
   (*         [span [class' "room-name"] [text room##name]] *)
   (*     ; chat_dropdown room ] *)
   (* in *)
+  let padding_top =
+    match model.focus_space with None -> "pt-24" | Some _ -> "pt-32"
+  in
   ul
     [ id "sidebar-list"
-    ; class' "sidebar-list sidebar-group-list min-h-full overflow-auto pt-24" ]
+    ; class'
+        ( "sidebar-list sidebar-group-list min-h-full overflow-auto "
+        ^ padding_top ) ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
@@ -510,6 +563,21 @@ let view route model =
             []
         ; Icons.icon ~class':icon_classes icon ]
     in
+    let focused_space_bar () =
+      match model.focus_space with
+      | None ->
+          noNode
+      | Some room ->
+          div
+            [class' "flex items-center overflow-hidden font-bold"]
+            [ button
+                [ Tea.Html.Events.onClick (focusSpace None)
+                ; Icons.aria_label "Unfocus on space"
+                ; title "Unfocus on space"
+                ; class' "p-3 hover:text-contrast-dark/50" ]
+                [Icons.icon ~class':"h-5 w-5" "arrow-left"]
+            ; span [] [text room##name] ]
+    in
     div
       [ id "sidebar-header"
       ; classList
@@ -536,7 +604,8 @@ let view route model =
             (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
             (*     model.filter_statuses *)
             (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
-            (*     model.filter_media ] *) ] ]
+            (*     model.filter_media ] *) ]
+      ; focused_space_bar () ]
   in
   div
     [ id "sidebar"
