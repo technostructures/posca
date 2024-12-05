@@ -382,6 +382,18 @@ let apply_filters model rooms =
     |> maybe_filter_favorite model
     |> maybe_filter_name model |> order model
 
+let reset_filters model =
+  { model with
+    filter_name= ""
+  ; filter_favorites= false
+  ; filter_direct= false
+  ; filter_space= false
+  ; filter_chat= false
+  ; filter_forum= false
+  ; filter_statuses= false
+  ; filter_media= false
+  ; filter_room= false }
+
 let update model = function
   | ToggleMenu ->
       ({model with show_menu= not model.show_menu}, Tea.Cmd.none)
@@ -446,16 +458,9 @@ let update model = function
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ResetFilters ->
-      ( { model with
-          filter_name= ""
-        ; filter_favorites= false
-        ; filter_direct= false
-        ; filter_space= false
-        ; filter_chat= false
-        ; filter_forum= false
-        ; filter_statuses= false
-        ; filter_media= false }
-      , Tea.Cmd.none )
+      let updated_model = reset_filters model in
+      let rooms = get_rooms () |> apply_filters updated_model in
+      ({updated_model with rooms}, Tea.Cmd.none)
   | GoTo _ ->
       (model, Tea.Cmd.none)
 
@@ -773,6 +778,24 @@ let view route model =
             [ Icons.icon ~class':"mx-1 inline-block !h-8 !w-8 cursor-pointer"
                 icon ] ]
     in
+    let reset_button =
+      button
+        [ class'
+            ( "absolute right-[40px] m-2 "
+            ^
+            if
+              List.exists
+                (fun x -> x)
+                [ model.filter_space
+                ; model.filter_room
+                ; model.filter_direct
+                ; model.filter_favorites ]
+            then "visible"
+            else "hidden" )
+        ; title "Reset"
+        ; Tea.Html.Events.onClick ResetFilters ]
+        [Icons.icon "close"]
+    in
     div
       [ classList
           [ ("z-10 w-full", model.show_menu)
@@ -788,7 +811,7 @@ let view route model =
               [class' "flex h-12 items-center justify-between duration-500"]
               [filter_name_field; header_dropdown ()]
           ; div
-              [class' "flex flex-row justify-between px-2"]
+              [class' "relative flex flex-row justify-between px-2"]
               [ div
                   [class' "flex h-10 items-center"]
                   [ filter_checkbox "Filter spaces" ~icon:"filter-space"
@@ -806,7 +829,8 @@ let view route model =
                     (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
                     (*     model.filter_statuses *)
                     (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
-                    (*     model.filter_media ] *) ]
+                    (*     model.filter_media ] *)
+                  ; reset_button ]
               ; sort_button () ]
           ; focused_space_bar () ] ]
   in
