@@ -278,16 +278,14 @@ let dropdown outer_button inside_buttons =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "group m-0 flex flex-col justify-center"]
+    [class' "group relative m-0 flex flex-col justify-center"]
     [ outer_button
     ; div
         [ class'
-            "dropdown invisible absolute z-50 hidden w-[34px] border-2 \
-             border-t-0 border-dominant-dark bg-dominant-soft-dark \
-             text-cardboard-gray opacity-0 hover:visible hover:block \
-             hover:opacity-100 group-focus-within:visible \
-             group-focus-within:block group-focus-within:opacity-100 \
-             group-hover:visible group-hover:block group-hover:opacity-100" ]
+            "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
+             border-x-2 border-t-0 border-dominant-dark bg-dominant-soft-dark \
+             text-cardboard-gray hover:flex group-focus-within:flex \
+             group-hover:flex " ]
         inside_buttons ]
 
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
@@ -418,37 +416,45 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     ; btn ~br:false "separator" "Separator" setHorizontalRule ]
   in
   let height_class = if thin then "min-h-8" else "min-h-24" in
-  div []
-    [ link_modal model
-    ; div
-        [class' "relative"]
-        [ div
-            [ ( class'
-              @@ "flex w-full flex-row justify-center rounded-t-[18px] \
-                  border-dominant-dark bg-dominant-soft-dark "
-              ^ if border then "border-2" else "" ) ]
-            [div [class' "flex flex-row overflow-x-auto"] buttons] ]
-    ; div
-        [ ( class'
-          @@ "w-full flex-1 rounded-b-[18px] border-t-0 border-dominant-dark \
-              bg-dominant-soft-dark " ^ height_class ^ " "
-          ^ if border then "border-2" else "" )
-        ; onMsg "input" gotInput
-        ; Vdom.onMountCB (function
-            | Some elem ->
-                Some (MountedTiptap (elem, send_on_enter))
-            | None ->
-                None )
-        ; Vdom.onUnmountMsg UnmountedTiptap
-        ; Html.on_ctrl_enter send
-        ; (if send_on_enter then Html.on_enter send else noProp)
-        ; send_property send_on_enter
-        ; onCB "keydown" ~key:"link_shortcut" (fun ev ->
-              if [%raw {|ev.keyCode|}] = 75 && [%raw {|ev.ctrlKey|}] then
-                let () = Webapi.Dom.Event.preventDefault ev in
-                Some PromptLink
-              else None ) ]
-        [] ]
+  let button_bar =
+    div
+      [class' "relative"]
+      [ div
+          [ ( class'
+            @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
+                border-dominant-dark bg-dominant-soft-dark md:justify-center "
+            ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
+          [div [class' "flex flex-row"] buttons] ]
+  in
+  let editor_area =
+    div
+      [ class' @@ "w-full flex-1 border-dominant-dark bg-dominant-soft-dark "
+        ^ height_class
+      ; onMsg "input" gotInput
+      ; Vdom.onMountCB (function
+          | Some elem ->
+              Some (MountedTiptap (elem, send_on_enter))
+          | None ->
+              None )
+      ; Vdom.onUnmountMsg UnmountedTiptap
+      ; Html.on_ctrl_enter send
+      ; (if send_on_enter then Html.on_enter send else noProp)
+      ; send_property send_on_enter
+      ; onCB "keydown" ~key:"link_shortcut" (fun ev ->
+            if [%raw {|ev.keyCode|}] = 75 && [%raw {|ev.ctrlKey|}] then
+              let () = Webapi.Dom.Event.preventDefault ev in
+              Some PromptLink
+            else None ) ]
+      []
+  in
+  let main_content =
+    if Html.is_mobile () then [editor_area; button_bar]
+    else [button_bar; editor_area]
+  in
+  div
+    [ ( class' @@ "relative overflow-hidden rounded-[18px] border-dominant-dark "
+      ^ if border then "border-2" else "" ) ]
+    (link_modal model :: main_content)
 
 let editor_view ~send_on_enter ?(thin = false) ?(border = true) model =
   match !default_editor with
@@ -466,7 +472,7 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
     ; div
         [class' "m-1"]
         [ label
-            [class' "float-right flex cursor-pointer text-xs"]
+            [class' "float-right flex cursor-pointer text-xs m-2"]
             [ input'
                 [ type' "checkbox"
                 ; class'
