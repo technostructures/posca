@@ -224,7 +224,7 @@ let send_box (model : Room.model) subroom room =
           ]
           [ textarea
               [ class'
-                  "w-full h-14 resize-none border-b-2 rounded-[18px] \
+                  "h-14 w-full resize-none rounded-[18px] border-b-2 \
                    border-dominant-dark bg-dominant-soft-dark p-2 text-2xl \
                    font-bold text-cardboard-gray shadow-none outline-none \
                    dark:text-cardboard-gray"
