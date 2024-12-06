@@ -119,7 +119,8 @@ type client =
   ; fetchRoomEvent: Common.room_id -> Common.event_id -> string Js.Promise.t
         [@mel.meth]
         (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@mel.meth] *)
-  ; getUserId: unit -> user_id [@mel.meth]
+  ; getUserId: unit -> user_id Js.Nullable.t [@mel.meth]
+  ; getSafeUserId: unit -> user_id [@mel.meth]
   ; getSyncState: unit -> string Js.Nullable.t [@mel.meth]
   ; getUser: user_id -> User.t Js.Nullable.t [@mel.meth]
   ; getJoinedRooms:
@@ -304,6 +305,9 @@ module MakeEventAccessors (S : CustomEventContent) = struct
   [@@mel.send]
 
   external get_content : Models.matrix_event -> S.t = "getContent" [@@mel.send]
+
+  external get_prev_content : Models.matrix_event -> S.t = "getPrevContent"
+  [@@mel.send]
 
   external get_state_events : Models.room_state -> string -> event array
     = "getStateEvents"

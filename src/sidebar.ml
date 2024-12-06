@@ -1,8 +1,11 @@
 type room = Room of Matrix.room | Space of Matrix.room * room array
 
+type sort_order = Alphabetical | Recent
+
 type model =
   { show_menu: bool
   ; rooms: room array
+  ; sort_order: sort_order
   ; focus_space: Matrix.room option
   ; filter_name: string
   ; filter_favorites: bool
@@ -16,6 +19,7 @@ type model =
 
 type msg =
   | SetFilterName of string
+  | ToggleOrder
   | FocusSpace of Matrix.room option
   | ToggleFilterFavorites
   | ToggleFilterDirect
@@ -36,6 +40,7 @@ let init () =
   let show_menu = if Html.is_mobile () then false else true in
   { show_menu
   ; rooms= [||]
+  ; sort_order= Recent
   ; focus_space= None
   ; filter_name= ""
   ; filter_favorites= false
@@ -234,18 +239,125 @@ let maybe_focus_space model rooms =
   | Some room ->
       focus_space room rooms
 
+external array_sort : ('a -> 'a -> int) -> 'a array = "toSorted"
+[@@mel.send.pipe: 'a array]
+
+external array_sort_in_place : ('a -> 'a -> int) -> unit = "sort"
+[@@mel.send.pipe: 'a array]
+
+let sort ~with_space_first_child cmp rooms =
+  let rec compare room1 room2 = cmp (get_room room1) (get_room room2)
+  and get_room = function
+    | Room room ->
+        room
+    | Space (space, children) when with_space_first_child -> (
+      match Belt.Array.get children 0 with
+      | Some (Room first_child) ->
+          first_child
+      | Some (Space _ as space) ->
+          get_room space
+      | None ->
+          space )
+    | Space (space, _children) ->
+        space
+  and sort_tree = function
+    | Room room ->
+        Room room
+    | Space (space, children) ->
+        let sorted_children =
+          Belt.Array.map children sort_tree |> array_sort compare
+        in
+        Space (space, sorted_children)
+  in
+  Belt.Array.map rooms sort_tree |> array_sort compare
+
+external string_compare : string -> string -> int = "localeCompare" [@@mel.send]
+
+let sort_alphabetical rooms =
+  let cmp room1 room2 = string_compare room1##name room2##name in
+  sort ~with_space_first_child:false cmp rooms
+
+external max : float array -> float = "max"
+[@@mel.scope "Math"] [@@mel.variadic]
+
+(* inspired by https://github.com/element-hq/element-web/blob/9cc5564d500b3fe72752b5cf71ba0e43770e9e42/src/stores/room-list/algorithms/tag-sorting/RecentAlgorithm.ts *)
+
+let member_event_changes_membership event =
+  let content = Matrix.MemberEvent.get_content event in
+  let prev_content = Matrix.MemberEvent.get_prev_content event in
+  content##membership <> prev_content##membership
+
+let event_bumps_room event =
+  if event##getSender () = Matrix.client##getSafeUserId () then
+    event##getType () <> "m.room.member"
+    || member_event_changes_membership event
+  else Matrix.event_triggers_unread_count event
+
+external max_int : float = "MAX_SAFE_INTEGER" [@@mel.scope "Number"]
+
+let room_last_timestamp room =
+  let main_timeline_ts =
+    (* TODO: handle invited but not joined rooms *)
+    let main_timeline = room##timeline in
+    let default =
+      match Belt.Array.get main_timeline 0 with
+      | Some event ->
+          event##getTs ()
+      | None ->
+          max_int
+    in
+    Belt.Array.reverse main_timeline
+    |. Belt.Array.getBy (fun event -> event_bumps_room event)
+    |. Belt.Option.map (fun event -> (* Js.log event ; *)
+                                     event##getTs () )
+    |. Belt.Option.getWithDefault default
+  in
+  let thread_timelines_tss =
+    room##getThreads ()
+    |. Belt.Array.map (fun thread ->
+           thread##replyToEvent |> Js.Undefined.toOption
+           |. Belt.Option.flatMap Js.Nullable.toOption
+           |> Belt.Option.orElse (thread##rootEvent |> Js.Undefined.toOption)
+           |. Belt.Option.map (fun event -> event##getTs ())
+           |. Belt.Option.getWithDefault 0.0 )
+  in
+  max (Belt.Array.concat [|main_timeline_ts|] thread_timelines_tss)
+
+let sort_recent rooms =
+  let cmp room1 room2 =
+    (* TODO: caching *)
+    let room1_last_timestamp = room_last_timestamp room1 in
+    let room2_last_timestamp = room_last_timestamp room2 in
+    (* Js.log @@ "comparing " ^ room1##name ^ " (" *)
+    (* ^ [%raw {| new Date(room1_last_timestamp) |}] *)
+    (* ^ ") with " *)
+    (* ^ room2##name ^ " (" *)
+    (* ^ [%raw {| new Date(room2_last_timestamp) |}] *)
+    (* (* ^ ")" ; *) *)
+    (* ^ string_of_float (room2_last_timestamp -. room1_last_timestamp) ; *)
+    Float.compare room2_last_timestamp room1_last_timestamp
+  in
+  sort ~with_space_first_child:true cmp rooms
+
+let order model rooms =
+  match model.sort_order with
+  | Alphabetical ->
+      sort_alphabetical rooms
+  | Recent ->
+      sort_recent rooms
+
 let apply_filters model rooms =
   if
     model.filter_space
     && not (model.filter_room || model.filter_direct || model.filter_favorites)
   then
     rooms |> maybe_focus_space model |> make_space_tree
-    |> maybe_filter_name model
+    |> maybe_filter_name model |> order model
   else
     rooms |> maybe_focus_space model |> maybe_filter_space model
     |> maybe_filter_room model |> maybe_filter_direct model
     |> maybe_filter_favorite model
-    |> maybe_filter_name model
+    |> maybe_filter_name model |> order model
 
 let update model = function
   | SetFilterName filter_name ->
@@ -253,7 +365,18 @@ let update model = function
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | AddRoom _ ->
-      let rooms = get_rooms () in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleOrder ->
+      let sort_order =
+        match model.sort_order with
+        | Alphabetical ->
+            Recent
+        | Recent ->
+            Alphabetical
+      in
+      let model = {model with sort_order} in
+      let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | FocusSpace maybe_room ->
       let model = {model with focus_space= maybe_room} in
@@ -578,6 +701,23 @@ let view route model =
                 [Icons.icon ~class':"h-5 w-5" "arrow-left"]
             ; span [] [text room##name] ]
     in
+    let sort_button () =
+      let tooltip, icon =
+        match model.sort_order with
+        | Alphabetical ->
+            ("Sort by more recent", "alphabetical")
+        | Recent ->
+            ("Sort by alphabetical order", "recent")
+      in
+      div []
+        [ button
+            [ Tea.Html.Events.onClick toggleOrder
+            ; Icons.aria_label tooltip
+            ; title tooltip
+            ; class' "hover:text-contrast-dark/50" ]
+            [ Icons.icon ~class':"mx-1 inline-block !h-8 !w-8 cursor-pointer"
+                icon ] ]
+    in
     div
       [ id "sidebar-header"
       ; classList
@@ -588,23 +728,26 @@ let view route model =
           [class' "flex h-12 items-center justify-between duration-500"]
           [filter_name_field; header_dropdown ()]
       ; div
-          [class' "flex"]
-          [ filter_checkbox "Filter spaces" ~icon:"filter-space"
-              model.filter_space toggleFilterSpace
-          ; filter_checkbox "Filter rooms" ~icon:"filter-room" model.filter_room
-              toggleFilterRoom
-          ; filter_checkbox "Filter direct" ~icon:"filter-direct"
-              model.filter_direct toggleFilterDirect
-          ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
-              model.filter_favorites toggleFilterFavorites
-            (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
-            (*     model.filter_chat *)
-            (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
-            (*     model.filter_forum *)
-            (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
-            (*     model.filter_statuses *)
-            (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
-            (*     model.filter_media ] *) ]
+          [class' "flex flex-row justify-between"]
+          [ div
+              [class' "flex"]
+              [ filter_checkbox "Filter spaces" ~icon:"filter-space"
+                  model.filter_space toggleFilterSpace
+              ; filter_checkbox "Filter rooms" ~icon:"filter-room"
+                  model.filter_room toggleFilterRoom
+              ; filter_checkbox "Filter direct" ~icon:"filter-direct"
+                  model.filter_direct toggleFilterDirect
+              ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
+                  model.filter_favorites toggleFilterFavorites
+                (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
+                (*     model.filter_chat *)
+                (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
+                (*     model.filter_forum *)
+                (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
+                (*     model.filter_statuses *)
+                (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
+                (*     model.filter_media ] *) ]
+          ; sort_button () ]
       ; focused_space_bar () ]
   in
   div

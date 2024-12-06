@@ -244,7 +244,8 @@ let thread_preview room (event, post_title) =
     e##getThread ()
     |> Js.Undefined.toOption
     |. Belt.Option.flatMap (fun thread ->
-           thread##replyToEvent |> Js.Undefined.toOption )
+           thread##replyToEvent |> Js.Undefined.toOption
+           |. Belt.Option.flatMap Js.Nullable.toOption )
     |. Belt.Option.getWithDefault e
   in
   let matrix_event = event.Event.event in
