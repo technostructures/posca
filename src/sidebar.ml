@@ -655,7 +655,7 @@ let room_list_view route model =
   (*     ; chat_dropdown room ] *)
   (* in *)
   let padding_top =
-    match model.focus_space with None -> "pt-24" | Some _ -> "pt-32"
+    match model.focus_space with None -> "pt-[88px]" | Some _ -> "pt-[132px]"
   in
   ul
     [ id "sidebar-list"
@@ -681,8 +681,8 @@ let view route model =
                 "text-color-main-text inline h-8 w-full rounded-full pl-8 \
                  shadow-none outline-none hover:border-contrast-dark/50 \
                  focus:border-contrast-dark/50 \
-                 focus-visible:border-contrast-dark/50 \
-                 dark:bg-dominant-soft-dark dark:text-cardboard-gray md:w-48"
+                 focus-visible:border-contrast-dark/50 dark:bg-dominant-dark \
+                 dark:text-cardboard-gray md:w-48"
             ; id "sidebar-filter-field"
             ; Tea.Html.Events.onInput setFilterName ]
             [text "Filter"] ]
@@ -713,14 +713,27 @@ let view route model =
           noNode
       | Some room ->
           div
-            [class' "flex items-center overflow-hidden font-bold"]
-            [ button
-                [ Tea.Html.Events.onClick (focusSpace None)
-                ; Icons.aria_label "Unfocus on space"
-                ; title "Unfocus on space"
-                ; class' "p-3 hover:text-contrast-dark/50" ]
-                [Icons.icon ~class':"h-5 w-5" "arrow-left"]
-            ; span [] [text room##name] ]
+            [ class'
+                "row group relative flex h-11 items-center justify-center \
+                 overflow-hidden bg-dominant-soft-dark font-bold" ]
+            [ div
+                [class' "row flex items-center justify-center"]
+                [ div []
+                    [ div
+                        [ class'
+                            "mr-2 hidden h-8 w-8 shrink-0 items-center \
+                             justify-center rounded-sm border-[1px] \
+                             border-cardboard-gray/50 group-hover:flex " ]
+                        [Icons.icon ~class':"h-5 w-5" "arrow-left"]
+                    ; avatar_view ~on_hover_hide:true room ]
+                ; a
+                    [ Tea.Html.Events.onClick (focusSpace None)
+                    ; Icons.aria_label "Unfocus on space"
+                    ; title "Unfocus on space"
+                    ; class'
+                        "cursor-pointer after:absolute after:inset-0 \
+                         after:content-[''] hover:text-contrast-dark/50" ]
+                    [text room##name] ] ]
     in
     let sort_button () =
       let tooltip, icon =
@@ -730,7 +743,8 @@ let view route model =
         | Recent ->
             ("Sort by alphabetical order", "recent")
       in
-      div []
+      div
+        [class' "flex items-center"]
         [ button
             [ Tea.Html.Events.onClick toggleOrder
             ; Icons.aria_label tooltip
@@ -742,16 +756,18 @@ let view route model =
     div
       [ id "sidebar-header"
       ; classList
-          [ ("z-10 w-full bg-dominant-dark md:w-[15rem]", model.show_menu)
+          [ ("w-full bg-dominant-dark", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
-          ; ("absolute", true) ] ]
+          ; ("absolute pr-[14px]", true) ] ]
       [ div
-          [class' "flex h-12 items-center justify-between duration-500"]
+          [ class'
+              "flex h-12 items-center justify-between bg-dominant-soft-dark \
+               duration-500" ]
           [filter_name_field; header_dropdown ()]
       ; div
-          [class' "flex flex-row justify-between"]
+          [class' "flex flex-row justify-between bg-dominant-soft-dark"]
           [ div
-              [class' "flex"]
+              [class' "flex h-10 items-center"]
               [ filter_checkbox "Filter spaces" ~icon:"filter-space"
                   model.filter_space toggleFilterSpace
               ; filter_checkbox "Filter rooms" ~icon:"filter-room"
