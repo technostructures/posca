@@ -9,6 +9,7 @@ type msg =
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
+  | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
   | ResetUpdatedClient
   | StartedClient of (unit, string) result
   | PromptRefresh
@@ -34,6 +35,8 @@ let msg_to_string (msg : msg) =
       "got Sync"
   | GotRoom _ ->
       "got Room"
+  | GotEvent _ ->
+      "got Event"
   | ResetUpdatedClient ->
       "reset updated client"
   | StartedClient _ ->
@@ -164,6 +167,16 @@ let update model = function
       let content = {model.content with rooms} in
       ( {model with sidebar; content}
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
+  | GotEvent (event, nullable_room) ->
+      let sidebar, _sidebar_cmd =
+        Sidebar.update model.sidebar (GotEvent (event, nullable_room))
+      in
+      let rooms, rooms_cmd =
+        Rooms.update model.content.rooms (GotEvent (event, nullable_room))
+      in
+      let content = {model.content with rooms} in
+      ( {model with sidebar; content}
+      , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
       let sc = Matrix.start_client () in
@@ -253,6 +266,7 @@ let subscriptions model =
       |> Tea.Sub.map (fun m -> contentMsg (Content.registerMsg m))
     ; Matrix.subscribe_on_sync gotSync
     ; Matrix.subscribe_on_room gotRoom
+    ; Matrix.subscribe_to_timeline gotEvent
     ; Rooms.subscriptions model.content.rooms
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
   in

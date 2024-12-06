@@ -56,8 +56,7 @@ let init () = {current_room= NoRoom; rooms= Js.Dict.empty ()}
 
 let subscriptions model =
   Tea.Sub.batch
-    [ Matrix.subscribe_to_timeline gotEvent
-    ; Matrix.subscribe_to_room_accountdata gotAccountData
+    [ Matrix.subscribe_to_room_accountdata gotAccountData
     ; Matrix.subscribe_to_room_redaction gotRedaction ]
 
 let peek_room_cmd room_id maybe_event_id msg =
