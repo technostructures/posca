@@ -32,6 +32,7 @@ type msg =
   | ResetFilters
   | GoTo of Router.route
   | AddRoom of Matrix.room
+  | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
 [@@deriving accessors]
 
 let msg_to_string _msg = "content msg"
@@ -366,6 +367,12 @@ let update model = function
       ({model with rooms}, Tea.Cmd.none)
   | AddRoom _ ->
       let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | GotEvent (event, _) ->
+      let rooms =
+        if event_bumps_room event then get_rooms () |> apply_filters model
+        else model.rooms
+      in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleOrder ->
       let sort_order =
