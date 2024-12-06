@@ -572,24 +572,23 @@ let rec room_view route = function
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
-                 justify-between overflow-hidden border-l-4 \
-                 border-y-[transparent] px-0 transition duration-100 \
-                 hover:bg-contrast-dark/10 " ^ room_type_border_left room
+                 justify-between border-l-4 border-y-[transparent] px-0 \
+                 transition duration-100 hover:bg-contrast-dark/10 "
+                ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
-            ; ( "to-transparentbg-gradient-to-r to-transparent border-y-0 \
-                 bg-gradient-to-r transition duration-300 after:absolute \
-                 after:right-0 after:z-50 after:h-12 after:w-1 \
-                 after:border-y-[4px] after:border-r-[4px] \
-                 after:border-y-contrast-dark after:border-r-[transparent] \
-                 after:bg-dominant-dark "
+            ; ( "to-transparent border-y-0 bg-gradient-to-r transition \
+                 duration-300 after:absolute after:right-0 after:z-50 \
+                 after:h-12 after:w-1 after:border-y-[4px] \
+                 after:border-r-[4px] after:border-y-contrast-dark \
+                 after:border-r-[transparent] after:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ Router.link
             ~props:
               [ class'
                   "my-1 flex flex-grow items-center overflow-ellipsis \
-                   whitespace-nowrap p-1 pl-6" ]
+                   whitespace-nowrap p-1 pl-3" ]
             goTo
             (Room (Id room##roomId, None)) (* XXX *)
             [ avatar_view room
@@ -655,7 +654,7 @@ let room_list_view route model =
   (*     ; chat_dropdown room ] *)
   (* in *)
   let padding_top =
-    match model.focus_space with None -> "pt-[88px]" | Some _ -> "pt-[132px]"
+    match model.focus_space with None -> "pt-[92px]" | Some _ -> "pt-[136px]"
   in
   ul
     [ id "sidebar-list"
@@ -681,8 +680,8 @@ let view route model =
                 "text-color-main-text inline h-8 w-full rounded-full pl-8 \
                  shadow-none outline-none hover:border-contrast-dark/50 \
                  focus:border-contrast-dark/50 \
-                 focus-visible:border-contrast-dark/50 dark:bg-dominant-dark \
-                 dark:text-cardboard-gray md:w-48"
+                 focus-visible:border-contrast-dark/50 \
+                 dark:bg-dominant-soft-dark dark:text-cardboard-gray md:w-48"
             ; id "sidebar-filter-field"
             ; Tea.Html.Events.onInput setFilterName ]
             [text "Filter"] ]
@@ -715,7 +714,7 @@ let view route model =
           div
             [ class'
                 "row group relative flex h-11 items-center justify-center \
-                 overflow-hidden bg-dominant-soft-dark font-bold" ]
+                 overflow-hidden font-bold" ]
             [ div
                 [class' "row flex items-center justify-center"]
                 [ div []
@@ -754,43 +753,46 @@ let view route model =
                 icon ] ]
     in
     div
-      [ id "sidebar-header"
-      ; classList
-          [ ("w-full bg-dominant-dark", model.show_menu)
+      [ classList
+          [ ("z-10 w-full", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
           ; ("absolute pr-[14px]", true) ] ]
       [ div
-          [ class'
-              "flex h-12 items-center justify-between bg-dominant-soft-dark \
-               duration-500" ]
-          [filter_name_field; header_dropdown ()]
-      ; div
-          [class' "flex flex-row justify-between bg-dominant-soft-dark"]
+          [ id "sidebar-header"
+          ; class'
+              "bg-dominant-dark after:absolute after:right-[14px] after:h-4 \
+               after:w-full after:bg-gradient-to-b after:from-dominant-dark \
+               after:content-['']" ]
           [ div
-              [class' "flex h-10 items-center"]
-              [ filter_checkbox "Filter spaces" ~icon:"filter-space"
-                  model.filter_space toggleFilterSpace
-              ; filter_checkbox "Filter rooms" ~icon:"filter-room"
-                  model.filter_room toggleFilterRoom
-              ; filter_checkbox "Filter direct" ~icon:"filter-direct"
-                  model.filter_direct toggleFilterDirect
-              ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
-                  model.filter_favorites toggleFilterFavorites
-                (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
-                (*     model.filter_chat *)
-                (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
-                (*     model.filter_forum *)
-                (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
-                (*     model.filter_statuses *)
-                (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
-                (*     model.filter_media ] *) ]
-          ; sort_button () ]
-      ; focused_space_bar () ]
+              [class' "flex h-12 items-center justify-between duration-500"]
+              [filter_name_field; header_dropdown ()]
+          ; div
+              [class' "flex flex-row justify-between px-2"]
+              [ div
+                  [class' "flex h-10 items-center"]
+                  [ filter_checkbox "Filter spaces" ~icon:"filter-space"
+                      model.filter_space toggleFilterSpace
+                  ; filter_checkbox "Filter rooms" ~icon:"filter-room"
+                      model.filter_room toggleFilterRoom
+                  ; filter_checkbox "Filter direct" ~icon:"filter-direct"
+                      model.filter_direct toggleFilterDirect
+                  ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
+                      model.filter_favorites toggleFilterFavorites
+                    (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
+                    (*     model.filter_chat *)
+                    (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
+                    (*     model.filter_forum *)
+                    (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
+                    (*     model.filter_statuses *)
+                    (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
+                    (*     model.filter_media ] *) ]
+              ; sort_button () ]
+          ; focused_space_bar () ] ]
   in
   div
     [ id "sidebar"
     ; classList
-        [ ("w-full md:w-64", model.show_menu)
+        [ ("w-11/12 md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
         ; ( "relative flex shrink-0 scroll-px-1 flex-col overflow-hidden \
              whitespace-nowrap p-0 duration-500 ease-in-out after:absolute \
