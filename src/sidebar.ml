@@ -325,10 +325,24 @@ let room_last_timestamp room =
   max (Belt.Array.concat [|main_timeline_ts|] thread_timelines_tss)
 
 let sort_recent rooms =
+  let timestamp_cache = Js.Dict.empty () in
   let cmp room1 room2 =
-    (* TODO: caching *)
-    let room1_last_timestamp = room_last_timestamp room1 in
-    let room2_last_timestamp = room_last_timestamp room2 in
+    let room1_last_timestamp =
+      match Js.Dict.get timestamp_cache room1##roomId with
+      | Some timestamp ->
+          timestamp
+      | None ->
+          room_last_timestamp room1
+    in
+    let room2_last_timestamp =
+      match Js.Dict.get timestamp_cache room2##roomId with
+      | Some timestamp ->
+          timestamp
+      | None ->
+          room_last_timestamp room2
+    in
+    Js.Dict.set timestamp_cache room1##roomId room1_last_timestamp ;
+    Js.Dict.set timestamp_cache room2##roomId room2_last_timestamp ;
     (* Js.log @@ "comparing " ^ room1##name ^ " (" *)
     (* ^ [%raw {| new Date(room1_last_timestamp) |}] *)
     (* ^ ") with " *)
