@@ -142,13 +142,20 @@ let make_space_tree rooms =
   in
   Belt.Array.keepMap rooms filter_room
 
-let rec remove_spaces rooms =
-  Belt.Array.reduce rooms [||] (fun acc room ->
+let rec remove_spaces ?(acc = [||]) rooms =
+  Belt.Array.reduce rooms acc (fun acc room ->
       match room with
       | Room r ->
-          Belt.Array.concat acc [|Room r|]
+          if
+            Belt.Array.some acc (function
+              | Space _ ->
+                  false
+              | Room existing_room ->
+                  existing_room##roomId = r##roomId )
+          then acc
+          else Belt.Array.concat acc [|Room r|]
       | Space (r, children) ->
-          Belt.Array.concat acc (remove_spaces children) )
+          remove_spaces ~acc children )
 
 let is_direct room =
   match Matrix.client##getAccountData "m.direct" |> Js.Undefined.toOption with
