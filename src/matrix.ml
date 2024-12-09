@@ -298,7 +298,7 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
   client##createRoom options
 
 let current_user () =
-  let user_id = client##getUserId () in
+  let user_id = client##getSafeUserId () in
   let user = client##getUser user_id in
   Js.Nullable.toOption user
 
@@ -340,7 +340,7 @@ let personal_like room event_id =
           None
       | Some (_, set) ->
           Js.Array.find
-            ~f:(fun e -> client##getUserId () = e##getSender ())
+            ~f:(fun e -> client##getSafeUserId () = e##getSender ())
             (Matrix_sdk.Set.to_array set) )
 
 let subscribe_to_timeline tagger =
@@ -511,6 +511,10 @@ module SpaceRelationState = Client.MakeEventAccessors (struct
   type t = < via: string array > Js.t
 end)
 
+module MemberEvent = Client.MakeEventAccessors (struct
+  type t = < membership: string > Js.t
+end)
+
 (* https://github.com/matrix-org/matrix-spec-proposals/blob/kegan/msc/threading/proposals/2836-threading.md *)
 
 type thread_message_relationship = {rel_type: string; event_id: string}
@@ -552,3 +556,11 @@ let remove_title body =
 let remove_title_formatted body =
   let regexp = [%re "/^(<h[1-5]>.+?<\\/h[1-5]>)/"] in
   Js.String.replaceByRe ~regexp ~replacement:"" body
+
+(* inspired by https://github.com/element-hq/element-web/blob/c659afa8db8e0dde59dd96ea43e927b54bf72a11/src/Unread.ts#L25 *)
+(* very simplified *)
+let event_triggers_unread_count event =
+  if event##getSender () = client##getSafeUserId () then false
+  else if event##getType () = "m.room.message" && not (event##isRedacted ())
+  then true
+  else false

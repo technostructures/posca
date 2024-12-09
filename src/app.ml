@@ -9,6 +9,7 @@ type msg =
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
+  | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
   | ResetUpdatedClient
   | StartedClient of (unit, string) result
   | PromptRefresh
@@ -34,6 +35,8 @@ let msg_to_string (msg : msg) =
       "got Sync"
   | GotRoom _ ->
       "got Room"
+  | GotEvent _ ->
+      "got Event"
   | ResetUpdatedClient ->
       "reset updated client"
   | StartedClient _ ->
@@ -131,11 +134,11 @@ let update model = function
   | HeaderMsg (GoTo route) ->
       update_route_and_navigate model route
   | HeaderMsg ToggleMenu ->
-      let sidebar =
-        {model.sidebar with show_menu= not model.sidebar.show_menu}
-      in
-      let model = {model with sidebar} in
-      (model, Tea.Cmd.none)
+      (* let sidebar = *)
+      (*   {model.sidebar with show_menu= not model.sidebar.show_menu} *)
+      (* in *)
+      (* let model = {model with sidebar} in *)
+      (model, Tea.Cmd.msg @@ SidebarMsg ToggleMenu)
   | HeaderMsg (SetSync _) ->
       (model, Tea.Cmd.none)
   (* | HeaderMsg header_msg -> *)
@@ -161,6 +164,16 @@ let update model = function
   | GotRoom room ->
       let sidebar, _sidebar_cmd = Sidebar.update model.sidebar (AddRoom room) in
       let rooms, rooms_cmd = Rooms.update model.content.rooms (AddRoom room) in
+      let content = {model.content with rooms} in
+      ( {model with sidebar; content}
+      , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
+  | GotEvent (event, nullable_room) ->
+      let sidebar, _sidebar_cmd =
+        Sidebar.update model.sidebar (GotEvent (event, nullable_room))
+      in
+      let rooms, rooms_cmd =
+        Rooms.update model.content.rooms (GotEvent (event, nullable_room))
+      in
       let content = {model.content with rooms} in
       ( {model with sidebar; content}
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
@@ -253,6 +266,7 @@ let subscriptions model =
       |> Tea.Sub.map (fun m -> contentMsg (Content.registerMsg m))
     ; Matrix.subscribe_on_sync gotSync
     ; Matrix.subscribe_on_room gotRoom
+    ; Matrix.subscribe_to_timeline gotEvent
     ; Rooms.subscriptions model.content.rooms
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
   in

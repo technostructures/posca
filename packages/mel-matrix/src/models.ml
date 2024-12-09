@@ -24,6 +24,7 @@ type matrix_event =
   ; target: string Js.Nullable.t
   ; replyEventId: string Js.Undefined.t
   ; isRedaction: unit -> bool [@mel.meth]
+  ; isRedacted: unit -> bool [@mel.meth]
   ; isRelation: string Js.Undefined.t -> unit -> bool [@mel.meth]
   ; getReplyEventId: unit -> Common.event_id [@mel.meth]
   ; getRelation: unit -> Event_relation.event_relation Js.Nullable.t [@mel.meth]
@@ -33,7 +34,7 @@ type matrix_event =
   ; getType: unit -> string [@mel.meth]
   ; getWireType: unit -> string [@mel.meth]
   ; getRoomId: unit -> Common.room_id [@mel.meth]
-  ; getTs: unit -> int [@mel.meth]
+  ; getTs: unit -> float [@mel.meth]
   ; getDate: unit -> Js.Date.t [@mel.meth]
   ; getOriginalContent: unit -> event_content [@mel.meth]
   ; getContent: unit -> event_content [@mel.meth]
@@ -50,8 +51,9 @@ and thread =
   id: string
   ; length:
       int
-      (* TODO: replyToEvent can also return null, use external with mel.return nullable *)
-  ; replyToEvent: matrix_event Js.Undefined.t
+      (* TODO: there is no type for values that can be null or undefined, this is dirty, we should use external with mel.return nullable, when we stop using objects and use simple modules and externals instead *)
+  ; replyToEvent: matrix_event Js.Nullable.t Js.Undefined.t
+  ; rootEvent: matrix_event Js.Undefined.t
   ; getUnfilteredTimelineSet: unit -> event_timeline_set [@mel.meth]
   ; liveTimeline: event_timeline >
   Js.t
@@ -72,9 +74,11 @@ and event_timeline_set =
   Js.t
 
 and room =
-  < accountData: account_data
+  < accountData:
+      account_data (* ; getLastActiveTimestamp: unit -> int [@mel.meth] *)
   ; getAccountData: string -> matrix_event Js.Undefined.t [@mel.meth]
   ; getType: unit -> string Js.Undefined.t [@mel.meth]
+  ; getThreads: unit -> thread array [@mel.meth]
   ; currentState: room_state
   ; myUserId: Common.user_id
   ; name: string
