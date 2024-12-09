@@ -9,7 +9,12 @@ type msg =
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
-  | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
+  | GotEvent of
+      Matrix.matrix_event
+      * Matrix.room Js.Nullable.t
+      * bool Js.Undefined.t
+      * bool
+      * Matrix_sdk.Client.room_timeline_data
   | ResetUpdatedClient
   | StartedClient of (unit, string) result
   | PromptRefresh
@@ -167,12 +172,14 @@ let update model = function
       let content = {model.content with rooms} in
       ( {model with sidebar; content}
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
-  | GotEvent (event, nullable_room) ->
+  | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
       let sidebar, _sidebar_cmd =
-        Sidebar.update model.sidebar (GotEvent (event, nullable_room))
+        Sidebar.update model.sidebar
+          (GotEvent (event, nullable_room, to_start_of_timeline, removed, data))
       in
       let rooms, rooms_cmd =
-        Rooms.update model.content.rooms (GotEvent (event, nullable_room))
+        Rooms.update model.content.rooms
+          (GotEvent (event, nullable_room, to_start_of_timeline, removed, data))
       in
       let content = {model.content with rooms} in
       ( {model with sidebar; content}
