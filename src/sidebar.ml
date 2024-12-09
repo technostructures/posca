@@ -587,15 +587,19 @@ let rec room_view route = function
                  after:border-r-[transparent] after:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
-        [ Router.link
-            ~props:
-              [ class'
-                  "my-1 flex flex-grow items-center overflow-ellipsis \
-                   whitespace-nowrap p-1 pl-3" ]
-            goTo
-            (Room (Id room##roomId, None)) (* XXX *)
+        [ div
+            [ class'
+                "my-1 flex flex-grow items-center overflow-ellipsis \
+                 whitespace-nowrap p-1 pl-3" ]
             [ avatar_view room
-            ; div [class' "room-name overflow-hidden"] [text room##name] ]
+            ; Router.link
+                ~props:
+                  [ class'
+                      "room-name shrink after:absolute after:inset-0 \
+                       after:content-['']" ]
+                goTo
+                (Room (Id room##roomId, None))
+                [text room##name] ]
           (* ; chat_dropdown room ] *) ]
   | Space (room, children) ->
       let open Tea.Html in
@@ -717,7 +721,7 @@ let view route model =
           div
             [ class'
                 "row group relative flex h-11 items-center justify-center \
-                 overflow-hidden font-bold" ]
+                 overflow-hidden bg-dominant-soft-dark font-bold" ]
             [ div
                 [class' "row flex items-center justify-center"]
                 [ div []
