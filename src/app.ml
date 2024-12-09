@@ -134,11 +134,11 @@ let update model = function
   | HeaderMsg (GoTo route) ->
       update_route_and_navigate model route
   | HeaderMsg ToggleMenu ->
-      let sidebar =
-        {model.sidebar with show_menu= not model.sidebar.show_menu}
-      in
-      let model = {model with sidebar} in
-      (model, Tea.Cmd.none)
+      (* let sidebar = *)
+      (*   {model.sidebar with show_menu= not model.sidebar.show_menu} *)
+      (* in *)
+      (* let model = {model with sidebar} in *)
+      (model, Tea.Cmd.msg @@ SidebarMsg ToggleMenu)
   | HeaderMsg (SetSync _) ->
       (model, Tea.Cmd.none)
   (* | HeaderMsg header_msg -> *)

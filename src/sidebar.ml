@@ -18,6 +18,7 @@ type model =
   ; filter_media: bool }
 
 type msg =
+  | ToggleMenu
   | SetFilterName of string
   | ToggleOrder
   | FocusSpace of Matrix.room option
@@ -375,6 +376,8 @@ let apply_filters model rooms =
     |> maybe_filter_name model |> order model
 
 let update model = function
+  | ToggleMenu ->
+      ({model with show_menu= not model.show_menu}, Tea.Cmd.none)
   | SetFilterName filter_name ->
       let model = {model with filter_name} in
       let rooms = get_rooms () |> apply_filters model in
@@ -789,15 +792,25 @@ let view route model =
               ; sort_button () ]
           ; focused_space_bar () ] ]
   in
+  let header_content () =
+    if Auth.is_logged_in () then [header; room_list_view route model] else []
+  in
   div
-    [ id "sidebar"
-    ; classList
-        [ ("w-11/12 md:w-64", model.show_menu)
+    [ classList
+        [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ( "relative flex shrink-0 scroll-px-1 flex-col overflow-hidden \
-             whitespace-nowrap p-0 duration-500 ease-in-out after:absolute \
-             after:right-[10px] after:top-0 after:h-full after:min-h-full \
-             after:overflow-auto after:border-l-[4px] \
-             after:border-contrast-dark"
-          , true ) ] ]
-    (if Auth.is_logged_in () then [header; room_list_view route model] else [])
+        ; ("flex h-full shrink-0 flex-row overflow-hidden", true) ] ]
+    [ div
+        [ class'
+            "relative flex h-full w-11/12 shrink-0 scroll-px-1 flex-col \
+             overflow-hidden whitespace-nowrap p-0 duration-500 ease-in-out \
+             after:absolute after:right-[10px] after:top-0 after:h-full \
+             after:min-h-full after:overflow-auto after:border-l-[4px] \
+             after:border-contrast-dark md:w-full" ]
+        (header_content ())
+    ; div
+        [class' "relative w-1/12 md:hidden"]
+        [ div
+            [ class' "absolute inset-0 left-[-10px] cursor-pointer"
+            ; Tea.Html.Events.onClick toggleMenu ]
+            [] ] ]
