@@ -540,7 +540,7 @@ let avatar_view ?(on_hover_hide = false) room =
       in
       ("h-8 w-8 rounded-sm " ^ on_hover_classes, "", "")
     else if is_direct room then
-      ( "h-6 w-6 rotate-45 rounded-sm"
+      ( "ml-1 mr-3 h-6 w-6 rotate-45 rounded-sm"
       , "relative left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2"
       , "-rotate-45" )
     else ("h-8 w-8 rounded-full", "", "")
@@ -562,8 +562,8 @@ let avatar_view ?(on_hover_hide = false) room =
       div
         [ class'
             ( "mr-2 inline-block flex shrink-0 items-center justify-center \
-               border-[1px] border-cardboard-gray/50 bg-dominant-soft-dark "
-            ^ shape_outer ) ]
+               border-[1px] border-cardboard-gray/50 bg-dominant-soft-dark \
+               uppercase " ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
 
 (* TODO: avatar for direct rooms *)
@@ -587,15 +587,19 @@ let rec room_view route = function
                  after:border-r-[transparent] after:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
-        [ Router.link
-            ~props:
-              [ class'
-                  "my-1 flex flex-grow items-center overflow-ellipsis \
-                   whitespace-nowrap p-1 pl-3" ]
-            goTo
-            (Room (Id room##roomId, None)) (* XXX *)
+        [ div
+            [ class'
+                "my-1 flex w-full flex-grow items-center overflow-ellipsis \
+                 whitespace-nowrap p-1 pl-3" ]
             [ avatar_view room
-            ; div [class' "room-name overflow-hidden"] [text room##name] ]
+            ; Router.link
+                ~props:
+                  [ class'
+                      "room-name shrink overflow-hidden after:absolute \
+                       after:inset-0 after:content-['']" ]
+                goTo
+                (Room (Id room##roomId, None))
+                [text room##name] ]
           (* ; chat_dropdown room ] *) ]
   | Space (room, children) ->
       let open Tea.Html in
@@ -657,13 +661,14 @@ let room_list_view route model =
   (*     ; chat_dropdown room ] *)
   (* in *)
   let padding_top =
-    match model.focus_space with None -> "pt-[92px]" | Some _ -> "pt-[136px]"
+    match model.focus_space with None -> "pt-[108px]" | Some _ -> "pt-[162px]"
   in
   ul
     [ id "sidebar-list"
     ; class'
-        ( "sidebar-list sidebar-group-list min-h-full overflow-auto "
-        ^ padding_top ) ]
+        ( "sidebar-list sidebar-group-list min-h-full overflow-auto \
+           transition-[padding-top] duration-300 ease-in-out " ^ padding_top )
+    ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
@@ -710,32 +715,38 @@ let view route model =
         ; Icons.icon ~class':icon_classes icon ]
     in
     let focused_space_bar () =
-      match model.focus_space with
-      | None ->
-          noNode
-      | Some room ->
-          div
+      div
+        [class' "bg-dominant-dark px-4 py-2"]
+        [ div
             [ class'
-                "row group relative flex h-11 items-center justify-center \
-                 overflow-hidden font-bold" ]
-            [ div
-                [class' "row flex items-center justify-center"]
-                [ div []
+                "row group relative flex items-center  overflow-hidden \
+                 bg-dominant-soft-dark font-bold transition-all duration-300" ]
+            [ ( match model.focus_space with
+              | None ->
+                  div [class' "h-0.5 transition-all duration-300"] []
+              | Some room ->
+                  div
+                    [ class'
+                        "row mx-auto flex h-14 items-center p-3 transition-all \
+                         duration-300" ]
                     [ div
-                        [ class'
-                            "mr-2 hidden h-8 w-8 shrink-0 items-center \
-                             justify-center rounded-sm border-[1px] \
-                             border-cardboard-gray/50 group-hover:flex " ]
-                        [Icons.icon ~class':"h-5 w-5" "arrow-left"]
-                    ; avatar_view ~on_hover_hide:true room ]
-                ; a
-                    [ Tea.Html.Events.onClick (focusSpace None)
-                    ; Icons.aria_label "Unfocus on space"
-                    ; title "Unfocus on space"
-                    ; class'
-                        "cursor-pointer after:absolute after:inset-0 \
-                         after:content-[''] hover:text-contrast-dark/50" ]
-                    [text room##name] ] ]
+                        [class' "shrink-0"]
+                        [ div
+                            [ class'
+                                "mr-2 hidden h-8 w-8 shrink-0 items-center \
+                                 justify-center rounded-sm border-[1px] \
+                                 border-cardboard-gray/50 group-hover:flex " ]
+                            [Icons.icon ~class':"h-5 w-5" "arrow-left"]
+                        ; avatar_view ~on_hover_hide:true room ]
+                    ; a
+                        [ Tea.Html.Events.onClick (focusSpace None)
+                        ; Icons.aria_label "Unfocus on space"
+                        ; title "Unfocus on space"
+                        ; class'
+                            "shrink cursor-pointer after:absolute \
+                             after:inset-0 after:content-[''] \
+                             hover:text-contrast-dark/50" ]
+                        [text room##name] ] ) ] ]
     in
     let sort_button () =
       let tooltip, icon =
@@ -799,14 +810,16 @@ let view route model =
     [ classList
         [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ("flex h-full shrink-0 flex-row overflow-hidden", true) ] ]
+        ; ( "flex h-full shrink-0 flex-row overflow-hidden transition-[width] \
+             duration-500"
+          , true ) ] ]
     [ div
         [ class'
             "relative flex h-full w-11/12 shrink-0 scroll-px-1 flex-col \
-             overflow-hidden whitespace-nowrap p-0 duration-500 ease-in-out \
-             after:absolute after:right-[10px] after:top-0 after:h-full \
-             after:min-h-full after:overflow-auto after:border-l-[4px] \
-             after:border-contrast-dark md:w-full" ]
+             overflow-hidden whitespace-nowrap p-0 transition-[width] \
+             duration-500 ease-in-out after:absolute after:right-[10px] \
+             after:top-0 after:h-full after:min-h-full after:overflow-auto \
+             after:border-l-[4px] after:border-contrast-dark md:w-full" ]
         (header_content ())
     ; div
         [class' "relative w-1/12 md:hidden"]
