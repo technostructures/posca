@@ -148,8 +148,8 @@ let message_card_reply_box event key current_input =
     ]
 
 let message_card ?(large = true) ~room ~event ?(parent = None)
-    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ~on_click
-    () =
+    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
+    ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -158,7 +158,8 @@ let message_card ?(large = true) ~room ~event ?(parent = None)
   let message_body_view =
     div []
       [ a ~key:event_id
-          [class' "cursor-pointer"; Tea.Html.Events.onClick @@ on_click room event]
+          [ class' "cursor-pointer"
+          ; Tea.Html.Events.onClick @@ on_click room event ]
           [message_body event] ]
   in
   let reply_box =
@@ -338,7 +339,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
         [ div
             [class' "flex flex-row items-stretch"]
             [ left
-            ; message_card ~large ~room ~event ~parent ~is_indented ~left ~right ~on_click
-                ()
+            ; message_card ~large ~room ~event ~parent ~is_indented ~left ~right
+                ~on_click ()
             ; right ]
         ; replies_view ] ]

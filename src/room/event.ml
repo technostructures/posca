@@ -420,16 +420,17 @@ let add_if_not_present array item =
   else Belt.Array.concat array [|item|] |> sort
 
 let rec add_in_tree room event =
-  Js.log "ADDING IN TREE";
+  Js.log "ADDING IN TREE" ;
   match get_parent event with
   | None ->
-      Js.log "event has no parent" ; ()
+      Js.log "event has no parent" ;
+      ()
   | Some parent_id -> (
     match room##findEventById parent_id |> Js.Undefined.toOption with
     | None ->
-        Js.log "Failed to find parent event";
-    Js.log room;
-    Js.log parent_id;
+        Js.log "Failed to find parent event" ;
+        Js.log room ;
+        Js.log parent_id ;
         Js.Global.setTimeout 100 ~f:(fun () -> add_in_tree room event) |> ignore
     | Some parent ->
         update_state parent (fun state ->
