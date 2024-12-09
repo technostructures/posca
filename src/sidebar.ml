@@ -33,7 +33,12 @@ type msg =
   | ResetFilters
   | GoTo of Router.route
   | AddRoom of Matrix.room
-  | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
+  | GotEvent of
+      Matrix.matrix_event
+      * Matrix.room Js.Nullable.t
+      * bool Js.Undefined.t
+      * bool
+      * Matrix_sdk.Client.room_timeline_data
 [@@deriving accessors]
 
 let msg_to_string _msg = "content msg"
@@ -392,7 +397,7 @@ let update model = function
   | AddRoom _ ->
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
-  | GotEvent (event, _) ->
+  | GotEvent (event, _nullable_room, _to_start_of_timeline, _removed, _data) ->
       let rooms =
         if event_bumps_room event then get_rooms () |> apply_filters model
         else model.rooms

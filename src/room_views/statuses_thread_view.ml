@@ -5,7 +5,9 @@ let view model timeline room event =
   let open Tea.Html.Attributes in
   let tree =
     (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-    Common_view.tree_of_cards ~model ~room ~event ~on_click:(fun room event -> eventMsg event Event.focus)()
+    Common_view.tree_of_cards ~model ~room ~event
+      ~on_click:(fun room event -> eventMsg event Event.focus)
+      ()
   in
   [ div
       ~unique:(room##roomId ^ "statuses" ^ event##getId ())

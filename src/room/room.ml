@@ -103,11 +103,7 @@ let timeline_id_of_event model event =
   | Some thread_id ->
       thread_id
   | None -> (
-    match model.display with
-    | Matrix.Chat ->
-        ""
-    | _ ->
-        event##getId () )
+    match model.display with Matrix.Chat -> "" | _ -> event##getId () )
 
 let timeline_id_of_event_option model maybe_event =
   maybe_event
@@ -115,10 +111,11 @@ let timeline_id_of_event_option model maybe_event =
   |. Belt.Option.getWithDefault ""
 
 let get_timeline model maybe_event =
-    (* timeline_id_of_event_option maybe_event in *)
-  let timeline_id = maybe_event
-  |. Belt.Option.map (fun event -> timeline_id_of_event model event)
-  |. Belt.Option.getWithDefault ""
+  (* timeline_id_of_event_option maybe_event in *)
+  let timeline_id =
+    maybe_event
+    |. Belt.Option.map (fun event -> timeline_id_of_event model event)
+    |. Belt.Option.getWithDefault ""
   in
   Js.Dict.get model.timelines timeline_id
 
@@ -204,7 +201,7 @@ let update (room : Matrix.room) model = function
   | FetchedEvent (Ok event) ->
       Js.log "f" ;
       let timeline_id = timeline_id_of_event model event in
-      Js.log timeline_id;
+      Js.log timeline_id ;
       let cmd1 =
         (* TODO *)
         match Js.Dict.get model.timelines timeline_id with
