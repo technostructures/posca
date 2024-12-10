@@ -1,4 +1,4 @@
-let thread_view (model : Room.model) room root_event =
+let thread_view (model : Room.model) room timeline root_event current_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   match Matrix.parse_message root_event with
@@ -13,6 +13,7 @@ let thread_view (model : Room.model) room root_event =
             "Thread is not an image thread, use another display mode to see it."
         ]
   | Image image_params ->
+      let state = Event.get_state root_event in
       let event_id = root_event##getId () in
       let img_tag =
         Matrix.image_to_html ~classes:"max-h-full max-w-full" ~width:None
@@ -35,10 +36,14 @@ let thread_view (model : Room.model) room root_event =
       in
       let comments_part =
         let message_list =
-          (Event.get_state root_event).children
+          Belt.Set.String.toArray (Event.get_state root_event).children
+          |. Belt.Array.keepMap (fun child_id ->
+                 room##findEventById child_id |> Js.Undefined.toOption )
+          |> Event.sort
           |. Belt.Array.map (fun event ->
                  (* comment_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-                 Common_view.tree_of_cards ~large:false ~model ~room ~event
+                 Common_view.tree_of_cards ~large:false ~timeline ~model ~room
+                   ~event
                    ~on_click:(fun room event ->
                      Timeline.eventMsg event Event.focus )
                    () )
@@ -49,6 +54,12 @@ let thread_view (model : Room.model) room root_event =
       let sender_before =
         Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
           room root_event
+      in
+      let reply_box =
+        if room##maySendMessage () && state.reply_editor.state != Closed then
+          Common_view.message_card_reply_box root_event state event_id
+            state.new_reply
+        else noNode
       in
       div
         ~unique:(root_event##getId ())
@@ -68,12 +79,13 @@ let thread_view (model : Room.model) room root_event =
                       "m-4 hidden md:block md:flex md:justify-between" room
                     root_event
                 ; pills_after
+                ; reply_box
                 ; Common_view.thread_buttons
                     ~additional_classes:
                       "bg-transparent !left-8 !top-0 z-50 !float-none \
                        justify-center py-2 "
-                    model room root_event
+                    model room root_event current_event
                 ; comments_part ] ] ]
 
-let view (model : Room.model) timeline room event =
-  [thread_view model room event]
+let view (model : Room.model) timeline room root_event current_event =
+  [thread_view model room timeline root_event current_event]
