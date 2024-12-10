@@ -9,8 +9,7 @@ type children_display =
   | All
 
 type state =
-  { event: Matrix.matrix_event
-  ; level: int
+  { level: int
   ; thread: Matrix.matrix_event option
   ; children: Matrix.matrix_event array
   ; show_children: children_display
@@ -21,14 +20,13 @@ type state =
 (* and ev = *)
 (*   < posca: state> Js.t *)
 
-let init event =
-  { event
-  ; children= [||]
+let init event_id =
+  { children= [||]
   ; thread= None
   ; level= 0
   ; show_children= None
   ; traversal= Breadth
-  ; reply_editor= Editor.init @@ event##getId ()
+  ; reply_editor= Editor.init event_id
   ; new_reply= "" }
 
 external set_state : Matrix.matrix_event -> state -> unit = "posca" [@@mel.set]
@@ -37,7 +35,11 @@ external get_state_option : Matrix.matrix_event -> state option = "posca"
 [@@mel.get] [@@mel.return nullable]
 
 let get_state event =
-  match get_state_option event with Some state -> state | None -> init event
+  match get_state_option event with
+  | Some state ->
+      state
+  | None ->
+      init @@ event##getId ()
 
 let update_state event fn =
   let state = get_state event in
@@ -61,18 +63,18 @@ type msg =
 [@@deriving accessors]
 
 let send_reply_cmd message event as_thread =
-  let matrix_event = event.event in
-  let room_id = matrix_event##getRoomId () in
+  let state = get_state event in
+  let room_id = event##getRoomId () in
   let thread_id =
     if as_thread then
-      match event.thread with
+      match state.thread with
       | Some t ->
           t##getId ()
       | None ->
           Js.Exn.raiseError "Message parent has no thread"
     else ""
   in
-  let parent_id = matrix_event##getId () in
+  let parent_id = event##getId () in
   (* let last_event_id = *)
   (*   match Belt.Array.get (Belt.Array.reverse event.children) 0 with *)
   (*   | Some e -> *)
@@ -189,16 +191,25 @@ let traverse_many events f = Belt.Array.forEach events (fun e -> traverse e f)
 (* | _ -> *)
 (*     {event with children} *)
 
-(* TODO rename argument event -> state *)
+(* let awaited_events = Js.Dict.empty *)
+
+(* let await_event event_id = *)
+(*   () *)
+(* match Js.Dict.get awaited_events event_id with  *)
+(* | None -> *)
+(*     Js.Dict.set  awaited_events event_id @@ init event_id *)
+(* | Some state -> *)
+(*     Js.Dict.set awaited_events event_id state *)
+
 (* let update (event : Matrix.matrix_event) = function *)
 (* let rec update room (event : state) = function *)
-let rec update room (event : state) msg =
+let rec update room event state msg =
   Js.log msg ;
   match msg with
   | Focus ->
       Js.log "FOCUS GOT" ;
       let cmd =
-        match get_parent event.event with
+        match get_parent event with
         | None ->
             Tea.Cmd.none
         | Some parent_id -> (
@@ -212,7 +223,7 @@ let rec update room (event : state) msg =
             (*     Js.log parent_state.children ; *)
             match
               Belt.Array.getIndexBy (get_state parent).children (fun child ->
-                  child##getId () = event.event##getId () )
+                  child##getId () = event##getId () )
             with
             | None ->
                 Js.log "Found parent event but it does not contain child" ;
@@ -227,19 +238,19 @@ let rec update room (event : state) msg =
                 update_event room parent (ShowChild index) ) )
         (* {parent_state with show_children= One index} )  ) *)
       in
-      Belt.Array.forEach event.children (fun child ->
+      Belt.Array.forEach state.children (fun child ->
           update_event room child HideChildren |> ignore ) ;
-      ({event with show_children= All}, cmd)
+      ({state with show_children= All}, cmd)
   | ShowChildren ->
       (* update_state event (fun state -> {state with show_children= All}) ; *)
       (* Tea.Cmd.none *)
-      ({event with show_children= All}, Tea.Cmd.none)
+      ({state with show_children= All}, Tea.Cmd.none)
   | HideChildren ->
       (* traverse event (fun state -> {state with show_children= None}) ; *)
       (* Tea.Cmd.none *)
-      Belt.Array.forEach event.children (fun child ->
+      Belt.Array.forEach state.children (fun child ->
           update_event room child HideChildren |> ignore ) ;
-      ({event with show_children= None}, Tea.Cmd.none)
+      ({state with show_children= None}, Tea.Cmd.none)
       (* (hide_children_rec event, Tea.Cmd.none) *)
   | ShowChild index ->
       (* ({event with show_children= One index}, Tea.Cmd.none) *)
@@ -256,45 +267,45 @@ let rec update room (event : state) msg =
       (*       if i = index then set_traversal event.traversal e else e ) *)
       (* in *)
       (* ({event with children; show_children= One index}, Tea.Cmd.none) *)
-      Belt.Array.forEachWithIndex event.children (fun i child ->
+      Belt.Array.forEachWithIndex state.children (fun i child ->
           if i = index then
-            update_event room child (ChangeTraversal event.traversal) |> ignore ) ;
-      ({event with show_children= One index}, Tea.Cmd.none)
+            update_event room child (ChangeTraversal state.traversal) |> ignore ) ;
+      ({state with show_children= One index}, Tea.Cmd.none)
   | CollapseOne -> (
       (* collapse_one event ; Tea.Cmd.none (* (collapse_one event, Tea.Cmd.none) *) *)
-      Belt.Array.forEach event.children (fun child ->
+      Belt.Array.forEach state.children (fun child ->
           update_event room child CollapseOne |> ignore ) ;
-      match event.show_children with
+      match state.show_children with
       | One _
-        when Belt.Array.some event.children (fun c ->
+        when Belt.Array.some state.children (fun c ->
                  match (get_state c).show_children with
                  | All ->
                      true
                  | _ ->
                      false ) ->
-          ({event with show_children= All; traversal= Breadth}, Tea.Cmd.none)
+          ({state with show_children= All; traversal= Breadth}, Tea.Cmd.none)
       | All ->
-          ({event with show_children= None}, Tea.Cmd.none)
+          ({state with show_children= None}, Tea.Cmd.none)
       | _ ->
-          (event, Tea.Cmd.none) )
+          (state, Tea.Cmd.none) )
   | Like ->
       failwith "gated"
   | ShowReplyBox ->
-      let reply_editor, _cmd = Editor.update event.reply_editor Show in
-      ({event with reply_editor}, Tea.Cmd.none)
+      let reply_editor, _cmd = Editor.update state.reply_editor Show in
+      ({state with reply_editor}, Tea.Cmd.none)
   | HideReplyBox ->
-      let reply_editor, _cmd = Editor.update event.reply_editor Hide in
-      ({event with reply_editor}, Tea.Cmd.none)
+      let reply_editor, _cmd = Editor.update state.reply_editor Hide in
+      ({state with reply_editor}, Tea.Cmd.none)
   | SaveReply reply ->
-      ({event with new_reply= reply}, Tea.Cmd.none)
+      ({state with new_reply= reply}, Tea.Cmd.none)
   | SentReply (Ok res) ->
       let () = Js.log res in
       (* Tea.Cmd.none *)
-      (event, Tea.Cmd.none)
+      (state, Tea.Cmd.none)
   | SentReply (Error err) ->
       let () = Js.log err in
       (* Tea.Cmd.none *)
-      (event, Tea.Cmd.none)
+      (state, Tea.Cmd.none)
   | ChangeTraversal Depth ->
       (* let rec set_depth index e = *)
       (*   let show_children = *)
@@ -306,25 +317,25 @@ let rec update room (event : state) msg =
       (*   ; children= Belt.Array.mapWithIndex e.children set_depth } *)
       (* in *)
       (* (set_depth 0 event, Tea.Cmd.none) *)
-      Belt.Array.forEach event.children (fun child ->
+      Belt.Array.forEach state.children (fun child ->
           update_event room child (ChangeTraversal Depth) |> ignore ) ;
-      ({event with show_children= One 0}, Tea.Cmd.none)
+      ({state with show_children= One 0}, Tea.Cmd.none)
   | ChangeTraversal Breadth ->
       (* Tea.Cmd.none *)
-      (event, Tea.Cmd.none)
+      (state, Tea.Cmd.none)
   | EditorMsg Send -> (
-    match Editor.get_content event.reply_editor with
+    match Editor.get_content state.reply_editor with
     | Plain "" | Html ("", _) ->
-        (event, Tea.Cmd.none)
+        (state, Tea.Cmd.none)
     | _ as message_body ->
         let cmd = send_reply_cmd message_body event true in
-        let reply_editor = Editor.after_send event.reply_editor in
-        ({event with reply_editor}, Tea.Cmd.none) )
+        let reply_editor = Editor.after_send state.reply_editor in
+        ({state with reply_editor}, Tea.Cmd.none) )
   | EditorMsg editor_msg ->
       let reply_editor, editor_cmd =
-        Editor.update event.reply_editor editor_msg
+        Editor.update state.reply_editor editor_msg
       in
-      ({event with reply_editor}, Tea.Cmd.map editorMsg editor_cmd)
+      ({state with reply_editor}, Tea.Cmd.map editorMsg editor_cmd)
 
 and update_event room (event : Matrix.matrix_event) = function
   | Like ->
@@ -332,7 +343,7 @@ and update_event room (event : Matrix.matrix_event) = function
   | _ as msg ->
       (* update_state event (fun state -> update state msg) *)
       let state = get_state event in
-      let new_state, cmd = update room state msg in
+      let new_state, cmd = update room event state msg in
       set_state event new_state ; cmd
 
 (* let rec maybe_update_event event matrix_event msg = *)
@@ -414,10 +425,10 @@ let sort events =
   in
   events
 
-let add_if_not_present array item =
-  if Js.Array.some ~f:(fun i -> i.event##getId () = item.event##getId ()) array
-  then array
-  else Belt.Array.concat array [|item|] |> sort
+(* let add_if_not_present array item = *)
+(*   if Js.Array.some ~f:(fun i -> i.event##getId () = item.event##getId ()) array *)
+(*   then array *)
+(*   else Belt.Array.concat array [|item|] |> sort *)
 
 let rec add_in_tree room event =
   Js.log "ADDING IN TREE" ;

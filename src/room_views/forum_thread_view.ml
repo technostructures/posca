@@ -57,7 +57,7 @@ let message_view_inner ?(large = true) room event parent is_indented left right
   in
   let reply_box =
     if room##maySendMessage () && state.reply_editor.state != Closed then
-      Common_view.message_card_reply_box state event_id state.new_reply
+      Common_view.message_card_reply_box event state event_id state.new_reply
     else noNode
   in
   let shows_children =
