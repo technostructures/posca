@@ -747,15 +747,18 @@ let view route model =
         [ div
             [ class'
                 "row group relative flex items-center  overflow-hidden \
-                 bg-dominant-soft-dark font-bold transition-all duration-300" ]
+                 bg-dominant-soft-dark font-bold transition-all ease-in-out \
+                 duration-300" ]
             [ ( match model.focus_space with
               | None ->
-                  div [class' "h-0.5 transition-all duration-300"] []
+                  div
+                    [class' "h-0.5 transition-all ease-in-out duration-300"]
+                    []
               | Some room ->
                   div
                     [ class'
                         "row mx-auto flex h-14 items-center p-3 transition-all \
-                         duration-300" ]
+                         ease-in-out duration-300" ]
                     [ div
                         [class' "shrink-0"]
                         [ div
