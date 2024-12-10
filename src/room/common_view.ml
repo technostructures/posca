@@ -39,7 +39,7 @@ let replies_count_view ?(invert_colors = false) room event =
   in
   let key_prefix, msg =
     if state.reply_editor.state != Closed then
-      ("hide", eventMsg state.event HideReplyBox)
+      ("hide", eventMsg event HideReplyBox)
     else ("close", eventMsg event ShowReplyBox)
   in
   Components.message_pill ~invert_colors (key_prefix ^ event_id) "reply2" count
@@ -136,16 +136,15 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
     ; time_view room event "ml-auto"
         "whitespace-nowrap text-sm italic text-alternate-gray" ]
 
-let message_card_reply_box event key current_input =
+let message_card_reply_box event state key current_input =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
     [class' "p-2"]
     [ Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
         ~textarea_classes:"h-24 !bg-dominant-dark" ~close_button:false
-        event.Event.reply_editor
-      |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
-    ]
+        state.Event.reply_editor
+      |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
 
 let message_card ?(large = true) ~room ~event ?(parent = None)
     ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
@@ -164,7 +163,7 @@ let message_card ?(large = true) ~room ~event ?(parent = None)
   in
   let reply_box =
     if room##maySendMessage () && state.reply_editor.state != Closed then
-      message_card_reply_box state event_id state.new_reply
+      message_card_reply_box event state event_id state.new_reply
     else noNode
   in
   div
