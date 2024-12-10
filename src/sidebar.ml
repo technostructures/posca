@@ -796,7 +796,7 @@ let view route model =
     let reset_button =
       button
         [ class'
-            ( "m-2 "
+            ( "scale-125 m-2 "
             ^
             if
               List.exists
@@ -809,7 +809,7 @@ let view route model =
             else "hidden" )
         ; title "Reset"
         ; Tea.Html.Events.onClick ResetFilters ]
-        [Icons.icon "close"]
+        [Icons.icon "reset"]
     in
     div
       [ classList
