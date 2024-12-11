@@ -799,23 +799,22 @@ let view route model =
             ; Icons.aria_label tooltip
             ; title tooltip
             ; class' "hover:text-contrast-dark/50" ]
-            [ Icons.icon ~class':"mx-1 inline-block !h-8 !w-8 cursor-pointer"
-                icon ] ]
+            [Icons.icon ~class':"inline-block !h-8 !w-8 cursor-pointer" icon] ]
+    in
+    let has_active_filters =
+      Belt.List.some
+        [ model.filter_space
+        ; model.filter_room
+        ; model.filter_direct
+        ; model.filter_favorites ]
+        Fun.id
     in
     let reset_button =
       button
-        [ class'
-            ( "scale-125 m-2 "
-            ^
-            if
-              List.exists
-                (fun x -> x)
-                [ model.filter_space
-                ; model.filter_room
-                ; model.filter_direct
-                ; model.filter_favorites ]
-            then "visible"
-            else "hidden" )
+        [ classList
+            [ ("m-2 scale-125", true)
+            ; ("visible", has_active_filters)
+            ; ("hidden", not has_active_filters) ]
         ; title "Reset"
         ; Tea.Html.Events.onClick ResetFilters ]
         [Icons.icon "reset"]
