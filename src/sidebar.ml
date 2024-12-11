@@ -40,8 +40,7 @@ type msg =
 let msg_to_string _msg = "content msg"
 
 let init () =
-  let show_menu = if Html.is_mobile () then false else true in
-  { show_menu
+  { show_menu= false
   ; rooms= [||]
   ; sort_order= Recent
   ; focus_space= None
@@ -403,9 +402,12 @@ let update model = function
       let model = {model with filter_name} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
-  | AddRoom _ ->
+  | AddRoom room ->
       let rooms = get_rooms () |> apply_filters model in
-      ({model with rooms}, Tea.Cmd.none)
+      let show_menu =
+        if Array.length rooms == 0 || Html.is_mobile () then false else true
+      in
+      ({model with rooms; show_menu}, Tea.Cmd.none)
   | GotEvent (event, _) ->
       let rooms =
         if event_bumps_room event then get_rooms () |> apply_filters model
