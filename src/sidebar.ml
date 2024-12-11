@@ -834,7 +834,7 @@ let view route model =
               [class' "flex h-12 items-center justify-between duration-500"]
               [filter_name_field; header_dropdown ()]
           ; div
-              [class' "relative flex flex-row justify-between px-2"]
+              [class' "relative flex flex-row justify-between pl-1 pr-2"]
               [ div
                   [class' "flex h-10 items-center"]
                   [ filter_checkbox "Filter spaces" ~icon:"filter-space"
