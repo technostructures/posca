@@ -405,7 +405,11 @@ let update model = function
   | AddRoom room ->
       let rooms = get_rooms () |> apply_filters model in
       let show_menu =
-        if Array.length rooms == 0 || Html.is_mobile () then false else true
+        match (Array.length rooms, Html.is_mobile ()) with
+        | 1, false ->
+            true
+        | _, _ ->
+            model.show_menu
       in
       ({model with rooms; show_menu}, Tea.Cmd.none)
   | GotEvent (event, _) ->
