@@ -149,6 +149,7 @@ let message_card_reply_box event state key current_input =
 let message_card ?(large = true) ~room ~event ?(parent = None)
     ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
     ~on_click () =
+  Js.log event;
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -290,7 +291,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
             [ a ~key:event_id
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick
-                  @@ eventMsg event (Event.showChild index) ]
+                  @@ eventMsg event (Event.showChildIndex index) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode

@@ -115,7 +115,7 @@ let rec message_view ?(large = true) model room event parent is_indented left
             [ a ~key:event_id
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick
-                  @@ eventMsg event (Event.showChild index) ]
+                  @@ eventMsg event (Event.showChildIndex index) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode
