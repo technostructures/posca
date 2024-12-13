@@ -31,6 +31,7 @@ type msg =
   | ToggleFilterStatuses
   | ToggleFilterMedia
   | ResetFilters
+  | ResetFilterName
   | GoTo of Router.route
   | AddRoom of Matrix.room
   | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
@@ -39,8 +40,7 @@ type msg =
 let msg_to_string _msg = "content msg"
 
 let init () =
-  let show_menu = if Html.is_mobile () then false else true in
-  { show_menu
+  { show_menu= false
   ; rooms= [||]
   ; sort_order= Recent
   ; focus_space= None
@@ -382,6 +382,19 @@ let apply_filters model rooms =
     |> maybe_filter_favorite model
     |> maybe_filter_name model |> order model
 
+let reset_filters model =
+  { model with
+    filter_favorites= false
+  ; filter_direct= false
+  ; filter_space= false
+  ; filter_chat= false
+  ; filter_forum= false
+  ; filter_statuses= false
+  ; filter_media= false
+  ; filter_room= false }
+
+let reset_filter_name model = {model with filter_name= ""}
+
 let update model = function
   | ToggleMenu ->
       ({model with show_menu= not model.show_menu}, Tea.Cmd.none)
@@ -389,9 +402,16 @@ let update model = function
       let model = {model with filter_name} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
-  | AddRoom _ ->
+  | AddRoom room ->
       let rooms = get_rooms () |> apply_filters model in
-      ({model with rooms}, Tea.Cmd.none)
+      let show_menu =
+        match (Array.length rooms, Html.is_mobile ()) with
+        | 1, false ->
+            true
+        | _, _ ->
+            model.show_menu
+      in
+      ({model with rooms; show_menu}, Tea.Cmd.none)
   | GotEvent (event, _) ->
       let rooms =
         if event_bumps_room event then get_rooms () |> apply_filters model
@@ -446,16 +466,13 @@ let update model = function
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ResetFilters ->
-      ( { model with
-          filter_name= ""
-        ; filter_favorites= false
-        ; filter_direct= false
-        ; filter_space= false
-        ; filter_chat= false
-        ; filter_forum= false
-        ; filter_statuses= false
-        ; filter_media= false }
-      , Tea.Cmd.none )
+      let updated_model = reset_filters model in
+      let rooms = get_rooms () |> apply_filters updated_model in
+      ({updated_model with rooms}, Tea.Cmd.none)
+  | ResetFilterName ->
+      let updated_model = reset_filter_name model in
+      let rooms = get_rooms () |> apply_filters updated_model in
+      ({updated_model with rooms}, Tea.Cmd.none)
   | GoTo _ ->
       (model, Tea.Cmd.none)
 
@@ -698,13 +715,22 @@ let view route model =
                  focus-visible:border-contrast-dark/50 \
                  dark:bg-dominant-soft-dark dark:text-cardboard-gray md:w-48"
             ; id "sidebar-filter-field"
-            ; Tea.Html.Events.onInput setFilterName ]
-            [text "Filter"] ]
+            ; Tea.Html.Events.onInput setFilterName
+            ; value model.filter_name ]
+            [text "Filter"]
+        ; button
+            [ class'
+                ( "absolute right-2 top-1/2 -translate-y-1/2 scale-[0.6] \
+                   transform border-contrast-dark "
+                ^ if model.filter_name == "" then "hidden" else "visible" )
+            ; title "Reset"
+            ; Tea.Html.Events.onClick ResetFilterName ]
+            [Icons.icon "close"] ]
     in
     let filter_checkbox label' ~icon ?(classes = "") checked' msg =
       let icon_classes =
         if checked' then
-          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-cardboard-gray"
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-cardboard-gray "
         else "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-none"
       in
       label
@@ -727,15 +753,18 @@ let view route model =
         [ div
             [ class'
                 "row group relative flex items-center  overflow-hidden \
-                 bg-dominant-soft-dark font-bold transition-all duration-300" ]
+                 bg-dominant-soft-dark font-bold transition-all ease-in-out \
+                 duration-300" ]
             [ ( match model.focus_space with
               | None ->
-                  div [class' "h-0.5 transition-all duration-300"] []
+                  div
+                    [class' "h-0.5 transition-all ease-in-out duration-300"]
+                    []
               | Some room ->
                   div
                     [ class'
                         "row mx-auto flex h-14 items-center p-3 transition-all \
-                         duration-300" ]
+                         ease-in-out duration-300" ]
                     [ div
                         [class' "shrink-0"]
                         [ div
@@ -770,8 +799,25 @@ let view route model =
             ; Icons.aria_label tooltip
             ; title tooltip
             ; class' "hover:text-contrast-dark/50" ]
-            [ Icons.icon ~class':"mx-1 inline-block !h-8 !w-8 cursor-pointer"
-                icon ] ]
+            [Icons.icon ~class':"inline-block !h-8 !w-8 cursor-pointer" icon] ]
+    in
+    let has_active_filters =
+      Belt.List.some
+        [ model.filter_space
+        ; model.filter_room
+        ; model.filter_direct
+        ; model.filter_favorites ]
+        Fun.id
+    in
+    let reset_button =
+      button
+        [ classList
+            [ ("m-2 scale-125", true)
+            ; ("visible", has_active_filters)
+            ; ("hidden", not has_active_filters) ]
+        ; title "Reset"
+        ; Tea.Html.Events.onClick ResetFilters ]
+        [Icons.icon "reset"]
     in
     div
       [ classList
@@ -788,7 +834,7 @@ let view route model =
               [class' "flex h-12 items-center justify-between duration-500"]
               [filter_name_field; header_dropdown ()]
           ; div
-              [class' "flex flex-row justify-between px-2"]
+              [class' "relative flex flex-row justify-between pl-1 pr-2"]
               [ div
                   [class' "flex h-10 items-center"]
                   [ filter_checkbox "Filter spaces" ~icon:"filter-space"
@@ -806,7 +852,8 @@ let view route model =
                     (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
                     (*     model.filter_statuses *)
                     (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
-                    (*     model.filter_media ] *) ]
+                    (*     model.filter_media ] *)
+                  ; reset_button ]
               ; sort_button () ]
           ; focused_space_bar () ] ]
   in
