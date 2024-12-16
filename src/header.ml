@@ -95,7 +95,8 @@ let view model =
               (img
                  [ class'
                      "mr-2 inline-block h-6 w-6 rounded-full border-2 \
-                      border-contrast-dark text-right"
+                      border-contrast-light text-right \
+                      dark:border-contrast-dark"
                  ; src url ]
                  [] ) )
       | None ->
@@ -135,8 +136,9 @@ let view model =
   in
   header
     [ class'
-        "mx-4 h-14 shrink-0 items-center border-b-4 border-contrast-dark \
-         bg-cardboard-gray text-lg text-dominant-dark dark:bg-dominant-dark \
+        "mx-4 h-14 shrink-0 items-center border-b-4 border-contrast-light \
+         bg-dominant-light text-lg text-charcoal-gray \
+         dark:border-contrast-dark dark:bg-dominant-dark \
          dark:text-cardboard-gray md:mx-0 md:h-16" ]
     [ nav
         [class' "h-full"]

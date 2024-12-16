@@ -15,8 +15,8 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
       | Some url ->
           img
             [ class'
-                "h-10 w-10 rounded-full border-2 border-contrast-dark md:h-16 \
-                 md:w-16"
+                "h-10 w-10 rounded-full border-2 border-contrast-light \
+                 dark:border-contrast-dark md:h-16 md:w-16"
             ; src url ]
             []
       | None ->
@@ -31,7 +31,9 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
   in
   let user_id_view =
     div
-      [class' "mr-2 flex-auto text-xs italic text-cardboard-gray/50"]
+      [ class'
+          "mr-2 flex-auto text-xs italic text-charcoal-gray/50 \
+           dark:text-cardboard-gray/50" ]
       [text matrix_event##sender##userId]
   in
   div
@@ -68,21 +70,28 @@ let message_view_inner ?(large = true) room event parent is_indented left right
   in
   div
     [ classList
-        [ ("border-t-4 border-dominant-soft-dark", event.level = 1)
-        ; ( "border-t-2 border-dominant-soft-dark"
+        [ ( "border-t-4 border-dominant-soft-light \
+             dark:border-dominant-soft-dark"
+          , event.level = 1 )
+        ; ( "border-t-2 border-dominant-soft-light \
+             dark:border-dominant-soft-dark"
           , event.level > 1 && not is_indented )
         ; ("grow p-5", true)
         ; ( "relative before:absolute before:bottom-0  before:left-0 \
-             before:top-0 before:border-l-4 before:border-l-dominant-soft-dark"
+             before:top-0 before:border-l-4 \
+             before:border-l-dominant-soft-light \
+             before:dark:border-l-dominant-soft-dark"
           , event.level >= 1 && shows_children
             && Belt.Array.length event.children != 0 )
-        ; ("bg-dominant-soft-dark", is_focused)
-        ; ("border-contrast-dark bg-dominant-dark", not is_focused)
+        ; ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
+        ; ( "border-contrast-light bg-dominant-light dark:border-contrast-dark \
+             dark:bg-dominant-dark"
+          , not is_focused )
         ; ("ml-4", (not is_indented) && left = noNode)
         ; ("md:ml-5", (not is_indented) && left = noNode && large)
         ; ("mr-4", (not is_indented) && right = noNode)
         ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
-    (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
+    (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
     [ div
         [class' "flex grow flex-col md:flex-row"]
         [ div
@@ -192,7 +201,9 @@ let filter_posts events =
 let reply_root_box model subroom room event key current_input =
   let open Tea.Html in
   if room##maySendMessage () && subroom.send_editor.state != Closed then
-    Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
+    Editor.view
+      ~container_classes:
+        "border-t-2 border-dominant-soft-light dark:border-dominant-soft-dark"
       ~textarea_classes:"h-40" event.Event.reply_editor
     |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
   else noNode
@@ -218,16 +229,19 @@ let send_box (model : Room.model) subroom room =
       ; div
           [ class'
               "h-46 flex flex-1 flex-col overflow-hidden rounded-[18px] \
-               text-cardboard-gray shadow-none outline-none \
-               hover:border-contrast-dark/50 focus:border-contrast-dark/50 \
-               focus-visible:border-contrast-dark/50 dark:text-cardboard-gray"
-          ]
+               text-charcoal-gray shadow-none outline-none \
+               hover:border-contrast-light/50 focus:border-contrast-light/50 \
+               focus-visible:border-contrast-light/50 dark:text-cardboard-gray \
+               hover:dark:border-contrast-dark/50 \
+               focus:dark:border-contrast-dark/50 \
+               focus-visible:dark:border-contrast-dark/50 " ]
           [ textarea
               [ class'
                   "h-14 w-full resize-none rounded-[18px] border-b-2 \
-                   border-dominant-dark bg-dominant-soft-dark p-2 text-2xl \
-                   font-bold text-cardboard-gray shadow-none outline-none \
-                   dark:text-cardboard-gray"
+                   border-dominant-light bg-dominant-soft-light p-2 text-2xl \
+                   font-bold text-charcoal-gray shadow-none outline-none \
+                   dark:border-dominant-dark dark:bg-dominant-soft-dark \
+                   dark:text-cardboard-gray "
               ; value subroom.new_post_title
               ; Html.on_ctrl_enter (editorMsg Send)
               ; onInput ~key:room##roomId savePostTitle ]
@@ -254,7 +268,9 @@ let thread_preview room (event, post_title) =
   let open Tea.Html.Attributes in
   (* Js.log event; *)
   tr
-    [class' "border-b-4 border-dominant-soft-dark last:border-b-0"]
+    [ class'
+        "border-b-4 border-dominant-soft-light last:border-b-0 \
+         dark:border-dominant-soft-dark" ]
     [ td
         [class' "w-full max-w-0 truncate py-4 text-2xl font-bold"]
         [ Router.link ~key:event_id goTo
@@ -275,7 +291,8 @@ let thread_preview room (event, post_title) =
     ; td
         [ class'
             "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
-             text-cardboard-gray/50 md:table-cell md:pb-0" ]
+             text-charcoal-gray/50 dark:text-cardboard-gray/50 md:table-cell \
+             md:pb-0" ]
         [ Common_view.time_view room
             (get_latest_reply event.Event.event)
             "" "italic" ] ]
@@ -288,8 +305,8 @@ let thread_view model subroom room events root_event root_title focused_event =
       [ h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]
       ; Components.button_link ~msg:ShowSendBox
           ~classes:
-            "mr-20 w-fit cursor-pointer rounded-lg border px-8 py-2 \
-             hover:bg-dominant-soft-dark"
+            "mr-20 w-fit cursor-pointer rounded-lg border \
+             bg-dominant-soft-light px-8 py-2 hover:dark:bg-dominant-soft-dark"
           "Reply" ]
   ; div
       [class' "grow overflow-y-auto px-5"]
@@ -315,14 +332,17 @@ let view (model : Room.model) subroom room events =
           [ table
               [class' "mx-8 h-max w-full"]
               [ thead
-                  [class' "sticky left-0 top-0 bg-dominant-dark"]
+                  [ class'
+                      "sticky left-0 top-0 bg-dominant-light \
+                       dark:bg-dominant-dark" ]
                   [ tr []
                       [ th
                           [class' "w-full"]
                           [ Components.button_link ~msg:ShowSendBox
                               ~classes:
                                 "mb-4 mt-8 w-fit cursor-pointer rounded-lg \
-                                 border px-8 py-2 hover:bg-dominant-soft-dark"
+                                 border px-8 py-2 hover:bg-dominant-soft-light \
+                                 hover:dark:bg-dominant-soft-dark"
                               "New thread" ]
                       ; th [class' "whitespace-nowrap"] []
                       ; th [class' "whitespace-nowrap"] []

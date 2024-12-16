@@ -226,9 +226,10 @@ let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let height_class = if thin then "min-h-16" else "min-h-32" in
   textarea
     [ ( class'
-      @@ "w-full flex-1 rounded-[18px] border-dominant-dark \
-          bg-dominant-soft-dark p-2 text-cardboard-gray shadow-none \
-          outline-none dark:text-cardboard-gray " ^ height_class ^ " "
+      @@ "w-full flex-1 rounded-[18px] border-dominant-light \
+          bg-dominant-soft-light p-2 text-charcoal-gray shadow-none \
+          outline-none dark:border-dominant-dark dark:bg-dominant-soft-dark \
+          dark:text-cardboard-gray " ^ height_class ^ " "
       ^ if border then "border-2" else "" )
       (* ^ textarea_classes ) *)
     ; value model.md (* ; on_send send_msg *)
@@ -283,9 +284,11 @@ let dropdown outer_button inside_buttons =
     ; div
         [ class'
             "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
-             border-x-2 border-t-0 border-dominant-dark bg-dominant-soft-dark \
-             text-cardboard-gray hover:flex group-focus-within:flex \
-             group-hover:flex " ]
+             border-x-2 border-t-0 border-dominant-light \
+             bg-dominant-soft-light text-charcoal-gray hover:flex \
+             group-focus-within:flex group-hover:flex \
+             dark:border-dominant-dark dark:bg-dominant-soft-dark \
+             dark:text-cardboard-gray " ]
         inside_buttons ]
 
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
@@ -296,8 +299,9 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     Vdom.fullnode "" "dialog" "" ""
       [ id "link_modal"
       ; class'
-          "overflow-hidden rounded-xl border-2 bg-dominant-soft-dark \
-           text-cardboard-gray" ]
+          "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+           text-charcoal-gray dark:bg-dominant-soft-dark \
+           dark:text-cardboard-gray" ]
       [ div
           [class' "flex justify-between border-b-2"]
           [ h3
@@ -313,7 +317,9 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
           [class' "m-10 flex flex-row"; onSubmit setLink]
           [ input'
               [ type' "text"
-              ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+              ; class'
+                  "rounded-lg bg-dominant-light p-1 outline-none \
+                   dark:bg-dominant-dark"
               ; id "link_input"
               ; onInput saveLink ]
               [text model.current_link]
@@ -325,12 +331,13 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       title' msg =
     button
       [ classList
-          [ ( "flex w-8 shrink-0 cursor-pointer justify-center \
-               border-dominant-dark py-1 text-cardboard-gray/50 \
-               hover:text-cardboard-gray disabled:cursor-default \
-               disabled:text-cardboard-gray/20"
+          [ ( "cursor-default text-charcoal-gray/50 flex w-8 shrink-0 \
+               cursor-pointer justify-center border-dominant-light py-1 \
+               hover:text-charcoal-gray disabled:text-charcoal-gray/20  \
+               disabled:dark:text-cardboard-gray/20 dark:border-dominant-dark \
+               dark:text-cardboard-gray/50 hover:dark:text-cardboard-gray"
             , true )
-          ; ("!text-cardboard-gray", active)
+          ; ("!dark:text-cardboard-gray !text-charcoal-gray", active)
           ; ("border-r", br)
           ; ("border-l", bl) ]
       ; Attributes.disabled disabled
@@ -349,9 +356,11 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         (button
            [ class'
                "flex w-8 cursor-pointer justify-center border-l border-r \
-                border-dominant-dark py-1 text-cardboard-gray/50 \
-                hover:text-cardboard-gray disabled:cursor-default \
-                disabled:text-cardboard-gray/20"
+                border-dominant-light py-1 text-charcoal-gray/50 \
+                hover:text-charcoal-gray disabled:cursor-default \
+                disabled:text-charcoal-gray/20 dark:border-dominant-dark \
+                dark:text-cardboard-gray/50 hover:dark:text-cardboard-gray \
+                disabled:dark:text-cardboard-gray/20"
            ; title "Heading" ]
            [Icons.icon "heading"] )
         [ btn
@@ -422,13 +431,17 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ div
           [ ( class'
             @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
-                border-dominant-dark bg-dominant-soft-dark md:justify-center "
+                border-dominant-light bg-dominant-soft-light \
+                dark:border-dominant-dark dark:bg-dominant-soft-dark \
+                md:justify-center "
             ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
           [div [class' "flex flex-row"] buttons] ]
   in
   let editor_area =
     div
-      [ class' @@ "w-full flex-1 border-dominant-dark bg-dominant-soft-dark "
+      [ class'
+        @@ "w-full flex-1 border-dominant-light bg-dominant-soft-light \
+            dark:border-dominant-dark dark:bg-dominant-soft-dark "
         ^ height_class
       ; onMsg "input" gotInput
       ; Vdom.onMountCB (function
@@ -452,7 +465,9 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     else [button_bar; editor_area]
   in
   div
-    [ ( class' @@ "relative overflow-hidden rounded-[18px] border-dominant-dark "
+    [ ( class'
+      @@ "relative overflow-hidden rounded-[18px] border-dominant-light \
+          dark:border-dominant-dark "
       ^ if border then "border-2" else "" ) ]
     (link_modal model :: main_content)
 
@@ -477,9 +492,12 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
                 [ type' "checkbox"
                 ; class'
                     "bg-current toggle toggle-xs mr-2 rounded-full \
-                     border-contrast-dark/50 bg-contrast-dark/50 \
-                     text-cardboard-gray checked:bg-cardboard-gray \
-                     focus-visible:border-contrast-dark/50"
+                     border-contrast-light/50 bg-contrast-light/50 \
+                     text-charcoal-gray checked:bg-charcoal-gray \
+                     focus-visible:border-contrast-light/50 \
+                     dark:border-contrast-dark/50 dark:bg-contrast-dark/50 \
+                     dark:text-cardboard-gray checked:dark:bg-cardboard-gray \
+                     focus-visible:dark:border-contrast-dark/50 "
                 ; name "editor-type"
                 ; value "rich"
                 ; Tea.Html.Events.onClick @@ toggleEditor (model.state = Md)

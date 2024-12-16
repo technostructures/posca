@@ -40,8 +40,8 @@ let display_modal model room =
   let other_buttons =
     Belt.List.map other_displays (fun display ->
         let classes =
-          "block cursor-pointer overflow-hidden hover:bg-dominant-dark \
-           active:bg-deco-blue "
+          "hover: block cursor-pointer overflow-hidden bg-dominant-light \
+           active:bg-deco-blue hover:dark:bg-dominant-dark "
           ^ if default_display = display then "font-bold" else ""
         in
         let msg = ChangeDisplay (display_to_identifier_string display) in
@@ -58,8 +58,9 @@ let display_modal model room =
   Vdom.fullnode "" "dialog" "" ""
     [ id "display_modal"
     ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-dark \
-         text-cardboard-gray" ]
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+         text-charcoal-gray dark:bg-dominant-soft-dark \
+         dark:text-cardboard-gray" ]
     [ div
         [class' "flex justify-between border-b-2"]
         [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Change display"]
@@ -104,8 +105,9 @@ let view model room =
     | Some url ->
         img
           [ class'
-              ( "mr-2 inline-block rounded-full border-2 \
-                 border-dominant-soft-dark " ^ classes )
+              ( "mr-2 inline-block rounded-full border-2  \
+                 border-dominant-soft-light dark:border-dominant-soft-dark "
+              ^ classes )
           ; src url ]
           []
     | None ->
@@ -127,7 +129,9 @@ let view model room =
             let parsed_content =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
-            let classes = "italic text-cardboard-gray/50" in
+            let classes =
+              "italic text-charcoal-gray/50 dark:text-cardboard-gray/50"
+            in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
                 div [class' classes] [text parsed_content##text]
@@ -147,8 +151,9 @@ let view model room =
       [ span
           [ id "room-loading-spinner"
           ; class'
-              "h-32 w-32 animate-spin rounded-full border-8 border-paper-white \
-               border-b-beware-orange" ]
+              "h-32 w-32 animate-spin rounded-full border-8 \
+               border-b-beware-orange border-shade-black \
+               dark:border-paper-white" ]
           [] ]
   in
   (* Js.log model.current_event; *)
@@ -167,8 +172,8 @@ let view model room =
     if is_thread_view model then
       div
         [ class'
-            "mx-4 flex items-center justify-between border-dominant-soft-dark \
-             pb-2 pt-4" ]
+            "mx-4 flex items-center justify-between border-dominant-soft-light \
+             pb-2 pt-4 dark:border-dominant-soft-dark" ]
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
             "arrow-left" "Back to room"
@@ -182,8 +187,8 @@ let view model room =
     else
       div
         [ class'
-            "mx-4 flex items-center justify-between border-dominant-soft-dark \
-             pb-2 pt-4" ]
+            "mx-4 flex items-center justify-between border-dominant-soft-light \
+             pb-2 pt-4 dark:border-dominant-soft-dark" ]
         [ avatar_view "h-10 w-10"
         ; div
             [class' "w-full"]

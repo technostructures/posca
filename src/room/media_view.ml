@@ -26,8 +26,8 @@ let thread_preview room event =
         Common_view.message_card_sender
           ~additional_classes:
             "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
-             bg-dominant-dark/50 p-2 opacity-0 transition-opacity duration-300 \
-             group-hover:opacity-100 md:flex"
+             bg-dominant-light p-2 opacity-0 transition-opacity duration-300 \
+             group-hover:opacity-100 dark:bg-dominant-dark/50 md:flex"
           ~large:false room event
       in
       let pills_over =
@@ -115,7 +115,7 @@ let thread_view (model : Room.model) room events current_event =
             [ class' "mb-4 flex grow items-center justify-center"
             ; id (matrix_event##getId ()) ]
             [img_tag]
-          (* bg-dominant-soft-dark *)
+          (* bg-dominant-soft-light dark:bg-dominant-soft-dark *)
         ; div
             [class' ""]
             [ div

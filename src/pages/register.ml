@@ -278,7 +278,9 @@ let view model =
               [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
               ; input'
                   [ type' "text"
-                  ; class' "mb-4 rounded-lg bg-dominant-dark p-1 outline-none"
+                  ; class'
+                      "mb-4 rounded-lg bg-dominant-light p-1 \
+                       outline-none dark:bg-dominant-dark"
                   ; id "homeserver-field"
                   ; onInput saveHomeserver
                   ; value model.homeserver ]
@@ -288,7 +290,9 @@ let view model =
                   [text (T.signup_username_label ())]
               ; input'
                   [ type' "text"
-                  ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                  ; class'
+                      "rounded-lg bg-dominant-light p-1 outline-none \
+                       dark:bg-dominant-dark"
                   ; id "username-field"
                   ; onInput saveUserName
                   ; value model.username ]
@@ -298,7 +302,9 @@ let view model =
                   [text (T.signup_password_label ())]
               ; input'
                   [ type' "password"
-                  ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                  ; class'
+                      "rounded-lg bg-dominant-light p-1 outline-none \
+                       dark:bg-dominant-dark"
                   ; id "password-field"
                   ; onInput savePassword
                   ; value model.password ]
@@ -308,7 +314,9 @@ let view model =
                   [text "Confirm password"]
               ; input'
                   [ type' "password"
-                  ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                  ; class'
+                      "rounded-lg bg-dominant-light p-1 outline-none \
+                       dark:bg-dominant-dark"
                   ; id "password-confirm-field"
                   ; onInput savePasswordConfirm
                   ; value model.password_confirm ]
@@ -320,7 +328,8 @@ let view model =
                       ; input'
                           [ type' "text"
                           ; class'
-                              "rounded-lg bg-dominant-dark p-1 outline-none"
+                              "rounded-lg bg-dominant-light p-1 outline-none \
+                               dark:bg-dominant-dark"
                           ; id "email-field"
                           ; onInput saveEmail
                           ; value model.email ]
@@ -378,7 +387,7 @@ let view model =
                   [ onClick acceptTerms
                   ; class'
                       "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                       hover:bg-dominant-dark" ]
+                       hover:bg-dominant-light hover:dark:bg-dominant-dark" ]
                   [text "Accept"] ] ]
     | Email ->
         div [] [text "Waiting for email confirmation"]
@@ -386,7 +395,9 @@ let view model =
   div ~unique:"signup"
     [class' "grid h-full place-content-center"]
     [ div
-        [class' "cut-corners mx-auto bg-dominant-soft-dark p-10"]
+        [ class'
+            "cut-corners mx-auto bg-dominant-soft-light p-10 \
+             dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Register"]
         ; error_view model.error
         ; step_view model.step ] ]

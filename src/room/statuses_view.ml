@@ -18,7 +18,7 @@ let input_area model subroom room =
         [ Components.button_link ~msg:ShowSendBox
             ~classes:
               "mt-8 w-fit cursor-pointer rounded-lg border px-8 py-2 \
-               hover:bg-dominant-soft-dark"
+               hover:bg-dominant-soft-light hover:dark:bg-dominant-soft-dark"
             "New status" ]
   else noNode
 

@@ -125,7 +125,9 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ Tea.Html.form ~unique:"login"
         [ id "login"
-        ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10"
+        ; class'
+            "cut-corners mx-auto bg-dominant-soft-light p-10 \
+             dark:bg-dominant-soft-dark"
         ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
         ; error_view model.error

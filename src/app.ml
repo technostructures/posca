@@ -200,7 +200,9 @@ let prompt_view question buttons =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "left-8 top-8 dark:bg-dominant-dark dark:text-cardboard-gray"]
+    [ class'
+        "left-8 top-8 bg-dominant-light text-charcoal-gray \
+         dark:bg-dominant-dark dark:text-cardboard-gray" ]
     [ div
         [class' "mx-auto w-fit"]
         [ p []
@@ -232,18 +234,19 @@ let view model =
     ; classList
         [ ("dark", model.content.settings.color_theme == Dark)
         ; ("light", model.content.settings.color_theme == Light)
-        ; ("flex h-screen flex-col bg-dominant-dark", true) ] ]
+        ; ( "flex h-screen flex-col bg-dominant-light dark:bg-dominant-dark"
+          , true ) ] ]
     [ prompt_view ()
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex min-h-0 grow flex-row bg-cardboard-gray text-dominant-dark \
+            "flex min-h-0 grow flex-row bg-dominant-light text-charcoal-gray \
              dark:bg-dominant-dark dark:text-cardboard-gray" ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'
-            "hidden shrink-0 bg-cardboard-gray p-4 text-dominant-dark \
+            "hidden shrink-0 bg-dominant-light p-4 text-charcoal-gray \
              dark:bg-dominant-dark dark:text-cardboard-gray" ]
         [text "Posca 2023"] ]
 
