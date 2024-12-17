@@ -26,8 +26,9 @@ let thread_preview room event =
         Common_view.message_card_sender
           ~additional_classes:
             "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
-             bg-dominant-light p-2 opacity-0 transition-opacity duration-300 \
-             group-hover:opacity-100 dark:bg-dominant-dark/50 md:flex"
+             bg-dominant-light/80 p-2 opacity-0 transition-opacity \
+             duration-300 group-hover:opacity-100 dark:bg-dominant-dark/50 \
+             md:flex"
           ~large:false room event
       in
       let pills_over =
