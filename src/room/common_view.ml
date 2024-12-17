@@ -13,8 +13,8 @@ let message_body ?(should_remove_title = false) event =
       in
       div
         [ class'
-            "prose max-w-screen-lg text-charcoal-gray prose-invert \
-             dark:text-cardboard-gray" ]
+            "prose prose-invert max-w-screen-lg text-neutral-soft-dark \
+             dark:text-neutral-soft-light" ]
         [p [class' "whitespace-pre-wrap"] [text body]]
   | Text (FormattedBody formatted_body) ->
       let formatted_body =
@@ -23,8 +23,8 @@ let message_body ?(should_remove_title = false) event =
       in
       div
         [ class'
-            "prose max-w-screen-lg text-charcoal-gray prose-invert \
-             dark:text-cardboard-gray"
+            "prose prose-invert max-w-screen-lg text-neutral-soft-dark \
+             dark:text-neutral-soft-light"
         ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
         []
   | Image image_params ->
@@ -135,8 +135,8 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       [class' "flex w-full flex-wrap items-center justify-between"]
       [ div
           [ class'
-              "mr-2 flex-auto text-base italic text-charcoal-gray/50 \
-               dark:text-cardboard-gray/50" ]
+              "mr-2 flex-auto text-base italic text-neutral-soft-dark/50 \
+               dark:text-neutral-soft-light/50" ]
           [text matrix_event##sender##userId] ]
   in
   div
@@ -193,8 +193,8 @@ let message_card ?(large = true) room event parent is_indented left right =
         [ ("grow overflow-hidden p-5", true)
         ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
           , not is_focused )
-        ; ( "cut-corners-borders bg-dominant-light \
-             dark:cut-corners-borders-dark dark:bg-dominant-dark"
+        ; ( "cut-corners-borders dark:cut-corners-borders-dark \
+             bg-dominant-light dark:bg-dominant-dark"
           , is_focused )
         ; ("ml-4", (not is_indented) && left = noNode)
         ; ("md:ml-5", (not is_indented) && left = noNode && large)

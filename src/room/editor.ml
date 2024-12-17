@@ -227,9 +227,9 @@ let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   textarea
     [ ( class'
       @@ "w-full flex-1 rounded-[18px] border-dominant-light \
-          bg-dominant-soft-light p-2 text-charcoal-gray shadow-none \
+          bg-dominant-soft-light p-2 text-neutral-soft-dark shadow-none \
           outline-none dark:border-dominant-dark dark:bg-dominant-soft-dark \
-          dark:text-cardboard-gray " ^ height_class ^ " "
+          dark:text-neutral-soft-light " ^ height_class ^ " "
       ^ if border then "border-2" else "" )
       (* ^ textarea_classes ) *)
     ; value model.md (* ; on_send send_msg *)
@@ -285,10 +285,10 @@ let dropdown outer_button inside_buttons =
         [ class'
             "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
              border-x-2 border-t-0 border-dominant-light \
-             bg-dominant-soft-light text-charcoal-gray hover:flex \
+             bg-dominant-soft-light text-neutral-soft-dark hover:flex \
              group-focus-within:flex group-hover:flex \
              dark:border-dominant-dark dark:bg-dominant-soft-dark \
-             dark:text-cardboard-gray " ]
+             dark:text-neutral-soft-light " ]
         inside_buttons ]
 
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
@@ -300,8 +300,8 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ id "link_modal"
       ; class'
           "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-           text-charcoal-gray dark:bg-dominant-soft-dark \
-           dark:text-cardboard-gray" ]
+           text-neutral-soft-dark dark:bg-dominant-soft-dark \
+           dark:text-neutral-soft-light" ]
       [ div
           [class' "flex justify-between border-b-2"]
           [ h3
@@ -331,13 +331,15 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       title' msg =
     button
       [ classList
-          [ ( "cursor-default text-charcoal-gray/50 flex w-8 shrink-0 \
-               cursor-pointer justify-center border-dominant-light py-1 \
-               hover:text-charcoal-gray disabled:text-charcoal-gray/20  \
-               disabled:dark:text-cardboard-gray/20 dark:border-dominant-dark \
-               dark:text-cardboard-gray/50 hover:dark:text-cardboard-gray"
+          [ ( "flex w-8 shrink-0 cursor-default cursor-pointer justify-center \
+               border-dominant-light py-1 text-neutral-soft-dark/50 \
+               hover:text-neutral-soft-dark \
+               disabled:text-neutral-soft-dark/20  dark:border-dominant-dark \
+               dark:text-neutral-soft-light/50 \
+               hover:dark:text-neutral-soft-light \
+               disabled:dark:text-neutral-soft-light/20"
             , true )
-          ; ("!dark:text-cardboard-gray !text-charcoal-gray", active)
+          ; ("!dark:text-neutral-soft-light !text-neutral-soft-dark", active)
           ; ("border-r", br)
           ; ("border-l", bl) ]
       ; Attributes.disabled disabled
@@ -356,11 +358,12 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         (button
            [ class'
                "flex w-8 cursor-pointer justify-center border-l border-r \
-                border-dominant-light py-1 text-charcoal-gray/50 \
-                hover:text-charcoal-gray disabled:cursor-default \
-                disabled:text-charcoal-gray/20 dark:border-dominant-dark \
-                dark:text-cardboard-gray/50 hover:dark:text-cardboard-gray \
-                disabled:dark:text-cardboard-gray/20"
+                border-dominant-light py-1 text-neutral-soft-dark/50 \
+                hover:text-neutral-soft-dark disabled:cursor-default \
+                disabled:text-neutral-soft-dark/20 dark:border-dominant-dark \
+                dark:text-neutral-soft-light/50 \
+                hover:dark:text-neutral-soft-light \
+                disabled:dark:text-neutral-soft-light/20"
            ; title "Heading" ]
            [Icons.icon "heading"] )
         [ btn
@@ -493,7 +496,7 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
                 ; class'
                     "bg-current toggle toggle-xs mr-2 rounded-full \
                      border-contrast-dark/50 bg-contrast-dark/50 \
-                     text-cardboard-gray checked:bg-cardboard-gray \
+                     text-neutral-soft-light checked:bg-neutral-soft-light \
                      focus-visible:border-contrast-dark/50 "
                 ; name "editor-type"
                 ; value "rich"

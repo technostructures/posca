@@ -32,8 +32,8 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
   let user_id_view =
     div
       [ class'
-          "mr-2 flex-auto text-xs italic text-charcoal-gray/50 \
-           dark:text-cardboard-gray/50" ]
+          "mr-2 flex-auto text-xs italic text-neutral-soft-dark/50 \
+           dark:text-neutral-soft-light/50" ]
       [text matrix_event##sender##userId]
   in
   div
@@ -229,19 +229,19 @@ let send_box (model : Room.model) subroom room =
       ; div
           [ class'
               "h-46 flex flex-1 flex-col overflow-hidden rounded-[18px] \
-               text-charcoal-gray shadow-none outline-none \
+               text-neutral-soft-dark shadow-none outline-none \
                hover:border-contrast-light/50 focus:border-contrast-light/50 \
-               focus-visible:border-contrast-light/50 dark:text-cardboard-gray \
-               hover:dark:border-contrast-dark/50 \
+               focus-visible:border-contrast-light/50 \
+               dark:text-neutral-soft-light hover:dark:border-contrast-dark/50 \
                focus:dark:border-contrast-dark/50 \
                focus-visible:dark:border-contrast-dark/50 " ]
           [ textarea
               [ class'
                   "h-14 w-full resize-none rounded-[18px] border-b-2 \
                    border-dominant-light bg-dominant-soft-light p-2 text-2xl \
-                   font-bold text-charcoal-gray shadow-none outline-none \
+                   font-bold text-neutral-soft-dark shadow-none outline-none \
                    dark:border-dominant-dark dark:bg-dominant-soft-dark \
-                   dark:text-cardboard-gray "
+                   dark:text-neutral-soft-light "
               ; value subroom.new_post_title
               ; Html.on_ctrl_enter (editorMsg Send)
               ; onInput ~key:room##roomId savePostTitle ]
@@ -291,8 +291,8 @@ let thread_preview room (event, post_title) =
     ; td
         [ class'
             "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
-             text-charcoal-gray/50 dark:text-cardboard-gray/50 md:table-cell \
-             md:pb-0" ]
+             text-neutral-soft-dark/50 dark:text-neutral-soft-light/50 \
+             md:table-cell md:pb-0" ]
         [ Common_view.time_view room
             (get_latest_reply event.Event.event)
             "" "italic" ] ]

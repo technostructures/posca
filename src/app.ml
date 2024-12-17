@@ -201,8 +201,8 @@ let prompt_view question buttons =
   let open Tea.Html.Attributes in
   div
     [ class'
-        "left-8 top-8 bg-dominant-light text-charcoal-gray \
-         dark:bg-dominant-dark dark:text-cardboard-gray" ]
+        "left-8 top-8 bg-dominant-light text-neutral-soft-dark \
+         dark:bg-dominant-dark dark:text-neutral-soft-light" ]
     [ div
         [class' "mx-auto w-fit"]
         [ p []
@@ -240,14 +240,15 @@ let view model =
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex min-h-0 grow flex-row bg-dominant-light text-charcoal-gray \
-             dark:bg-dominant-dark dark:text-cardboard-gray" ]
+            "flex min-h-0 grow flex-row bg-dominant-light \
+             text-neutral-soft-dark dark:bg-dominant-dark \
+             dark:text-neutral-soft-light" ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'
-            "hidden shrink-0 bg-dominant-light p-4 text-charcoal-gray \
-             dark:bg-dominant-dark dark:text-cardboard-gray" ]
+            "hidden shrink-0 bg-dominant-light p-4 text-neutral-soft-dark \
+             dark:bg-dominant-dark dark:text-neutral-soft-light" ]
         [text "Posca 2023"] ]
 
 let immediate_msg_sub name tagger =

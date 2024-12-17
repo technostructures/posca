@@ -29,7 +29,7 @@ let sync_state_view sync_state =
       | `ERROR | `STOPPED ->
           "border-icon-red" )
     | None ->
-        "border-b-beware-orange border-shade-black dark:border-paper-white"
+        "border-neutral-dark border-b-beware-orange dark:border-neutral-light"
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -141,10 +141,10 @@ let view model =
   in
   header
     [ class'
-        "px-4 h-14 shrink-0 items-center border-b-4 border-contrast-light \
-         bg-dominant-light text-lg text-charcoal-gray \
+        "h-14 shrink-0 items-center border-b-4 border-contrast-light \
+         bg-dominant-light px-4 text-lg text-neutral-soft-dark \
          dark:border-contrast-dark dark:bg-dominant-dark \
-         dark:text-cardboard-gray md:mx-0 md:h-16" ]
+         dark:text-neutral-soft-light md:mx-0 md:h-16" ]
     [ nav
         [class' "h-full"]
         [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] all_buttons]

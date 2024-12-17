@@ -9,10 +9,10 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
     ; Icons.aria_label label'
     ; title label'
     ; class'
-        ( "focus:dark:border-contrast-dark/50 hover:border-contrast-light/50 \
-           bg-[transparent] p-2 duration-300 hover:text-contrast-light/50 \
-           focus:border-contrast-light/50 hover:dark:border-contrast-dark/50 \
-           hover:dark:text-contrast-dark/50 " ^ button_other_class ) ]
+        ( "bg-[transparent] p-2 duration-300 hover:border-contrast-light/50 \
+           hover:text-contrast-light/50 focus:border-contrast-light/50 \
+           hover:dark:border-contrast-dark/50 hover:dark:text-contrast-dark/50 \
+           focus:dark:border-contrast-dark/50 " ^ button_other_class ) ]
     [Icons.icon ~class':"h-5 w-5" icon; span [] [button_text]]
 
 let rpill_link msg route icon label' =

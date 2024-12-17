@@ -59,8 +59,8 @@ let display_modal model room =
     [ id "display_modal"
     ; class'
         "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-charcoal-gray dark:bg-dominant-soft-dark \
-         dark:text-cardboard-gray" ]
+         text-neutral-soft-dark dark:bg-dominant-soft-dark \
+         dark:text-neutral-soft-light" ]
     [ div
         [class' "flex justify-between border-b-2"]
         [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Change display"]
@@ -130,7 +130,7 @@ let view model room =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
             let classes =
-              "italic text-charcoal-gray/50 dark:text-cardboard-gray/50"
+              "italic text-neutral-soft-dark/50 dark:text-neutral-soft-light/50"
             in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
@@ -152,8 +152,8 @@ let view model room =
           [ id "room-loading-spinner"
           ; class'
               "h-32 w-32 animate-spin rounded-full border-8 \
-               border-b-beware-orange border-shade-black \
-               dark:border-paper-white" ]
+               border-neutral-dark border-b-beware-orange \
+               dark:border-neutral-light" ]
           [] ]
   in
   (* Js.log model.current_event; *)

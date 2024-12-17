@@ -577,7 +577,7 @@ let avatar_view ?(on_hover_hide = false) room =
       div
         [ class'
             ( "mr-2 inline-block overflow-hidden border-[1px] \
-               border-charcoal-gray/50 dark:border-cardboard-gray/50 "
+               border-neutral-soft-dark/50 dark:border-neutral-soft-light/50 "
             ^ shape_outer ) ]
         [ div
             [class' shape_between]
@@ -587,8 +587,8 @@ let avatar_view ?(on_hover_hide = false) room =
       div
         [ class'
             ( "mr-2 inline-block flex shrink-0 items-center justify-center \
-               border-[1px] border-charcoal-gray/50 bg-dominant-soft-light \
-               uppercase dark:border-cardboard-gray/50 \
+               border-[1px] border-neutral-soft-dark/50 bg-dominant-soft-light \
+               uppercase dark:border-neutral-soft-light/50 \
                dark:bg-dominant-soft-dark " ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
 
@@ -645,8 +645,8 @@ let rec room_view route = function
                     [ class'
                         "mr-2 hidden h-8 w-8 shrink-0 items-center \
                          justify-center rounded-sm border-[1px] \
-                         border-charcoal-gray/50 group-hover:flex \
-                         dark:border-cardboard-gray/50 " ]
+                         border-neutral-soft-dark/50 group-hover:flex \
+                         dark:border-neutral-soft-light/50 " ]
                     [Icons.icon ~class':"h-5 w-5" "arrow-right"]
                 ; avatar_view ~on_hover_hide:true room
                 ; a
@@ -715,24 +715,23 @@ let view route model =
         ; input'
             [ type' "text"
             ; class'
-                "text-color-main-text inline h-8 w-full rounded-full pl-8 \
-                 shadow-none outline-none focus:border-contrast-light/50 \
-                 focus:dark:border-contrast-dark/50 \
+                "text-color-main-text inline h-8 w-full rounded-full \
+                 bg-dominant-soft-light pl-8 text-neutral-soft-dark \
+                 shadow-none outline-none hover:border-contrast-light/50 \
+                 focus:border-contrast-light/50 \
                  focus-visible:border-contrast-light/50 \
-                 focus-visible:dark:border-contrast-dark/50 \
-                 bg-dominant-soft-light dark:bg-dominant-soft-dark \
-                 dark:text-cardboard-gray text-charcoal-gray  \
-                 hover:border-contrast-light/50 \
-                 hover:dark:border-contrast-dark/50 md:w-48"
+                 dark:bg-dominant-soft-dark dark:text-neutral-soft-light \
+                 hover:dark:border-contrast-dark/50  \
+                 focus:dark:border-contrast-dark/50 \
+                 focus-visible:dark:border-contrast-dark/50 md:w-48"
             ; id "sidebar-filter-field"
             ; Tea.Html.Events.onInput setFilterName
             ; value model.filter_name ]
             [text "Filter"]
         ; button
             [ class'
-                ( "border-contrast-light absolute right-2 top-1/2 \
-                   -translate-y-1/2 scale-[0.6] transform \
-                   dark:border-contrast-dark "
+                ( "absolute right-2 top-1/2 translate-y-1/2 scale-[0.6] \
+                   transform border-contrast-light dark:border-contrast-dark "
                 ^ if model.filter_name == "" then "hidden" else "visible" )
             ; title "Reset"
             ; Tea.Html.Events.onClick ResetFilterName ]
@@ -741,11 +740,11 @@ let view route model =
     let filter_checkbox label' ~icon ?(classes = "") checked' msg =
       let icon_classes =
         if checked' then
-          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-charcoal-gray \
-           dark:fill-cardboard-gray "
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-neutral-soft-dark \
+           dark:fill-neutral-soft-light "
         else
           "mx-1 inline-block !h-8 !w-8 cursor-pointer !fill-none \
-           stroke-charcoal-gray dark:stroke-cardboard-gray "
+           stroke-neutral-soft-dark dark:stroke-neutral-soft-light "
       in
       label
         [title label']
@@ -785,8 +784,8 @@ let view route model =
                             [ class'
                                 "mr-2 hidden h-8 w-8 shrink-0 items-center \
                                  justify-center rounded-sm border-[1px] \
-                                 border-charcoal-gray/50 group-hover:flex \
-                                 dark:border-cardboard-gray/50 " ]
+                                 border-neutral-soft-dark/50 group-hover:flex \
+                                 dark:border-neutral-soft-light/50 " ]
                             [Icons.icon ~class':"h-5 w-5" "arrow-left"]
                         ; avatar_view ~on_hover_hide:true room ]
                     ; a
