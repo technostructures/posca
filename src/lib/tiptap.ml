@@ -199,9 +199,12 @@ let new_editor ?(send_on_enter = false) elem =
         { attributes=
             { class'=
                 "prose w-full max-w-full rounded-b-[18px] \
-                 bg-dominant-soft-dark p-2 text-cardboard-gray shadow-none \
-                 outline-none dark:prose-invert hover:border-contrast-dark/50 \
-                 focus:border-contrast-dark/50 \
-                 focus-visible:border-contrast-dark/50 prose-headings:m-0 \
+                 bg-dominant-soft-light p-2 text-charcoal-gray shadow-none \
+                 outline-none dark:prose-invert hover:border-contrast-light/50 \
+                 focus:border-contrast-light/50 \
+                 focus-visible:border-contrast-light/50 prose-headings:m-0 \
                  prose-p:mb-2 prose-a:cursor-pointer prose-blockquote:m-0 \
-                 prose-hr:mb-4 dark:text-cardboard-gray" } } }
+                 prose-hr:mb-4 dark:bg-dominant-soft-dark \
+                 dark:text-cardboard-gray hover:dark:border-contrast-dark/50 \
+                 focus:dark:border-contrast-dark/50 \
+                 focus-visible:dark:border-contrast-dark/50" } } }

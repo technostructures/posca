@@ -136,7 +136,8 @@ let view model =
             [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
             ; input'
                 [ type' "text"
-                ; class' "mb-4 rounded-lg bg-dominant-dark p-1 outline-none"
+                ; class'
+                    "mb-4 rounded-lg p-1 outline-none dark:bg-dominant-dark"
                 ; id "homeserver-field"
                 ; onInput saveHomeserver
                 ; value model.homeserver ]
@@ -146,7 +147,7 @@ let view model =
                 [text (T.login_username_label ())]
             ; input'
                 [ type' "text"
-                ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                ; class' "rounded-lg p-1 outline-none dark:bg-dominant-dark"
                 ; id "username-field"
                 ; onInput saveUserName
                 ; value model.username ]
@@ -157,7 +158,7 @@ let view model =
             ; input'
                 [ type' "password"
                 ; id "password-field"
-                ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                ; class' "rounded-lg p-1 outline-none dark:bg-dominant-dark"
                 ; onInput savePassword
                 ; value model.password ]
                 []
@@ -167,7 +168,7 @@ let view model =
                     [ type' "submit"
                     ; class'
                         "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                         hover:bg-dominant-dark" ]
+                         dark:hover:bg-dominant-dark" ]
                     [text (T.login_submit ())] ] ]
         ; div
             [class' "flex justify-between"]

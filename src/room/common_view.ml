@@ -313,7 +313,7 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick
                   @@ eventMsg event.event (Event.showChild index) ]
-                [Icons.icon ~class':"h-5 w-5" icon] ]
+                [Icons.icon ~class':"h-10 w-10" icon] ]
       | None ->
           noNode
     in

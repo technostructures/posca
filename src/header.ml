@@ -29,7 +29,7 @@ let sync_state_view sync_state =
       | `ERROR | `STOPPED ->
           "border-icon-red" )
     | None ->
-        "border-paper-white border-b-beware-orange"
+        "border-b-beware-orange border-shade-black dark:border-paper-white"
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -48,8 +48,13 @@ let view model =
       [ Router.link goTo Index
           ~props:[class' "flex flex-row justify-center p-0 md:justify-start"]
           [ img
-              [ class' "m-0 h-10"
+              [ class' "m-0 hidden h-10 dark:block"
               ; src "/logo_posca.svg"
+              ; Tea.Html.Attributes.alt "Posca" ]
+              []
+          ; img
+              [ class' "m-0 h-10 dark:hidden"
+              ; src "/logo_posca_light.svg"
               ; Tea.Html.Attributes.alt "Posca" ]
               [] ] ]
   in

@@ -279,7 +279,7 @@ let view model =
               ; input'
                   [ type' "text"
                   ; class'
-                      "mb-4 rounded-lg bg-dominant-light p-1 \
+                      "mb-4 rounded-lg bg-dominant-light bg-dominant-light p-1 \
                        outline-none dark:bg-dominant-dark"
                   ; id "homeserver-field"
                   ; onInput saveHomeserver
@@ -341,7 +341,7 @@ let view model =
                       [ type' "submit"
                       ; class'
                           "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                           hover:bg-dominant-dark" ]
+                           hover:dark:bg-dominant-dark" ]
                       [text (T.signup_submit ())] ] ] ]
     | Recaptcha ->
         let recaptcha_params =

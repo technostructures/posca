@@ -492,12 +492,9 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
                 [ type' "checkbox"
                 ; class'
                     "bg-current toggle toggle-xs mr-2 rounded-full \
-                     border-contrast-light/50 bg-contrast-light/50 \
-                     text-charcoal-gray checked:bg-charcoal-gray \
-                     focus-visible:border-contrast-light/50 \
-                     dark:border-contrast-dark/50 dark:bg-contrast-dark/50 \
-                     dark:text-cardboard-gray checked:dark:bg-cardboard-gray \
-                     focus-visible:dark:border-contrast-dark/50 "
+                     border-contrast-dark/50 bg-contrast-dark/50 \
+                     text-cardboard-gray checked:bg-cardboard-gray \
+                     focus-visible:border-contrast-dark/50 "
                 ; name "editor-type"
                 ; value "rich"
                 ; Tea.Html.Events.onClick @@ toggleEditor (model.state = Md)

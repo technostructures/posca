@@ -744,7 +744,7 @@ let view route model =
           "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-charcoal-gray \
            dark:fill-cardboard-gray "
         else
-          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-none \
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer !fill-none \
            stroke-charcoal-gray dark:stroke-cardboard-gray "
       in
       label
