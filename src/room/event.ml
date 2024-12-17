@@ -41,6 +41,7 @@ type msg =
   | ShowReplyBox
   | HideReplyBox
   | Focus
+  | Unfocus
   | Like
   | SaveReply of string
   | SentReply of (< event_id: string > Js.t, string) result
@@ -241,6 +242,8 @@ and update room event state msg =
       Belt.Array.forEach state.children (fun child ->
           update_event room child HideChildren |> ignore ) ;
       ({state with show_children= All}, cmd)
+  | Unfocus ->
+      ({state with show_children= None}, Tea.Cmd.none)
   | ShowChildren ->
       (* update_state event (fun state -> {state with show_children= All}) ; *)
       (* Tea.Cmd.none *)

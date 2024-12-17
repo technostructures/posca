@@ -186,8 +186,18 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.none)
   | SetCurrent None ->
       Js.log "n" ;
+      let set_timeline_current_cmd =
+        Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent None))
+      in
+      let unfocus_cmd =
+        match model.current_event with
+        | None ->
+            Tea.Cmd.none
+        | Some previous_event ->
+            Tea.Cmd.msg (EventMsg (previous_event, Event.Unfocus))
+      in
       ( {model with current_event= None}
-      , Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent None)) )
+      , Tea.Cmd.batch [set_timeline_current_cmd; unfocus_cmd] )
   | SetCurrent (Some event_id) ->
       Js.log "s" ;
       (model, fetch_event_cmd room event_id)
@@ -221,7 +231,14 @@ let update (room : Matrix.room) model = function
         (* Tea.Cmd.msg (TimelineMsg (timeline_id, Timeline.SetCurrent (Some event))) *)
         Tea.Cmd.msg (EventMsg (event, Event.Focus))
       in
-      ({model with current_event= Some event}, Tea.Cmd.batch [cmd1; cmd2])
+      let cmd3 =
+        match model.current_event with
+        | None ->
+            Tea.Cmd.none
+        | Some previous_event ->
+            Tea.Cmd.msg (EventMsg (previous_event, Event.Unfocus))
+      in
+      ({model with current_event= Some event}, Tea.Cmd.batch [cmd1; cmd2; cmd3])
   | FetchedEvent (Error err) ->
       let () = Js.log "EVENT NOT FOUND" in
       let () = Js.log err in
