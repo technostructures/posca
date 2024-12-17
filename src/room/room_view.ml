@@ -40,7 +40,7 @@ let display_modal model room =
   let other_buttons =
     Belt.List.map other_displays (fun display ->
         let classes =
-          "hover: block cursor-pointer overflow-hidden bg-dominant-light \
+          "block cursor-pointer overflow-hidden hover:bg-dominant-light \
            active:bg-deco-blue hover:dark:bg-dominant-dark "
           ^ if default_display = display then "font-bold" else ""
         in

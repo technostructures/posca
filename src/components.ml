@@ -60,8 +60,8 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
        ; class'
            ( classes
            ^ " align-center hover:bg-contrast-light/50/25 \
-              hover:bg-contrast-dark/50/25 flex h-full cursor-pointer flex-row \
-              items-center px-5 py-2.5" )
+              dark:hover:bg-contrast-dark/50/25 flex h-full cursor-pointer \
+              flex-row items-center px-5 py-2.5" )
        ; title label' ]
        additional_link_props )
     link_inner
