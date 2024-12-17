@@ -141,7 +141,7 @@ let view model =
   in
   header
     [ class'
-        "mx-4 h-14 shrink-0 items-center border-b-4 border-contrast-light \
+        "px-4 h-14 shrink-0 items-center border-b-4 border-contrast-light \
          bg-dominant-light text-lg text-charcoal-gray \
          dark:border-contrast-dark dark:bg-dominant-dark \
          dark:text-cardboard-gray md:mx-0 md:h-16" ]
