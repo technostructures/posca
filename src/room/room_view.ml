@@ -90,27 +90,65 @@ let dispatch_display_index (model : Room.model) timeline room =
       (* TODO *)
       []
 
-let dispatch_display_thread (model : Room.model) thread_id timeline room =
+let rec find_ancestor timeline event =
+  Event.get_parent event
+  |. Belt.Option.flatMap (fun parent_id ->
+         timeline.Timeline.timeline_window##timelineSet##findEventById parent_id
+         |> Js.Undefined.toOption )
+  |. Belt.Option.map (fun parent -> find_ancestor timeline parent)
+  |. Belt.Option.getWithDefault event
+(* match Event.get_parent event with *)
+(* | None -> *)
+(*     event *)
+(* | Some parent_id -> ( *)
+(*   match *)
+(*     timeline.Timeline.timeline_window##timelineSet##findEventById parent_id *)
+(*     |> Js.Undefined.toOption *)
+(*   with *)
+(*   | None -> *)
+(*       event *)
+(*   | Some parent -> *)
+(*       find_ancestor timeline parent ) *)
+
+(* let dispatch_display_thread (model : Room.model) thread_id timeline room = *)
+(*   Js.log "THREAD" ; *)
+(*   Js.log timeline.Timeline.timeline_window##timelineSet ; *)
+(*   match *)
+(*     timeline.Timeline.timeline_window##timelineSet##findEventById thread_id *)
+(*     |> Js.Undefined.toOption *)
+(*   with *)
+(*   | None -> *)
+(*       [Tea.Html.text "Can't find thread"] *)
+(*   | Some event -> ( *)
+(*     match model.display with *)
+(*     | Matrix.Chat -> *)
+(*         Chat_thread_view.view model timeline room event *)
+(*     | Media -> *)
+(*         Media_thread_view.view model timeline room event *)
+(*     | Statuses -> *)
+(*         Statuses_thread_view.view model timeline room event *)
+(*     | Forum -> *)
+(*         Forum_thread_view.view model timeline room event *)
+(*     | Space -> *)
+(*         (* TODO *) *)
+(*         [] ) *)
+
+let dispatch_display_thread (model : Room.model) event timeline room =
+  let ancestor = find_ancestor timeline event in
   Js.log "THREAD" ;
-  match
-    timeline.Timeline.timeline_window##timelineSet##findEventById thread_id
-    |> Js.Undefined.toOption
-  with
-  | None ->
-      [Tea.Html.text "Can't find thread"]
-  | Some event -> (
-    match model.display with
-    | Matrix.Chat ->
-        Chat_thread_view.view model timeline room event
-    | Media ->
-        Media_thread_view.view model timeline room event
-    | Statuses ->
-        Statuses_thread_view.view model timeline room event
-    | Forum ->
-        Forum_thread_view.view model timeline room event
-    | Space ->
-        (* TODO *)
-        [] )
+  Js.log timeline.Timeline.timeline_window##timelineSet ;
+  match model.display with
+  | Matrix.Chat ->
+      Chat_thread_view.view model timeline room ancestor
+  | Media ->
+      Media_thread_view.view model timeline room ancestor
+  | Statuses ->
+      Statuses_thread_view.view model timeline room ancestor
+  | Forum ->
+      Forum_thread_view.view model timeline room ancestor
+  | Space ->
+      (* TODO *)
+      []
 
 (* let dispatch_display (model : Room.model) = *)
 (*   Js.log model.current_thread ; *)
@@ -120,18 +158,17 @@ let dispatch_display_thread (model : Room.model) thread_id timeline room =
 (*   | Some thread_id -> *)
 (*       dispatch_display_thread model thread_id *)
 
-let dispatch_display (model : Room.model) =
-  match model.current_event with
-  | None ->
-      dispatch_display_index model
-  | Some event -> (
-    match event##getThread () |> Js.Undefined.toOption with
-    | None ->
-        dispatch_display_index model
-    | Some thread ->
-        dispatch_display_thread model thread##id )
+(* let dispatch_display (model : Room.model) = *)
+(*   match model.current_event with *)
+(*   | None -> *)
+(*       dispatch_display_index model *)
+(*   | Some event -> ( *)
+(*     match event##getThread () |> Js.Undefined.toOption with *)
+(*     | None -> *)
+(*         dispatch_display_index model *)
+(*     | Some thread -> *)
+(*         dispatch_display_thread model thread##id ) *)
 
-(* TODO *)
 let is_thread_view model =
   match (model.display, model.current_event) with
   | _, None ->
@@ -140,6 +177,28 @@ let is_thread_view model =
       false
   | _, Some _ ->
       true
+
+let thread_option model =
+  match (model.display, model.current_event) with
+  | _, None ->
+      None
+  | Matrix.Chat, _ ->
+      None
+  | _, Some event ->
+      Some event
+
+(* let dispatch_display (model : Room.model) = *)
+(*   if is_thread_view model then *)
+(*         dispatch_display_thread model *)
+(*   else *)
+(*       dispatch_display_index model *)
+
+let dispatch_display (model : Room.model) =
+  match thread_option model with
+  | Some event ->
+      dispatch_display_thread model event
+  | None ->
+      dispatch_display_index model
 
 let view model room =
   (* let () = Js.log model.events in *)

@@ -253,6 +253,8 @@ let update (room : Matrix.room) model = function
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | GotEvent (event, _is_current) ->
+      Event.get_state event |> ignore ;
+      Js.log @@ event##getContent () ;
       (* Event.add_in_tree room event ; *)
       (* Belt.List.forEach (Event.awaited_event_msgs @@ event##getId ()) (fun msg -> Event.update_event room event msg |> ignore); *)
       let timeline_index =
