@@ -177,19 +177,21 @@ and get_state event =
   | Some state ->
       state
   | None ->
-      let room =
-        Matrix.client##getRoom (event##getRoomId ())
-        |> Js.Nullable.toOption |> Belt.Option.getUnsafe
-      in
-      add_in_tree room event ;
       let initial_state = init @@ event##getId () in
       let state =
-        Belt.List.reduce
-          (awaited_event_msgs @@ event##getId ())
-          initial_state
-          (fun state msg ->
-            let s, _ = update room event state msg in
-            s )
+        match
+          Matrix.client##getRoom (event##getRoomId ()) |> Js.Nullable.toOption
+        with
+        | None ->
+            initial_state
+        | Some room ->
+            add_in_tree room event ;
+            Belt.List.reduce
+              (awaited_event_msgs @@ event##getId ())
+              initial_state
+              (fun state msg ->
+                let s, _ = update room event state msg in
+                s )
       in
       set_state event state ; state
 

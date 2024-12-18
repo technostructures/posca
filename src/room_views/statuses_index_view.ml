@@ -39,6 +39,6 @@ let view model timeline room events =
   ; div
       ~unique:(room##roomId ^ "statuses")
       [ id "message-list"
-      ; class' "grow overflow-y-scroll mx-auto max-w-screen-md"
+      ; class' "grow overflow-y-scroll space-y-10 mx-auto max-w-screen-md"
       ; Scroll.on_scroll scrolled ]
-      [div [class' ""] message_list] ]
+      message_list ]
