@@ -251,20 +251,18 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
     | _ ->
         noNode
   in
-  if state.level = 0 then
-    div
-      [ class' @@ "m-4 flex flex-row items-center justify-evenly "
-        ^ additional_classes ]
-      [ collapse_thread_button
-      ; back_to_room_button
-      ; collapse_one_button
-      ; change_order_button
-      ; change_traversal_button ]
-  else noNode
+  div
+    [ class' @@ "m-4 flex flex-row items-center justify-evenly "
+      ^ additional_classes ]
+    [ collapse_thread_button
+    ; back_to_room_button
+    ; collapse_one_button
+    ; change_order_button
+    ; change_traversal_button ]
 
 let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
     ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
-    ?(right = Tea.Html.noNode) ~on_click () =
+    ?(right = Tea.Html.noNode) ?(level = 0) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -307,7 +305,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
                 ~is_indented:false
                 ~left:(maybe_sibling_button "chevron-left" (index - 1))
                 ~right:(maybe_sibling_button "chevron-right" (index + 1))
-                ~on_click () ]
+                ~on_click ~level:(level + 1) () ]
       | None ->
           noNode )
     | All ->
@@ -316,25 +314,24 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
           ( Belt.Array.map state.children (fun child ->
                 (* comment_view child |> Vdom.map (eventMsg child) ) *)
                 tree_of_cards ~model ~room ~event:child ~parent:(Some event_id)
-                  ~is_indented:true ~on_click () )
+                  ~is_indented:true ~on_click ~level:(level + 1) () )
           |> Belt.List.fromArray )
   in
   div []
-    [ thread_buttons ~additional_classes:"md:!flex" model room event
-    ; div
+    [ div
         ~unique:(event##getId ())
         [ classList
             [ ("mx-auto max-w-screen-md", true)
-            ; ("relative mb-8 block", state.level = 0)
+            ; ("relative mb-8 block", level = 0)
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
                  before:border-l-2"
-              , state.level = 0 && shows_children
+              , level = 0 && shows_children
                 && Belt.Array.length state.children != 0 )
             ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
                  before:w-0 before:border-y-[8px] before:border-l-[8px] \
                  before:border-y-[transparent] before:border-l-contrast-dark"
               , is_indented )
-            ; ("my-5 block", state.level != 0) ]
+            ; ("my-5 block", level != 0) ]
         ; id event_id ]
         [ div
             [class' "flex flex-row items-stretch"]

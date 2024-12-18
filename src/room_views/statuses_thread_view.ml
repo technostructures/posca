@@ -14,4 +14,8 @@ let view model timeline room event =
       [ id "message-list2"
       ; class' "grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
-      [div [class' ""] [tree]] ]
+      [ div
+          [class' ""]
+          [ Common_view.thread_buttons ~additional_classes:"md:!flex" model room
+              event
+          ; tree ] ] ]
