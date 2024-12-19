@@ -34,6 +34,7 @@ type as_thread = bool
 type msg =
   | ShowChildIndex of int
   | ShowChild of Matrix.matrix_event
+  | AddChild of Matrix.matrix_event
   | ChangeTraversal of traversal
   | ShowChildren
   | HideChildren
@@ -163,7 +164,8 @@ and add_in_tree room event =
         Js.log "Failed to find parent event" ;
         Js.log room ;
         Js.log parent_id ;
-        Js.Global.setTimeout 100 ~f:(fun () -> add_in_tree room event) |> ignore
+        (* Js.Global.setTimeout 100 ~f:(fun () -> add_in_tree room event) |> ignore *)
+        await_event (AddChild event) parent_id
     | Some parent ->
         update_state parent (fun state ->
             (* Belt.Array.push state.children event ; *)
@@ -294,6 +296,9 @@ and update room event state msg =
             children= Belt.Array.concat state.children [|child|]
           ; show_children= One (Belt.Array.length state.children) }
         , Tea.Cmd.none ) )
+  | AddChild child ->
+      ( {state with children= Belt.Array.concat state.children [|child|]}
+      , Tea.Cmd.none )
   | CollapseOne -> (
       (* collapse_one event ; Tea.Cmd.none (* (collapse_one event, Tea.Cmd.none) *) *)
       Belt.Array.forEach state.children (fun child ->
