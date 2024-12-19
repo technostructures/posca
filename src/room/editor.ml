@@ -43,7 +43,7 @@ type msg =
   | ShowUploadModal
   | PromptUpload
   | CancelUpload
-  | SetUpload of Webapi.File.t option
+  | SetUpload of Webapi.File.t
   | SaveUpload
 [@@deriving accessors]
 
@@ -245,7 +245,8 @@ let update model = function
       | None ->
           (model, Tea.Cmd.none) )
   | SetUpload file ->
-      ({model with current_file= file}, Tea.Cmd.none)
+      Js.log file ;
+      ({model with current_file= Some file}, Tea.Cmd.none)
   | SaveUpload ->
       let modal = Html.get_element_by_id "upload_modal" in
       ( match modal with
@@ -389,20 +390,13 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
               [ input'
                   [ type' "file"
                   ; id "file_input"
-                  ; Tea.Html.Events.onCB ~key:"file_input" "change" (fun e ->
-                        let target = Webapi.Dom.Event.target e in
-                        let element =
-                          Webapi.Dom.EventTarget.unsafeAsElement target
-                        in
-                        match Webapi.Dom.HtmlInputElement.ofElement element with
-                        | None ->
-                            Some (SetUpload None)
-                        | Some input ->
-                            Some (SetUpload None)
-                        (* let input = File.input_element_of_dom element in *)
-                        (* let files = File.files input in *)
-                        (* let file = Js.Nullable.toOption (files##item 0) in *)
-                        (* Some (SetUpload file) *) ) ]
+                  ; Tea.Html.Events.onCB ~key:"file_input" "change"
+                      (fun event ->
+                        match Html.files (Webapi.Dom.Event.target event) with
+                        | [|file|] ->
+                            Some (SetUpload file)
+                        | _ ->
+                            None ) ]
                   []
               ; button [class' "btn"; onClick CancelUpload] [text "Cancel"]
               ; button
