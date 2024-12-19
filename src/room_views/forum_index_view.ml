@@ -22,15 +22,6 @@ let filter_post event =
 
 let filter_posts events = Belt.Array.keepMap events filter_post
 
-let reply_root_box model timeline room event key current_input =
-  let state = Event.get_state event in
-  let open Tea.Html in
-  if room##maySendMessage () && timeline.send_editor.state != Closed then
-    Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
-      ~textarea_classes:"h-40" state.reply_editor
-    |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg))
-  else noNode
-
 let send_box (model : Room.model) timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in

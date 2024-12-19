@@ -163,21 +163,41 @@ let rec message_view ?(large = true) model room event parent is_indented left
         ; right ]
     ; replies_view ]
 
+let reply_root_box model timeline room event key current_input =
+  let state = Event.get_state event in
+  let open Tea.Html in
+  if room##maySendMessage () && state.reply_editor.state != Closed then
+    Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
+      ~textarea_classes:"h-40" state.reply_editor
+    |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg))
+  else noNode
+
 let thread_view model timeline room events root_event root_title =
+  let state = Event.get_state root_event in
+  let reply_link =
+    if room##maySendMessage () then
+      let key_prefix, msg =
+        if state.reply_editor.state != Closed then
+          ("hide", eventMsg root_event HideReplyBox)
+        else ("close", eventMsg root_event ShowReplyBox)
+      in
+      (* TODO: use key_prefix for unique *)
+      Components.button_link ~msg
+        ~classes:
+          "mr-20 w-fit cursor-pointer rounded-lg border px-8 py-2 \
+           hover:bg-dominant-soft-dark"
+        "Reply"
+    else noNode
+  in
   let open Tea.Html in
   let open Tea.Html.Attributes in
   [ div
       [class' "mb-5 flex flex-row items-center"]
-      [ h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]
-      ; Components.button_link ~msg:ShowSendBox
-          ~classes:
-            "mr-20 w-fit cursor-pointer rounded-lg border px-8 py-2 \
-             hover:bg-dominant-soft-dark"
-          "Reply" ]
+      [h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]; reply_link]
   ; div
       [class' "grow overflow-y-auto px-5"]
       [message_view model room root_event None false noNode noNode]
-  ; Forum_index_view.reply_root_box model timeline room root_event
+  ; reply_root_box model timeline room root_event
       (root_event##getId ())
       (Event.get_state root_event).new_reply ]
 
