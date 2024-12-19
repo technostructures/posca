@@ -149,7 +149,7 @@ let message_card_reply_box event state key current_input =
 let message_card ?(large = true) ~room ~event ?(parent = None)
     ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
     ~on_click () =
-  Js.log event ;
+  (* Js.log event ; *)
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in

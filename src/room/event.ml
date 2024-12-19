@@ -153,24 +153,24 @@ let rec send_reply_cmd message event as_thread =
     sentReply
 
 and add_in_tree room event =
-  Js.log "ADDING IN TREE" ;
+  (* Js.log "ADDING IN TREE" ; *)
   match get_parent event with
   | None ->
-      Js.log "event has no parent" ;
+      (* Js.log "event has no parent" ; *)
       ()
   | Some parent_id -> (
     match room##findEventById parent_id |> Js.Undefined.toOption with
     | None ->
-        Js.log "Failed to find parent event" ;
-        Js.log room ;
-        Js.log parent_id ;
+        (* Js.log "Failed to find parent event" ; *)
+        (* Js.log room ; *)
+        (* Js.log parent_id ; *)
         (* Js.Global.setTimeout 100 ~f:(fun () -> add_in_tree room event) |> ignore *)
         await_event (AddChild event) parent_id
     | Some parent ->
         update_state parent (fun state ->
             (* Belt.Array.push state.children event ; *)
-            Js.log parent ;
-            Js.log state.children ;
+            (* Js.log parent ; *)
+            (* Js.log state.children ; *)
             {state with children= Belt.Array.concat state.children [|event|]} )
     )
 
@@ -204,10 +204,10 @@ and update_state event fn =
 (* let update (event : Matrix.matrix_event) = function *)
 (* let rec update room (event : state) = function *)
 and update room event state msg =
-  Js.log msg ;
+  (* Js.log msg ; *)
   match msg with
   | Focus ->
-      Js.log "FOCUS GOT" ;
+      (* Js.log "FOCUS GOT" ; *)
       let cmd =
         match get_parent event with
         | None ->
@@ -215,7 +215,7 @@ and update room event state msg =
         | Some parent_id -> (
           match room##findEventById parent_id |> Js.Undefined.toOption with
           | None ->
-              Js.log "Failed to find parent event" ;
+              (* Js.log "Failed to find parent event" ; *)
               (* Tea_time.delay 100.0 Focus *)
               let event_id = event##getId () in
               await_event (ShowChild event) parent_id ;
@@ -229,7 +229,7 @@ and update room event state msg =
                   child##getId () = event##getId () )
             with
             | None ->
-                Js.log "Found parent event but it does not contain child" ;
+                (* Js.log "Found parent event but it does not contain child" ; *)
                 (* update_state parent (fun state -> {state with children = Belt.Array.concat state.children [|event|]}); *)
                 (* let event_id = event##getId () in *)
                 (* await_event (ShowChild event) parent_id; *)
@@ -239,7 +239,6 @@ and update room event state msg =
                 (* Tea.Cmd.none *)
                 update_event room parent (ShowChild event)
             | Some index ->
-                Js.log "good" ;
                 update_event room parent (ShowChildIndex index) ) )
         (* {parent_state with show_children= One index} )  ) *)
       in
@@ -289,9 +288,9 @@ and update room event state msg =
         (* update_event room event (ChangeTraversal state.traversal) |> ignore; *)
         ({state with show_children= One index}, Tea.Cmd.none)
     | None ->
-        Js.log "no child found" ;
+        (* Js.log "no child found" ; *)
         (* update_state event (fun state -> {state with children = Belt.Array.concat state.children [|child|]}); *)
-        Js.log (get_state event).children ;
+        (* Js.log (get_state event).children ; *)
         ( { state with
             children= Belt.Array.concat state.children [|child|]
           ; show_children= One (Belt.Array.length state.children) }

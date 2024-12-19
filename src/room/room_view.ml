@@ -72,7 +72,6 @@ let display_modal model room =
     ; ul [class' ""] other_buttons ]
 
 let dispatch_display_index (model : Room.model) timeline room =
-  Js.log "INDEX" ;
   let events =
     timeline.Timeline.timeline_window##getEvents ()
     |> Timeline.filter_displayable
@@ -135,8 +134,7 @@ let rec find_ancestor timeline event =
 
 let dispatch_display_thread (model : Room.model) event timeline room =
   let ancestor = find_ancestor timeline event in
-  Js.log "THREAD" ;
-  Js.log timeline.Timeline.timeline_window##timelineSet ;
+  (* Js.log timeline.Timeline.timeline_window##timelineSet ; *)
   match model.display with
   | Matrix.Chat ->
       Chat_thread_view.view model timeline room ancestor

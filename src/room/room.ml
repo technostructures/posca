@@ -148,11 +148,10 @@ let load_timeline_window_live_cmd timeline_window =
   |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
   (* |. Tea_promise.result (loadedTimelineWindow None) *)
   |. Tea_promise.result (fun result ->
-         Js.log "end of live load cmd" ;
+         (* Js.log "end of live load cmd" ; *)
          LoadedTimelineWindow (None, result) )
 
 let load_timeline_window_event_cmd timeline_window event =
-  Js.log "0" ;
   let event_id = event##getId () in
   timeline_window##load (Js.Undefined.return event_id)
   |> Js.Promise.then_ (fun _ -> timeline_window##paginate "f" 200)
@@ -166,7 +165,7 @@ let load_timeline_window_event_cmd timeline_window event =
          LoadedTimelineWindow (Some event, result) )
 
 let init room ?timeline_set maybe_event_id =
-  let () = Js.log "INIT ROOM" in
+  (* let () = Js.log "INIT ROOM" in *)
   ( { display= Matrix.room_type room
     ; timelines= Js.Dict.empty ()
     ; room
@@ -185,7 +184,6 @@ let update (room : Matrix.room) model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
   | SetCurrent None ->
-      Js.log "n" ;
       let set_timeline_current_cmd =
         Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent None))
       in
@@ -199,19 +197,17 @@ let update (room : Matrix.room) model = function
       ( {model with current_event= None}
       , Tea.Cmd.batch [set_timeline_current_cmd; unfocus_cmd] )
   | SetCurrent (Some event_id) ->
-      Js.log "s" ;
       (model, fetch_event_cmd room event_id)
   | InitializedRoom _ ->
-      let () = Js.log "InitializedRoom" in
+      (* let () = Js.log "InitializedRoom" in *)
       let timeline_window =
         Matrix_sdk.Timeline_window.create Matrix.client
           (room##getUnfilteredTimelineSet ())
       in
       (model, load_timeline_window_live_cmd timeline_window)
   | FetchedEvent (Ok event) ->
-      Js.log "f" ;
       let timeline_id = timeline_id_of_event model event in
-      Js.log timeline_id ;
+      (* Js.log timeline_id ; *)
       let cmd1 =
         (* TODO *)
         match Js.Dict.get model.timelines timeline_id with
@@ -224,7 +220,6 @@ let update (room : Matrix.room) model = function
             let timeline_window =
               Matrix_sdk.Timeline_window.create Matrix.client timeline_set
             in
-            Js.log "2" ;
             load_timeline_window_event_cmd timeline_window event
       in
       let cmd2 =
@@ -271,7 +266,7 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.none)
   | GotEvent (event, _is_current) ->
       Event.get_state event |> ignore ;
-      Js.log @@ event##getContent () ;
+      (* Js.log @@ event##getContent () ; *)
       (* Event.add_in_tree room event ; *)
       (* Belt.List.forEach (Event.awaited_event_msgs @@ event##getId ()) (fun msg -> Event.update_event room event msg |> ignore); *)
       let timeline_index =

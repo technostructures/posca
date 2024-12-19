@@ -163,14 +163,14 @@ let update model = function
         (model, Tea.Cmd.map (roomMsg room) room_cmd) )
   | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
       (* let () = Js.log event in *)
-      let () =
-        Js.log
-          ( "Rooms.GotEvent\n  "
-          ^ event##getType ()
-          ^ " in "
-          ^ data##timeline##toString () )
-      in
-      let () = Js.log @@ data##timeline##getTimelineSet () in
+      (* let () = *)
+      (*   Js.log *)
+      (*     ( "Rooms.GotEvent\n  " *)
+      (*     ^ event##getType () *)
+      (*     ^ " in " *)
+      (*     ^ data##timeline##toString () ) *)
+      (* in *)
+      (* let () = Js.log @@ data##timeline##getTimelineSet () in *)
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
         | Some event_room, "m.room.message" ->
