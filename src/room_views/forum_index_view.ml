@@ -117,6 +117,8 @@ let view (model : Room.model) timeline room (events : Matrix.matrix_event array)
     =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  (* Js.log events; *)
+  (* Js.log @@ (events |> filter_posts); *)
   let thread_list =
     events |> filter_posts
     |. Belt.Array.map (thread_preview room)
