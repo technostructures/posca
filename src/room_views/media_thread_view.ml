@@ -13,6 +13,7 @@ let thread_view (model : Room.model) room root_event =
             "Thread is not an image thread, use another display mode to see it."
         ]
   | Image image_params ->
+      let state = Event.get_state root_event in
       let event_id = root_event##getId () in
       let img_tag =
         Matrix.image_to_html ~classes:"max-h-full max-w-full" ~width:None
@@ -50,6 +51,12 @@ let thread_view (model : Room.model) room root_event =
         Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
           room root_event
       in
+      let reply_box =
+        if room##maySendMessage () && state.reply_editor.state != Closed then
+          Common_view.message_card_reply_box root_event state event_id
+            state.new_reply
+        else noNode
+      in
       div
         ~unique:(root_event##getId ())
         [class' "flex grow flex-col overflow-auto md:flex-row"]
@@ -68,6 +75,7 @@ let thread_view (model : Room.model) room root_event =
                       "m-4 hidden md:block md:flex md:justify-between" room
                     root_event
                 ; pills_after
+                ; reply_box
                 ; Common_view.thread_buttons
                     ~additional_classes:
                       "bg-transparent !left-8 !top-0 z-50 !float-none \

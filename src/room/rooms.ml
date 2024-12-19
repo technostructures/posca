@@ -112,6 +112,7 @@ let update model = function
       match Matrix.client##getSyncState () |> Js.Nullable.toOption with
       | None ->
           let _ = Js.log "sync not prepared, try again in 100 ms" in
+          (* Js.log @@ Matrix.client##getRoom room_id ; *)
           ( {model with current_room= Loading}
           , Tea_time.delay 100.0 (SetCurrent (room_id, maybe_event_id)) )
       | Some _ -> (
