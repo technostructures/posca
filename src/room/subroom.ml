@@ -13,10 +13,6 @@ type msg =
   | HideSendBox
   | SavePostTitle of string
   | EditorMsg of Editor.msg
-  | ShowUploadModal
-  | CloseUploadModal
-  | UploadFile
-  | FileUploaded of (unit, string) result
 [@@deriving accessors]
 
 type status = Loading | Loaded
@@ -50,14 +46,6 @@ let msg_to_string = function
       "SavePostTitle"
   | EditorMsg _ ->
       "EditorMsg"
-  | ShowUploadModal ->
-      "ShowUploadModal"
-  | CloseUploadModal ->
-      "CloseUploadModal"
-  | UploadFile ->
-      "UploadFile"
-  | FileUploaded _ ->
-      "FileUploaded"
 
 type model =
   { new_post_title: string
@@ -232,20 +220,6 @@ let maybe_add_post_title model message_body =
   | title, Editor.Html (text, html) ->
       Html ("## " ^ title ^ "\n\n" ^ text, "<h2>" ^ title ^ "</h2>" ^ html)
 
-(* let upload_and_send_image client room_id file =
-  let open Js.Promise in
-  client##uploadContent file (Js.Dict.empty ())
-  |> then_ (fun response ->
-      let content = Js.Dict.empty () in
-      let () = Js.Dict.set content "msgtype" "m.image" in
-      let () = Js.Dict.set content "url" response##content_uri in
-      let () = Js.Dict.set content "body" (File.name file) in
-      client##sendMessage room_id content)
-
-let handle_file_upload client room file =
-  upload_and_send_image client room##roomId file
-  |> Js.Promise.then_ (fun _ -> Js.Promise.resolve ()) *)
-
 let update room display model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -317,33 +291,3 @@ let update room display model = function
         Editor.update model.send_editor editor_msg
       in
       ({model with send_editor}, Tea.Cmd.map editorMsg editor_cmd)
-  | ShowUploadModal ->
-      let modal = Html.get_element_by_id "upload_modal" in
-      let () = Html.show_modal_unsafe modal in
-      (model, Tea.Cmd.none)
-  | CloseUploadModal ->
-      let modal = Html.get_element_by_id "upload_modal" in
-      (match modal with
-      | Some m -> Html.close_modal_unsafe (Some m)
-      | None -> ());
-      (model, Tea.Cmd.none)
-  | UploadFile ->
-      (match (Html.get_element_by_id "upload_modal", Html.get_element_by_id "file_input") with
-      | Some modal, Some input -> (
-          let input = Webapi.File input in
-          match Js.Nullable.toOption (input##files##item 0) with
-          | Some file ->
-              let () = Html.close_modal_unsafe (Some modal) in
-              ( model
-              , handle_file_upload Matrix.client room file 
-                |. Tea_promise.result fileUploaded )
-          | None ->
-              (model, Tea.Cmd.none))
-      | _ ->
-          (model, Tea.Cmd.none))
-  | FileUploaded result -> (
-      match result with
-      | Ok () -> (model, Tea.Cmd.msg LoadEvents)
-      | Error err ->
-          let () = Js.log err in
-          (model, Tea.Cmd.none))
