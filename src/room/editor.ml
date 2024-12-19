@@ -226,36 +226,42 @@ let update model = function
       let modal = Html.get_element_by_id "upload_modal" in
       let () = Html.show_modal_unsafe modal in
       (model, Tea.Cmd.none)
-  | PromptUpload ->
+  | PromptUpload -> (
       let modal = Html.get_element_by_id "upload_modal" in
       let input = Html.get_element_by_id "file_input" in
-      (match (modal, input) with
+      match (modal, input) with
       | Some modal, Some input ->
           let () = Html.show_modal_unsafe (Some modal) in
           let () = Html.focus (Some input) in
           (model, Tea.Cmd.none)
-      | _ -> (model, Tea.Cmd.none))
-  | CancelUpload ->
+      | _ ->
+          (model, Tea.Cmd.none) )
+  | CancelUpload -> (
       let modal = Html.get_element_by_id "upload_modal" in
-      (match modal with
+      match modal with
       | Some modal ->
           let () = Html.close_modal_unsafe (Some modal) in
           (model, Tea.Cmd.none)
-      | None -> (model, Tea.Cmd.none))
+      | None ->
+          (model, Tea.Cmd.none) )
   | SetUpload file ->
       ({model with current_file= file}, Tea.Cmd.none)
   | SaveUpload ->
       let modal = Html.get_element_by_id "upload_modal" in
-      (match modal with
+      ( match modal with
       | Some modal ->
           let () = Html.close_modal_unsafe (Some modal) in
           (model, Tea.Cmd.none)
-      | None -> (model, Tea.Cmd.none))
+      | None ->
+          (model, Tea.Cmd.none) )
       |> fun (model, cmd) ->
       let promise =
         match model.current_file with
-        | Some file -> Matrix.upload_file file
-        | None -> Js.Promise.resolve "" (* Return an empty string promise when no file *)
+        | Some file ->
+            Matrix.upload_file file
+        | None ->
+            Js.Promise.resolve
+              "" (* Return an empty string promise when no file *)
       in
       (model, cmd)
 
@@ -373,36 +379,35 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     Vdom.fullnode "" "dialog" "" ""
       [ id "upload_modal"
       ; class'
-          "modal modal-bottom sm:modal-middle bg-dominant-dark text-cardboard-gray" ]
+          "modal modal-bottom sm:modal-middle bg-dominant-dark \
+           text-cardboard-gray" ]
       [ div
           [class' "modal-box bg-dominant-dark"]
-          [ h3
-              [class' "font-bold text-lg"]
-              [text "Upload a file"]
+          [ h3 [class' "font-bold text-lg"] [text "Upload a file"]
           ; div
               [class' "modal-action"]
-              [ (input'
+              [ input'
                   [ type' "file"
                   ; id "file_input"
                   ; Tea.Html.Events.onCB ~key:"file_input" "change" (fun e ->
-                      let target = Webapi.Dom.Event.target e in
-                      let element = Webapi.Dom.EventTarget.unsafeAsElement target in
-                      match Webapi.Dom.HtmlInputElement.ofElement element with
-                      | None -> Some (SetUpload None)
-                      | Some input ->
-                          let input = File.input_element_of_dom element in
-                          let files = File.files input in
-                          let file = Js.Nullable.toOption (files##item 0) in
-                          Some (SetUpload file)) ]
-                  [])
-              ; (button
-                  [ class' "btn"
-                  ; onClick CancelUpload ]
-                  [text "Cancel"])
-              ; (button
-                  [ class' "btn btn-primary"
-                  ; onClick SaveUpload ]
-                  [text "Upload"]) ] ] ]
+                        let target = Webapi.Dom.Event.target e in
+                        let element =
+                          Webapi.Dom.EventTarget.unsafeAsElement target
+                        in
+                        match Webapi.Dom.HtmlInputElement.ofElement element with
+                        | None ->
+                            Some (SetUpload None)
+                        | Some input ->
+                            Some (SetUpload None)
+                        (* let input = File.input_element_of_dom element in *)
+                        (* let files = File.files input in *)
+                        (* let file = Js.Nullable.toOption (files##item 0) in *)
+                        (* Some (SetUpload file) *) ) ]
+                  []
+              ; button [class' "btn"; onClick CancelUpload] [text "Cancel"]
+              ; button
+                  [class' "btn btn-primary"; onClick SaveUpload]
+                  [text "Upload"] ] ] ]
   in
   let btn ?(active = false) ?(disabled = false) ?(bl = true) ?(br = true) icon
       title' msg =
