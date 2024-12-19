@@ -117,9 +117,9 @@ let rec send_reply_cmd message event as_thread =
   let room_id = event##getRoomId () in
   let thread_id =
     if as_thread then
-      match state.thread with
+      match event##getThread () |> Js.Undefined.toOption with
       | Some t ->
-          t##getId ()
+          t##id
       | None ->
           Js.Exn.raiseError "Message parent has no thread"
     else ""
