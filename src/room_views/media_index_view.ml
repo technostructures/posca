@@ -58,7 +58,9 @@ let view (model : Room.model) timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let message_list =
-    events |. Belt.Array.map (thread_preview room) |> Belt.List.fromArray
+    events |> Event.sort
+    |. Belt.Array.map (thread_preview room)
+    |> Belt.List.fromArray
   in
   [ div
       ~unique:(room##roomId ^ "media")

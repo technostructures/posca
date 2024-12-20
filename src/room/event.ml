@@ -502,7 +502,19 @@ let sort events =
         (* e1_time < e2_time *)
         (* let e1_time = e1.event##getDate () in *)
         (* let e2_time = e2.event##getDate () in *)
-        [%raw {|e2.event.getDate() - e1.event.getDate()|}] )
+        [%raw {|e2.getDate() - e1.getDate()|}] )
+  in
+  events
+
+let sort_reverse events =
+  let () =
+    Belt.SortArray.stableSortInPlaceBy events (fun e1 e2 ->
+        (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
+        (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
+        (* e1_time < e2_time *)
+        (* let e1_time = e1.event##getDate () in *)
+        (* let e2_time = e2.event##getDate () in *)
+        [%raw {|e1.getDate() - e2.getDate()|}] )
   in
   events
 
@@ -563,9 +575,9 @@ let sort events =
 (*     | None -> *)
 (*         {event with children; show_children= None} *)
 
-let focus_list events event_id parent_id =
-  (* Belt.Array.map events (fun e -> focus e event_id parent_id) *)
-  events
+(* let focus_list events event_id parent_id = *)
+(*   (* Belt.Array.map events (fun e -> focus e event_id parent_id) *) *)
+(*   events *)
 
 (* let filter_for focused_event events = *)
 (*   let rec filter_event focused_event e = *)

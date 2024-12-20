@@ -26,7 +26,7 @@ let view model timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let message_list =
-    events
+    events |> Event.sort
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
            div

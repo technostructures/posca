@@ -311,10 +311,11 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
     | All ->
         div
           [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
-          ( Belt.Array.map state.children (fun child ->
-                (* comment_view child |> Vdom.map (eventMsg child) ) *)
-                tree_of_cards ~model ~room ~event:child ~parent:(Some event_id)
-                  ~is_indented:true ~on_click ~level:(level + 1) () )
+          ( state.children |> Event.sort
+          |. Belt.Array.map (fun child ->
+                 (* comment_view child |> Vdom.map (eventMsg child) ) *)
+                 tree_of_cards ~model ~room ~event:child ~parent:(Some event_id)
+                   ~is_indented:true ~on_click ~level:(level + 1) () )
           |> Belt.List.fromArray )
   in
   div []

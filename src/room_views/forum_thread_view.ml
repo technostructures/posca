@@ -42,8 +42,8 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
     ; Common_view.time_view room event "my-2 ml-auto md:ml-0"
         "mr-2 text-sm italic text-alternate-gray" ]
 
-let message_view_inner ?(large = true) room event parent is_indented left right
-    =
+let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
+    ~right ~level () =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
@@ -52,8 +52,7 @@ let message_view_inner ?(large = true) room event parent is_indented left right
       [ a ~key:event_id
           [ class' "cursor-pointer"
           ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
-          [Common_view.message_body ~should_remove_title:(state.level = 0) event]
-      ]
+          [Common_view.message_body ~should_remove_title:(level = 0) event] ]
   in
   let reply_box =
     if room##maySendMessage () && state.reply_editor.state != Closed then
@@ -65,13 +64,12 @@ let message_view_inner ?(large = true) room event parent is_indented left right
   in
   div
     [ classList
-        [ ("border-t-4 border-dominant-soft-dark", state.level = 1)
-        ; ( "border-t-2 border-dominant-soft-dark"
-          , state.level > 1 && not is_indented )
+        [ ("border-t-4 border-dominant-soft-dark", level = 1)
+        ; ("border-t-2 border-dominant-soft-dark", level > 1 && not is_indented)
         ; ("grow p-5 overflow-hidden", true)
         ; ( "relative before:absolute before:bottom-0  before:left-0 \
              before:top-0 before:border-l-4 before:border-l-dominant-soft-dark"
-          , state.level >= 1 && shows_children
+          , level >= 1 && shows_children
             && Belt.Array.length state.children != 0 )
         ; ("bg-dominant-soft-dark", is_focused)
         ; ("border-contrast-dark bg-dominant-dark", not is_focused)
@@ -99,10 +97,13 @@ let message_view_inner ?(large = true) room event parent is_indented left right
                 ] ] ]
     ; reply_box ]
 
-let rec message_view ?(large = true) model room event parent is_indented left
-    right =
+let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
+    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
+    ?(level = 0) () =
   let event_id = event##getId () in
   let state = Event.get_state event in
+  (* Js.log @@ event##getContent () ; *)
+  (* Js.log state ; *)
   let shows_children =
     match state.show_children with None -> false | _ -> true
   in
@@ -120,27 +121,30 @@ let rec message_view ?(large = true) model room event parent is_indented left
       | None ->
           noNode
     in
-    match (state.show_children, state.level) with
+    match (state.show_children, level) with
     | All, _ | _, 0 ->
         div
           [ classList
-              [ ("ml-5 mr-5", state.level > 0)
-              ; ("md:ml-5", state.level > 0 && large)
+              [ ("ml-5 mr-5", level > 0)
+              ; ("md:ml-5", level > 0 && large)
               ; ( "relative before:absolute before:-top-5 before:bottom-0 \
                    before:border-l-4 before:border-l-dominant-soft-dark"
-                , state.level >= 1 && shows_children
+                , level >= 1 && shows_children
                   && Belt.Array.length state.children != 0 ) ] ]
-          ( Belt.Array.map state.children (fun child ->
-                message_view model room child (Some event_id) (state.level >= 1)
-                  noNode noNode )
+          ( state.children |> Event.sort_reverse
+          |. Belt.Array.map (fun child ->
+                 message_view ~model ~room ~event:child ~parent:(Some event_id)
+                   ~is_indented:(level >= 1) ~level:(level + 1) () )
           |> Belt.List.fromArray )
     | One index, _ -> (
       match Belt.Array.get state.children index with
       | Some e ->
           div []
-            [ message_view model room e (Some event_id) false
-                (maybe_sibling_button "chevron-left" (index - 1))
-                (maybe_sibling_button "chevron-right" (index + 1)) ]
+            [ message_view ~model ~room ~event:e ~parent:(Some event_id)
+                ~is_indented:false
+                ~left:(maybe_sibling_button "chevron-left" (index - 1))
+                ~right:(maybe_sibling_button "chevron-right" (index + 1))
+                ~level:(level + 1) () ]
       | None ->
           noNode )
     | None, _ ->
@@ -154,12 +158,13 @@ let rec message_view ?(large = true) model room event parent is_indented left
              before:border-y-[transparent] before:border-l-dominant-soft-dark"
           , is_indented )
           (* ; ("relative block", event.level <= 1) *)
-        ; ("block", state.level > 1) ]
+        ; ("block", level > 1) ]
     ; id event_id ]
     [ div
         [class' "flex flex-row items-stretch overflow-hidden"]
         [ left
-        ; message_view_inner ~large room event parent is_indented left right
+        ; message_view_inner ~large ~room ~event ~parent ~is_indented ~left
+            ~right ~level ()
         ; right ]
     ; replies_view ]
 
@@ -196,7 +201,7 @@ let thread_view model timeline room events root_event root_title =
       [h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]; reply_link]
   ; div
       [class' "grow overflow-y-auto px-5"]
-      [message_view model room root_event None false noNode noNode]
+      [message_view ~model ~room ~event:root_event ()]
   ; reply_root_box model timeline room root_event
       (root_event##getId ())
       (Event.get_state root_event).new_reply ]

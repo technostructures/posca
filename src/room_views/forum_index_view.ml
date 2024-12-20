@@ -65,15 +65,30 @@ let send_box (model : Room.model) timeline room =
           [Icons.icon ~class':"h-5 w-5" "send2"] ]
   else noNode
 
-let thread_preview room ((event : Matrix.matrix_event), post_title) =
-  let get_latest_reply e =
-    e##getThread ()
-    |> Js.Undefined.toOption
-    |. Belt.Option.flatMap (fun thread ->
-           thread##replyToEvent |> Js.Undefined.toOption
-           |. Belt.Option.flatMap Js.Nullable.toOption )
-    |. Belt.Option.getWithDefault e
+let get_latest_reply thread_root =
+  thread_root##getThread ()
+  |> Js.Undefined.toOption
+  |. Belt.Option.flatMap (fun thread ->
+         thread##replyToEvent |> Js.Undefined.toOption
+         |. Belt.Option.flatMap Js.Nullable.toOption )
+  |. Belt.Option.getWithDefault thread_root
+
+let sort_threads_by_latest_reply threads =
+  let () =
+    Belt.SortArray.stableSortInPlaceBy threads (fun t1 t2 ->
+        let e1 = t1 |> fst |> get_latest_reply in
+        let e2 = t2 |> fst |> get_latest_reply in
+        let _ = e1 = e2 in
+        (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
+        (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
+        (* e1_time < e2_time *)
+        (* let e1_time = e1.event##getDate () in *)
+        (* let e2_time = e2.event##getDate () in *)
+        [%raw {|e2.getDate() - e1.getDate()|}] )
   in
+  threads
+
+let thread_preview room ((event : Matrix.matrix_event), post_title) =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let open Tea.Html in
@@ -111,7 +126,7 @@ let view (model : Room.model) timeline room (events : Matrix.matrix_event array)
   (* Js.log events; *)
   (* Js.log @@ (events |> filter_posts); *)
   let thread_list =
-    events |> filter_posts
+    events |> filter_posts |> sort_threads_by_latest_reply
     |. Belt.Array.map (thread_preview room)
     |> Belt.List.fromArray
   in

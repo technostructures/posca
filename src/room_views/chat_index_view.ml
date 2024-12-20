@@ -161,7 +161,7 @@ let input_area model timeline room =
 
 let view model timeline room events =
   let message_list =
-    events |> Belt.Array.reverse
+    events |> Event.sort_reverse
     |. Belt.Array.map (message_view room)
     |> Belt.List.fromArray
   in

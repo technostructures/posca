@@ -36,7 +36,7 @@ let thread_view (model : Room.model) room root_event =
       in
       let comments_part =
         let message_list =
-          (Event.get_state root_event).children
+          (Event.get_state root_event).children |> Event.sort
           |. Belt.Array.map (fun event ->
                  (* comment_view event |> Vdom.map (eventMsg event.Event.event) ) *)
                  Common_view.tree_of_cards ~large:false ~model ~room ~event
