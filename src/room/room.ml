@@ -107,8 +107,8 @@ let timeline_id_of_event model event =
   match event##threadRootId |> Js.Undefined.toOption with
   | Some thread_id ->
       thread_id
-  | None -> (
-    match model.display with Matrix.Chat -> "" | _ -> event##getId () )
+  | None ->
+      ""
 
 let timeline_id_of_event_option model maybe_event =
   maybe_event

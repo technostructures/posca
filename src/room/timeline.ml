@@ -227,7 +227,7 @@ let maybe_add_post_title model message_body =
       Html ("## " ^ title ^ "\n\n" ^ text, "<h2>" ^ title ^ "</h2>" ^ html)
 
 let paginate_forward_cmd model size make_request =
-  Js.log "PAGINATE" ;
+  Js.log "PAGINATE fw" ;
   model.timeline_window##paginate "f" size make_request
   (* |> Js.Promise.then_ (fun result -> *)
   (*        let _ = *)

@@ -246,7 +246,10 @@ and update room event state msg =
           update_event room child HideChildren |> ignore ) ;
       ({state with show_children= All}, cmd)
   | Unfocus ->
-      ({state with show_children= None}, Tea.Cmd.none)
+      let show_children =
+        if state.show_children = All then None else state.show_children
+      in
+      ({state with show_children}, Tea.Cmd.none)
   | ShowChildren ->
       (* update_state event (fun state -> {state with show_children= All}) ; *)
       (* Tea.Cmd.none *)
