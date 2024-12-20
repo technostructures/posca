@@ -252,6 +252,8 @@ let update room display model = function
       (* TODO: use paginate *)
       (* Js.log event; *)
       (* Event.add_in_tree room event; *)
+      (* Js.log to_start_of_timeline ; *)
+      (* Js.log data ; *)
       if
         (not (Js.Undefined.toOption to_start_of_timeline = Some true))
         && Js.Undefined.toOption data##liveEvent = Some true

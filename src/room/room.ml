@@ -285,7 +285,7 @@ let update (room : Matrix.room) model = function
       let current_timeline =
         timeline_id_of_event_option model model.current_event
       in
-      (* TODO *)
+      (* Js.log event_timeline ; *)
       let is_current_timeline =
         is_current && event_timeline = current_timeline
       in

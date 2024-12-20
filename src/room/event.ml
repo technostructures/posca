@@ -222,7 +222,7 @@ and update room event state msg =
               Tea.Cmd.none
           | Some parent -> (
             (* update_state parent (fun parent_state -> *)
-            (*     Js.log parent ; *)
+            (* Js.log parent ; *)
             (*     Js.log parent_state.children ; *)
             match
               Belt.Array.getIndexBy (get_state parent).children (fun child ->
@@ -277,6 +277,8 @@ and update room event state msg =
       (*       if i = index then set_traversal event.traversal e else e ) *)
       (* in *)
       (* ({event with children; show_children= One index}, Tea.Cmd.none) *)
+      (* Js.log "showChildIndex" ; *)
+      (* Js.log @@ event##getContent () ; *)
       Belt.Array.forEachWithIndex state.children (fun i child ->
           if i = index then
             update_event room child (ChangeTraversal state.traversal) |> ignore ) ;
