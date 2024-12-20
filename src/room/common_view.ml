@@ -6,13 +6,19 @@ open Timeline
 let message_body ?(should_remove_title = false) event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  let text_color =
+    if event##isSending () then "text-cardboard-gray/50"
+    else "text-cardboard-gray"
+  in
   match Matrix.parse_message event with
   | Text (Body body) ->
       let body =
         if should_remove_title then Matrix.remove_title body else body
       in
       div
-        [class' "prose max-w-screen-lg text-cardboard-gray dark:prose-invert"]
+        [ class'
+            ( "prose max-w-screen-lg text-cardboard-gray dark:prose-invert "
+            ^ text_color ) ]
         [p [class' "whitespace-pre-wrap"] [text body]]
   | Text (FormattedBody formatted_body) ->
       let formatted_body =
@@ -20,7 +26,9 @@ let message_body ?(should_remove_title = false) event =
         else formatted_body
       in
       div
-        [ class' "prose max-w-screen-lg text-cardboard-gray dark:prose-invert"
+        [ class'
+            ( "prose max-w-screen-lg text-cardboard-gray dark:prose-invert "
+            ^ text_color )
         ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
         []
   | Image image_params ->

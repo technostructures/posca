@@ -22,6 +22,9 @@ type matrix_event =
   ; sender: Room_member.t
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
+  ; getStatus: unit -> string
+        [@mel.meth] (* when using external use polymorphic variant *)
+  ; isSending: unit -> bool [@mel.meth]
   ; replyEventId: string Js.Undefined.t
   ; isRedaction: unit -> bool [@mel.meth]
   ; isRedacted: unit -> bool [@mel.meth]
