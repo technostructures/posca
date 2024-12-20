@@ -68,7 +68,7 @@ let message_view_inner ?(large = true) room event parent is_indented left right
         [ ("border-t-4 border-dominant-soft-dark", state.level = 1)
         ; ( "border-t-2 border-dominant-soft-dark"
           , state.level > 1 && not is_indented )
-        ; ("grow p-5", true)
+        ; ("grow p-5 overflow-hidden", true)
         ; ( "relative before:absolute before:bottom-0  before:left-0 \
              before:top-0 before:border-l-4 before:border-l-dominant-soft-dark"
           , state.level >= 1 && shows_children
@@ -157,7 +157,7 @@ let rec message_view ?(large = true) model room event parent is_indented left
         ; ("block", state.level > 1) ]
     ; id event_id ]
     [ div
-        [class' "flex flex-row items-stretch"]
+        [class' "flex flex-row items-stretch overflow-hidden"]
         [ left
         ; message_view_inner ~large room event parent is_indented left right
         ; right ]
