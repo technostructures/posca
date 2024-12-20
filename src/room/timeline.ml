@@ -2,9 +2,15 @@ type msg =
   | GoTo of Router.route
   | SetCurrent of Matrix.matrix_event option
   | LoadEvents
-  | GotEvent of Matrix.matrix_event * bool
+  | GotEvent of
+      Matrix.matrix_event
+      * bool Js.Undefined.t (* toStartOfTimeline *)
+      * bool (* removed *)
+      * Matrix_sdk.Client.room_timeline_data
+      * bool
   | Scrolled of Scroll.scroll_position
   | PaginatedBackwards of int option * (bool, string) result
+  | PaginatedForwards of (bool, string) result
   (* | Focus of Matrix.event_id * Matrix.event_id option *)
   | Redact of Matrix.matrix_event
   | SentMessage of (< event_id: string > Js.t, string) result
@@ -30,6 +36,8 @@ let msg_to_string = function
       "Scrolled"
   | PaginatedBackwards _ ->
       "PaginatedBackwards"
+  | PaginatedForwards _ ->
+      "PaginatedForwards"
   (* | Focus _ -> *)
   (*     "Focus" *)
   | Redact _ ->
@@ -70,7 +78,7 @@ let init ?(events = [||]) id current_event timeline_window =
 
 let paginate_backwards_cmd timeline_window scroll_height =
   Js.log "PAGINATE" ;
-  timeline_window##paginate "b" 40
+  timeline_window##paginate "b" 40 true
   (* |> Js.Promise.then_ (fun result -> *)
   (*        let _ = *)
   (*          Scroll.timeout_scroll_down ~offset:(Scroll.current_height ()) () *)
@@ -218,6 +226,16 @@ let maybe_add_post_title model message_body =
   | title, Editor.Html (text, html) ->
       Html ("## " ^ title ^ "\n\n" ^ text, "<h2>" ^ title ^ "</h2>" ^ html)
 
+let paginate_forward_cmd model size make_request =
+  Js.log "PAGINATE" ;
+  model.timeline_window##paginate "f" size make_request
+  (* |> Js.Promise.then_ (fun result -> *)
+  (*        let _ = *)
+  (*          Scroll.timeout_scroll_down ~offset:(Scroll.current_height ()) () *)
+  (*        in *)
+  (*        Js.Promise.resolve result ) *)
+  |. Tea_promise.result paginatedForwards
+
 let update room display model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -228,13 +246,17 @@ let update room display model = function
   (* | SetCurrent ( Some current_event) -> *)
   (*     Js.log "FOCUS SENT"; *)
   (*     ({model with current_event = Some current_event}, Tea.Cmd.msg (EventMsg (current_event, Event.Focus))) *)
-  | GotEvent (event, is_current) ->
+  | GotEvent (event, to_start_of_timeline, removed, data, is_current) ->
       (* ( {model with events= Event.add_event model.events event} *)
       (* , new_event_scroll_cmd model.scrolled_position display ) *)
       (* TODO: use paginate *)
       (* Js.log event; *)
       (* Event.add_in_tree room event; *)
-      (model, Tea.Cmd.none)
+      if
+        (not (Js.Undefined.toOption to_start_of_timeline = Some true))
+        && Js.Undefined.toOption data##liveEvent = Some true
+      then (model, paginate_forward_cmd model 1 false)
+      else (model, Tea.Cmd.none)
   | LoadEvents ->
       (* let events = *)
       (*   init_events *)
@@ -259,6 +281,12 @@ let update room display model = function
       let () = Js.log res in
       (model, paginated_scroll_cmd offset display)
   | PaginatedBackwards (_, Error err) ->
+      let () = Js.log err in
+      (model, Tea.Cmd.none)
+  | PaginatedForwards (Ok res) ->
+      let () = Js.log res in
+      (model, paginated_scroll_cmd None display)
+  | PaginatedForwards (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   (* | Focus (event_id, parent_id) -> *)

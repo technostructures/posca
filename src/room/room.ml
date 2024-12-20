@@ -9,7 +9,12 @@ type msg =
   | HideDisplayModal
   | SentMessage of (< event_id: string > Js.t, string) result
   | ChangedDisplay of (bool, string) result
-  | GotEvent of Matrix.matrix_event * bool
+  | GotEvent of
+      Matrix.matrix_event
+      * bool Js.Undefined.t (* toStartOfTimeline *)
+      * bool (* removed *)
+      * Matrix_sdk.Client.room_timeline_data
+      * bool
   | FetchedEvent of (Matrix.matrix_event, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | TimelineMsg of string * Timeline.msg
@@ -144,7 +149,7 @@ let fetch_event_cmd room event_id =
 
 let load_timeline_window_live_cmd timeline_window =
   timeline_window##load Js.Undefined.empty
-  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 200)
+  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 200 true)
   |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
   (* |. Tea_promise.result (loadedTimelineWindow None) *)
   |. Tea_promise.result (fun result ->
@@ -154,8 +159,8 @@ let load_timeline_window_live_cmd timeline_window =
 let load_timeline_window_event_cmd timeline_window event =
   let event_id = event##getId () in
   timeline_window##load (Js.Undefined.return event_id)
-  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "f" 200)
-  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 200)
+  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "f" 200 true)
+  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 200 true)
   |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
   (* |. Tea_promise.result (loadedTimelineWindow (Some event)) *)
   |. Tea_promise.result (fun result ->
@@ -264,25 +269,36 @@ let update (room : Matrix.room) model = function
   | SentMessage (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | GotEvent (event, _is_current) ->
+  | GotEvent (event, to_start_of_timeline, removed, data, is_current) ->
       Event.get_state event |> ignore ;
       (* Js.log @@ event##getContent () ; *)
       (* Event.add_in_tree room event ; *)
       (* Belt.List.forEach (Event.awaited_event_msgs @@ event##getId ()) (fun msg -> Event.update_event room event msg |> ignore); *)
-      let timeline_index =
-        match event##getThread () |> Js.Undefined.toOption with
-        | None ->
-            ""
-        | Some thread ->
-            thread##id
+      (* let timeline_index = *)
+      (*   match event##getThread () |> Js.Undefined.toOption with *)
+      (*   | None -> *)
+      (*       "" *)
+      (*   | Some thread -> *)
+      (*       thread##id *)
+      (* in *)
+      let event_timeline = timeline_id_of_event model event in
+      let current_timeline =
+        timeline_id_of_event_option model model.current_event
       in
       (* TODO *)
-      let is_current_timeline = false in
+      let is_current_timeline =
+        is_current && event_timeline = current_timeline
+      in
       ( model
       , Tea.Cmd.msg
           (TimelineMsg
-             (timeline_index, Timeline.GotEvent (event, is_current_timeline)) )
-      )
+             ( event_timeline
+             , Timeline.GotEvent
+                 ( event
+                 , to_start_of_timeline
+                 , removed
+                 , data
+                 , is_current_timeline ) ) ) )
   | LoadedTimelineWindow (current_event, Ok timeline_window) ->
       (* Js.log room; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ^ " timeline_id " ^ model.id ; *)

@@ -8,8 +8,8 @@ type msg =
   | GotEvent of
       Matrix.matrix_event
       * Matrix.room Js.Nullable.t
-      * bool Js.Undefined.t
-      * bool
+      * bool Js.Undefined.t (* toStartOfTimeline *)
+      * bool (* removed *)
       * Matrix_sdk.Client.room_timeline_data
   | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
   | GotRedaction of Matrix.matrix_event * Matrix.room
@@ -176,7 +176,12 @@ let update model = function
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
         | Some event_room, "m.room.message" ->
             let is_current = model.current_room = Room event_room in
-            Tea.Cmd.msg (RoomMsg (event_room, Room.GotEvent (event, is_current)))
+            Tea.Cmd.msg
+              (RoomMsg
+                 ( event_room
+                 , Room.GotEvent
+                     (event, to_start_of_timeline, removed, data, is_current) )
+              )
         | _ ->
             Tea.Cmd.none
       in
