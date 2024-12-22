@@ -655,7 +655,7 @@ let rec room_view route = function
                 [class' "hidden flex-row group-hover:flex"]
                 [space_dropdown room] ]
           (* Old design *)
-          (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)
+          (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between px-0"] *)
           (* [ span [class' "room-name bg-bleu-gris block rounded-t-lg"] [text room##name] *)
         ; ul
             [class' "ml-1"]

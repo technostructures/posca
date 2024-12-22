@@ -288,7 +288,7 @@ let thread_view model subroom room events root_event root_title focused_event =
       [ h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]
       ; Components.button_link ~msg:ShowSendBox
           ~classes:
-            "mr-20 w-fit cursor-pointer rounded-lg border px-8 py-2 \
+            "mr-20 w-fit cursor-pointer border px-8 py-2 \
              hover:bg-dominant-soft-dark"
           "Reply" ]
   ; div
@@ -321,7 +321,7 @@ let view (model : Room.model) subroom room events =
                           [class' "w-full"]
                           [ Components.button_link ~msg:ShowSendBox
                               ~classes:
-                                "mb-4 mt-8 w-fit cursor-pointer rounded-lg \
+                                "mb-4 mt-8 w-fit cursor-pointer \
                                  border px-8 py-2 hover:bg-dominant-soft-dark"
                               "New thread" ]
                       ; th [class' "whitespace-nowrap"] []
