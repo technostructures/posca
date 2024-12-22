@@ -45,6 +45,7 @@ type msg =
   | CancelUpload
   | SetUpload of Webapi.File.t
   | SaveUpload
+  | FileUploaded of (string, string) result
 [@@deriving accessors]
 
 let init ?(opened = false) key =
@@ -256,15 +257,20 @@ let update model = function
       | None ->
           (model, Tea.Cmd.none) )
       |> fun (model, cmd) ->
-      let promise =
+            let promise =
         match model.current_file with
         | Some file ->
             Matrix.upload_file file
         | None ->
-            Js.Promise.resolve
-              "" (* Return an empty string promise when no file *)
+            Js.Promise.resolve ""
       in
-      (model, cmd)
+      (model, promise |. Tea_promise.result (fun result -> FileUploaded result))
+| FileUploaded (Ok result) ->
+    let () = Js.log ("File uploaded successfully: " ^ result) in
+    ({model with current_file = None}, Tea.Cmd.none)
+| FileUploaded (Error error) ->
+    let () = Js.log ("File upload failed: " ^ error) in
+    (model, Tea.Cmd.none)
 
 let send_property send_on_enter =
   if send_on_enter then Html.on_enter send else Html.on_ctrl_enter send
