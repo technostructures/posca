@@ -313,9 +313,9 @@ let update (room : Matrix.room) model = function
       let timeline_model, timeline_cmd =
         Timeline.init timeline_index model.current_event timeline_window
       in
-      timeline_window##getEvents ()
-      |. Belt.Array.keep (fun e -> e##getType () = "m.room.message")
-      |. Belt.Array.forEach (fun e -> Event.get_state e |> ignore) ;
+      (* timeline_window##getEvents () *)
+      (* |. Belt.Array.keep (fun e -> e##getType () = "m.room.message") *)
+      (* |. Belt.Array.forEach (fun e -> Event.get_state e |> ignore) ; *)
       Js.Dict.set model.timelines timeline_index timeline_model ;
       (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd)
   | LoadedTimelineWindow (maybe_event_id, Error err) ->

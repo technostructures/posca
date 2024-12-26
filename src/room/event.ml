@@ -173,10 +173,13 @@ and add_in_tree room event =
             (* Belt.Array.push state.children event ; *)
             (* Js.log parent ; *)
             (* Js.log state.children ; *)
-            if not @@ Belt.Array.some state.children (eq event) then
-              Belt.Array.push state.children event ;
-            state
-            (* {state with children= Belt.Array.concat state.children [|event|]} *) )
+            (* if not @@ Belt.Array.some state.children (eq event) then *)
+            (*   Belt.Array.push state.children event ; *)
+            (* state *)
+            (* let children = if not @@ Belt.Array.some state.children (eq event) then *)
+            (*   Belt.Array.concat state.children [|event|] else state.children in *)
+            (*  {state with children} *)
+            {state with children= Belt.Array.concat state.children [|event|]} )
     )
 
 and get_state event =
@@ -284,9 +287,14 @@ and update room event state msg =
       (* ({event with children; show_children= One index}, Tea.Cmd.none) *)
       (* Js.log "showChildIndex" ; *)
       (* Js.log @@ event##getContent () ; *)
+      get_parent event
+      |. Belt.Option.flatMap (fun parent_id ->
+             room##findEventById parent_id |> Js.Undefined.toOption )
+      |. Belt.Option.forEach (fun parent ->
+             update_event room parent (ShowChild event) |> ignore ) ;
       Belt.Array.forEachWithIndex state.children (fun i child ->
           if i = index then
-            update_event room child (ChangeTraversal state.traversal) |> ignore ) ;
+            update_event room child (ChangeTraversal Breadth) |> ignore ) ;
       ({state with show_children= One index}, Tea.Cmd.none)
   | ShowChild child -> (
     match
