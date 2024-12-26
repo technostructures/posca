@@ -107,6 +107,8 @@ let like_cmd event =
        content )
     sentReply
 
+let eq e1 e2 = e1##getId () = e2##getId ()
+
 external set_state : Matrix.matrix_event -> state -> unit = "posca" [@@mel.set]
 
 external get_state_option : Matrix.matrix_event -> state option = "posca"
@@ -154,7 +156,7 @@ let rec send_reply_cmd message event as_thread =
 
 and add_in_tree room event =
   (* Js.log "ADDING IN TREE" ; *)
-  (* Js.log @@ event##getContent (); *)
+  (* Js.log @@ event##getContent () ; *)
   match get_parent event with
   | None ->
       (* Js.log "event has no parent" ; *)
@@ -171,7 +173,10 @@ and add_in_tree room event =
             (* Belt.Array.push state.children event ; *)
             (* Js.log parent ; *)
             (* Js.log state.children ; *)
-            {state with children= Belt.Array.concat state.children [|event|]} )
+            if not @@ Belt.Array.some state.children (eq event) then
+              Belt.Array.push state.children event ;
+            state
+            (* {state with children= Belt.Array.concat state.children [|event|]} *) )
     )
 
 and get_state event =
