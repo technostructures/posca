@@ -148,6 +148,7 @@ let fetch_event_cmd room event_id =
   |. Tea_promise.result fetchedEvent
 
 let load_timeline_window_live_cmd timeline_window =
+  (* Js.log "load timeline window live" ; *)
   timeline_window##load Js.Undefined.empty
   |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 200 true)
   |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
@@ -157,6 +158,8 @@ let load_timeline_window_live_cmd timeline_window =
          LoadedTimelineWindow (None, result) )
 
 let load_timeline_window_event_cmd timeline_window event =
+  (* Js.log "load timeline window event" ; *)
+  (* Js.log timeline_window ; *)
   let event_id = event##getId () in
   timeline_window##load (Js.Undefined.return event_id)
   |> Js.Promise.then_ (fun _ -> timeline_window##paginate "f" 200 true)
@@ -310,7 +313,9 @@ let update (room : Matrix.room) model = function
       let timeline_model, timeline_cmd =
         Timeline.init timeline_index model.current_event timeline_window
       in
-      (* TODO *)
+      Belt.Array.forEach
+        (timeline_window##getEvents ())
+        (fun e -> Event.get_state e |> ignore) ;
       Js.Dict.set model.timelines timeline_index timeline_model ;
       (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd)
   | LoadedTimelineWindow (maybe_event_id, Error err) ->

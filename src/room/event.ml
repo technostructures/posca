@@ -154,6 +154,7 @@ let rec send_reply_cmd message event as_thread =
 
 and add_in_tree room event =
   (* Js.log "ADDING IN TREE" ; *)
+  (* Js.log @@ event##getContent (); *)
   match get_parent event with
   | None ->
       (* Js.log "event has no parent" ; *)
@@ -162,7 +163,6 @@ and add_in_tree room event =
     match room##findEventById parent_id |> Js.Undefined.toOption with
     | None ->
         (* Js.log "Failed to find parent event" ; *)
-        (* Js.log room ; *)
         (* Js.log parent_id ; *)
         (* Js.Global.setTimeout 100 ~f:(fun () -> add_in_tree room event) |> ignore *)
         await_event (AddChild event) parent_id
