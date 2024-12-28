@@ -211,15 +211,13 @@ let update model = function
   | RoomMsg (_room, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
   | RoomMsg (room, msg) ->
-      Js.log "room msg";
+      Js.log "room msg" ;
       let before_room_model, before_room_cmd =
         match Js.Dict.get model.rooms room##roomId with
         | Some room_model ->
-            Js.log "found";
-            (room_model, Tea.Cmd.none)
+            Js.log "found" ; (room_model, Tea.Cmd.none)
         | None ->
-            Js.log "not found";
-            Room.init room None
+            Js.log "not found" ; Room.init room None
       in
       let new_room_model, new_room_cmd =
         Room.update room before_room_model msg

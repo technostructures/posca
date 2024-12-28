@@ -57,8 +57,12 @@ let replies_count_view ?(invert_colors = false) room event =
 let all_replies_count_view ?(invert_colors = false) room event =
   let event_id = event##getId () in
   let rec reply_count e =
-    Js.Array.reduce (Event.get_state e).Event.children ~init:0 ~f:(fun acc c ->
-        acc + 1 + reply_count c )
+    Js.Array.reduce (Event.get_state e).Event.children ~init:0
+      ~f:(fun acc child_id ->
+        room##findEventById child_id
+        |> Js.Undefined.toOption
+        |. Belt.Option.map (fun child -> acc + 1 + reply_count child)
+        |. Belt.Option.getWithDefault acc )
   in
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
     (reply_count event) false None
@@ -306,21 +310,25 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
     match state.show_children with
     | None ->
         noNode
-    | One index -> (
-      match Belt.Array.get state.children index with
-      | Some e ->
-          div [noProp]
-            [ tree_of_cards ~model ~room ~event:e ~parent:(Some event_id)
-                ~is_indented:false
-                ~left:(maybe_sibling_button "chevron-left" (index - 1))
-                ~right:(maybe_sibling_button "chevron-right" (index + 1))
-                ~on_click ~level:(level + 1) () ]
-      | None ->
-          noNode )
+    | One index ->
+        Belt.Array.get state.children index
+        |. Belt.Option.flatMap (fun child_id ->
+               room##findEventById child_id |> Js.Undefined.toOption )
+        |. Belt.Option.map (fun e ->
+               div [noProp]
+                 [ tree_of_cards ~model ~room ~event:e ~parent:(Some event_id)
+                     ~is_indented:false
+                     ~left:(maybe_sibling_button "chevron-left" (index - 1))
+                     ~right:(maybe_sibling_button "chevron-right" (index + 1))
+                     ~on_click ~level:(level + 1) () ] )
+        |. Belt.Option.getWithDefault noNode
     | All ->
         div
           [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
-          ( state.children |> Event.sort
+          ( state.children
+          |. Belt.Array.keepMap (fun child_id ->
+                 room##findEventById child_id |> Js.Undefined.toOption )
+          |> Event.sort
           |. Belt.Array.map (fun child ->
                  (* comment_view child |> Vdom.map (eventMsg child) ) *)
                  tree_of_cards ~model ~room ~event:child ~parent:(Some event_id)

@@ -131,22 +131,26 @@ let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
                    before:border-l-4 before:border-l-dominant-soft-dark"
                 , level >= 1 && shows_children
                   && Belt.Array.length state.children != 0 ) ] ]
-          ( state.children |> Event.sort_reverse
+          ( state.children
+          |. Belt.Array.keepMap (fun child_id ->
+                 room##findEventById child_id |> Js.Undefined.toOption )
+          |> Event.sort_reverse
           |. Belt.Array.map (fun child ->
                  message_view ~model ~room ~event:child ~parent:(Some event_id)
                    ~is_indented:(level >= 1) ~level:(level + 1) () )
           |> Belt.List.fromArray )
-    | One index, _ -> (
-      match Belt.Array.get state.children index with
-      | Some e ->
-          div []
-            [ message_view ~model ~room ~event:e ~parent:(Some event_id)
-                ~is_indented:false
-                ~left:(maybe_sibling_button "chevron-left" (index - 1))
-                ~right:(maybe_sibling_button "chevron-right" (index + 1))
-                ~level:(level + 1) () ]
-      | None ->
-          noNode )
+    | One index, _ ->
+        Belt.Array.get state.children index
+        |. Belt.Option.flatMap (fun child_id ->
+               room##findEventById child_id |> Js.Undefined.toOption )
+        |. Belt.Option.map (fun e ->
+               div []
+                 [ message_view ~model ~room ~event:e ~parent:(Some event_id)
+                     ~is_indented:false
+                     ~left:(maybe_sibling_button "chevron-left" (index - 1))
+                     ~right:(maybe_sibling_button "chevron-right" (index + 1))
+                     ~level:(level + 1) () ] )
+        |. Belt.Option.getWithDefault noNode
     | None, _ ->
         noNode
   in
