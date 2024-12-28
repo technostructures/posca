@@ -210,16 +210,21 @@ let update model = function
       (model, Tea.Cmd.none)
   | RoomMsg (_room, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
-  | RoomMsg (room, msg) -> (
-    match Js.Dict.get model.rooms room##roomId with
-    | Some room_model ->
-        let before_room_model, before_room_cmd = (room_model, Tea.Cmd.none) in
-        let new_room_model, new_room_cmd =
-          Room.update room before_room_model msg
-        in
-        let () = Js.Dict.set model.rooms room##roomId new_room_model in
-        ( model
-        , Tea.Cmd.map (roomMsg room)
-            (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) )
-    | None ->
-        (model, Tea.Cmd.none) )
+  | RoomMsg (room, msg) ->
+      Js.log "room msg";
+      let before_room_model, before_room_cmd =
+        match Js.Dict.get model.rooms room##roomId with
+        | Some room_model ->
+            Js.log "found";
+            (room_model, Tea.Cmd.none)
+        | None ->
+            Js.log "not found";
+            Room.init room None
+      in
+      let new_room_model, new_room_cmd =
+        Room.update room before_room_model msg
+      in
+      let () = Js.Dict.set model.rooms room##roomId new_room_model in
+      ( model
+      , Tea.Cmd.map (roomMsg room)
+          (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) )

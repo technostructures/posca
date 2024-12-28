@@ -179,30 +179,49 @@ and add_in_tree room event =
             (* let children = if not @@ Belt.Array.some state.children (eq event) then *)
             (*   Belt.Array.concat state.children [|event|] else state.children in *)
             (*  {state with children} *)
-            {state with children= Belt.Array.concat state.children [|event|]} )
-    )
+            (* {state with children= Belt.Array.concat state.children [|event|]}  *)
+            let () =
+              match Belt.Array.getIndexBy state.children (eq event) with
+              | Some i ->
+                  (* () *)
+                  Belt.Array.setUnsafe state.children i event
+              | None ->
+                  Belt.Array.push state.children event
+            in
+            state ) )
+
+and init_state room event =
+  add_in_tree room event ;
+  Belt.List.reduce
+    (awaited_event_msgs @@ event##getId ())
+    (init @@ event##getId ())
+    (fun state msg ->
+      let s, _ = update room event state msg in
+      s )
 
 and get_state event =
   match get_state_option event with
   | Some state ->
       state
   | None ->
-      let initial_state = init @@ event##getId () in
       let state =
         match
           Matrix.client##getRoom (event##getRoomId ()) |> Js.Nullable.toOption
         with
         | None ->
-            initial_state
+            Js.log "not found room for event state creation" ;
+            init @@ event##getId ()
         | Some room ->
-            add_in_tree room event ;
-            Belt.List.reduce
-              (awaited_event_msgs @@ event##getId ())
-              initial_state
-              (fun state msg ->
-                let s, _ = update room event state msg in
-                s )
+            init_state room event
       in
+      set_state event state ; state
+
+and get_state_with_room room event =
+  match get_state_option event with
+  | Some state ->
+      state
+  | None ->
+      let state = init_state room event in
       set_state event state ; state
 
 and update_state event fn =
