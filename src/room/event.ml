@@ -4,7 +4,7 @@ type traversal = Breadth | Depth
 
 type children_display =
   | None
-  | One of int
+  | One of string
   (* | All of traversal * order *)
   | All
 
@@ -32,7 +32,7 @@ let init event_id =
 type as_thread = bool
 
 type msg =
-  | ShowChildIndex of int
+  (* | ShowChildIndex of int *)
   | ShowChild of Matrix.matrix_event
   | AddChild of Matrix.matrix_event
   | ChangeTraversal of traversal
@@ -258,26 +258,26 @@ and update room event state msg =
               let event_id = event##getId () in
               await_event (ShowChild event) parent_id ;
               Tea.Cmd.none
-          | Some parent -> (
-            (* update_state parent (fun parent_state -> *)
-            (* Js.log parent ; *)
-            (*     Js.log parent_state.children ; *)
-            match
-              Belt.Set.String.toArray (get_state parent).children
-              |. Belt.Array.getIndexBy (( = ) @@ event##getId ())
-            with
-            | None ->
-                (* Js.log "Found parent event but it does not contain child" ; *)
-                (* update_state parent (fun state -> {state with children = Belt.Array.concat state.children [|event|]}); *)
-                (* let event_id = event##getId () in *)
-                (* await_event (ShowChild event) parent_id; *)
-                (* Tea.Cmd.msg Focus *)
-                (* Tea_time.delay 100.0 Focus *)
-                (* parent_state *)
-                (* Tea.Cmd.none *)
-                update_event room parent (ShowChild event)
-            | Some index ->
-                update_event room parent (ShowChildIndex index) ) )
+          | Some parent ->
+              (* update_state parent (fun parent_state -> *)
+              (* Js.log parent ; *)
+              (*     Js.log parent_state.children ; *)
+              (* match *)
+              (*   Belt.Set.String.toArray (get_state parent).children *)
+              (*   |. Belt.Array.getIndexBy (( = ) @@ event##getId ()) *)
+              (* with *)
+              (* | None -> *)
+              (* Js.log "Found parent event but it does not contain child" ; *)
+              (* update_state parent (fun state -> {state with children = Belt.Array.concat state.children [|event|]}); *)
+              (* let event_id = event##getId () in *)
+              (* await_event (ShowChild event) parent_id; *)
+              (* Tea.Cmd.msg Focus *)
+              (* Tea_time.delay 100.0 Focus *)
+              (* parent_state *)
+              (* Tea.Cmd.none *)
+              update_event room parent (ShowChild event)
+              (* | Some index -> *)
+              (*     update_event room parent (ShowChildIndex index)  *) )
         (* {parent_state with show_children= One index} )  ) *)
       in
       Belt.Set.String.forEach state.children (fun child_id ->
@@ -303,7 +303,7 @@ and update room event state msg =
       (*     update_event room child HideChildren |> ignore ) ; *)
       ({state with show_children= None}, Tea.Cmd.none)
       (* (hide_children_rec event, Tea.Cmd.none) *)
-  | ShowChildIndex index ->
+      (* | ShowChildIndex index -> *)
       (* ({event with show_children= One index}, Tea.Cmd.none) *)
       (* (event, Tea.Cmd.msg (Focus (Belt.Array.get event.children index))) *)
       (* (set_traversal event.traversal event, Tea.Cmd.none) *)
@@ -320,37 +320,41 @@ and update room event state msg =
       (* ({event with children; show_children= One index}, Tea.Cmd.none) *)
       (* Js.log "showChildIndex" ; *)
       (* Js.log @@ event##getContent () ; *)
-      get_parent event
-      |. Belt.Option.flatMap (fun parent_id ->
-             room##findEventById parent_id |> Js.Undefined.toOption )
-      |. Belt.Option.forEach (fun parent ->
-             update_event room parent (ShowChild event) |> ignore ) ;
-      Belt.Set.String.toArray state.children
-      |. Belt.Array.forEachWithIndex (fun i child_id ->
-             if i = index then
-               room##findEventById child_id
-               |> Js.Undefined.toOption
-               |. Belt.Option.forEach (fun child ->
-                      update_event room child (ChangeTraversal Breadth)
-                      |> ignore ) ) ;
-      ({state with show_children= One index}, Tea.Cmd.none)
-  | ShowChild child -> (
-    match
-      Belt.Set.String.toArray state.children
-      |. Belt.Array.getIndexBy (( = ) @@ event##getId ())
-    with
-    | Some index ->
-        (* TODO: this may be needed *)
-        (* update_event room event (ChangeTraversal state.traversal) |> ignore; *)
-        ({state with show_children= One index}, Tea.Cmd.none)
-    | None ->
-        (* Js.log "no child found" ; *)
-        (* update_state event (fun state -> {state with children = Belt.Array.concat state.children [|child|]}); *)
-        (* Js.log (get_state event).children ; *)
-        ( { state with
-            children= Belt.Set.String.add state.children (child##getId ())
-          ; show_children= One (Belt.Set.String.size state.children) }
-        , Tea.Cmd.none ) )
+      (*****************************************************)
+      (* get_parent event *)
+      (* |. Belt.Option.flatMap (fun parent_id -> *)
+      (*        room##findEventById parent_id |> Js.Undefined.toOption ) *)
+      (* |. Belt.Option.forEach (fun parent -> *)
+      (*        update_event room parent (ShowChild event) |> ignore ) ; *)
+      (* Belt.Set.String.toArray state.children *)
+      (* |. Belt.Array.forEachWithIndex (fun i child_id -> *)
+      (*        if i = index then *)
+      (*          room##findEventById child_id *)
+      (*          |> Js.Undefined.toOption *)
+      (*          |. Belt.Option.forEach (fun child -> *)
+      (*                 update_event room child (ChangeTraversal Breadth) *)
+      (*                 |> ignore ) ) ; *)
+      (* ({state with show_children= One index}, Tea.Cmd.none) *)
+  | ShowChild child ->
+      let children = Belt.Set.String.add state.children (child##getId ()) in
+      let show_children = One (child##getId ()) in
+      ({state with children; show_children}, Tea.Cmd.none)
+      (* match *)
+      (*   Belt.Set.String.toArray state.children *)
+      (*   |. Belt.Array.getIndexBy (( = ) @@ event##getId ()) *)
+      (* with *)
+      (* | Some index -> *)
+      (*     (* TODO: this may be needed *) *)
+      (*     (* update_event room event (ChangeTraversal state.traversal) |> ignore; *) *)
+      (*     ({state with show_children= One index}, Tea.Cmd.none) *)
+      (* | None -> *)
+      (*     (* Js.log "no child found" ; *) *)
+      (*     (* update_state event (fun state -> {state with children = Belt.Array.concat state.children [|child|]}); *) *)
+      (*     (* Js.log (get_state event).children ; *) *)
+      (*     ( { state with *)
+      (*         children= Belt.Set.String.add state.children (child##getId ()) *)
+      (*       ; show_children= One (Belt.Set.String.size state.children) } *)
+      (*     , Tea.Cmd.none ) ) *)
   | AddChild child ->
       ( { state with
           children= Belt.Set.String.add state.children (child##getId ()) }
@@ -413,7 +417,15 @@ and update room event state msg =
           |> Js.Undefined.toOption
           |. Belt.Option.forEach (fun child ->
                  update_event room child (ChangeTraversal Depth) |> ignore ) ) ;
-      ({state with show_children= One 0}, Tea.Cmd.none)
+      (* |. Belt.Option.flatMap (fun child_id -> room##findEventById child_id *)
+      (* |> Js.Undefined.toOption)  *)
+      let show_children =
+        Belt.Set.String.toArray state.children
+        |. Belt.Array.get 0
+        |. Belt.Option.map (fun e -> One e)
+        |. Belt.Option.getWithDefault None
+      in
+      ({state with show_children}, Tea.Cmd.none)
   | ChangeTraversal Breadth ->
       (* Tea.Cmd.none *)
       (state, Tea.Cmd.none)
@@ -440,30 +452,30 @@ and update_event room (event : Matrix.matrix_event) = function
       let new_state, cmd = update room event state msg in
       set_state event new_state ; cmd
 
-let rec set_depth room event =
-  update_state event (fun state ->
-      Belt.Set.String.forEach state.children (fun child_id ->
-          room##findEventById child_id
-          |> Js.Undefined.toOption
-          |. Belt.Option.forEach (fun child -> set_depth room child) ) ;
-      {state with show_children= One 0; traversal= Depth} )
-
-let rec set_breadth room level event =
-  update_state event (fun state ->
-      Belt.Set.String.forEach state.children (fun child_id ->
-          room##findEventById child_id
-          |> Js.Undefined.toOption
-          |. Belt.Option.forEach (fun child ->
-                 set_breadth room (level + 1) child ) ) ;
-      { state with
-        show_children= (if level = 0 then All else None)
-      ; traversal= Breadth } )
-
-let set_traversal room = function
-  | Breadth ->
-      set_breadth room 0
-  | Depth ->
-      set_depth room
+(* let rec set_depth room event = *)
+(*   update_state event (fun state -> *)
+(*       Belt.Set.String.forEach state.children (fun child_id -> *)
+(*           room##findEventById child_id *)
+(*           |> Js.Undefined.toOption *)
+(*           |. Belt.Option.forEach (fun child -> set_depth room child) ) ; *)
+(*       {state with show_children= One 0; traversal= Depth} ) *)
+(**)
+(* let rec set_breadth room level event = *)
+(*   update_state event (fun state -> *)
+(*       Belt.Set.String.forEach state.children (fun child_id -> *)
+(*           room##findEventById child_id *)
+(*           |> Js.Undefined.toOption *)
+(*           |. Belt.Option.forEach (fun child -> *)
+(*                  set_breadth room (level + 1) child ) ) ; *)
+(*       { state with *)
+(*         show_children= (if level = 0 then All else None) *)
+(*       ; traversal= Breadth } ) *)
+(**)
+(* let set_traversal room = function *)
+(*   | Breadth -> *)
+(*       set_breadth room 0 *)
+(*   | Depth -> *)
+(*       set_depth room *)
 
 (* let rec traverse room event f = *)
 (* let children = Belt.Array.map event.children (fun e -> map e f) in *)
@@ -594,6 +606,13 @@ let sort_reverse events =
         [%raw {|e1.getDate() - e2.getDate()|}] )
   in
   events
+
+let get_siblings events child_id =
+  Belt.Array.getIndexBy events (fun e -> e##getId () = child_id)
+  |. Belt.Option.map (fun child_index ->
+         ( Belt.Array.get events (child_index - 1)
+         , Belt.Array.get events (child_index + 1) ) )
+  |. Belt.Option.getWithDefault (None, None)
 
 (* let add_if_not_present array item = *)
 (*   if Js.Array.some ~f:(fun i -> i.event##getId () = item.event##getId ()) array *)

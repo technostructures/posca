@@ -108,15 +108,14 @@ let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
     match state.show_children with None -> false | _ -> true
   in
   let replies_view =
-    let maybe_sibling_button icon index =
-      match Belt.Array.get (Belt.Set.String.toArray state.children) index with
+    let maybe_sibling_button icon = function
       | Some e ->
           div
             [class' "flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
-                ; Tea.Html.Events.onClick
-                  @@ eventMsg event (Event.showChildIndex index) ]
+                ; Tea.Html.Events.onClick @@ eventMsg event (Event.showChild e)
+                ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode
@@ -139,16 +138,22 @@ let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
                  message_view ~model ~room ~event:child ~parent:(Some event_id)
                    ~is_indented:(level >= 1) ~level:(level + 1) () )
           |> Belt.List.fromArray )
-    | One index, _ ->
-        Belt.Array.get (Belt.Set.String.toArray state.children) index
-        |. Belt.Option.flatMap (fun child_id ->
-               room##findEventById child_id |> Js.Undefined.toOption )
+    | One child_id, _ ->
+        let children =
+          Belt.Set.String.toArray state.children
+          |. Belt.Array.keepMap (fun child_id ->
+                 room##findEventById child_id |> Js.Undefined.toOption )
+          |> Event.sort_reverse
+        in
+        let previous_child, next_child = Event.get_siblings children child_id in
+        room##findEventById child_id
+        |> Js.Undefined.toOption
         |. Belt.Option.map (fun e ->
                div []
                  [ message_view ~model ~room ~event:e ~parent:(Some event_id)
                      ~is_indented:false
-                     ~left:(maybe_sibling_button "chevron-left" (index - 1))
-                     ~right:(maybe_sibling_button "chevron-right" (index + 1))
+                     ~left:(maybe_sibling_button "chevron-left" previous_child)
+                     ~right:(maybe_sibling_button "chevron-right" next_child)
                      ~level:(level + 1) () ] )
         |. Belt.Option.getWithDefault noNode
     | None, _ ->
