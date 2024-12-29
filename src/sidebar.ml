@@ -530,15 +530,15 @@ let chat_dropdown _chat =
 let room_type_gradient_from room =
   match Matrix.room_type room with
   | Space ->
-      "from-room-space"
+      "dark:from-room-space from-room-space/50"
   | Chat ->
-      "from-room-chat"
+      "dark:from-room-chat from-room-chat/35"
   | Statuses ->
-      "from-room-statuses"
+      "dark:from-room-statuses from-room-statuses/50"
   | Forum ->
-      "from-room-forum"
+      "dark:from-room-forum from-room-forum/50"
   | Media ->
-      "from-room-media"
+      "dark:from-room-media from-room-media/50"
 
 let room_type_border_left room =
   match Matrix.room_type room with
@@ -602,11 +602,11 @@ let rec room_view route = function
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
                  justify-between border-l-4 border-y-[transparent] px-0 \
-                 transition duration-100 hover:bg-contrast-light/10 \
-                 hover:dark:bg-contrast-dark/10 " ^ room_type_border_left room
+                 transition duration-100 hover:dark:bg-contrast-dark/10 "
+                ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
-            ; ( "to-transparent adter:border-y-contrast-light border-y-0 \
+            ; ( "to-transparent after:border-y-contrast-light border-y-0 \
                  bg-gradient-to-r transition duration-300 after:absolute \
                  after:right-0 after:z-50 after:h-12 after:w-1 \
                  after:border-y-[4px] after:border-r-[4px] \
@@ -717,7 +717,7 @@ let view route model =
             ; class'
                 "text-color-main-text inline h-8 w-full rounded-full \
                  bg-dominant-soft-light pl-8 text-neutral-soft-dark \
-                 shadow-none outline-none hover:border-contrast-light/50 \
+                 outline-none hover:border-contrast-light/50 \
                  focus:border-contrast-light/50 \
                  focus-visible:border-contrast-light/50 \
                  dark:bg-dominant-soft-dark dark:text-neutral-soft-light \

@@ -31,9 +31,9 @@ module.exports = {
       "verdant-green": "#11d116",
       dominant: {
         dark: "#122149",
-        light: "#ffffff",
+        light: "#E6EAFF",
         "soft-dark": "#1d2f56",
-        "soft-light": "#D4DAE8",
+        "soft-light": "#fafcff",
       },
       contrast: {
         dark: "#ffffff",

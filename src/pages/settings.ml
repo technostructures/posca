@@ -8,7 +8,7 @@ type msg =
   | ChangeLocale of string
 [@@deriving accessors]
 
-let init () = {color_theme= Dark; locale= Locale.init}
+let init () = {color_theme= Light; locale= Locale.init}
 
 let update model = function
   | GoTo _ ->
