@@ -168,6 +168,7 @@ let message_card ?(large = true) ~room ~event ?(parent = None)
   (* Js.log @@ event##getContent () ; *)
   (* Js.log state ; *)
   let is_focused = match state.show_children with All -> true | _ -> false in
+  (* Js.log is_focused ; *)
   let message_body_view =
     div []
       [ a ~key:event_id

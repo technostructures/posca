@@ -163,7 +163,7 @@ let update model = function
         Js.Dict.set model.rooms room##roomId room_model ;
         (model, Tea.Cmd.map (roomMsg room) room_cmd) )
   | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
-      (* let () = Js.log event in *)
+      (* let () = Js.log @@ event##getContent () in *)
       (* let () = *)
       (*   Js.log *)
       (*     ( "Rooms.GotEvent\n  " *)
@@ -172,6 +172,7 @@ let update model = function
       (*     ^ data##timeline##toString () ) *)
       (* in *)
       (* let () = Js.log @@ data##timeline##getTimelineSet () in *)
+      (* let () = Js.log @@ event##getType () in *)
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
         | Some event_room, "m.room.message" ->

@@ -250,7 +250,7 @@ let update room display model = function
       (* ( {model with events= Event.add_event model.events event} *)
       (* , new_event_scroll_cmd model.scrolled_position display ) *)
       (* TODO: use paginate *)
-      (* Js.log event; *)
+      (* Js.log @@ event##getContent () ; *)
       (* Event.add_in_tree room event; *)
       (* Js.log to_start_of_timeline ; *)
       (* Js.log data ; *)
