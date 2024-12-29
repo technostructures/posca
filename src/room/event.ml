@@ -336,6 +336,11 @@ and update room event state msg =
       (*                 |> ignore ) ) ; *)
       (* ({state with show_children= One index}, Tea.Cmd.none) *)
   | ShowChild child ->
+      get_parent event
+      |. Belt.Option.flatMap (fun parent_id ->
+             room##findEventById parent_id |> Js.Undefined.toOption )
+      |. Belt.Option.forEach (fun parent ->
+             update_event room parent (ShowChild event) |> ignore ) ;
       let children = Belt.Set.String.add state.children (child##getId ()) in
       let show_children = One (child##getId ()) in
       ({state with children; show_children}, Tea.Cmd.none)
