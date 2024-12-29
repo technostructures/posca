@@ -40,10 +40,10 @@ let replies_count_view ?(invert_colors = false) room event =
   let count =
     match event##getThread () |> Js.Undefined.toOption with
     | None ->
-        Belt.Array.length state.children
+        Belt.Set.String.size state.children
     | Some thread ->
         if thread##id = event_id then thread##length
-        else Belt.Array.length state.children
+        else Belt.Set.String.size state.children
   in
   let key_prefix, msg =
     if state.reply_editor.state != Closed then
@@ -57,8 +57,8 @@ let replies_count_view ?(invert_colors = false) room event =
 let all_replies_count_view ?(invert_colors = false) room event =
   let event_id = event##getId () in
   let rec reply_count e =
-    Js.Array.reduce (Event.get_state e).Event.children ~init:0
-      ~f:(fun acc child_id ->
+    Belt.Set.String.reduce (Event.get_state e).Event.children 0
+      (fun acc child_id ->
         room##findEventById child_id
         |> Js.Undefined.toOption
         |. Belt.Option.map (fun child -> acc + 1 + reply_count child)
@@ -213,7 +213,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   in
   let collapse_thread_button =
     match model.current_event with
-    | None when shows_children && Belt.Array.length state.children != 0 ->
+    | None when shows_children && Belt.Set.String.size state.children != 0 ->
         Components.rpill_button ~icon_only:true
           (eventMsg event HideChildren)
           "chevron-left" "Collapse thread"
@@ -233,7 +233,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
     match state.traversal with
     | Breadth
       when shows_children
-           && Belt.Array.some state.children (fun e ->
+           && Belt.Set.String.some state.children (fun e ->
                   match state.show_children with None -> false | _ -> true ) ->
         Components.rpill_button ~icon_only:true
           (eventMsg event CollapseOne)
@@ -242,7 +242,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
         noNode
   in
   let change_order_button =
-    if shows_children && Belt.Array.length state.children != 0 then
+    if shows_children && Belt.Set.String.size state.children != 0 then
       Components.rpill_button ~icon_only:true
         (eventMsg event (ChangeTraversal Depth))
         "heart" "Sort by likes (NOT IMPLEMENTED)"
@@ -250,7 +250,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   in
   let change_traversal_button =
     match state.traversal with
-    | Breadth when shows_children && Belt.Array.length state.children != 0 ->
+    | Breadth when shows_children && Belt.Set.String.size state.children != 0 ->
         Components.rpill_button (* ~key:("depth-" ^ event##getId ()) *)
           ~icon_only:true
           (eventMsg event (ChangeTraversal Depth))
@@ -295,7 +295,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
   in
   let replies_view =
     let maybe_sibling_button icon index =
-      match Belt.Array.get state.children index with
+      match Belt.Array.get (Belt.Set.String.toArray state.children) index with
       | Some e ->
           div
             [class' "flex w-5 flex-row items-center"]
@@ -311,7 +311,8 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
     | None ->
         noNode
     | One index ->
-        Belt.Array.get state.children index
+        Belt.Set.String.toArray state.children
+        |. Belt.Array.get index
         |. Belt.Option.flatMap (fun child_id ->
                room##findEventById child_id |> Js.Undefined.toOption )
         |. Belt.Option.map (fun e ->
@@ -325,7 +326,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
     | All ->
         div
           [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
-          ( state.children
+          ( Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap (fun child_id ->
                  room##findEventById child_id |> Js.Undefined.toOption )
           |> Event.sort
@@ -344,7 +345,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
                  before:border-l-2"
               , level = 0 && shows_children
-                && Belt.Array.length state.children != 0 )
+                && Belt.Set.String.size state.children != 0 )
             ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
                  before:w-0 before:border-y-[8px] before:border-l-[8px] \
                  before:border-y-[transparent] before:border-l-contrast-dark"

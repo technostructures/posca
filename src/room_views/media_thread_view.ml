@@ -36,7 +36,7 @@ let thread_view (model : Room.model) room root_event =
       in
       let comments_part =
         let message_list =
-          (Event.get_state root_event).children
+          Belt.Set.String.toArray (Event.get_state root_event).children
           |. Belt.Array.keepMap (fun child_id ->
                  room##findEventById child_id |> Js.Undefined.toOption )
           |> Event.sort

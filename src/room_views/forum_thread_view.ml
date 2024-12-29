@@ -70,7 +70,7 @@ let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
         ; ( "relative before:absolute before:bottom-0  before:left-0 \
              before:top-0 before:border-l-4 before:border-l-dominant-soft-dark"
           , level >= 1 && shows_children
-            && Belt.Array.length state.children != 0 )
+            && Belt.Set.String.size state.children != 0 )
         ; ("bg-dominant-soft-dark", is_focused)
         ; ("border-contrast-dark bg-dominant-dark", not is_focused)
         ; ("ml-4", (not is_indented) && left = noNode)
@@ -109,7 +109,7 @@ let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
   in
   let replies_view =
     let maybe_sibling_button icon index =
-      match Belt.Array.get state.children index with
+      match Belt.Array.get (Belt.Set.String.toArray state.children) index with
       | Some e ->
           div
             [class' "flex w-5 flex-row items-center"]
@@ -130,8 +130,8 @@ let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
               ; ( "relative before:absolute before:-top-5 before:bottom-0 \
                    before:border-l-4 before:border-l-dominant-soft-dark"
                 , level >= 1 && shows_children
-                  && Belt.Array.length state.children != 0 ) ] ]
-          ( state.children
+                  && Belt.Set.String.size state.children != 0 ) ] ]
+          ( Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap (fun child_id ->
                  room##findEventById child_id |> Js.Undefined.toOption )
           |> Event.sort_reverse
@@ -140,7 +140,7 @@ let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
                    ~is_indented:(level >= 1) ~level:(level + 1) () )
           |> Belt.List.fromArray )
     | One index, _ ->
-        Belt.Array.get state.children index
+        Belt.Array.get (Belt.Set.String.toArray state.children) index
         |. Belt.Option.flatMap (fun child_id ->
                room##findEventById child_id |> Js.Undefined.toOption )
         |. Belt.Option.map (fun e ->
