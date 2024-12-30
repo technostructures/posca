@@ -614,5 +614,5 @@ let upload_file file =
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve res##content_uri)
 
 (* let send_file_message room file_name content_uri =
-  let content = [%mel.obj {msgtype= "m.file"; body= file_name; url= content_uri}] in
-  room##send "m.room.message" content *)
+   let content = [%mel.obj {msgtype= "m.file"; body= file_name; url= content_uri}] in
+   room##send "m.room.message" content *)
