@@ -267,12 +267,21 @@ let update model = function
       (model, promise |. Tea_promise.result (fun result -> FileUploaded result))
   | FileUploaded (Ok result) ->
       let () = Js.log ("File uploaded successfully: " ^ result) in
+      let image_url =
+        Matrix.client##mxcUrlToHttp
+          result Js.Undefined.empty Js.Undefined.empty Js.Undefined.empty false
+          true true
+        |> Js.Nullable.toOption
+        |> Option.value ~default:result
+      in
       let updated_content =
         match get_content model with
         | Html (current_content, _) ->
-            current_content ^ result
+            (* should retrieve filename from FileUploaded event that should have that info *)
+            current_content ^ "<img src=" ^ image_url
+            ^ "alt=\"uploaded image\">"
         | Plain current_content ->
-            current_content ^ result
+            current_content ^ "![uploaded image](" ^ image_url ^ ")"
       in
       let () =
         match model.tiptap with

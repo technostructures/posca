@@ -146,7 +146,8 @@ type client =
       -> < event_id: string > Js.t Js.Promise.t
         [@mel.meth]
   ; uploadContent:
-      Webapi.File.t -> string Js.Dict.t -> upload_response Js.Promise.t [@mel.meth]
+      Webapi.File.t -> string Js.Dict.t -> upload_response Js.Promise.t
+        [@mel.meth]
   ; store: Store.t
   ; getRoom: Common.room_id -> Models.room Js.Nullable.t
         [@mel.meth]
@@ -160,6 +161,16 @@ type client =
   ; supportsThreads: unit -> bool [@mel.meth]
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
+        [@mel.meth]
+  ; mxcUrlToHttp:
+         string
+      -> int Js.Undefined.t
+      -> int Js.Undefined.t
+      -> string Js.Undefined.t
+      -> bool
+      -> bool
+      -> bool
+      -> string Js.Nullable.t
         [@mel.meth] >
   Js.t
 
