@@ -319,8 +319,7 @@ let view model =
                       [ label [for' "email-field"; class' "p-2"] [text "Email"]
                       ; input'
                           [ type' "text"
-                          ; class'
-                              "bg-dominant-dark p-1 outline-none"
+                          ; class' "bg-dominant-dark p-1 outline-none"
                           ; id "email-field"
                           ; onInput saveEmail
                           ; value model.email ]
@@ -331,8 +330,7 @@ let view model =
                   [ button
                       [ type' "submit"
                       ; class'
-                          "mb-4 mt-8 border px-8 py-2 \
-                           hover:bg-dominant-dark" ]
+                          "mb-4 mt-8 border px-8 py-2 hover:bg-dominant-dark" ]
                       [text (T.signup_submit ())] ] ] ]
     | Recaptcha ->
         let recaptcha_params =
@@ -376,9 +374,8 @@ let view model =
               [class' "text-center"]
               [ button ~key:"accept_terms"
                   [ onClick acceptTerms
-                  ; class'
-                      "mb-4 mt-8 border px-8 py-2 \
-                       hover:bg-dominant-dark" ]
+                  ; class' "mb-4 mt-8 border px-8 py-2 hover:bg-dominant-dark"
+                  ]
                   [text "Accept"] ] ]
     | Email ->
         div [] [text "Waiting for email confirmation"]

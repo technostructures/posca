@@ -321,8 +321,8 @@ let view (model : Room.model) subroom room events =
                           [class' "w-full"]
                           [ Components.button_link ~msg:ShowSendBox
                               ~classes:
-                                "mb-4 mt-8 w-fit cursor-pointer \
-                                 border px-8 py-2 hover:bg-dominant-soft-dark"
+                                "mb-4 mt-8 w-fit cursor-pointer border px-8 \
+                                 py-2 hover:bg-dominant-soft-dark"
                               "New thread" ]
                       ; th [class' "whitespace-nowrap"] []
                       ; th [class' "whitespace-nowrap"] []

@@ -163,9 +163,8 @@ let view model =
                 [class' "text-center"]
                 [ button
                     [ type' "submit"
-                    ; class'
-                        "mb-4 mt-8 border px-8 py-2 \
-                         hover:bg-dominant-dark" ]
+                    ; class' "mb-4 mt-8 border px-8 py-2 hover:bg-dominant-dark"
+                    ]
                     [text (T.login_submit ())] ] ]
         ; div
             [class' "flex justify-between"]
