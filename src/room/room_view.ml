@@ -71,6 +71,42 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
+    let invite_modal model =
+      let open Tea.Html in
+      let open Tea.Html.Attributes in
+      let open Tea.Html.Events in
+      if not model.invite_modal then div [] []
+      else
+        div
+          [ class' "fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" ]
+          [ div
+              [ class' "bg-white p-6 rounded-lg shadow-xl" ]
+              [ h2 [ class' "text-xl font-bold mb-4" ] [ text "Invite User" ]
+              ; input'
+                  [ type' "text"
+                  ; placeholder "Enter user ID"
+                  ; value model.invite_user_id
+                  ; onInput SetInviteUserId 
+                  ; class' "w-full p-2 border rounded mb-4"
+                  ]
+                  []
+              ; div
+                  [ class' "flex justify-end space-x-2" ]
+                  [ button
+                      [ class' "bg-gray-200 px-4 py-2 rounded"
+                      ; onClick ToggleInviteModal
+                      ]
+                      [ text "Cancel" ]
+                  ; button
+                      [ class' "bg-blue-500 text-white px-4 py-2 rounded"
+                      ; onClick (SendInvite model.room##roomId)
+                      ; disabled (model.invite_user_id = "")
+                      ]
+                      [ text "Invite" ]
+                  ]
+              ]
+          ]
+          
 let dispatch_display (model : Room.model) subroom room events = function
   | Matrix.Chat ->
       Chat_view.view model subroom room events
@@ -91,49 +127,47 @@ let is_thread_view model =
       false
   | _, Some _ ->
       true
-
-let view model room =
-  (* let () = Js.log model.events in *)
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  let avatar_view classes =
-    let homeserver_url = Matrix.client##getHomeserverUrl () in
-    match
-      room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
-    with
-    | Some url ->
-        img
-          [ class'
-              ( "mr-2 inline-block rounded-full border-2 \
-                 border-dominant-soft-dark " ^ classes )
-          ; src url ]
-          []
-    | None ->
-        noNode
-  in
-  let topic_view =
-    let live_timeline = room##getLiveTimeline () in
-    let live_state = live_timeline##getState "f" in
-    match live_state |> Js.Undefined.toOption with
-    | None ->
-        noNode
-    | Some state -> (
-        let topic_events = state##getStateEvents "m.room.topic" in
-        match Belt.Array.get topic_events 0 with
-        | None ->
-            noNode
-        | Some topic_event -> (
-            let topic_content = topic_event##getContent () in
-            let parsed_content =
-              Matrix_sdk.Content_helpers.parse_topic_content topic_content
-            in
-            let classes = "italic text-cardboard-gray/50" in
-            match parsed_content##html |> Js.Undefined.toOption with
-            | None ->
-                div [class' classes] [text parsed_content##text]
-            | Some s ->
-                div [class' classes; Vdom.prop "innerHTML" s] [] ) )
-  in
+      let view model room =
+        let open Tea.Html in
+        let open Tea.Html.Attributes in
+        let avatar_view classes =
+          let homeserver_url = Matrix.client##getHomeserverUrl () in
+          match
+            room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
+          with
+          | Some url ->
+              img
+                [ class'
+                    ( "mr-2 inline-block rounded-full border-2 \
+                       border-dominant-soft-dark " ^ classes )
+                ; src url ]
+                []
+          | None ->
+              noNode
+        in
+        let topic_view =
+          let live_timeline = room##getLiveTimeline () in
+          let live_state = live_timeline##getState "f" in
+          match live_state |> Js.Undefined.toOption with
+          | None ->
+              noNode
+          | Some state -> (
+              let topic_events = state##getStateEvents "m.room.topic" in
+              match Belt.Array.get topic_events 0 with
+              | None ->
+                  noNode
+              | Some topic_event -> (
+                  let topic_content = topic_event##getContent () in
+                  let parsed_content =
+                    Matrix_sdk.Content_helpers.parse_topic_content topic_content
+                  in
+                  let classes = "italic text-cardboard-gray/50" in
+                  match parsed_content##html |> Js.Undefined.toOption with
+                  | None ->
+                      div [class' classes] [text parsed_content##text]
+                  | Some s ->
+                      div [class' classes; Vdom.prop "innerHTML" s] [] ) )
+        in
   let room_dropdown =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
@@ -163,40 +197,39 @@ let view model room =
     | _ ->
         [spinner_view]
   in
-  let room_header =
-    if is_thread_view model then
-      div
-        [ class'
-            "mx-4 flex items-center justify-between border-dominant-soft-dark \
-             pb-2 pt-4" ]
-        [ Components.rpill_button ~icon_only:true
-            (goTo (Room (Id room##roomId, None)))
-            "arrow-left" "Back to room"
-        ; avatar_view "h-7 w-7"
-        ; div
-            [class' "w-full"]
-            [ h3
-                [class' "mr-4 inline-block text-2xl font-bold"]
-                [text room##name] ]
-        ; room_dropdown ]
-    else
-      div
-        [ class'
-            "mx-4 flex items-center justify-between border-dominant-soft-dark \
-             pb-2 pt-4" ]
-        [ avatar_view "h-10 w-10"
-        ; div
-            [class' "w-full"]
-            [ h3
-                [class' "mr-4 inline-block text-4xl font-bold"]
-                [text room##name]
-            ; topic_view ]
-        ; room_dropdown ]
-  in
-  (* Js.log events ; *)
-  (* Js.log model.subrooms; *)
-  div ~unique:"chat"
-    [class' "flex h-full flex-col"]
-    ( [display_modal model room; room_header]
-    @ display_if_loaded (fun subroom events ->
-          dispatch_display model subroom room events model.display ) )
+        let room_header =
+          if is_thread_view model then
+            div
+              [ class'
+                  "mx-4 flex items-center justify-between border-dominant-soft-dark \
+                   pb-2 pt-4" ]
+              [ Components.rpill_button ~icon_only:true
+                  (goTo (Room (Id room##roomId, None)))
+                  "arrow-left" "Back to room"
+              ; avatar_view "h-7 w-7"
+              ; div
+                  [class' "w-full"]
+                  [ h3
+                      [class' "mr-4 inline-block text-2xl font-bold"]
+                      [text room##name] ]
+              ; room_dropdown ]
+          else
+            div
+              [ class'
+                  "mx-4 flex items-center justify-between border-dominant-soft-dark \
+                   pb-2 pt-4" ]
+              [ avatar_view "h-10 w-10"
+              ; div
+                  [class' "w-full"]
+                  [ h3
+                      [class' "mr-4 inline-block text-4xl font-bold"]
+                      [text room##name]
+                  ; topic_view ]
+              ; room_dropdown ]
+        in
+  
+        div ~unique:"chat"
+          [class' "flex h-full flex-col"]
+          ( [display_modal model room; room_header; invite_modal model]
+          @ display_if_loaded (fun subroom events ->
+                dispatch_display model subroom room events model.display ) )
