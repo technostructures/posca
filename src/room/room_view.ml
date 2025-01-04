@@ -86,7 +86,7 @@ let display_modal model room =
                   [ type' "text"
                   ; placeholder "Enter user ID"
                   ; value model.invite_user_id
-                  ; onInput SetInviteUserId 
+                  ; onInput setInviteUserId 
                   ; class' "w-full p-2 border rounded mb-4"
                   ]
                   []
