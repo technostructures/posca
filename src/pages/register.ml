@@ -278,7 +278,7 @@ let view model =
               [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
               ; input'
                   [ type' "text"
-                  ; class' "mb-4 rounded-lg bg-dominant-dark p-1 outline-none"
+                  ; class' "mb-4 bg-dominant-dark p-1 outline-none"
                   ; id "homeserver-field"
                   ; onInput saveHomeserver
                   ; value model.homeserver ]
@@ -288,7 +288,7 @@ let view model =
                   [text (T.signup_username_label ())]
               ; input'
                   [ type' "text"
-                  ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                  ; class' "bg-dominant-dark p-1 outline-none"
                   ; id "username-field"
                   ; onInput saveUserName
                   ; value model.username ]
@@ -298,7 +298,7 @@ let view model =
                   [text (T.signup_password_label ())]
               ; input'
                   [ type' "password"
-                  ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                  ; class' "bg-dominant-dark p-1 outline-none"
                   ; id "password-field"
                   ; onInput savePassword
                   ; value model.password ]
@@ -308,7 +308,7 @@ let view model =
                   [text "Confirm password"]
               ; input'
                   [ type' "password"
-                  ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                  ; class' "bg-dominant-dark p-1 outline-none"
                   ; id "password-confirm-field"
                   ; onInput savePasswordConfirm
                   ; value model.password_confirm ]
@@ -319,8 +319,7 @@ let view model =
                       [ label [for' "email-field"; class' "p-2"] [text "Email"]
                       ; input'
                           [ type' "text"
-                          ; class'
-                              "rounded-lg bg-dominant-dark p-1 outline-none"
+                          ; class' "bg-dominant-dark p-1 outline-none"
                           ; id "email-field"
                           ; onInput saveEmail
                           ; value model.email ]
@@ -331,8 +330,7 @@ let view model =
                   [ button
                       [ type' "submit"
                       ; class'
-                          "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                           hover:bg-dominant-dark" ]
+                          "mb-4 mt-8 border px-8 py-2 hover:bg-dominant-dark" ]
                       [text (T.signup_submit ())] ] ] ]
     | Recaptcha ->
         let recaptcha_params =
@@ -376,9 +374,8 @@ let view model =
               [class' "text-center"]
               [ button ~key:"accept_terms"
                   [ onClick acceptTerms
-                  ; class'
-                      "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                       hover:bg-dominant-dark" ]
+                  ; class' "mb-4 mt-8 border px-8 py-2 hover:bg-dominant-dark"
+                  ]
                   [text "Accept"] ] ]
     | Email ->
         div [] [text "Waiting for email confirmation"]

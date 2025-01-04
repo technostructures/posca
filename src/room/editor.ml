@@ -313,7 +313,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
           [class' "m-10 flex flex-row"; onSubmit setLink]
           [ input'
               [ type' "text"
-              ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+              ; class' "bg-dominant-dark p-1 outline-none"
               ; id "link_input"
               ; onInput saveLink ]
               [text model.current_link]

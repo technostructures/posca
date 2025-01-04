@@ -150,9 +150,8 @@ let display_selector model =
     in
     label
       [ class'
-        @@ "block flex cursor-pointer items-center justify-center rounded-lg \
-            border-2 p-1 " ^ display_border display ^ " " ^ display_bg display
-      ]
+        @@ "block flex cursor-pointer items-center justify-center border-2 p-1 "
+        ^ display_border display ^ " " ^ display_bg display ]
       [radio_input display; text (display_to_string display)]
   in
   div []
@@ -190,7 +189,7 @@ let form_view model maybe_space_id =
             [text (T.create_chat_name_label ())]
         ; input'
             [ type' "text"
-            ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+            ; class' "bg-dominant-dark p-1 outline-none"
             ; id "name-field"
             ; onInput saveName ]
             [text model.name]
@@ -199,16 +198,14 @@ let form_view model maybe_space_id =
             [text (T.create_chat_topic_label ())]
         ; input'
             [ type' "text"
-            ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+            ; class' "bg-dominant-dark p-1 outline-none"
             ; id "topic-field"
             ; onInput saveTopic ]
             [text model.topic]
         ; div
             [class' "text-center"]
             [ button
-                [ class'
-                    "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                     hover:bg-dominant-dark"
+                [ class' "mb-4 mt-8 border px-8 py-2 hover:bg-dominant-dark"
                 ; type' "submit" ]
                 [text (T.create_chat_submit ())] ] ] ]
 
