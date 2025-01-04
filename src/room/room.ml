@@ -12,7 +12,8 @@ type msg =
   | GotEvent of Matrix.matrix_event * bool
   | FetchedEvent of (Matrix.matrix_event, string) result
   | SubRoomMsg of string * Subroom.msg
-  | ToggleInviteModal
+  | ShowInviteModal
+  | HideInviteModal
   | SetInviteRoomId of string
   | SentInvite of (bool, string) result
   | SetInviteUserId of string
@@ -24,7 +25,6 @@ type model =
   ; room: Matrix.room
   ; subrooms: Subroom.model Js.Dict.t
   ; current_event: Matrix.matrix_event option
-  ; invite_modal: bool
   ; invite_user_id: string
   ; invite_room_id: string }
 
@@ -87,8 +87,10 @@ let msg_to_string = function
       "FetchedEvent"
   | SubRoomMsg (room_id, msg) ->
       Subroom.msg_to_string msg
-  | ToggleInviteModal ->
-      "ToggleInviteModal"
+  | HideInviteModal ->
+      "HideInviteModal"
+  | ShowInviteModal ->
+      "ShowInviteModal"
   | SetInviteUserId _ ->
       "SetInviteUserId"
   | SetInviteRoomId _ ->
@@ -169,7 +171,6 @@ let init room ?timeline_set maybe_event_id =
     ; subrooms= Js.Dict.empty ()
     ; room
     ; current_event= None
-    ; invite_modal= false
     ; invite_user_id= ""
     ; invite_room_id= "" }
   , init_room_cmd room maybe_event_id )
@@ -292,8 +293,14 @@ let update (room : Matrix.room) model = function
         in
         let () = Js.Dict.set model.subrooms subroom_id subroom_model in
         (model, Tea.Cmd.map (subRoomMsg subroom_id) subroom_cmd) )
-  | ToggleInviteModal ->
-      ({model with invite_modal= not model.invite_modal}, Tea.Cmd.none)
+  | ShowInviteModal ->
+      let modal = Html.get_element_by_id "invite_modal" in
+      let () = Html.show_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | HideInviteModal ->
+      let modal = Html.get_element_by_id "invite_modal" in
+      let () = Html.close_modal_unsafe modal in
+      (model, Tea.Cmd.none)
   | SetInviteUserId user_id ->
       ({model with invite_user_id= user_id}, Tea.Cmd.none)
   | SetInviteRoomId room_id ->
@@ -306,7 +313,8 @@ let update (room : Matrix.room) model = function
             (Matrix.client##invite room_id model.invite_user_id)
             sentInvite
       in
-      ({model with invite_modal= false; invite_user_id= ""}, cmd)
+      ( {model with invite_user_id= ""}
+      , Tea.Cmd.batch [Tea.Cmd.msg HideInviteModal; cmd] )
   | SentInvite (Ok _) ->
       Js.log "invite sent" ; (model, Tea.Cmd.none)
   | SentInvite (Error err) ->

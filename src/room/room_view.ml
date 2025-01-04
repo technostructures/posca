@@ -75,8 +75,6 @@ let display_modal model room =
       let open Tea.Html in
       let open Tea.Html.Attributes in
       let open Tea.Html.Events in
-      if not model.invite_modal then div [] []
-      else
         div
           [ class' "fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" ]
           [ div
@@ -94,12 +92,12 @@ let display_modal model room =
                   [ class' "flex justify-end space-x-2" ]
                   [ button
                       [ class' "bg-gray-200 px-4 py-2 rounded"
-                      ; onClick ToggleInviteModal
+                      ; onClick hideInviteModal
                       ]
                       [ text "Cancel" ]
                   ; button
                       [ class' "bg-blue-500 text-white px-4 py-2 rounded"
-                      ; onClick (SendInvite model.room##roomId)
+                      ; onClick (sendInvite model.room##roomId)
                       ; disabled (model.invite_user_id = "")
                       ]
                       [ text "Invite" ]
@@ -172,7 +170,11 @@ let is_thread_view model =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
         [ Components.button_link ~msg:showDisplayModal ~icon:"eye"
-            "Change display" ]
+            "Change display"
+            ;
+            Components.button_link ~msg:showInviteModal ~icon:"eye"
+            "Invite user"
+            ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
