@@ -86,15 +86,14 @@ let invite_modal model =
     (* ^ current_invite_user_id *)
   in
   Vdom.fullnode "" "dialog" "" ""
-    [ id "invite_modal"
-    ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-dark \
-         text-cardboard-gray" ]
+    [id "invite_modal"; class' "overflow-hidden border-2 bg-dominant-soft-dark"]
     [ div
         [class' "flex justify-between border-b-2"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Invite User"]
+        [ h3
+            [class' "m-4 text-center text-xl font-bold text-cardboard-gray"]
+            [text "Invite User"]
         ; button
-            [ class' "float-right m-4"
+            [ class' "float-right m-4 text-cardboard-gray"
             ; Icons.aria_label "Close"
             ; title "Close"
             ; Tea.Html.Events.onClick hideInviteModal ]
@@ -111,10 +110,13 @@ let invite_modal model =
         ; div
             [class' "flex justify-end space-x-2"]
             [ button
-                [class' "bg-gray-200 px-4 py-2 rounded"; onClick hideInviteModal]
+                [ class' "bg-gray-200 px-4 py-2 rounded text-cardboard-gray"
+                ; onClick hideInviteModal ]
                 [text "Cancel"]
             ; button
-                [ class' "bg-blue-500 text-white px-4 py-2 rounded"
+                [ class'
+                    "bg-blue-500 text-white px-4 py-2 rounded \
+                     text-cardboard-gray"
                 ; onClick (sendInvite current_invite_user_id)
                 ; disabled (current_invite_user_id = "") ]
                 [text button_text] ] ] ]
