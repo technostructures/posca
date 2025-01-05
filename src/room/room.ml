@@ -16,7 +16,8 @@ type msg =
   | HideInviteModal
   | SentInvite of (bool, string) result
   | SetInviteUserId of string
-  | SendInvite of Matrix.room_id
+  | SendInvite of Matrix.room_id * string
+  | SetInviteError of string
 [@@deriving accessors]
 
 type model =
@@ -25,7 +26,8 @@ type model =
   ; subrooms: Subroom.model Js.Dict.t
   ; current_event: Matrix.matrix_event option
   ; invite_user_id: string
-  ; invite_room_id: string }
+  ; invite_room_id: string
+  ; invite_error: string }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -96,6 +98,8 @@ let msg_to_string = function
       "SendInvite"
   | SentInvite _ ->
       "SentInvite"
+  | SetInviteError _ ->
+      "SetInviteError"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -169,7 +173,8 @@ let init room ?timeline_set maybe_event_id =
     ; room
     ; current_event= None
     ; invite_user_id= ""
-    ; invite_room_id= "" }
+    ; invite_room_id= ""
+    ; invite_error= "" }
   , init_room_cmd room maybe_event_id )
 
 let change_display_cmd display room =
@@ -300,7 +305,7 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.none)
   | SetInviteUserId user_id ->
       ({model with invite_user_id= user_id}, Tea.Cmd.none)
-  | SendInvite room_id ->
+  | SendInvite (room_id, user_id) ->
       let cmd =
         if model.invite_user_id = "" then Tea.Cmd.none
         else
@@ -308,10 +313,12 @@ let update (room : Matrix.room) model = function
             (Matrix.client##invite room_id model.invite_user_id)
             sentInvite
       in
-      ( {model with invite_user_id= ""}
-      , Tea.Cmd.batch [cmd; Tea.Cmd.msg HideInviteModal] )
+      ({model with invite_user_id= ""}, cmd)
   | SentInvite (Ok _) ->
-      Js.log "invite sent" ; (model, Tea.Cmd.none)
+      Js.log "invite sent" ;
+      ({model with invite_error= ""}, Tea.Cmd.msg hideInviteModal)
   | SentInvite (Error err) ->
-      Js.log ("error sending invite" ^ err) ;
-      (model, Tea.Cmd.none)
+      Js.log ("error sending invite: " ^ err) ;
+      (model, Tea.Cmd.msg (setInviteError err))
+  | SetInviteError err ->
+      ({model with invite_error= err}, Tea.Cmd.none)

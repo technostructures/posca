@@ -107,6 +107,7 @@ let invite_modal model =
             ; onInput setInviteUserId
             ; class' "w-full p-2 border rounded mb-4" ]
             []
+        ; span [class' "text-danger-red"] [text model.invite_error]
         ; div
             [class' "flex justify-end space-x-2"]
             [ button
@@ -117,7 +118,7 @@ let invite_modal model =
                 [ class'
                     "bg-blue-500 text-white px-4 py-2 rounded \
                      text-cardboard-gray"
-                ; onClick (sendInvite current_invite_user_id)
+                ; onClick (sendInvite model.room##roomId current_invite_user_id)
                 ; disabled (current_invite_user_id = "") ]
                 [text button_text] ] ] ]
 
