@@ -75,17 +75,36 @@ let invite_modal model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
-  div
-    [ class'
-        "fixed inset-0 z-50 flex items-center justify-center bg-black \
-         bg-opacity-50" ]
+  let room_id = model.room##roomId in
+  let current_invite_user_id = model.invite_user_id in
+  let on_change_user_id e =
+    let new_user_id = e##target##value in
+    setInviteUserId new_user_id
+  in
+  let button_text =
+    if current_invite_user_id = "" then "Enter user ID to invite" else "Invite "
+    (* ^ current_invite_user_id *)
+  in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id "invite_modal"
+    ; class'
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-dark \
+         text-cardboard-gray" ]
     [ div
-        [class' "bg-white p-6 rounded-lg shadow-xl"]
-        [ h2 [class' "text-xl font-bold mb-4"] [text "Invite User"]
-        ; input'
+        [class' "flex justify-between border-b-2"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Invite User"]
+        ; button
+            [ class' "float-right m-4"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick hideInviteModal ]
+            [Icons.icon "close"] ]
+    ; div
+        [class' "p-6"]
+        [ input'
             [ type' "text"
             ; placeholder "Enter user ID"
-            ; value model.invite_user_id
+            ; value current_invite_user_id
             ; onInput setInviteUserId
             ; class' "w-full p-2 border rounded mb-4" ]
             []
@@ -96,9 +115,9 @@ let invite_modal model =
                 [text "Cancel"]
             ; button
                 [ class' "bg-blue-500 text-white px-4 py-2 rounded"
-                ; onClick (sendInvite model.room##roomId)
-                ; disabled (model.invite_user_id = "") ]
-                [text "Invite"] ] ] ]
+                ; onClick (sendInvite current_invite_user_id)
+                ; disabled (current_invite_user_id = "") ]
+                [text button_text] ] ] ]
 
 let dispatch_display (model : Room.model) subroom room events = function
   | Matrix.Chat ->

@@ -14,7 +14,6 @@ type msg =
   | SubRoomMsg of string * Subroom.msg
   | ShowInviteModal
   | HideInviteModal
-  | SetInviteRoomId of string
   | SentInvite of (bool, string) result
   | SetInviteUserId of string
   | SendInvite of Matrix.room_id
@@ -93,8 +92,6 @@ let msg_to_string = function
       "ShowInviteModal"
   | SetInviteUserId _ ->
       "SetInviteUserId"
-  | SetInviteRoomId _ ->
-      "SetInviteRoomId"
   | SendInvite _ ->
       "SendInvite"
   | SentInvite _ ->
@@ -303,8 +300,6 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.none)
   | SetInviteUserId user_id ->
       ({model with invite_user_id= user_id}, Tea.Cmd.none)
-  | SetInviteRoomId room_id ->
-      ({model with invite_room_id= room_id}, Tea.Cmd.none)
   | SendInvite room_id ->
       let cmd =
         if model.invite_user_id = "" then Tea.Cmd.none
@@ -314,7 +309,7 @@ let update (room : Matrix.room) model = function
             sentInvite
       in
       ( {model with invite_user_id= ""}
-      , Tea.Cmd.batch [Tea.Cmd.msg HideInviteModal; cmd] )
+      , Tea.Cmd.batch [cmd; Tea.Cmd.msg HideInviteModal] )
   | SentInvite (Ok _) ->
       Js.log "invite sent" ; (model, Tea.Cmd.none)
   | SentInvite (Error err) ->
