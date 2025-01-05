@@ -19,7 +19,15 @@ type options =
   ; autofocus: bool
   ; editorProps: editor_props }
 
-type commands = < setContent: string -> unit [@mel.meth] > Js.t
+(* ; setImage({
+     src: 'https://example.com/foobar.png',
+     alt: 'A boring example image',
+     title: 'An example',
+   }) *)
+type commands =
+  < setContent: string -> unit [@mel.meth]
+  ; setImage: string -> string -> string -> unit [@mel.meth] >
+  Js.t
 
 type markdown = < getMarkdown: unit -> string [@mel.meth] > Js.t
 
@@ -99,6 +107,8 @@ external toggle_task_list : chain -> chain = "toggleTaskList" [@@mel.send]
 
 external toggle_heading : heading_opt -> chain = "toggleHeading"
 [@@mel.send.pipe: chain]
+
+external add_image : chain -> chain = "addImage" [@@mel.send]
 
 external set_horizontal_rule : chain -> chain = "setHorizontalRule" [@@mel.send]
 

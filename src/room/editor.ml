@@ -46,6 +46,7 @@ type msg =
   | SetUpload of Webapi.File.t
   | SaveUpload
   | FileUploaded of (string, string) result
+  | AddImage of string
 [@@deriving accessors]
 
 let init ?(opened = false) key =
@@ -134,6 +135,9 @@ let update model = function
       let () =
         maybe_focus_and_exec (Tiptap.toggle_heading {Tiptap.level}) model.tiptap
       in
+      (model, Tea.Cmd.none)
+  | AddImage url ->
+      let () = maybe_focus_and_exec (Tiptap.add_image url) model.tiptap in
       (model, Tea.Cmd.none)
   | SetHorizontalRule ->
       let () = maybe_focus_and_exec Tiptap.set_horizontal_rule model.tiptap in
@@ -274,10 +278,11 @@ let update model = function
         |> Js.Nullable.toOption
         |> Option.value ~default:result
       in
+      (* editor.chain().focus().setImage({ src: url }).run() *)
       let updated_content =
         match get_content model with
         | Html (current_content, _) ->
-            (* should retrieve filename from FileUploaded event that should have that info *)
+            (* FIXME: should retrieve filename from FileUploaded event that should have alt+title info *)
             current_content ^ "<img src=" ^ image_url
             ^ "alt=\"uploaded image\">"
         | Plain current_content ->
@@ -286,7 +291,9 @@ let update model = function
       let () =
         match model.tiptap with
         | Some editor ->
-            editor##commands##setContent updated_content
+            (* FIXME: set alt and title from either prompt or filename *)
+            editor##commands##setImage image_url "" "" ;
+            Js.log "image set"
         | None ->
             ()
       in
