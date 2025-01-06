@@ -54,6 +54,50 @@ let thread_preview room event =
             ; id (matrix_event##getId ()) ]
             [img_tag; sender_over; pills_over]
         ; pills_after ]
+  | Video video_params ->
+      let event_id = matrix_event##getId () in
+      let video_tag =
+        Router.link ~key:event_id goTo
+          (Room (Id room##roomId, Some event_id))
+          [ Matrix.video_to_html
+              ~classes:"max-h-full min-w-full object-cover align-bottom"
+              video_params ]
+      in
+      let sender_before =
+        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
+          room event
+      in
+      let sender_over =
+        Common_view.message_card_sender
+          ~additional_classes:
+            "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
+             bg-dominant-dark/50 p-2 opacity-0 transition-opacity duration-300 \
+             group-hover:opacity-100 md:flex"
+          ~large:false room event
+      in
+      let pills_over =
+        div
+          [ class'
+              "absolute bottom-2 hidden w-full justify-around opacity-0 \
+               transition-opacity duration-300 group-hover:opacity-100 md:flex"
+          ]
+          [ Common_view.replies_count_view room event
+          ; Common_view.likes_count_view room event ]
+      in
+      let pills_after =
+        div
+          [class' "flex justify-around p-2 md:hidden"]
+          [ Common_view.replies_count_view ~invert_colors:true room event
+          ; Common_view.likes_count_view ~invert_colors:true room event ]
+      in
+      div
+        ~unique:(matrix_event##getId ())
+        [class' "grow flex flex-col"]
+        [ div
+            [ class' "group relative md:m-2 md:h-[30vh] grow"
+            ; id (matrix_event##getId ()) ]
+            [video_tag; sender_over; pills_over]
+        ; pills_after ]
 
 let thread_view (model : Room.model) room events current_event =
   let open Tea.Html in
@@ -71,6 +115,37 @@ let thread_view (model : Room.model) room events current_event =
         [ text
             "Thread is not an image thread, use another display mode to see it."
         ]
+  | Video video_params ->
+      let event_id = matrix_event##getId () in
+      let video_tag =
+        Matrix.video_to_html ~classes:"max-h-full max-w-full"
+          ~resize_method:None video_params
+      in
+      let event_id = matrix_event##getId () in
+      let pills_under =
+        div
+          [class' "hidden justify-around md:flex"]
+          [ Common_view.replies_count_view ~invert_colors:true room root_event
+          ; Common_view.likes_count_view ~invert_colors:true room root_event ]
+      in
+      div
+        ~unique:(matrix_event##getId ())
+        [class' "grow flex overflow-hidden"]
+        [ div
+            [ class' "grow flex items-center justify-center"
+            ; id (matrix_event##getId ()) ]
+            [video_tag]
+        ; div
+            [class' ""]
+            [ div
+                [class' "overflow-y-auto max-h-full"]
+                [ Common_view.message_card_sender room root_event
+                ; pills_under
+                ; Common_view.thread_buttons
+                    ~additional_classes:
+                      "!float-none !top-0 !left-8 justify-center \
+                       bg-dominant-dark z-50 py-2"
+                    model room root_event ] ] ]
   | Image image_params ->
       let event_id = matrix_event##getId () in
       let img_tag =

@@ -404,6 +404,8 @@ let debug event =
         formatted_body
     | Image image_params ->
         "image"
+    | Video video_params ->
+        "video"
   in
   let rec string_of_event e level =
     [| Js.String.repeat ~count:level "-"
