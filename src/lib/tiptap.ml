@@ -108,7 +108,7 @@ external toggle_task_list : chain -> chain = "toggleTaskList" [@@mel.send]
 external toggle_heading : heading_opt -> chain = "toggleHeading"
 [@@mel.send.pipe: chain]
 
-external add_image : chain -> chain = "addImage" [@@mel.send]
+external add_image : string -> chain = "addImage" [@@mel.send.pipe: chain]
 
 external set_horizontal_rule : chain -> chain = "setHorizontalRule" [@@mel.send]
 
