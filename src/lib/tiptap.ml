@@ -19,18 +19,9 @@ type options =
   ; autofocus: bool
   ; editorProps: editor_props }
 
-(* ; setImage({
-     src: 'https://example.com/foobar.png',
-     alt: 'A boring example image',
-     title: 'An example',
-   }) *)
+type image_opts = {src: string; alt: string; title: string}
 
-type image_opts = {url: string; alt: string; title: string}
-
-type commands =
-  < setContent: string -> unit [@mel.meth]
-  ; setImage: image_opts -> unit [@mel.meth] >
-  Js.t
+type commands = < setContent: string -> unit [@mel.meth] > Js.t
 
 type markdown = < getMarkdown: unit -> string [@mel.meth] > Js.t
 
