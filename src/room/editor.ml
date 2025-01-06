@@ -46,7 +46,7 @@ type msg =
   | SetUpload of Webapi.File.t
   | SaveUpload
   | FileUploaded of (string, string) result
-  | AddImage of string
+  | SetImage of string
 [@@deriving accessors]
 
 let init ?(opened = false) key =
@@ -136,8 +136,14 @@ let update model = function
         maybe_focus_and_exec (Tiptap.toggle_heading {Tiptap.level}) model.tiptap
       in
       (model, Tea.Cmd.none)
-  | AddImage url ->
-      let () = maybe_focus_and_exec (Tiptap.add_image url) model.tiptap in
+  | SetImage url ->
+      let alt = "" in
+      let title = "" in
+      let () =
+        maybe_focus_and_exec
+          (Tiptap.set_image {Tiptap.url; Tiptap.alt; Tiptap.title})
+          model.tiptap
+      in
       (model, Tea.Cmd.none)
   | SetHorizontalRule ->
       let () = maybe_focus_and_exec Tiptap.set_horizontal_rule model.tiptap in
@@ -279,25 +285,25 @@ let update model = function
         |> Option.value ~default:result
       in
       (* editor.chain().focus().setImage({ src: url }).run() *)
-      let updated_content =
-        match get_content model with
-        | Html (current_content, _) ->
-            (* FIXME: should retrieve filename from FileUploaded event that should have alt+title info *)
-            current_content ^ "<img src=" ^ image_url
-            ^ "alt=\"uploaded image\">"
-        | Plain current_content ->
-            current_content ^ "![uploaded image](" ^ image_url ^ ")"
-      in
-      let () =
-        match model.tiptap with
-        | Some editor ->
-            (* FIXME: set alt and title from either prompt or filename *)
-            editor##commands##setImage image_url "" "" ;
-            Js.log "image set"
-        | None ->
-            ()
-      in
-      ({model with current_file= None}, Tea.Cmd.none)
+      (* let updated_content =
+           match get_content model with
+           | Html (current_content, _) ->
+               (* FIXME: should retrieve filename from FileUploaded event that should have alt+title info *)
+               current_content ^ "<img src=" ^ image_url
+               ^ "alt=\"uploaded image\">"
+           | Plain current_content ->
+               current_content ^ "![uploaded image](" ^ image_url ^ ")"
+         in *)
+      (* let () =
+           match model.tiptap with
+           | Some editor ->
+               (* FIXME: set alt and title from either prompt or filename *)
+               editor##commands##setImage ~url: image_url "" "" ;
+               Js.log "image set"
+           | None ->
+               ()
+         in *)
+      ({model with current_file= None}, Tea.Cmd.msg (setImage image_url))
   | FileUploaded (Error error) ->
       let () = Js.log ("File upload failed: " ^ error) in
       ({model with current_file= None}, Tea.Cmd.none)
