@@ -430,31 +430,37 @@ let remove_mx_reply formatted_body =
 
 type body = FormattedBody of string | Body of string
 
-(* type thumbnail_info = *)
-(*   { h : int *)
-(*   ; mimetype : string *)
-(*   ; size : int *)
-(*   ; w : int } *)
-(**)
-(* type image_info = *)
-(*   { h : int *)
-(*   ; mimetype: string *)
-(*   ; size : int *)
-(*   ; thumbnail_info : thumbnail_info *)
-(*   ; thumbnail_url : string *)
-(*   ; w : int } *)
-
 type image_params = {body: string; url: string}
 
+(* type video_metadata =
+     { duration: int option
+     ; h: int option
+     ; mimetype: string option
+     ; size: int option
+     ; w: int option
+     ; blurhash: string option }
+
+    type thumbnail_info =
+     {h: int option; mimetype: string option; size: int option; w: int option} *)
+
+(* type video_thumbnail = {url: string option info: thumbnail_info } *)
+
+type video_params =
+  { body: string
+  ; url: string (* ; metadata: video_metadata *)
+  ; thumbnail_url: string }
+
 (* @TODO: uncomment and implement all message types *)
-type parsed_message = Text of body | Image of image_params
+type parsed_message =
+  | Text of body
+  | Image of image_params
+  | Video of video_params
+
 (* | Emote of body *)
 (* | Notice of body *)
 (* | File of ... *)
 (* | Audio of ... *)
 (* | Location of ... *)
-(* | Video of ... *)
-
 let parse_message event =
   let content = event##getContent () in
   match Js.Dict.get content "msgtype" with
@@ -470,18 +476,22 @@ let parse_message event =
       let body = Js.Dict.unsafeGet content "body" in
       let url = Js.Dict.unsafeGet content "url" in
       Image {body; url}
+  | Some "m.video" ->
+      let body = Js.Dict.unsafeGet content "body" in
+      let url = Js.Dict.unsafeGet content "url" in
+      let thumbnail_url = Js.Dict.unsafeGet content "thumbnail_url" in
+      Video {body; url; thumbnail_url}
   (* | Some "m.emote" -> *)
   (* | Some "m.notice" -> *)
   (* | Some "m.file" -> *)
   (* | Some "m.audio" -> *)
   (* | Some "m.location" -> *)
-  (* | Some "m.video" -> *)
   | Some _ ->
       Text (Body (Js.Dict.unsafeGet content "body"))
 
 let image_to_html ?(width = Some 400) ?(height = Some 400)
     ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
-    image_params =
+    (image_params : image_params) =
   let base_url = client##getHomeserverUrl () in
   let uri =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_params.url
@@ -493,6 +503,32 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
   let open Tea.Html in
   let open Tea.Html.Attributes in
   img [class' classes; src uri; title image_params.body] []
+
+let video_to_html ?(width = Some 600) ?(height = Some 400)
+    ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
+    ?(autoplay_enabled = true) ?(controls_enabled = true)
+    (video_params : video_params) =
+  let base_url = client##getHomeserverUrl () in
+  let video_uri =
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:video_params.url
+      ~allow_direct_links ()
+  in
+  let thumbnail_uri =
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url
+      ~mxc:video_params.thumbnail_url ~allow_direct_links ()
+  in
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  (* Js.log ("video_uri " ^ video_uri) ; *)
+  video
+    [ class' classes
+    ; controls controls_enabled
+    ; autoplay autoplay_enabled
+    ; loop true
+    ; poster thumbnail_uri
+    ; src video_uri
+    ; title video_params.body ]
+    []
 
 module TypeState = Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
