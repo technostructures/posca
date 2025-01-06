@@ -61,7 +61,9 @@ let thread_preview room event =
           (Room (Id room##roomId, Some event_id))
           [ Matrix.video_to_html
               ~classes:"max-h-full min-w-full object-cover align-bottom"
-              video_params ]
+                (* disable autoplay for better accessibility ? *)
+                (* autoplay + disabled controls looks better but need to mute first *)
+              ~autoplay_enabled:false ~controls_enabled:true video_params ]
       in
       let sender_before =
         Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
@@ -119,7 +121,8 @@ let thread_view (model : Room.model) room events current_event =
       let event_id = matrix_event##getId () in
       let video_tag =
         Matrix.video_to_html ~classes:"max-h-full max-w-full"
-          ~resize_method:None video_params
+          ~autoplay_enabled:true ~controls_enabled:true ~resize_method:None
+          video_params
       in
       let event_id = matrix_event##getId () in
       let pills_under =

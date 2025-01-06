@@ -503,6 +503,7 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
 
 let video_to_html ?(width = Some 600) ?(height = Some 400)
     ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
+    ?(autoplay_enabled = true) ?(controls_enabled = true)
     (video_params : video_params) =
   let base_url = client##getHomeserverUrl () in
   let video_uri =
@@ -512,20 +513,15 @@ let video_to_html ?(width = Some 600) ?(height = Some 400)
   let thumbnail_uri =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url
       ~mxc:video_params.thumbnail_url ~allow_direct_links ()
-    (* match video_params.thumbnail.url with
-       | Some thumbnail_url ->
-           Matrix_sdk.Client.get_http_uri_for_mxc base_url
-             ~mxc:video_params.thumbnail_url ~allow_direct_links ()
-       | None ->
-           Js.log ("thumbnail_uri " ^ video_params.thumbnail_url) ;
-           "/fallback_thumbnail.png" *)
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
   Js.log ("video_uri " ^ video_uri) ;
   video
     [ class' classes
-    ; controls true (* ; autoplay true *)
+    ; controls controls_enabled
+    ; autoplay autoplay_enabled
+    ; loop true
     ; poster thumbnail_uri
     ; src video_uri
     ; title video_params.body ]
