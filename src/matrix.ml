@@ -437,15 +437,15 @@ type image_params = {body: string; url: string}
      ; w: int option
      ; blurhash: string option }
 
-   type thumbnail_info =
+    type thumbnail_info =
      {h: int option; mimetype: string option; size: int option; w: int option} *)
 
-type video_thumbnail = {url: string option (* info: thumbnail_info  *)}
+(* type video_thumbnail = {url: string option info: thumbnail_info } *)
 
 type video_params =
   { body: string
   ; url: string (* ; metadata: video_metadata *)
-  ; thumbnail: video_thumbnail }
+  ; thumbnail_url: string }
 
 (* @TODO: uncomment and implement all message types *)
 type parsed_message =
@@ -476,9 +476,8 @@ let parse_message event =
   | Some "m.video" ->
       let body = Js.Dict.unsafeGet content "body" in
       let url = Js.Dict.unsafeGet content "url" in
-      let thumbnail_url = Js.Dict.get content "thumbnail_url" in
-      let thumbnail = {url= thumbnail_url} in
-      Video {body; url; thumbnail}
+      let thumbnail_url = Js.Dict.unsafeGet content "thumbnail_url" in
+      Video {body; url; thumbnail_url}
   (* | Some "m.emote" -> *)
   (* | Some "m.notice" -> *)
   (* | Some "m.file" -> *)
@@ -511,16 +510,18 @@ let video_to_html ?(width = Some 600) ?(height = Some 400)
       ~allow_direct_links ()
   in
   let thumbnail_uri =
-    match video_params.thumbnail.url with
-    | Some thumbnail_url ->
-        Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:thumbnail_url
-          ~allow_direct_links ()
-    | None ->
-        "/fallback_thumbnail.png"
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url
+      ~mxc:video_params.thumbnail_url ~allow_direct_links ()
+    (* match video_params.thumbnail.url with
+       | Some thumbnail_url ->
+           Matrix_sdk.Client.get_http_uri_for_mxc base_url
+             ~mxc:video_params.thumbnail_url ~allow_direct_links ()
+       | None ->
+           Js.log ("thumbnail_uri " ^ video_params.thumbnail_url) ;
+           "/fallback_thumbnail.png" *)
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  Js.log ("thumbnail_uri " ^ thumbnail_uri) ;
   Js.log ("video_uri " ^ video_uri) ;
   video
     [ class' classes
