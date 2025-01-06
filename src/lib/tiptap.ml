@@ -24,9 +24,12 @@ type options =
      alt: 'A boring example image',
      title: 'An example',
    }) *)
+
+type image_opts = {url: string; alt: string; title: string}
+
 type commands =
   < setContent: string -> unit [@mel.meth]
-  ; setImage: string -> string -> string -> unit [@mel.meth] >
+  ; setImage: image_opts -> unit [@mel.meth] >
   Js.t
 
 type markdown = < getMarkdown: unit -> string [@mel.meth] > Js.t
@@ -108,7 +111,7 @@ external toggle_task_list : chain -> chain = "toggleTaskList" [@@mel.send]
 external toggle_heading : heading_opt -> chain = "toggleHeading"
 [@@mel.send.pipe: chain]
 
-external add_image : string -> chain = "addImage" [@@mel.send.pipe: chain]
+external set_image : image_opts -> chain = "setImage" [@@mel.send.pipe: chain]
 
 external set_horizontal_rule : chain -> chain = "setHorizontalRule" [@@mel.send]
 
