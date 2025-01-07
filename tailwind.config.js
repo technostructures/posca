@@ -37,7 +37,7 @@ module.exports = {
       },
       contrast: {
         dark: "#ffffff",
-        light: "#000000",
+        light: "#122149",
       },
       neutral: {
         // used to be shade-black

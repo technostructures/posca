@@ -13,8 +13,8 @@ let message_body ?(should_remove_title = false) event =
       in
       div
         [ class'
-            "prose prose-invert max-w-screen-lg text-neutral-soft-dark \
-             dark:text-neutral-soft-light" ]
+            "prose dark:prose-invert max-w-screen-lg text-dominant-dark \
+             dark:text-dominant-light" ]
         [p [class' "whitespace-pre-wrap"] [text body]]
   | Text (FormattedBody formatted_body) ->
       let formatted_body =
@@ -23,8 +23,8 @@ let message_body ?(should_remove_title = false) event =
       in
       div
         [ class'
-            "prose prose-invert max-w-screen-lg text-neutral-soft-dark \
-             dark:text-neutral-soft-light"
+            "prose dark:prose-invert max-w-screen-lg text-dominant-dark \
+             dark:text-dominant-light"
         ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
         []
   | Image image_params ->
@@ -194,7 +194,7 @@ let message_card ?(large = true) room event parent is_indented left right =
         ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
           , not is_focused )
         ; ( "cut-corners-borders dark:cut-corners-borders-dark \
-             bg-dominant-light dark:bg-dominant-dark"
+             bg-dominant-soft-light dark:bg-dominant-dark"
           , is_focused )
         ; ("ml-4", (not is_indented) && left = noNode)
         ; ("md:ml-5", (not is_indented) && left = noNode && large)

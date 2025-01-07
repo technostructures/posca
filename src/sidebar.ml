@@ -602,8 +602,8 @@ let rec room_view route = function
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
                  justify-between border-l-4 border-y-[transparent] px-0 \
-                 transition duration-100 hover:dark:bg-contrast-dark/10 "
-                ^ room_type_border_left room
+                 transition duration-100 hover:bg-contrast-light/10  \
+                 hover:dark:bg-contrast-dark/10 " ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "to-transparent after:border-y-contrast-light border-y-0 \
@@ -893,8 +893,9 @@ let view route model =
              overflow-hidden whitespace-nowrap p-0 transition-[width] \
              duration-500 ease-in-out after:absolute after:right-[10px] \
              after:top-0 after:h-full after:min-h-full after:overflow-auto \
-             after:border-l-[4px] after:border-contrast-light \
-             after:dark:border-contrast-dark md:w-full" ]
+             after:border-l-[3px] dark:after:border-l-[4px] \
+             after:border-contrast-light after:dark:border-contrast-dark \
+             md:w-full" ]
         (header_content ())
     ; div
         [class' "relative w-1/12 md:hidden"]

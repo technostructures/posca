@@ -204,7 +204,7 @@ module ClickDropdown = struct
       li
         [ class'
             "block cursor-pointer font-normal hover:bg-dominant-light \
-             active:bg-deco-blue dark:hover:bg-dominant-dark" ]
+             active:dark:bg-deco-blue dark:hover:bg-dominant-dark" ]
         [item]
     in
     let button_classes =

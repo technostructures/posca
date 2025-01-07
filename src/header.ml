@@ -141,10 +141,10 @@ let view model =
   in
   header
     [ class'
-        "h-14 shrink-0 items-center border-b-4 border-contrast-light \
-         bg-dominant-light px-4 text-lg text-neutral-soft-dark \
-         dark:border-contrast-dark dark:bg-dominant-dark \
-         dark:text-neutral-soft-light md:mx-0 md:h-16" ]
+        "h-14 shrink-0 items-center border-b-[3px] dark:border-b-4 \
+         border-contrast-light bg-dominant-light px-4 text-lg \
+         text-neutral-soft-dark dark:border-contrast-dark \
+         dark:bg-dominant-dark dark:text-neutral-soft-light md:mx-0 md:h-16" ]
     [ nav
         [class' "h-full"]
         [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] all_buttons]

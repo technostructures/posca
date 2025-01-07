@@ -226,7 +226,7 @@ let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let height_class = if thin then "min-h-16" else "min-h-32" in
   textarea
     [ ( class'
-      @@ "w-full flex-1 rounded-[18px] border-dominant-light \
+      @@ "w-full flex-1 rounded-[18px] border-2 border-contrast-light \
           bg-dominant-soft-light p-2 text-neutral-soft-dark shadow-none \
           outline-none dark:border-dominant-dark dark:bg-dominant-soft-dark \
           dark:text-neutral-soft-light " ^ height_class ^ " "
@@ -332,8 +332,8 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     button
       [ classList
           [ ( "flex w-8 shrink-0 cursor-default cursor-pointer justify-center \
-               border-dominant-light py-1 text-neutral-soft-dark/50 \
-               hover:text-neutral-soft-dark \
+               border-dominant-light py-1 text-contrast-light \
+               hover:text-contrast-light/50 \
                disabled:text-neutral-soft-dark/20  dark:border-dominant-dark \
                dark:text-neutral-soft-light/50 \
                hover:dark:text-neutral-soft-light \
@@ -358,7 +358,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         (button
            [ class'
                "flex w-8 cursor-pointer justify-center border-l border-r \
-                border-dominant-light py-1 text-neutral-soft-dark/50 \
+                border-contrast-light py-1 text-contrast-light \
                 hover:text-neutral-soft-dark disabled:cursor-default \
                 disabled:text-neutral-soft-dark/20 dark:border-dominant-dark \
                 dark:text-neutral-soft-light/50 \
@@ -434,7 +434,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ div
           [ ( class'
             @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
-                border-dominant-light bg-dominant-soft-light \
+                border-contrast-light bg-dominant-soft-light \
                 dark:border-dominant-dark dark:bg-dominant-soft-dark \
                 md:justify-center "
             ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
@@ -443,7 +443,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let editor_area =
     div
       [ class'
-        @@ "w-full flex-1 border-dominant-light bg-dominant-soft-light \
+        @@ "w-full flex-1 border-contrast-light bg-dominant-soft-light \
             dark:border-dominant-dark dark:bg-dominant-soft-dark "
         ^ height_class
       ; onMsg "input" gotInput
@@ -469,7 +469,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   in
   div
     [ ( class'
-      @@ "relative overflow-hidden rounded-[18px] border-dominant-light \
+      @@ "relative overflow-hidden rounded-[18px] border-contrast-light \
           dark:border-dominant-dark "
       ^ if border then "border-2" else "" ) ]
     (link_modal model :: main_content)
