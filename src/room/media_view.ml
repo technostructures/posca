@@ -56,14 +56,18 @@ let thread_preview room event =
         ; pills_after ]
   | Video video_params ->
       let event_id = matrix_event##getId () in
+      let video_controls = if Html.is_mobile () then true else false in
+      let video_autoplay = if Html.is_mobile () then false else false in
       let video_tag =
         Router.link ~key:event_id goTo
           (Room (Id room##roomId, Some event_id))
           [ Matrix.video_to_html
-              ~classes:"max-h-full min-w-full object-cover align-bottom"
-                (* disable autoplay for better accessibility ? *)
-                (* autoplay + disabled controls looks better but need to mute first *)
-              ~autoplay_enabled:false ~controls_enabled:true video_params ]
+              ~classes:
+                "max-h-full min-w-full object-cover align-bottom \
+                 transition-opacity duration-300 opacity-100 \
+                 md:group-hover:opacity-40"
+              ~autoplay_enabled:video_autoplay ~controls_enabled:video_controls
+              video_params ]
       in
       let sender_before =
         Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
@@ -76,6 +80,17 @@ let thread_preview room event =
              bg-dominant-dark/50 p-2 opacity-0 transition-opacity duration-300 \
              group-hover:opacity-100 md:flex"
           ~large:false room event
+      in
+      let video_hover =
+        div
+          [ class'
+              "absolute top-0 left-0 h-full w-full flex items-center \
+               transition-opacity duration-300 opacity-0 \
+               group-hover:opacity-100 justify-center hidden md:block" ]
+          [ img
+              [ class' "h-full min-w-full object-cover"
+              ; src "public/fallback_thumbnail.png" ]
+              [] ]
       in
       let pills_over =
         div
@@ -98,7 +113,7 @@ let thread_preview room event =
         [ div
             [ class' "group relative md:m-2 md:h-[30vh] grow"
             ; id (matrix_event##getId ()) ]
-            [video_tag; sender_over; pills_over]
+            [sender_before; video_hover; video_tag; sender_over; pills_over]
         ; pills_after ]
 
 let thread_view (model : Room.model) room events current_event =
