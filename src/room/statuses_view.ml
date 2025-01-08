@@ -17,8 +17,10 @@ let input_area model subroom room =
         [class' "flex flex-col items-center"]
         [ Components.button_link ~msg:ShowSendBox
             ~classes:
-              "mt-8 w-fit cursor-pointer rounded-lg border px-8 py-2 \
-               hover:bg-dominant-soft-light hover:dark:bg-dominant-soft-dark"
+              "mb-4 mt-8 w-fit cursor-pointer rounded-lg border-2 \
+               bg-dominant-soft-light px-8 py-2 shadow hover:bg-dominant-light \
+               hover:shadow-md dark:bg-dominant-dark \
+               hover:dark:bg-dominant-soft-dark"
             "New status" ]
   else noNode
 

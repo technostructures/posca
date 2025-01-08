@@ -29,15 +29,17 @@ module.exports = {
       "shade-black": "#232629",
       "sunbeam-yellow": "#c9ce3b",
       "verdant-green": "#11d116",
+      white: "#fff",
+      black: "#000",
       dominant: {
         dark: "#122149",
-        light: "#E6EAFF",
+        light: "#E1E8F5",
         "soft-dark": "#1d2f56",
-        "soft-light": "#fafcff",
+        "soft-light": "#FBFAF7",
       },
       contrast: {
         dark: "#ffffff",
-        light: "#122149",
+        light: "#16163C",
       },
       neutral: {
         // used to be shade-black

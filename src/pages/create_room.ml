@@ -179,8 +179,8 @@ let form_view model maybe_space_id =
     ~unique:(Belt.Option.getWithDefault maybe_space_id "")
     [ onSubmit (createRoom maybe_space_id)
     ; class'
-        "cut-corners mx-auto bg-dominant-soft-light p-10 \
-         dark:bg-dominant-soft-dark" ]
+        "cut-corners mx-auto bg-dominant-light p-10 dark:bg-dominant-soft-dark"
+    ]
     [ h1
         [class' "mb-5 text-center text-2xl font-bold"]
         [text @@ title' model.display]

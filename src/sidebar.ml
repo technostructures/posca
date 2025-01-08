@@ -530,15 +530,15 @@ let chat_dropdown _chat =
 let room_type_gradient_from room =
   match Matrix.room_type room with
   | Space ->
-      "dark:from-room-space from-room-space/50"
+      "from-room-space/50 dark:from-room-space"
   | Chat ->
-      "dark:from-room-chat from-room-chat/35"
+      "from-room-chat/35 dark:from-room-chat"
   | Statuses ->
-      "dark:from-room-statuses from-room-statuses/50"
+      "from-room-statuses/50 dark:from-room-statuses"
   | Forum ->
-      "dark:from-room-forum from-room-forum/50"
+      "from-room-forum/50 dark:from-room-forum"
   | Media ->
-      "dark:from-room-media from-room-media/50"
+      "from-room-media/50 dark:from-room-media"
 
 let room_type_border_left room =
   match Matrix.room_type room with
@@ -577,7 +577,7 @@ let avatar_view ?(on_hover_hide = false) room =
       div
         [ class'
             ( "mr-2 inline-block overflow-hidden border-[1px] \
-               border-neutral-soft-dark/50 dark:border-neutral-soft-light/50 "
+               border-neutral-soft-dark dark:border-neutral-soft-light/50 "
             ^ shape_outer ) ]
         [ div
             [class' shape_between]
@@ -587,7 +587,7 @@ let avatar_view ?(on_hover_hide = false) room =
       div
         [ class'
             ( "mr-2 inline-block flex shrink-0 items-center justify-center \
-               border-[1px] border-neutral-soft-dark/50 bg-dominant-soft-light \
+               border-[1px] border-neutral-soft-dark bg-dominant-soft-light \
                uppercase dark:border-neutral-soft-light/50 \
                dark:bg-dominant-soft-dark " ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
@@ -606,10 +606,10 @@ let rec room_view route = function
                  hover:dark:bg-contrast-dark/10 " ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
-            ; ( "to-transparent after:border-y-contrast-light border-y-0 \
-                 bg-gradient-to-r transition duration-300 after:absolute \
-                 after:right-0 after:z-50 after:h-12 after:w-1 \
-                 after:border-y-[4px] after:border-r-[4px] \
+            ; ( "to-transparent border-y-0 bg-gradient-to-r transition \
+                 duration-300 after:absolute after:right-0 after:z-50 \
+                 after:h-12 after:w-1 after:border-y-[4px] \
+                 after:border-r-[4px] after:border-y-contrast-light \
                  after:border-r-[transparent] after:bg-dominant-light \
                  after:dark:border-y-contrast-dark \
                  after:dark:bg-dominant-dark "
@@ -643,9 +643,10 @@ let rec room_view route = function
                 [class' "flex shrink flex-row overflow-hidden"]
                 [ div
                     [ class'
-                        "mr-2 hidden h-8 w-8 shrink-0 items-center \
+                        "dark:bg-dominant-soft-darkborder-neutral-soft-dark \
+                         mr-2 hidden h-8 w-8 shrink-0 items-center \
                          justify-center rounded-sm border-[1px] \
-                         border-neutral-soft-dark/50 group-hover:flex \
+                         bg-dominant-soft-light group-hover:flex \
                          dark:border-neutral-soft-light/50 " ]
                     [Icons.icon ~class':"h-5 w-5" "arrow-right"]
                 ; avatar_view ~on_hover_hide:true room
@@ -697,7 +698,8 @@ let room_list_view route model =
     [ id "sidebar-list"
     ; class'
         ( "sidebar-list sidebar-group-list min-h-full overflow-auto \
-           transition-[padding-top] duration-300 ease-in-out " ^ padding_top )
+           border-r-[10px] border-dominant-soft-light transition-[padding-top] \
+           duration-300 ease-in-out dark:border-dominant-dark " ^ padding_top )
     ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
@@ -743,7 +745,7 @@ let view route model =
           "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-neutral-soft-dark \
            dark:fill-neutral-soft-light "
         else
-          "mx-1 inline-block !h-8 !w-8 cursor-pointer !fill-none \
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer !fill-none  \
            stroke-neutral-soft-dark dark:stroke-neutral-soft-light "
       in
       label
@@ -783,9 +785,11 @@ let view route model =
                         [ div
                             [ class'
                                 "mr-2 hidden h-8 w-8 shrink-0 items-center \
-                                 justify-center rounded-sm border-[1px] \
-                                 border-neutral-soft-dark/50 group-hover:flex \
-                                 dark:border-neutral-soft-light/50 " ]
+                                 justify-center rounded-sm border-[1px]  \
+                                 border-neutral-soft-dark \
+                                 bg-dominant-soft-light group-hover:flex \
+                                 dark:border-neutral-soft-light/50 \
+                                 dark:bg-dominant-soft-dark " ]
                             [Icons.icon ~class':"h-5 w-5" "arrow-left"]
                         ; avatar_view ~on_hover_hide:true room ]
                     ; a
@@ -893,13 +897,15 @@ let view route model =
              overflow-hidden whitespace-nowrap p-0 transition-[width] \
              duration-500 ease-in-out after:absolute after:right-[10px] \
              after:top-0 after:h-full after:min-h-full after:overflow-auto \
-             after:border-l-[3px] dark:after:border-l-[4px] \
-             after:border-contrast-light after:dark:border-contrast-dark \
+             after:border-l-[3px] after:border-contrast-light \
+             dark:after:border-l-[4px] after:dark:border-contrast-dark \
              md:w-full" ]
         (header_content ())
     ; div
         [class' "relative w-1/12 md:hidden"]
         [ div
-            [ class' "absolute inset-0 left-[-10px] cursor-pointer"
+            [ class'
+                "absolute inset-0 left-[-10px] cursor-pointer \
+                 bg-dominant-soft-light dark:bg-dominant-soft-dark"
             ; Tea.Html.Events.onClick toggleMenu ]
             [] ] ]

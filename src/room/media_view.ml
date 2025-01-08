@@ -15,7 +15,8 @@ let thread_preview room event =
         Router.link ~key:event_id goTo
           (Room (Id room##roomId, Some event_id))
           [ Matrix.image_to_html
-              ~classes:"max-h-full min-w-full object-cover align-bottom"
+              ~classes:
+                "max-h-full min-w-full object-cover align-bottom shadow-lg"
               image_params ]
       in
       let sender_before =
@@ -26,7 +27,7 @@ let thread_preview room event =
         Common_view.message_card_sender
           ~additional_classes:
             "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
-             bg-dominant-light/80 p-2 opacity-0 transition-opacity \
+             bg-dominant-light/85 p-2 opacity-0 transition-opacity \
              duration-300 group-hover:opacity-100 dark:bg-dominant-dark/50 \
              md:flex"
           ~large:false room event
@@ -75,8 +76,8 @@ let thread_view (model : Room.model) room events current_event =
   | Image image_params ->
       let event_id = matrix_event##getId () in
       let img_tag =
-        Matrix.image_to_html ~classes:"max-h-full max-w-full" ~width:None
-          ~height:None ~resize_method:None image_params
+        Matrix.image_to_html ~classes:"max-h-full max-w-full shadow-lg"
+          ~width:None ~height:None ~resize_method:None image_params
       in
       (* let from_tag = *)
       (*   span *)

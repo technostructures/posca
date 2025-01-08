@@ -126,7 +126,7 @@ let view model =
     [ Tea.Html.form ~unique:"login"
         [ id "login"
         ; class'
-            "cut-corners mx-auto bg-dominant-soft-light p-10 \
+            "cut-corners mx-auto bg-dominant-light p-10 \
              dark:bg-dominant-soft-dark"
         ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
@@ -137,7 +137,7 @@ let view model =
             ; input'
                 [ type' "text"
                 ; class'
-                    "mb-4 rounded-lg p-1 outline-none bg-dominant-light \
+                    "mb-4 rounded-lg bg-dominant-light p-1 outline-none \
                      dark:bg-dominant-dark"
                 ; id "homeserver-field"
                 ; onInput saveHomeserver
@@ -149,7 +149,7 @@ let view model =
             ; input'
                 [ type' "text"
                 ; class'
-                    "rounded-lg p-1 outline-none bg-dominant-light \
+                    "rounded-lg bg-dominant-light p-1 outline-none \
                      dark:bg-dominant-dark"
                 ; id "username-field"
                 ; onInput saveUserName
@@ -162,7 +162,7 @@ let view model =
                 [ type' "password"
                 ; id "password-field"
                 ; class'
-                    "rounded-lg p-1 outline-none bg-dominant-light \
+                    "rounded-lg bg-dominant-light p-1 outline-none \
                      dark:bg-dominant-dark"
                 ; onInput savePassword
                 ; value model.password ]

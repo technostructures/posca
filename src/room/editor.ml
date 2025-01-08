@@ -470,7 +470,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   div
     [ ( class'
       @@ "relative overflow-hidden rounded-[18px] border-contrast-light \
-          dark:border-dominant-dark "
+          shadow-md dark:border-dominant-dark "
       ^ if border then "border-2" else "" ) ]
     (link_modal model :: main_content)
 
@@ -521,7 +521,7 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     else noNode
   in
   div
-    [class' ("relative flex shrink-0 " ^ container_classes)]
+    [class' ("relative flex shrink-0" ^ container_classes)]
     [ hide_button
     ; view_inner ~send_on_enter ~thin model
     ; button

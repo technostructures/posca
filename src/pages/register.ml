@@ -396,7 +396,7 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
-            "cut-corners mx-auto bg-dominant-soft-light p-10 \
+            "cut-corners mx-auto bg-dominant-light p-10 \
              dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Register"]
         ; error_view model.error

@@ -36,7 +36,7 @@ let view model =
       [class' "grid"]
       [ label [for' "locale-field"; class' "p-2"] [text "Interface language"]
       ; select
-          [ class' "bg-dominant-light p-2 dark:bg-dominant-dark"
+          [ class' "bg-dominant-soft-light p-2 dark:bg-dominant-dark"
           ; id "locale-field"
           ; onChange changeLocale ]
           [select_option "en"; select_option "fr"] ]
@@ -81,7 +81,7 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
-            "cut-corners mx-auto bg-dominant-soft-light p-10 \
+            "cut-corners mx-auto bg-dominant-light p-10 \
              dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Settings"]
         ; locale_options
