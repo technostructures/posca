@@ -608,11 +608,11 @@ let rec room_view route = function
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "to-transparent border-y-0 bg-gradient-to-r transition \
-                 duration-300 after:absolute after:right-0 after:z-50 \
-                 after:h-12 after:w-1 after:border-y-[4px] \
-                 after:border-r-[4px] after:border-y-contrast-light \
-                 after:border-r-[transparent] after:bg-dominant-light \
-                 after:dark:border-y-contrast-dark \
+                 duration-300 after:absolute after:right-[-11px] \
+                 dark:after:right-[1px] after:z-50 after:h-12 after:w-1 \
+                 after:border-y-[4px] after:border-r-[4px] \
+                 after:border-y-contrast-light after:border-r-[transparent] \
+                 after:bg-dominant-light after:dark:border-y-contrast-dark \
                  after:dark:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
