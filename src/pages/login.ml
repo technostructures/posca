@@ -126,8 +126,8 @@ let view model =
     [ Tea.Html.form ~unique:"login"
         [ id "login"
         ; class'
-            "cut-corners mx-auto bg-dominant-light p-10 \
-             dark:bg-dominant-soft-dark"
+            "cut-corners-borders border-contrast-light mx-auto \
+             bg-dominant-light p-10 dark:bg-dominant-soft-dark"
         ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
         ; error_view model.error
@@ -137,7 +137,7 @@ let view model =
             ; input'
                 [ type' "text"
                 ; class'
-                    "mb-4 rounded-lg bg-dominant-light p-1 outline-none \
+                    "mb-4 rounded-lg bg-dominant-soft-light p-1 outline-none \
                      dark:bg-dominant-dark"
                 ; id "homeserver-field"
                 ; onInput saveHomeserver
@@ -149,7 +149,7 @@ let view model =
             ; input'
                 [ type' "text"
                 ; class'
-                    "rounded-lg bg-dominant-light p-1 outline-none \
+                    "rounded-lg bg-dominant-soft-light p-1 outline-none \
                      dark:bg-dominant-dark"
                 ; id "username-field"
                 ; onInput saveUserName
@@ -162,7 +162,7 @@ let view model =
                 [ type' "password"
                 ; id "password-field"
                 ; class'
-                    "rounded-lg bg-dominant-light p-1 outline-none \
+                    "rounded-lg bg-dominant-soft-light p-1 outline-none \
                      dark:bg-dominant-dark"
                 ; onInput savePassword
                 ; value model.password ]
@@ -172,8 +172,9 @@ let view model =
                 [ button
                     [ type' "submit"
                     ; class'
-                        "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                         dark:hover:bg-dominant-dark" ]
+                        "mb-4 mt-8 rounded-lg bg-dominant-soft-light \
+                         dark:bg-dominant-soft-dark hover:bg-dominant-light \
+                         border-2 px-8 py-2 dark:hover:bg-dominant-dark" ]
                     [text (T.login_submit ())] ] ]
         ; div
             [class' "flex justify-between"]

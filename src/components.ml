@@ -81,7 +81,7 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
   let border_class =
     if invert_colors then
       "border-contrast-light dark:border-2 dark:border-dominant-dark"
-    else "border-dominant-light dark:border-dominant-dark"
+    else "border-contrast-light dark:border-dominant-dark"
   in
   let content =
     [ Icons.icon
