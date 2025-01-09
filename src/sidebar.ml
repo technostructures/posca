@@ -602,7 +602,8 @@ let rec room_view route = function
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
                  justify-between border-l-4 border-y-[transparent] px-0 \
-                 transition duration-100 hover:bg-contrast-light/10  \
+                 transition duration-100 bg-gradient-to-r \
+                 hover:from-contrast-light/15 to-transparent \
                  hover:dark:bg-contrast-dark/10 " ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
@@ -643,7 +644,7 @@ let rec room_view route = function
                 [class' "flex shrink flex-row overflow-hidden"]
                 [ div
                     [ class'
-                        "dark:bg-dominant-soft-darkborder-neutral-soft-dark \
+                        "dark:bg-dominant-soft-dark border-neutral-soft-dark \
                          mr-2 hidden h-8 w-8 shrink-0 items-center \
                          justify-center rounded-sm border-[1px] \
                          bg-dominant-soft-light group-hover:flex \
