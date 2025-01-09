@@ -109,11 +109,12 @@ let thread_preview room event =
       in
       div
         ~unique:(matrix_event##getId ())
-        [class' "grow flex flex-col"]
-        [ div
-            [ class' "group relative md:m-2 md:h-[30vh] grow"
+        [class' "flex grow flex-col"]
+        [ sender_before
+        ; div
+            [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (matrix_event##getId ()) ]
-            [sender_before; video_hover; video_tag; sender_over; pills_over]
+            [video_hover; video_tag; sender_over; pills_over]
         ; pills_after ]
 
 let thread_view (model : Room.model) room events current_event =
@@ -140,30 +141,50 @@ let thread_view (model : Room.model) room events current_event =
           video_params
       in
       let event_id = matrix_event##getId () in
-      let pills_under =
+      let pills_after =
         div
           [class' "hidden justify-around md:flex"]
           [ Common_view.replies_count_view ~invert_colors:true room root_event
           ; Common_view.likes_count_view ~invert_colors:true room root_event ]
       in
+      let comments_part =
+        let message_list =
+          root_event.children
+          |. Belt.Array.map (fun event ->
+                 Common_view.tree_of_cards ~large:false model room event None
+                   false noNode noNode )
+          |> Belt.List.fromArray
+        in
+        div [class' ""] message_list
+      in
+      let sender_before =
+        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
+          room root_event
+      in
       div
         ~unique:(matrix_event##getId ())
-        [class' "grow flex overflow-hidden"]
-        [ div
-            [ class' "grow flex items-center justify-center"
+        [class' "flex grow flex-col overflow-auto md:flex-row"]
+        [ sender_before
+        ; div
+            [ class' "mb-4 flex grow items-center justify-center"
             ; id (matrix_event##getId ()) ]
             [video_tag]
+          (* bg-dominant-soft-dark *)
         ; div
             [class' ""]
             [ div
-                [class' "overflow-y-auto max-h-full"]
-                [ Common_view.message_card_sender room root_event
-                ; pills_under
+                [class' "max-h-full overflow-y-auto md:w-[500px]"]
+                [ Common_view.message_card_sender
+                    ~additional_classes:
+                      "m-4 hidden md:block md:flex md:justify-between" room
+                    root_event
+                ; pills_after
                 ; Common_view.thread_buttons
                     ~additional_classes:
-                      "!float-none !top-0 !left-8 justify-center \
-                       bg-dominant-dark z-50 py-2"
-                    model room root_event ] ] ]
+                      "bg-transparent !left-8 !top-0 z-50 !float-none \
+                       justify-center py-2 "
+                    model room root_event
+                ; comments_part ] ] ]
   | Image image_params ->
       let event_id = matrix_event##getId () in
       let img_tag =
