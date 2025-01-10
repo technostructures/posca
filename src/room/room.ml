@@ -161,6 +161,7 @@ let load_timeline_window_live_cmd timeline_window =
 let load_timeline_window_event_cmd timeline_window event =
   (* Js.log "load timeline window event" ; *)
   (* Js.log timeline_window ; *)
+  (* Js.Promise.resolve timeline_window *)
   let event_id = event##getId () in
   timeline_window##load (Js.Undefined.return event_id)
   |> Js.Promise.then_ (fun _ -> timeline_window##paginate "f" 200 true)
@@ -305,10 +306,10 @@ let update (room : Matrix.room) model = function
                  , is_current_timeline ) ) ) )
   | LoadedTimelineWindow (current_event, Ok timeline_window) ->
       (* Js.log room; *)
-      (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ^ " timeline_id " ^ model.id ; *)
+      (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
       (* Js.log current_event; *)
       (* Js.log timeline_window ; *)
-      (* Js.log (timeline_window##getEvents ()); *)
+      (* Js.log (timeline_window##getEvents ()) ; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
       let timeline_index = timeline_id_of_event_option model current_event in
       let timeline_model, timeline_cmd =

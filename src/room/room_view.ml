@@ -134,7 +134,8 @@ let rec find_ancestor timeline event =
 
 let dispatch_display_thread (model : Room.model) event timeline room =
   let ancestor = find_ancestor timeline event in
-  (* Js.log timeline.Timeline.timeline_window##timelineSet ; *)
+  (* Js.log @@ timeline.Timeline.timeline_window ; *)
+  (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
   match model.display with
   | Matrix.Chat ->
       Chat_thread_view.view model timeline room ancestor

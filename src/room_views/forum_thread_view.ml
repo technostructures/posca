@@ -122,6 +122,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
     in
     match (state.show_children, level) with
     | All, _ | _, 0 ->
+        (* Js.log "ALL" ; *)
+        (* Js.log room; *)
         div
           [ classList
               [ ("ml-5 mr-5", level > 0)

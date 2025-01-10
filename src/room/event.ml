@@ -246,6 +246,7 @@ and update room event state msg =
   match msg with
   | Focus ->
       (* Js.log "FOCUS GOT" ; *)
+      (* Js.log @@ event##getContent () ; *)
       let cmd =
         match get_parent event with
         | None ->
