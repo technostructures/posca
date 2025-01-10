@@ -130,12 +130,12 @@ let init_room_cmd room maybe_event_id =
   (* let () = Js.log "init_room_cmd" in *)
   (* let () = Js.log room in *)
   (* we may want to populate the list of threads? *)
-  (* room##createThreadsTimelineSets () *)
-  (* |> Js.Promise.then_ (fun _ -> room##fetchRoomThreads ()) *)
-  (* |> Js.Promise.catch (fun _ -> Js.Promise.resolve ()) *)
-  (* |. Tea_promise.cmd (fun _ -> Some (InitializedRoom maybe_event_id)) *)
+  room##createThreadsTimelineSets ()
+  |> Js.Promise.then_ (fun _ -> room##fetchRoomThreads ())
+  |> Js.Promise.catch (fun _ -> Js.Promise.resolve ())
+  |. Tea_promise.cmd (fun _ -> Some (InitializedRoom maybe_event_id))
   (* Tea.Cmd.msg (InitializedRoom maybe_event_id) *)
-  Tea.Cmd.none
+  (* Tea.Cmd.none *)
 
 let fetch_event_cmd room event_id =
   ( match room##findEventById event_id |> Js.Undefined.toOption with
@@ -276,7 +276,7 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.none)
   | GotEvent (event, to_start_of_timeline, removed, data, is_current) ->
       Event.get_state_with_room room event |> ignore ;
-      Js.log @@ event##getContent () ;
+      (* Js.log @@ event##getContent () ; *)
       (* Event.add_in_tree room event ; *)
       (* Belt.List.forEach (Event.awaited_event_msgs @@ event##getId ()) (fun msg -> Event.update_event room event msg |> ignore); *)
       (* let timeline_index = *)
