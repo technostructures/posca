@@ -1,4 +1,4 @@
-let thread_view (model : Room.model) room root_event =
+let thread_view (model : Room.model) room timeline root_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   match Matrix.parse_message root_event with
@@ -42,7 +42,8 @@ let thread_view (model : Room.model) room root_event =
           |> Event.sort
           |. Belt.Array.map (fun event ->
                  (* comment_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-                 Common_view.tree_of_cards ~large:false ~model ~room ~event
+                 Common_view.tree_of_cards ~large:false ~timeline ~model ~room
+                   ~event
                    ~on_click:(fun room event ->
                      Timeline.eventMsg event Event.focus )
                    () )
@@ -87,4 +88,4 @@ let thread_view (model : Room.model) room root_event =
                 ; comments_part ] ] ]
 
 let view (model : Room.model) timeline room event =
-  [thread_view model room event]
+  [thread_view model room timeline event]

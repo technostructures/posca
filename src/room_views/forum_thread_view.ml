@@ -97,9 +97,9 @@ let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
                 ] ] ]
     ; reply_box ]
 
-let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
-    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
-    ?(level = 0) () =
+let rec message_view ?(large = true) ~model ~timeline ~room ~event
+    ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
+    ?(right = Tea.Html.noNode) ?(level = 0) () =
   let event_id = event##getId () in
   let state = Event.get_state event in
   (* Js.log @@ event##getContent () ; *)
@@ -132,17 +132,40 @@ let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
                   && Belt.Set.String.size state.children != 0 ) ] ]
           ( Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap (fun child_id ->
-                 room##findEventById child_id |> Js.Undefined.toOption )
+                 match
+                   room##findEventById child_id |> Js.Undefined.toOption
+                 with
+                 | Some child ->
+                     Some child
+                 | None ->
+                     (* sometime we have knowledge of a event that eventually disappears *)
+                     (* this is a dirty hack for that case until we know how to fix it *)
+                     timeline.timeline_window##load
+                       (Js.Undefined.return event_id)
+                     |> ignore ;
+                     None )
           |> Event.sort_reverse
           |. Belt.Array.map (fun child ->
-                 message_view ~model ~room ~event:child ~parent:(Some event_id)
-                   ~is_indented:(level >= 1) ~level:(level + 1) () )
+                 message_view ~model ~timeline ~room ~event:child
+                   ~parent:(Some event_id) ~is_indented:(level >= 1)
+                   ~level:(level + 1) () )
           |> Belt.List.fromArray )
     | One child_id, _ ->
         let children =
           Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap (fun child_id ->
-                 room##findEventById child_id |> Js.Undefined.toOption )
+                 match
+                   room##findEventById child_id |> Js.Undefined.toOption
+                 with
+                 | Some child ->
+                     Some child
+                 | None ->
+                     (* sometime we have knowledge of a event that eventually disappears *)
+                     (* this is a dirty hack for that case until we know how to fix it *)
+                     timeline.timeline_window##load
+                       (Js.Undefined.return event_id)
+                     |> ignore ;
+                     None )
           |> Event.sort_reverse
         in
         let previous_child, next_child = Event.get_siblings children child_id in
@@ -150,8 +173,8 @@ let rec message_view ?(large = true) ~model ~room ~event ?(parent = None)
         |> Js.Undefined.toOption
         |. Belt.Option.map (fun e ->
                div []
-                 [ message_view ~model ~room ~event:e ~parent:(Some event_id)
-                     ~is_indented:false
+                 [ message_view ~model ~timeline ~room ~event:e
+                     ~parent:(Some event_id) ~is_indented:false
                      ~left:(maybe_sibling_button "chevron-left" previous_child)
                      ~right:(maybe_sibling_button "chevron-right" next_child)
                      ~level:(level + 1) () ] )
@@ -186,7 +209,8 @@ let reply_root_box model timeline room event key current_input =
     |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg))
   else noNode
 
-let thread_view model timeline room events root_event root_title =
+let thread_view (model : Room.model) timeline room events root_event root_title
+    =
   let state = Event.get_state root_event in
   let reply_link =
     if room##maySendMessage () then
@@ -210,7 +234,7 @@ let thread_view model timeline room events root_event root_title =
       [h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]; reply_link]
   ; div
       [class' "grow overflow-y-auto px-5"]
-      [message_view ~model ~room ~event:root_event ()]
+      [message_view ~model ~timeline ~room ~event:root_event ()]
   ; reply_root_box model timeline room root_event
       (root_event##getId ())
       (Event.get_state root_event).new_reply ]

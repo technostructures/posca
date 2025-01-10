@@ -274,8 +274,8 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
     ; change_order_button
     ; change_traversal_button ]
 
-let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
-    ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
+let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
+    ~event ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
     ?(right = Tea.Html.noNode) ?(level = 0) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -314,7 +314,18 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
         let children =
           Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap (fun child_id ->
-                 room##findEventById child_id |> Js.Undefined.toOption )
+                 match
+                   room##findEventById child_id |> Js.Undefined.toOption
+                 with
+                 | Some child ->
+                     Some child
+                 | None ->
+                     (* sometime we have knowledge of a event that eventually disappears *)
+                     (* this is a dirty hack for that case until we know how to fix it *)
+                     timeline.timeline_window##load
+                       (Js.Undefined.return event_id)
+                     |> ignore ;
+                     None )
           |> Event.sort
         in
         let previous_child, next_child = Event.get_siblings children child_id in
@@ -322,8 +333,8 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
         |> Js.Undefined.toOption
         |. Belt.Option.map (fun e ->
                div [noProp]
-                 [ tree_of_cards ~model ~room ~event:e ~parent:(Some event_id)
-                     ~is_indented:false
+                 [ tree_of_cards ~model ~timeline ~room ~event:e
+                     ~parent:(Some event_id) ~is_indented:false
                      ~left:(maybe_sibling_button "chevron-left" previous_child)
                      ~right:(maybe_sibling_button "chevron-right" next_child)
                      ~on_click ~level:(level + 1) () ] )
@@ -333,12 +344,24 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~room ~event
           [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
           ( Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap (fun child_id ->
-                 room##findEventById child_id |> Js.Undefined.toOption )
+                 match
+                   room##findEventById child_id |> Js.Undefined.toOption
+                 with
+                 | Some child ->
+                     Some child
+                 | None ->
+                     (* sometime we have knowledge of a event that eventually disappears *)
+                     (* this is a dirty hack for that case until we know how to fix it *)
+                     timeline.timeline_window##load
+                       (Js.Undefined.return event_id)
+                     |> ignore ;
+                     None )
           |> Event.sort
           |. Belt.Array.map (fun child ->
                  (* comment_view child |> Vdom.map (eventMsg child) ) *)
-                 tree_of_cards ~model ~room ~event:child ~parent:(Some event_id)
-                   ~is_indented:true ~on_click ~level:(level + 1) () )
+                 tree_of_cards ~model ~timeline ~room ~event:child
+                   ~parent:(Some event_id) ~is_indented:true ~on_click
+                   ~level:(level + 1) () )
           |> Belt.List.fromArray )
   in
   div []
