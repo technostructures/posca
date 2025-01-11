@@ -278,9 +278,9 @@ let update model = function
   | FileUploaded (Ok result) ->
       let () = Js.log ("File uploaded successfully: " ^ result) in
       let base_url = Matrix.client##getHomeserverUrl () in
-      let image_url = Matrix_sdk.Client.get_http_uri_for_mxc
-          base_url ~mxc:result ~width:(Js.Undefined.return 100)
-          ~height:(Js.Undefined.return 100)
+      let image_url =
+        Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:result
+          ~width:(Js.Undefined.return 100) ~height:(Js.Undefined.return 100)
           ~resize_method:(Js.Undefined.return "scale")
           ~allow_direct_links:true ()
       in
@@ -403,28 +403,35 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     Vdom.fullnode "" "dialog" "" ""
       [ id "upload_modal"
       ; class'
-          "modal modal-bottom sm:modal-middle bg-dominant-dark \
-           text-cardboard-gray" ]
+          "overflow-hidden border-2 bg-dominant-soft-dark text-cardboard-gray"
+      ]
       [ div
-          [class' "modal-box bg-dominant-dark"]
-          [ h3 [class' "font-bold text-lg"] [text "Upload a file"]
-          ; div
-              [class' "modal-action"]
-              [ input'
-                  [ type' "file"
-                  ; id "file_input"
-                  ; Tea.Html.Events.onCB ~key:"file_input" "change"
-                      (fun event ->
-                        match Html.files (Webapi.Dom.Event.target event) with
-                        | [|file|] ->
-                            Some (SetUpload file)
-                        | _ ->
-                            None ) ]
-                  []
-              ; button [class' "btn"; onClick CancelUpload] [text "Cancel"]
-              ; button
-                  [class' "btn btn-primary"; onClick SaveUpload]
-                  [text "Upload"] ] ] ]
+          [class' "flex justify-between border-b-2"]
+          [ h3
+              [class' "m-4 text-center text-xl font-bold"]
+              [text "Upload a file"]
+          ; button
+              [ class' "float-right m-4"
+              ; Icons.aria_label "Close"
+              ; title "Close"
+              ; onClick cancelUpload ]
+              [Icons.icon "close"] ]
+      ; Tea.Html.form
+          [class' "m-10 flex flex-row"; onSubmit saveUpload]
+          [ input'
+              [ type' "file"
+              ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+              ; id "file_input"
+              ; Tea.Html.Events.onCB ~key:"file_input" "change" (fun event ->
+                    match Html.files (Webapi.Dom.Event.target event) with
+                    | [|file|] ->
+                        Some (SetUpload file)
+                    | _ ->
+                        None ) ]
+              []
+          ; button
+              [class' "ml-4"; type' "submit"]
+              [Icons.icon ~class':"h-5 w-5" "send2"] ] ]
   in
   let btn ?(active = false) ?(disabled = false) ?(bl = true) ?(br = true) icon
       title' msg =
