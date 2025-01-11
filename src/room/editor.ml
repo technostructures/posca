@@ -277,12 +277,12 @@ let update model = function
       (model, promise |. Tea_promise.result (fun result -> FileUploaded result))
   | FileUploaded (Ok result) ->
       let () = Js.log ("File uploaded successfully: " ^ result) in
-      let image_url =
-        Matrix.client##mxcUrlToHttp
-          result Js.Undefined.empty Js.Undefined.empty Js.Undefined.empty false
-          true true
-        |> Js.Nullable.toOption
-        |> Option.value ~default:result
+      let base_url = Matrix.client##getHomeserverUrl () in
+      let image_url = Matrix_sdk.Client.get_http_uri_for_mxc
+          base_url ~mxc:result ~width:(Js.Undefined.return 100)
+          ~height:(Js.Undefined.return 100)
+          ~resize_method:(Js.Undefined.return "scale")
+          ~allow_direct_links:true ()
       in
       ({model with current_file= None}, Tea.Cmd.msg (setImage image_url))
   | FileUploaded (Error error) ->

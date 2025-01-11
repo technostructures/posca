@@ -161,16 +161,6 @@ type client =
   ; supportsThreads: unit -> bool [@mel.meth]
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
-        [@mel.meth]
-  ; mxcUrlToHttp:
-         string
-      -> int Js.Undefined.t
-      -> int Js.Undefined.t
-      -> string Js.Undefined.t
-      -> bool
-      -> bool
-      -> bool
-      -> string Js.Nullable.t
         [@mel.meth] >
   Js.t
 
