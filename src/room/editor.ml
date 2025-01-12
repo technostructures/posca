@@ -137,11 +137,11 @@ let update model = function
       in
       (model, Tea.Cmd.none)
   | SetImage src ->
-      let alt = "" in
-      let title = "" in
+      let alt = "TODO" in
+      let title = "TODO" in
       let () =
         maybe_focus_and_exec
-          (Tiptap.set_image {Tiptap.src; Tiptap.alt; Tiptap.title})
+          (Tiptap.set_image {Tiptap.src; alt; title})
           model.tiptap
       in
       (model, Tea.Cmd.none)
@@ -275,16 +275,10 @@ let update model = function
             Js.Promise.resolve ""
       in
       (model, promise |. Tea_promise.result (fun result -> FileUploaded result))
-  | FileUploaded (Ok result) ->
-      let () = Js.log ("File uploaded successfully: " ^ result) in
+  | FileUploaded (Ok mxc) ->
+      let () = Js.log ("File uploaded successfully: " ^ mxc) in
       let base_url = Matrix.client##getHomeserverUrl () in
-      let image_url =
-        Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:result
-          ~width:(Js.Undefined.return 100) ~height:(Js.Undefined.return 100)
-          ~resize_method:(Js.Undefined.return "scale")
-          ~allow_direct_links:true ()
-      in
-      ({model with current_file= None}, Tea.Cmd.msg (setImage image_url))
+      ({model with current_file= None}, Tea.Cmd.msg (setImage mxc))
   | FileUploaded (Error error) ->
       let () = Js.log ("File upload failed: " ^ error) in
       ({model with current_file= None}, Tea.Cmd.none)
