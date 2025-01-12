@@ -192,5 +192,7 @@ function fetchConfigForToken(accessToken?: string): RequestInit | undefined {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
+    mode: 'cors',
+    credentials: 'omit',
   };
 }

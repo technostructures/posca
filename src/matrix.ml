@@ -508,7 +508,12 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  img [class' classes; src uri; title image_params.body] []
+  img
+    [ class' classes
+    ; src uri
+    ; title image_params.body
+    ; Vdom.attribute "" "crossorigin" "anonymous" ]
+    []
 
 let video_to_html ?(allow_direct_links = true) ?(classes = "")
     ?(autoplay_enabled = true) ?(controls_enabled = true)
