@@ -212,24 +212,6 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   let shows_children =
     match state.show_children with None -> false | _ -> true
   in
-  let collapse_thread_button =
-    match model.current_event with
-    | None when shows_children && Belt.Set.String.size state.children != 0 ->
-        Components.rpill_button ~icon_only:true
-          (eventMsg event HideChildren)
-          "chevron-left" "Collapse thread"
-    | _ ->
-        noNode
-  in
-  let back_to_room_button =
-    match model.current_event with
-    | Some _ ->
-        Components.rpill_button ~icon_only:true
-          (goTo (Room (Id room##roomId, None)))
-          "arrow-left" "Back to room"
-    | None ->
-        noNode
-  in
   let collapse_one_button =
     match state.traversal with
     | Breadth
@@ -268,11 +250,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
   div
     [ class' @@ "m-4 flex flex-row items-center justify-evenly "
       ^ additional_classes ]
-    [ collapse_thread_button
-    ; back_to_room_button
-    ; collapse_one_button
-    ; change_order_button
-    ; change_traversal_button ]
+    [collapse_one_button; change_order_button; change_traversal_button]
 
 let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     ~event ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
