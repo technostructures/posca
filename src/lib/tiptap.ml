@@ -153,7 +153,7 @@ external link : extension = "default" [@@mel.module "@tiptap/extension-link"]
 external hard_break : extension = "default"
 [@@mel.module "@tiptap/extension-hard-break"]
 
-external image : extension = "default" [@@mel.module "@tiptap/extension-image"]
+external image : extension = "default" [@@mel.module "./tiptap-matrix-image"]
 
 external hard_break_extend : extend_options -> extension = "extend"
 [@@mel.module "@tiptap/extension-hard-break"] [@@mel.scope "HardBreak"]

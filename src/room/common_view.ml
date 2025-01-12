@@ -1,5 +1,5 @@
-external sanitize : string -> string = "sanitize"
-[@@mel.module "dompurify"] [@@mel.scope "default"]
+external sanitize : string -> string = "default"
+[@@mel.module "../lib/dompurify"]
 
 open Timeline
 
