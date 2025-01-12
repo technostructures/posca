@@ -6,7 +6,8 @@ let view model timeline room event =
   let tree =
     (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
     Common_view.tree_of_cards ~model ~timeline ~room ~event
-      ~on_click:(fun room event -> eventMsg event Event.focus)
+      ~on_click:(fun room event ->
+        goTo @@ Room (Id room##roomId, Some (event##getId ())) )
       ()
   in
   [ div
