@@ -59,6 +59,7 @@ and thread =
   ; replyToEvent: matrix_event Js.Nullable.t Js.Undefined.t
   ; rootEvent: matrix_event Js.Undefined.t
   ; getUnfilteredTimelineSet: unit -> event_timeline_set [@mel.meth]
+  ; lastReply: unit -> matrix_event Js.Nullable.t [@mel.meth]
   ; liveTimeline: event_timeline >
   Js.t
 
@@ -87,6 +88,7 @@ and room =
       account_data (* ; getLastActiveTimestamp: unit -> int [@mel.meth] *)
   ; getAccountData: string -> matrix_event Js.Undefined.t [@mel.meth]
   ; getType: unit -> string Js.Undefined.t [@mel.meth]
+  ; getThread: string -> thread Js.Nullable.t [@mel.meth]
   ; getThreads: unit -> thread array [@mel.meth]
   ; currentState: room_state
   ; myUserId: Common.user_id

@@ -204,11 +204,10 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
 
 let reply_root_box model timeline room event key current_input =
   let state = Event.get_state event in
-  let open Tea.Html in
-  if room##maySendMessage () && state.reply_editor.state != Closed then
+  if room##maySendMessage () && timeline.send_editor.state != Closed then
     Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
-      ~textarea_classes:"h-40" state.reply_editor
-    |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg))
+      ~textarea_classes:"h-40" timeline.send_editor
+    |> Vdom.map (fun msg -> editorMsg msg)
   else noNode
 
 let thread_view (model : Room.model) timeline room events root_event root_title
@@ -217,9 +216,8 @@ let thread_view (model : Room.model) timeline room events root_event root_title
   let reply_link =
     if room##maySendMessage () then
       let key_prefix, msg =
-        if state.reply_editor.state != Closed then
-          ("hide", eventMsg root_event HideReplyBox)
-        else ("close", eventMsg root_event ShowReplyBox)
+        if timeline.send_editor.state != Closed then ("hide", hideSendBox)
+        else ("close", showSendBox)
       in
       (* TODO: use key_prefix for unique *)
       Components.button_link ~msg

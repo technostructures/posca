@@ -199,7 +199,7 @@ let redact_cmd event =
     (Matrix.client##redactEvent room_id (event##getId ()))
     sentMessage
 
-let send_message_cmd message room =
+let send_root_message_cmd message room =
   let content =
     match message with
     | Editor.Plain text ->
@@ -225,6 +225,42 @@ let maybe_add_post_title model message_body =
         , "<h2>" ^ title ^ "</h2><p>" ^ text ^ "</p>" )
   | title, Editor.Html (text, html) ->
       Html ("## " ^ title ^ "\n\n" ^ text, "<h2>" ^ title ^ "</h2>" ^ html)
+
+let send_threaded_message_cmd model room message =
+  let room_id = room##roomId in
+  let thread =
+    room##getThread model.id |> Js.Nullable.toOption |. Belt.Option.getExn
+  in
+  let last_event_id =
+    thread##lastReply ()
+    |> Js.Nullable.toOption
+    |. Belt.Option.map (fun e -> e##getId ())
+    |. Belt.Option.getWithDefault model.id
+  in
+  let relates_to =
+    { Matrix.rel_type= "m.thread"
+    ; event_id= model.id
+    ; is_falling_back= true
+    ; in_reply_to= {event_id= last_event_id} }
+  in
+  let msgtype = "m.text" in
+  let content =
+    match message with
+    | Editor.Plain text ->
+        Matrix.thread_message_content ~relates_to ~msgtype ~body:text ()
+    | Html (text, html) ->
+        Matrix.thread_message_content ~relates_to ~msgtype ~body:text
+          ~format:"org.matrix.custom.html" ~formatted_body:html ()
+  in
+  Tea_promise.result
+    (Matrix.ThreadMessage.send_message Matrix.client room_id content)
+    sentMessage
+
+let send_message_cmd model room message_body =
+  if model.id = "" then
+    let message_body = maybe_add_post_title model message_body in
+    send_root_message_cmd message_body room
+  else send_threaded_message_cmd model room message_body
 
 let paginate_forward_cmd model size make_request =
   Js.log "PAGINATE fw" ;
@@ -329,8 +365,7 @@ let update room display model = function
     | Plain "" | Html ("", _) ->
         (model, Tea.Cmd.none)
     | _ as message_body ->
-        let message_body = maybe_add_post_title model message_body in
-        let cmd = send_message_cmd message_body room in
+        let cmd = send_message_cmd model room message_body in
         let send_editor = Editor.after_send model.send_editor in
         ({model with send_editor; new_post_title= ""}, Tea.Cmd.none) )
   | EditorMsg editor_msg ->

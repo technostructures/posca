@@ -134,8 +134,8 @@ let init_room_cmd room maybe_event_id =
   |> Js.Promise.then_ (fun _ -> room##fetchRoomThreads ())
   |> Js.Promise.catch (fun _ -> Js.Promise.resolve ())
   |. Tea_promise.cmd (fun _ -> Some (InitializedRoom maybe_event_id))
-  (* Tea.Cmd.msg (InitializedRoom maybe_event_id) *)
-  (* Tea.Cmd.none *)
+(* Tea.Cmd.msg (InitializedRoom maybe_event_id) *)
+(* Tea.Cmd.none *)
 
 let fetch_event_cmd room event_id =
   ( match room##findEventById event_id |> Js.Undefined.toOption with
