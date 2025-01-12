@@ -71,6 +71,57 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
+let invite_modal model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
+  let room_id = model.room##roomId in
+  let current_invite_user_id = model.invite_user_id in
+  let on_change_user_id e =
+    let new_user_id = e##target##value in
+    setInviteUserId new_user_id
+  in
+  let button_text =
+    if current_invite_user_id = "" then "Enter user ID to invite" else "Invite "
+    (* ^ current_invite_user_id *)
+  in
+  Vdom.fullnode "" "dialog" "" ""
+    [id "invite_modal"; class' "overflow-hidden border-2 bg-dominant-soft-dark"]
+    [ div
+        [class' "flex justify-between border-b-2"]
+        [ h3
+            [class' "m-4 text-center text-xl font-bold text-cardboard-gray"]
+            [text "Invite User"]
+        ; button
+            [ class' "float-right m-4 text-cardboard-gray"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick hideInviteModal ]
+            [Icons.icon "close"] ]
+    ; div
+        [class' "p-6"]
+        [ input'
+            [ type' "text"
+            ; placeholder "Enter user ID"
+            ; value current_invite_user_id
+            ; onInput setInviteUserId
+            ; class' "w-full p-2 border rounded mb-4" ]
+            []
+        ; span [class' "text-danger-red"] [text model.invite_error]
+        ; div
+            [class' "flex justify-end space-x-2"]
+            [ button
+                [ class' "bg-gray-200 px-4 py-2 rounded text-cardboard-gray"
+                ; onClick hideInviteModal ]
+                [text "Cancel"]
+            ; button
+                [ class'
+                    "bg-blue-500 text-white px-4 py-2 rounded \
+                     text-cardboard-gray"
+                ; onClick (sendInvite model.room##roomId current_invite_user_id)
+                ; disabled (current_invite_user_id = "") ]
+                [text button_text] ] ] ]
+
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
     timeline.Timeline.timeline_window##getEvents ()
@@ -200,7 +251,6 @@ let dispatch_display (model : Room.model) =
       dispatch_display_index model
 
 let view model room =
-  (* let () = Js.log model.events in *)
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view classes =
@@ -245,7 +295,9 @@ let view model room =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
         [ Components.button_link ~msg:showDisplayModal ~icon:"eye"
-            "Change display" ]
+            "Change display"
+        ; Components.button_link ~msg:showInviteModal ~icon:"eye" "Invite user"
+        ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -304,6 +356,6 @@ let view model room =
   (* Js.log model.timelines; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
-    ( [display_modal model room; room_header]
+    ( [display_modal model room; room_header; invite_modal model]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )

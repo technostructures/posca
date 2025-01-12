@@ -18,6 +18,12 @@ type msg =
   | FetchedEvent of (Matrix.matrix_event, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | TimelineMsg of string * Timeline.msg
+  | ShowInviteModal
+  | HideInviteModal
+  | SentInvite of (bool, string) result
+  | SetInviteUserId of string
+  | SendInvite of Matrix.room_id * string
+  | SetInviteError of string
 [@@deriving accessors]
 
 type model =
@@ -25,7 +31,10 @@ type model =
   ; room: Matrix.room
   ; timelines: Timeline.model Js.Dict.t
   ; current_thread: string option (* TODO: current_event may be enough *)
-  ; current_event: Matrix.matrix_event option }
+  ; current_event: Matrix.matrix_event option
+  ; invite_user_id: string
+  ; invite_room_id: string
+  ; invite_error: string }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -90,6 +99,18 @@ let msg_to_string = function
       "EventMsg"
   | TimelineMsg (room_id, msg) ->
       Timeline.msg_to_string msg
+  | HideInviteModal ->
+      "HideInviteModal"
+  | ShowInviteModal ->
+      "ShowInviteModal"
+  | SetInviteUserId _ ->
+      "SetInviteUserId"
+  | SendInvite _ ->
+      "SendInvite"
+  | SentInvite _ ->
+      "SentInvite"
+  | SetInviteError _ ->
+      "SetInviteError"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -180,7 +201,10 @@ let init room ?timeline_set maybe_event_id =
     ; timelines= Js.Dict.empty ()
     ; room
     ; current_thread= None
-    ; current_event= None }
+    ; current_event= None
+    ; invite_user_id= ""
+    ; invite_room_id= ""
+    ; invite_error= "" }
   , init_room_cmd room maybe_event_id )
 
 let change_display_cmd display room =
@@ -346,3 +370,30 @@ let update (room : Matrix.room) model = function
         in
         let () = Js.Dict.set model.timelines timeline_id timeline_model in
         (model, Tea.Cmd.map (timelineMsg timeline_id) timeline_cmd) )
+  | ShowInviteModal ->
+      let modal = Html.get_element_by_id "invite_modal" in
+      let () = Html.show_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | HideInviteModal ->
+      let modal = Html.get_element_by_id "invite_modal" in
+      let () = Html.close_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | SetInviteUserId user_id ->
+      ({model with invite_user_id= user_id}, Tea.Cmd.none)
+  | SendInvite (room_id, user_id) ->
+      let cmd =
+        if model.invite_user_id = "" then Tea.Cmd.none
+        else
+          Tea_promise.result
+            (Matrix.client##invite room_id model.invite_user_id)
+            sentInvite
+      in
+      ({model with invite_user_id= ""}, cmd)
+  | SentInvite (Ok _) ->
+      Js.log "invite sent" ;
+      ({model with invite_error= ""}, Tea.Cmd.msg hideInviteModal)
+  | SentInvite (Error err) ->
+      Js.log ("error sending invite: " ^ err) ;
+      (model, Tea.Cmd.msg (setInviteError err))
+  | SetInviteError err ->
+      ({model with invite_error= err}, Tea.Cmd.none)
