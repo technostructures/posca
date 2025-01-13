@@ -19,7 +19,7 @@ type matrix_event =
       (* ; event : event *)
       (* should not be used *)
   ; forwardLooking: bool
-  ; sender: Room_member.t
+  ; sender: Room_member.t Js.Nullable.t
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
   ; getStatus: unit -> string

@@ -142,7 +142,7 @@ let dispatch_display_thread (model : Room.model) event timeline room =
   | Media ->
       Media_thread_view.view model timeline room ancestor
   | Statuses ->
-      Statuses_thread_view.view model timeline room ancestor
+      Statuses_thread_view.view model timeline room ancestor event
   | Forum ->
       Forum_thread_view.view model timeline room ancestor
   | Space ->

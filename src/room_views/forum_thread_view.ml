@@ -3,44 +3,48 @@ open Tea.Html
 open Tea.Html.Attributes
 
 let message_view_sender ?(large = true) ?(additional_classes = "") room event =
-  let event_id = event##getId () in
-  let avatar_view =
-    let homeserver_url = Matrix.client##getHomeserverUrl () in
-    let img =
-      match
-        event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-        |> Js.Nullable.toOption
-      with
-      | Some url ->
-          img
-            [ class'
-                "h-10 w-10 rounded-full border-2 border-contrast-dark md:h-16 \
-                 md:w-16"
-            ; src url ]
-            []
-      | None ->
-          noNode
-    in
-    div [class' "mr-2 h-10 w-10 shrink-0 md:h-16 md:w-16"] [img]
-  in
-  let user_name_view =
-    div
-      [class' "mr-2 flex-auto text-xl font-bold"]
-      [text event##sender##rawDisplayName]
-  in
-  let user_id_view =
-    div
-      [class' "mr-2 flex-auto text-xs italic text-cardboard-gray/50"]
-      [text event##sender##userId]
-  in
-  div
-    [ class'
-        ("flex items-center md:flex-col md:items-start " ^ additional_classes)
-    ]
-    [ avatar_view
-    ; div [] [user_name_view; user_id_view]
-    ; Common_view.time_view room event "my-2 ml-auto md:ml-0"
-        "mr-2 text-sm italic text-alternate-gray" ]
+  match event##sender |> Js.Nullable.toOption with
+  | None ->
+      Tea.Html.noNode
+  | Some sender ->
+      let event_id = event##getId () in
+      let avatar_view =
+        let homeserver_url = Matrix.client##getHomeserverUrl () in
+        let img =
+          match
+            sender##getAvatarUrl homeserver_url 100 100 "scale"
+            |> Js.Nullable.toOption
+          with
+          | Some url ->
+              img
+                [ class'
+                    "h-10 w-10 rounded-full border-2 border-contrast-dark \
+                     md:h-16 md:w-16"
+                ; src url ]
+                []
+          | None ->
+              noNode
+        in
+        div [class' "mr-2 h-10 w-10 shrink-0 md:h-16 md:w-16"] [img]
+      in
+      let user_name_view =
+        div
+          [class' "mr-2 flex-auto text-xl font-bold"]
+          [text sender##rawDisplayName]
+      in
+      let user_id_view =
+        div
+          [class' "mr-2 flex-auto text-xs italic text-cardboard-gray/50"]
+          [text sender##userId]
+      in
+      div
+        [ class'
+            ( "flex items-center md:flex-col md:items-start "
+            ^ additional_classes ) ]
+        [ avatar_view
+        ; div [] [user_name_view; user_id_view]
+        ; Common_view.time_view room event "my-2 ml-auto md:ml-0"
+            "mr-2 text-sm italic text-alternate-gray" ]
 
 let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
     ~right ~level () =

@@ -366,6 +366,14 @@ and update room event state msg =
           children= Belt.Set.String.add state.children (child##getId ()) }
       , Tea.Cmd.none )
   | CollapseOne -> (
+      (*   let cmd = *)
+      (*   get_parent event *)
+      (* |. Belt.Option.map (fun parent_id -> Tea.Cmd.msg @@ *)
+      (*           GoTo (Room (Id room##roomId, Some parent_id)) *)
+      (*     ) *)
+      (*   in *)
+      (*     (state, cmd) *)
+      (* ) *)
       (* collapse_one event ; Tea.Cmd.none (* (collapse_one event, Tea.Cmd.none) *) *)
       Belt.Set.String.forEach state.children (fun child_id ->
           room##findEventById child_id

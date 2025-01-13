@@ -107,46 +107,48 @@ let time_view room event link_classes time_classes =
         [text (Time_ago.format date)] ]
 
 let message_card_sender ?(large = true) ?(additional_classes = "") room event =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  let event_id = event##getId () in
-  let avatar_view =
-    let homeserver_url = Matrix.client##getHomeserverUrl () in
-    let img =
-      match
-        event##sender##getAvatarUrl homeserver_url 100 100 "scale"
-        |> Js.Nullable.toOption
-      with
-      | Some url ->
-          img
-            [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
-            ; src url ]
-            []
-      | None ->
-          noNode
-    in
-    div [class' "mr-2 h-10 w-10 shrink-0"] [img]
-  in
-  let user_name_view =
-    div
-      [class' "flex-auto text-xl font-bold"]
-      [text event##sender##rawDisplayName]
-  in
-  let user_id_view =
-    div
-      [class' "flex w-full flex-wrap items-center justify-between"]
-      [ div
-          [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
-          [text event##sender##userId] ]
-  in
-  div
-    [ classList
-        [ ("flex items-center " ^ additional_classes, true)
-        ; ("md:min-w-[430px]", large) ] ]
-    [ avatar_view
-    ; div [] [user_name_view; user_id_view]
-    ; time_view room event "ml-auto"
-        "whitespace-nowrap text-sm italic text-alternate-gray" ]
+  match event##sender |> Js.Nullable.toOption with
+  | None ->
+      Tea.Html.noNode
+  | Some sender ->
+      let open Tea.Html in
+      let open Tea.Html.Attributes in
+      let event_id = event##getId () in
+      let avatar_view =
+        let homeserver_url = Matrix.client##getHomeserverUrl () in
+        let img =
+          match
+            sender##getAvatarUrl homeserver_url 100 100 "scale"
+            |> Js.Nullable.toOption
+          with
+          | Some url ->
+              img
+                [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
+                ; src url ]
+                []
+          | None ->
+              noNode
+        in
+        div [class' "mr-2 h-10 w-10 shrink-0"] [img]
+      in
+      let user_name_view =
+        div [class' "flex-auto text-xl font-bold"] [text sender##rawDisplayName]
+      in
+      let user_id_view =
+        div
+          [class' "flex w-full flex-wrap items-center justify-between"]
+          [ div
+              [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
+              [text sender##userId] ]
+      in
+      div
+        [ classList
+            [ ("flex items-center " ^ additional_classes, true)
+            ; ("md:min-w-[430px]", large) ] ]
+        [ avatar_view
+        ; div [] [user_name_view; user_id_view]
+        ; time_view room event "ml-auto"
+            "whitespace-nowrap text-sm italic text-alternate-gray" ]
 
 let message_card_reply_box event state key current_input =
   let open Tea.Html in
@@ -213,15 +215,22 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
     match state.show_children with None -> false | _ -> true
   in
   let collapse_one_button =
-    match state.traversal with
-    | Breadth
-      when shows_children
-           && Belt.Set.String.some state.children (fun e ->
-                  match state.show_children with None -> false | _ -> true ) ->
+    (* match state.traversal with *)
+    (* | Breadth *)
+    (*   when shows_children *)
+    (*        && Belt.Set.String.some state.children (fun e -> *)
+    (*               match state.show_children with None -> false | _ -> true ) -> *)
+    (*     Components.rpill_button ~icon_only:true *)
+    (*       (eventMsg event CollapseOne) *)
+    (*       "chevron-top" "Collapse one level" *)
+    (* | _ -> *)
+    (*     noNode *)
+    match Event.get_parent event with
+    | Some parent_id ->
         Components.rpill_button ~icon_only:true
-          (eventMsg event CollapseOne)
+          (goTo @@ Room (Id room##roomId, Some parent_id))
           "chevron-top" "Collapse one level"
-    | _ ->
+    | None ->
         noNode
   in
   let change_order_button =
