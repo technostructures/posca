@@ -77,7 +77,7 @@ let init ?(events = [||]) id current_event timeline_window =
   (model, Tea.Cmd.msg LoadEvents)
 
 let paginate_backwards_cmd timeline_window scroll_height =
-  Js.log "PAGINATE" ;
+  (* Js.log "PAGINATE" ; *)
   timeline_window##paginate "b" 40 true
   (* |> Js.Promise.then_ (fun result -> *)
   (*        let _ = *)
@@ -263,7 +263,7 @@ let send_message_cmd model room message_body =
   else send_threaded_message_cmd model room message_body
 
 let paginate_forward_cmd model size make_request =
-  Js.log "PAGINATE fw" ;
+  (* Js.log "PAGINATE fw" ; *)
   model.timeline_window##paginate "f" size make_request
   (* |> Js.Promise.then_ (fun result -> *)
   (*        let _ = *)
