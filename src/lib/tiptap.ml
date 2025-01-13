@@ -19,6 +19,8 @@ type options =
   ; autofocus: bool
   ; editorProps: editor_props }
 
+type image_opts = {src: string; alt: string; title: string}
+
 type commands = < setContent: string -> unit [@mel.meth] > Js.t
 
 type markdown = < getMarkdown: unit -> string [@mel.meth] > Js.t
@@ -100,6 +102,8 @@ external toggle_task_list : chain -> chain = "toggleTaskList" [@@mel.send]
 external toggle_heading : heading_opt -> chain = "toggleHeading"
 [@@mel.send.pipe: chain]
 
+external set_image : image_opts -> chain = "setImage" [@@mel.send.pipe: chain]
+
 external set_horizontal_rule : chain -> chain = "setHorizontalRule" [@@mel.send]
 
 external sink_list_item : string -> chain = "sinkListItem"
@@ -149,6 +153,8 @@ external link : extension = "default" [@@mel.module "@tiptap/extension-link"]
 external hard_break : extension = "default"
 [@@mel.module "@tiptap/extension-hard-break"]
 
+external image : extension = "default" [@@mel.module "./tiptap-matrix-image"]
+
 external hard_break_extend : extend_options -> extension = "extend"
 [@@mel.module "@tiptap/extension-hard-break"] [@@mel.scope "HardBreak"]
 
@@ -192,6 +198,7 @@ let new_editor ?(send_on_enter = false) elem =
          ; task_item
          ; typography
          ; link
+         ; image
          ; markdown_configure {breaks= true} |]
     ; content= ""
     ; autofocus= true

@@ -348,9 +348,12 @@ let subscribe_to_timeline tagger =
   let enableCall callbacks =
     let args =
       `timeline
-        (fun event room _toStartOfTimeline _removed _data ->
-          callbacks.enqueue (tagger event room) )
+        (fun event room to_start_of_timeline removed data ->
+          (* Js.log "immediat got event"; *)
+          callbacks.enqueue
+            (tagger event room to_start_of_timeline removed data) )
     in
+    (* Js.log "Sub to timeline"; *)
     let _ = Matrix_sdk.Client.on client args in
     fun () ->
       (* let _ = off client args in *)
@@ -489,7 +492,12 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  img [class' classes; src uri; title image_params.body] []
+  img
+    [ class' classes
+    ; src uri
+    ; title image_params.body
+    ; Vdom.attribute "" "crossorigin" "anonymous" ]
+    []
 
 module TypeState = Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
@@ -564,3 +572,11 @@ let event_triggers_unread_count event =
   else if event##getType () = "m.room.message" && not (event##isRedacted ())
   then true
   else false
+
+let upload_file file =
+  client##uploadContent file (Js.Dict.empty ())
+  |> Js.Promise.then_ (fun res -> Js.Promise.resolve res##content_uri)
+
+(* let send_file_message room file_name content_uri =
+   let content = [%mel.obj {msgtype= "m.file"; body= file_name; url= content_uri}] in
+   room##send "m.room.message" content *)
