@@ -89,12 +89,10 @@ let dispatch_display_index (model : Room.model) timeline room =
       (* TODO *)
       []
 
-let rec find_ancestor timeline event =
+let rec find_ancestor room timeline event =
   Event.get_parent event
-  |. Belt.Option.flatMap (fun parent_id ->
-         timeline.Timeline.timeline_window##timelineSet##findEventById parent_id
-         |> Js.Undefined.toOption )
-  |. Belt.Option.map (fun parent -> find_ancestor timeline parent)
+  |. Belt.Option.flatMap (Event.find_or_fetch_event room timeline)
+  |. Belt.Option.map (fun parent -> find_ancestor room timeline parent)
   |. Belt.Option.getWithDefault event
 (* match Event.get_parent event with *)
 (* | None -> *)
@@ -133,7 +131,7 @@ let rec find_ancestor timeline event =
 (*         [] ) *)
 
 let dispatch_display_thread (model : Room.model) event timeline room =
-  let ancestor = find_ancestor timeline event in
+  let ancestor = find_ancestor room timeline.Timeline.timeline_window event in
   (* Js.log @@ timeline.Timeline.timeline_window ; *)
   (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
   match model.display with

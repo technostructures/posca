@@ -278,7 +278,9 @@ let update (room : Matrix.room) model = function
       Event.get_state_with_room room event |> ignore ;
       (* Js.log @@ event##getContent () ; *)
       (* Event.add_in_tree room event ; *)
-      (* Belt.List.forEach (Event.awaited_event_msgs @@ event##getId ()) (fun msg -> Event.update_event room event msg |> ignore); *)
+      Belt.List.forEach
+        (Event.awaited_event_msgs @@ event##getId ())
+        (fun msg -> Event.update_event room event msg |> ignore) ;
       (* let timeline_index = *)
       (*   match event##getThread () |> Js.Undefined.toOption with *)
       (*   | None -> *)

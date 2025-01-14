@@ -137,19 +137,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
           ( Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap (fun child_id ->
-                 match
-                   room##findEventById child_id |> Js.Undefined.toOption
-                 with
-                 | Some child ->
-                     Some child
-                 | None ->
-                     (* sometime we have knowledge of a event that eventually disappears *)
-                     (* this is a dirty hack for that case until we know how to fix it *)
-                     timeline.timeline_window##load
-                       (Js.Undefined.return event_id)
-                     |> ignore ;
-                     None )
+          |. Belt.Array.keepMap
+               (Event.find_or_fetch_event room timeline.timeline_window)
           |> Event.sort_reverse
           |. Belt.Array.map (fun child ->
                  message_view ~model ~timeline ~room ~event:child
@@ -159,19 +148,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
     | One child_id, _ ->
         let children =
           Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap (fun child_id ->
-                 match
-                   room##findEventById child_id |> Js.Undefined.toOption
-                 with
-                 | Some child ->
-                     Some child
-                 | None ->
-                     (* sometime we have knowledge of a event that eventually disappears *)
-                     (* this is a dirty hack for that case until we know how to fix it *)
-                     timeline.timeline_window##load
-                       (Js.Undefined.return event_id)
-                     |> ignore ;
-                     None )
+          |. Belt.Array.keepMap
+               (Event.find_or_fetch_event room timeline.timeline_window)
           |> Event.sort_reverse
         in
         let previous_child, next_child = Event.get_siblings children child_id in

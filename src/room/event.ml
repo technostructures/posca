@@ -256,7 +256,7 @@ and update room event state msg =
           | None ->
               (* Js.log "Failed to find parent event" ; *)
               (* Tea_time.delay 100.0 Focus *)
-              let event_id = event##getId () in
+              (* let event_id = event##getId () in *)
               await_event (ShowChild event) parent_id ;
               Tea.Cmd.none
           | Some parent ->
@@ -627,6 +627,17 @@ let get_siblings events child_id =
          ( Belt.Array.get events (child_index - 1)
          , Belt.Array.get events (child_index + 1) ) )
   |. Belt.Option.getWithDefault (None, None)
+
+(* sometimes we have knowledge of a event that eventually disappears *)
+(* this is a dirty hack for that case until we know how to fix it *)
+let find_or_fetch_event room timeline_window event_id =
+  match room##findEventById event_id |> Js.Undefined.toOption with
+  | Some child ->
+      Some child
+  | None ->
+      Js.log "! doing weird hack for disappearing event" ;
+      timeline_window##load (Js.Undefined.return event_id) |> ignore ;
+      None
 
 (* let add_if_not_present array item = *)
 (*   if Js.Array.some ~f:(fun i -> i.event##getId () = item.event##getId ()) array *)

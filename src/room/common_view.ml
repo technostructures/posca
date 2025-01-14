@@ -298,27 +298,18 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     | None ->
         noNode
     | One child_id ->
+        (* Js.log "one" ; *)
         let children =
           Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap (fun child_id ->
-                 match
-                   room##findEventById child_id |> Js.Undefined.toOption
-                 with
-                 | Some child ->
-                     Some child
-                 | None ->
-                     (* sometime we have knowledge of a event that eventually disappears *)
-                     (* this is a dirty hack for that case until we know how to fix it *)
-                     timeline.timeline_window##load
-                       (Js.Undefined.return event_id)
-                     |> ignore ;
-                     None )
+          |. Belt.Array.keepMap
+               (Event.find_or_fetch_event room timeline.timeline_window)
           |> Event.sort
         in
         let previous_child, next_child = Event.get_siblings children child_id in
         room##findEventById child_id
         |> Js.Undefined.toOption
         |. Belt.Option.map (fun e ->
+               (* Js.log "found selected child" ; *)
                div [noProp]
                  [ tree_of_cards ~model ~timeline ~room ~event:e
                      ~parent:(Some event_id) ~is_indented:false
@@ -327,22 +318,12 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                      ~on_click ~level:(level + 1) () ] )
         |. Belt.Option.getWithDefault noNode
     | All ->
+        (* Js.log "all" ; *)
         div
           [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
           ( Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap (fun child_id ->
-                 match
-                   room##findEventById child_id |> Js.Undefined.toOption
-                 with
-                 | Some child ->
-                     Some child
-                 | None ->
-                     (* sometime we have knowledge of a event that eventually disappears *)
-                     (* this is a dirty hack for that case until we know how to fix it *)
-                     timeline.timeline_window##load
-                       (Js.Undefined.return event_id)
-                     |> ignore ;
-                     None )
+          |. Belt.Array.keepMap
+               (Event.find_or_fetch_event room timeline.timeline_window)
           |> Event.sort
           |. Belt.Array.map (fun child ->
                  (* comment_view child |> Vdom.map (eventMsg child) ) *)
