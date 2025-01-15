@@ -118,8 +118,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
             [class' "flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
-                ; Tea.Html.Events.onClick @@ eventMsg event (Event.showChild e)
-                ]
+                ; Tea.Html.Events.onClick @@ goTo
+                  @@ Room (Id room##roomId, Some (e##getId ())) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
       | None ->
           noNode
