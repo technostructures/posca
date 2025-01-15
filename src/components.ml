@@ -9,9 +9,10 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
     ; Icons.aria_label label'
     ; title label'
     ; class'
-        ( "bg-[transparent] p-2 duration-300 hover:border-contrast-dark/50 \
-           hover:text-contrast-dark/50 focus:border-contrast-dark/50 "
-        ^ button_other_class ) ]
+        ( "bg-[transparent] p-2 duration-300 hover:border-contrast-light/50 \
+           hover:text-contrast-light/50 focus:border-contrast-light/50 \
+           hover:dark:border-contrast-dark/50 hover:dark:text-contrast-dark/50 \
+           focus:dark:border-contrast-dark/50 " ^ button_other_class ) ]
     [Icons.icon ~class':"h-5 w-5" icon; span [] [button_text]]
 
 let rpill_link msg route icon label' =
@@ -58,8 +59,9 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
        [ Icons.aria_label label'
        ; class'
            ( classes
-           ^ " align-center hover:bg-contrast-dark/50/25 flex h-full \
-              cursor-pointer flex-row items-center px-5 py-2.5" )
+           ^ " align-center hover:bg-contrast-light/50/25 \
+              dark:hover:bg-contrast-dark/50/25 flex h-full cursor-pointer \
+              flex-row items-center px-5 py-2.5" )
        ; title label' ]
        additional_link_props )
     link_inner
@@ -69,19 +71,32 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let bg_class =
-    if invert_colors then "bg-dominant-soft-dark" else "bg-dominant-dark"
+    if invert_colors then
+      "bg-gradient-to-r from-dominant-light to-dominant-light/20 \
+       dark:from-dominant-dark dark:to-dominant-soft-dark"
+    else
+      "bg-gradient-to-r from-dominant-light/20 to-dominant-soft-light \
+       dark:from-dominant-dark dark:to-dominant-dark/50 "
   in
   let border_class =
-    if invert_colors then "border-dominant-dark"
-    else "border-dominant-soft-dark"
+    if invert_colors then
+      "border-contrast-light dark:border-2 dark:border-dominant-dark"
+    else "border-contrast-light dark:border-dominant-dark"
   in
   let content =
     [ Icons.icon
-        ~class':("l-0 w8 h-8 w-8 rounded-full border-2 p-1 " ^ border_class)
+        ~class':
+          ( "l-0 w8 h-8 w-8 rounded-full border-2 bg-dominant-soft-light p-1 \
+             dark:bg-dominant-soft-dark " ^ border_class )
         icon
     ; span [class' "py-1 pl-2 pr-5"] [text (string_of_int amount)] ]
   in
-  let additional_classes = if is_on then "border-white border-2" else "" in
+  let additional_classes =
+    if is_on then
+      "border-y-2 border-r-2 border-contrast-light shadow-md dark:border-l-2 \
+       dark:border-contrast-dark"
+    else ""
+  in
   match maybe_link with
   | Some msg ->
       a ~unique:identifier
@@ -198,8 +213,8 @@ module ClickDropdown = struct
     let item_view item =
       li
         [ class'
-            "block cursor-pointer font-normal hover:bg-dominant-dark \
-             active:bg-deco-blue" ]
+            "block cursor-pointer font-normal hover:bg-dominant-light \
+             dark:hover:bg-dominant-dark active:dark:bg-deco-blue" ]
         [item]
     in
     let button_classes =
@@ -212,9 +227,11 @@ module ClickDropdown = struct
           [ class'
               ( "click-dropdown__button button_round flex items-center \
                  justify-center self-center bg-[transparent] p-1 text-center \
-                 duration-300 hover:border-contrast-dark/50 \
-                 hover:text-contrast-dark/50 focus:border-contrast-dark/50 "
-              ^ button_classes )
+                 duration-300 hover:border-contrast-light/50 \
+                 hover:text-contrast-light/50 focus:border-contrast-light/50 \
+                 hover:dark:border-contrast-dark/50 \
+                 hover:dark:text-contrast-dark/50 \
+                 focus:dark:border-contrast-dark/50 " ^ button_classes )
           ; Icons.aria_label button_label
           ; title button_label
             (* ; Tea.Html.onCB "click" "" (fun event -> *)
@@ -232,6 +249,6 @@ module ClickDropdown = struct
           [ class'
               "click-dropdown__menu absolute right-2 top-6 z-50 mt-3 hidden \
                w-auto overflow-hidden rounded-xl border-2 \
-               bg-dominant-soft-dark" ]
+               bg-dominant-soft-light dark:bg-dominant-soft-dark" ]
           (Belt.List.map items item_view) ]
 end

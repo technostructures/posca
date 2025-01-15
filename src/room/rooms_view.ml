@@ -19,7 +19,8 @@ let view model =
             [ id "room-loading-spinner"
             ; class'
                 "h-32 w-32 animate-spin rounded-full border-8 \
-                 border-paper-white border-b-beware-orange" ]
+                 border-neutral-dark border-b-beware-orange \
+                 dark:border-neutral-light" ]
             [] ]
   | Room room -> (
     match Js.Dict.get model.rooms room##roomId with
