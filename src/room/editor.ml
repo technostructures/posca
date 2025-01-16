@@ -41,9 +41,8 @@ type msg =
   | SaveMd of string
   | Send
   | ShowUploadModal
-  | PromptUpload
+  | PromptUpload of Webapi.File.t
   | CancelUpload
-  | SetUpload of Webapi.File.t
   | SaveUpload
   | FileUploaded of (string, string) result
   | SetImage of string
@@ -237,16 +236,10 @@ let update model = function
       let modal = Html.get_element_by_id "upload_modal" in
       let () = Html.show_modal_unsafe modal in
       (model, Tea.Cmd.none)
-  | PromptUpload -> (
+  | PromptUpload file ->
       let modal = Html.get_element_by_id "upload_modal" in
-      let input = Html.get_element_by_id "file_input" in
-      match (modal, input) with
-      | Some modal, Some input ->
-          let () = Html.show_modal_unsafe (Some modal) in
-          let () = Html.focus (Some input) in
-          (model, Tea.Cmd.none)
-      | _ ->
-          (model, Tea.Cmd.none) )
+      let () = Html.show_modal_unsafe modal in
+      ({model with current_file= Some file}, Tea.Cmd.none)
   | CancelUpload -> (
       let modal = Html.get_element_by_id "upload_modal" in
       match modal with
@@ -255,26 +248,18 @@ let update model = function
           (model, Tea.Cmd.none)
       | None ->
           (model, Tea.Cmd.none) )
-  | SetUpload file ->
-      Js.log file ;
-      ({model with current_file= Some file}, Tea.Cmd.none)
   | SaveUpload ->
       let modal = Html.get_element_by_id "upload_modal" in
-      ( match modal with
-      | Some modal ->
-          let () = Html.close_modal_unsafe (Some modal) in
-          (model, Tea.Cmd.none)
-      | None ->
-          (model, Tea.Cmd.none) )
-      |> fun (model, cmd) ->
-      let promise =
+      let () = Html.close_modal_unsafe modal in
+      let cmd =
         match model.current_file with
         | Some file ->
             Matrix.upload_file file
+            |. Tea_promise.result (fun result -> FileUploaded result)
         | None ->
-            Js.Promise.resolve ""
+            Tea.Cmd.none
       in
-      (model, promise |. Tea_promise.result (fun result -> FileUploaded result))
+      (model, cmd)
   | FileUploaded (Ok mxc) ->
       let () = Js.log ("File uploaded successfully: " ^ mxc) in
       let base_url = Matrix.client##getHomeserverUrl () in
@@ -357,6 +342,8 @@ let dropdown outer_button inside_buttons =
              dark:text-neutral-soft-light " ]
         inside_buttons ]
 
+external file_type : Webapi.File.t -> string = "type" [@@mel.get]
+
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -394,6 +381,16 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
               [Icons.icon ~class':"h-5 w-5" "send2"] ] ]
   in
   let upload_modal model =
+    let file_preview = function
+      | Some file ->
+          if Js.String.startsWith ~prefix:"image/" (file_type file) then
+            img
+              [src (Webapi.Url.createObjectURL file); class' "max-w-48 max-h-48"]
+              []
+          else noNode
+      | None ->
+          noNode
+    in
     Vdom.fullnode "" "dialog" "" ""
       [ id "upload_modal"
       ; class'
@@ -411,17 +408,19 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
               ; onClick cancelUpload ]
               [Icons.icon "close"] ]
       ; Tea.Html.form
-          [class' "m-10 flex flex-row"; onSubmit saveUpload]
-          [ input'
-              [ type' "file"
+          [class' "m-10"; onSubmit saveUpload]
+          [ file_preview model.current_file
+          ; label [for' "upload_title"; class' "p-2"] [text "Title"]
+          ; input'
+              [ type' "text"
               ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
-              ; id "file_input"
-              ; Tea.Html.Events.onCB ~key:"file_input" "change" (fun event ->
-                    match Html.files (Webapi.Dom.Event.target event) with
-                    | [|file|] ->
-                        Some (SetUpload file)
-                    | _ ->
-                        None ) ]
+              ; id "upload_title" (* ; onInput todo *) ]
+              []
+          ; label [for' "upload_alt"; class' "p-2"] [text "Alt"]
+          ; input'
+              [ type' "text"
+              ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+              ; id "upload_alt" (* ; onInput todo *) ]
               []
           ; button
               [class' "ml-4"; type' "submit"]
@@ -526,7 +525,33 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         ~disabled:(not @@ can_sink_list_item model)
         ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
     ; btn ~br:false "separator" "Separator" setHorizontalRule
-    ; btn "upload" "Upload file" promptUpload ]
+    ; input'
+        [ type' "file"
+        ; class' "hidden"
+        ; accept "image/*"
+        ; id (model.key ^ "upload_input")
+        ; onCB ~key:(model.key ^ "upload_input") "change" (fun event ->
+              match Html.files (Webapi.Dom.Event.target event) with
+              | [|file|] ->
+                  Some (PromptUpload file)
+              | _ ->
+                  None ) ]
+        []
+    ; button
+        [ class'
+            "flex w-8 shrink-0 cursor-pointer justify-center \
+             border-dominant-dark py-1 text-cardboard-gray/50 \
+             hover:text-cardboard-gray disabled:cursor-default \
+             disabled:text-cardboard-gray/20 border-r border-l"
+        ; title "Upload file"
+        ; onCB ~key:(model.key ^ "upload_click") "click" (fun _event ->
+              Js.log "upload click" ;
+              Html.get_element_by_id (model.key ^ "upload_input")
+              |. Belt.Option.flatMap Webapi.Dom.Element.asHtmlElement
+              |. Belt.Option.forEach (fun input ->
+                     Webapi.Dom.HtmlElement.click input ) ;
+              None ) ]
+        [Icons.icon "upload"] ]
   in
   let height_class = if thin then "min-h-8" else "min-h-24" in
   let button_bar =
