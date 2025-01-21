@@ -9,7 +9,8 @@ let logged_in_index_view _model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "mx-auto mt-16 max-w-prose overflow-auto"]
+    [ id "welcome-page"
+    ; class' "h-full mx-auto mt-16 max-w-prose overflow-y-scroll" ]
     [ h1 [class' "text-3xl p-4"] [text (T.content_welcome ())]
     ; p
         [class' "p-4"]
@@ -42,9 +43,9 @@ let logged_in_index_view _model =
                    ; ("filter-room", "Only rooms")
                    ; ("filter-direct", "Direct messages")
                    ; ("filter-favourite", "Favorites")
-                   ; ("filter-direct", "New messages")
-                   ; ("filter-direct", "Notifications")
-                   ; ("filter-direct", "Reset all filters")
+                   ; ("new-message", "New messages")
+                   ; ("filter-unread", "Notifications")
+                   ; ("reset", "Reset all filters")
                    ; ("", "And enter a space by clicking on it !") ] ) ]
         ; div
             [class' "p-4"]
