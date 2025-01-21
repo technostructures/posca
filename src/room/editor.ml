@@ -385,7 +385,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       | Some file ->
           if Js.String.startsWith ~prefix:"image/" (file_type file) then
             img
-              [src (Webapi.Url.createObjectURL file); class' "max-w-48 max-h-48"]
+              [src (Webapi.Url.createObjectURL file); class' "max-h-48 max-w-48"]
               []
           else noNode
       | None ->
@@ -408,23 +408,35 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
               ; onClick cancelUpload ]
               [Icons.icon "close"] ]
       ; Tea.Html.form
-          [class' "m-10"; onSubmit saveUpload]
-          [ file_preview model.current_file
-          ; label [for' "upload_title"; class' "p-2"] [text "Title"]
-          ; input'
-              [ type' "text"
-              ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
-              ; id "upload_title" (* ; onInput todo *) ]
-              []
-          ; label [for' "upload_alt"; class' "p-2"] [text "Alt"]
-          ; input'
-              [ type' "text"
-              ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
-              ; id "upload_alt" (* ; onInput todo *) ]
-              []
-          ; button
-              [class' "ml-4"; type' "submit"]
-              [Icons.icon ~class':"h-5 w-5" "send2"] ] ]
+          [class' "m-8 items-center gap-8 md:flex"; onSubmit saveUpload]
+          [ div
+              [ class'
+                  "flex aspect-square items-center justify-center rounded-md \
+                   bg-dominant-dark p-2 md:w-1/2" ]
+              [file_preview model.current_file]
+          ; div
+              [class' "mt-4 flex flex-col gap-8 md:w-1/2"]
+              [ div
+                  [class' "flex flex-col"]
+                  [ label [for' "upload_title"; class' "p-1"] [text "Title"]
+                  ; input'
+                      [ type' "text"
+                      ; class'
+                          "mb-4 rounded-md bg-dominant-dark p-1 outline-none"
+                      ; id "upload_title" (* ; onInput todo *) ]
+                      []
+                  ; label [for' "upload_alt"; class' "p-1 "] [text "Alt"]
+                  ; input'
+                      [ type' "text"
+                      ; class' "rounded-md bg-dominant-dark p-1 outline-none"
+                      ; id "upload_alt" (* ; onInput todo *) ]
+                      [] ]
+              ; button
+                  [ class'
+                      "flex -translate-x-1 justify-center transition-transform \
+                       duration-100 ease-in hover:translate-x-1"
+                  ; type' "submit" ]
+                  [Icons.icon ~class':"h-7 w-7" "send2"] ] ] ]
   in
   let btn ?(active = false) ?(disabled = false) ?(bl = true) ?(br = true) icon
       title' msg =
@@ -539,10 +551,10 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         []
     ; button
         [ class'
-            "flex w-8 shrink-0 cursor-pointer justify-center \
+            "flex w-8 shrink-0 cursor-pointer justify-center border-l border-r \
              border-dominant-dark py-1 text-cardboard-gray/50 \
              hover:text-cardboard-gray disabled:cursor-default \
-             disabled:text-cardboard-gray/20 border-r border-l"
+             disabled:text-cardboard-gray/20"
         ; title "Upload file"
         ; onCB ~key:(model.key ^ "upload_click") "click" (fun _event ->
               Js.log "upload click" ;
