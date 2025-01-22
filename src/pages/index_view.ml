@@ -1,67 +1,76 @@
-let logged_out_index_view _model =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  div
-    [class' "mx-auto mt-16 max-w-prose"]
-    [h3 [class' "text-center text-3xl"] [text (T.content_welcome ())]]
+type navigation_filter = {icon: string; icon_label: string}
+
+type room_type = {color: string; room_label: string}
+
+let sidebar_filters =
+  [ {icon= "filter-space"; icon_label= "Only spaces"}
+  ; {icon= "filter-room"; icon_label= "Only rooms"}
+  ; {icon= "filter-direct"; icon_label= "Direct messages"}
+  ; {icon= "filter-favourite"; icon_label= "Favorites"}
+  ; {icon= "filter-new"; icon_label= "New messages"}
+  ; {icon= "filter-unread"; icon_label= "Notifications"}
+  ; {icon= "reset"; icon_label= "Reset all filters"}
+  ; {icon= ""; icon_label= "And enter a space by clicking on it !"} ]
+
+let room_types =
+  [ {color= "bg-room-chat"; room_label= "Chat"}
+  ; {color= "bg-room-forum"; room_label= "Forum"}
+  ; {color= "bg-room-statuses"; room_label= "Microblogging"}
+  ; {color= "bg-room-media"; room_label= "Media sharing"} ]
 
 let logged_in_index_view _model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  (* components *)
+  let render_filter_item {icon; icon_label} =
+    li
+      [class' "flex items-center py-2"]
+      [ i [class' "fill-none mr-2"] [Icons.icon icon ~class':"h-8 w-8"]
+      ; text icon_label ]
+  in
+  let render_room_type {color; room_label} =
+    li
+      [class' "flex items-center py-2"]
+      [span [class' (color ^ " mr-2 w-4 h-4 rounded-full")] []; text room_label]
+  in
+  let render_filters_section =
+    section
+      [class' "p-4"]
+      [ h1 [class' "text-3xl"] [text "Sidebar navigation"]
+      ; ul [class' "py-4"] (List.map render_filter_item sidebar_filters) ]
+  in
+  let render_room_type_section =
+    section
+      [class' "p-4"]
+      [ h1 [class' "text-3xl"] [text "Room types"]
+      ; ul [class' "py-4"] (List.map render_room_type room_types) ]
+  in
+  (* view *)
   div
     [ id "welcome-page"
-    ; class' "h-full mx-auto mt-16 max-w-prose overflow-y-scroll" ]
+    ; class' "h-full mx-auto md:mt-16 max-w-prose overflow-y-scroll" ]
     [ h1 [class' "text-3xl p-4"] [text (T.content_welcome ())]
     ; p
         [class' "p-4"]
         [ text
             "Posca is a social network which offers a new communication \
              approach. The central node of Posca is the communities which can \
-             decide themselves of the shape of their space. Chat? Forum ? \
+             decide themselves of the shape of their space. Chat? Forum? \
              Microblogging? Image sharing? All of them? The community decides. \
              They're also autonomous in the choice of the moderation rules and \
-             apply them.\n" ]
+             apply them." ]
     ; p
         [class' "p-4"]
         [text "On the top of all, Posca is decentralized and encrypted!"]
-    ; div
-        [class' "md:flex"]
-        [ div
-            [class' "p-4"]
-            [ h1 [class' "text-3xl"] [text "Sidebar navigation"]
-            ; ul
-                [class' "py-4"]
-                (List.map
-                   (fun (icon, label) ->
-                     li
-                       [class' "flex items-center py-2"]
-                       [ i
-                           [class' "fill-none mr-2"]
-                           [Icons.icon icon ~class':"h-8 w-8"]
-                       ; text label ] )
-                   [ ("filter-space", "Only spaces")
-                   ; ("filter-room", "Only rooms")
-                   ; ("filter-direct", "Direct messages")
-                   ; ("filter-favourite", "Favorites")
-                   ; ("new-message", "New messages")
-                   ; ("filter-unread", "Notifications")
-                   ; ("reset", "Reset all filters")
-                   ; ("", "And enter a space by clicking on it !") ] ) ]
-        ; div
-            [class' "p-4"]
-            [ h1 [class' "text-3xl"] [text "Room types"]
-            ; ul
-                [class' "py-4"]
-                (List.map
-                   (fun (color, label) ->
-                     li
-                       [class' "flex items-center py-2"]
-                       [ span [class' (color ^ " mr-2 w-4 h-4 rounded-full")] []
-                       ; text label ] )
-                   [ ("bg-room-chat", "Chat")
-                   ; ("bg-room-forum", "Forum")
-                   ; ("bg-room-statuses", "Microblogging")
-                   ; ("bg-room-media", "Media sharing") ] ) ] ] ]
+    ; div [class' "md:flex"] [render_filters_section; render_room_type_section]
+    ]
+
+let logged_out_index_view _model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [class' "mx-auto mt-16 max-w-prose"]
+    [h3 [class' "text-center text-3xl"] [text (T.content_welcome ())]]
 
 let view model =
   if Auth.is_logged_in () then logged_in_index_view model
