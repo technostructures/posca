@@ -13,10 +13,7 @@ let sidebar_filters =
   ; {icon= "filter-unread"; icon_label= "Notifications"; icon_classes= "h-8 w-8"}
   ; { icon= "reset"
     ; icon_label= "Reset all filters"
-    ; icon_classes= "translate-x-1 h-6 w-6" }
-  ; { icon= ""
-    ; icon_label= "And enter a space by clicking on it !"
-    ; icon_classes= "" } ]
+    ; icon_classes= "translate-x-1 h-6 w-6" } ]
 
 let room_types =
   [ {color= "bg-room-chat"; room_label= "Chat"}
@@ -38,13 +35,15 @@ let filters_section () =
       ; text icon_label ]
   in
   section
-    [class' "p-4"]
-    [ h1 [class' "text-3xl"] [text "Sidebar navigation"]
+    [class' "py-4"]
+    [ h1 [class' "text-3xl font-semibold"] [text "Sidebar navigation"]
     ; ul
         [ class'
-            "my-3 py-1 border-t-2 border-dominant-soft-light \
+            "my-3 py-1 px-2 md:px-0 border-t-2 border-dominant-soft-light \
              dark:border-dominant-soft-dark" ]
-        (List.map filter_item sidebar_filters) ]
+        (List.map filter_item sidebar_filters)
+    ; p [class' "px-2 md:px-0"] [text "And enter a space by clicking on it !"]
+    ]
 
 let room_type_section () =
   let open Tea.Html in
@@ -56,10 +55,10 @@ let room_type_section () =
       ; text room_label ]
   in
   section
-    [class' "p-4 "]
-    [ h1 [class' "text-3xl"] [text "Room types"]
+    [class' "py-4 "]
+    [ h1 [class' "text-3xl font-semibold"] [text "Room types"]
     ; ul
         [ class'
-            "my-3 py-1 border-t-2 border-dominant-soft-light \
+            "my-3 py-1 px-2 md:px-0 border-t-2 border-dominant-soft-light \
              dark:border-dominant-soft-dark" ]
         (List.map room_type room_types) ]
