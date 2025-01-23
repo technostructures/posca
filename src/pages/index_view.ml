@@ -6,7 +6,9 @@ let logged_in_index_view _model =
     ; class' "h-full mx-auto md:mt-16 max-w-prose overflow-y-scroll" ]
     [ h1 [class' "text-3xl p-4"] [text (T.content_welcome ())]
     ; p
-        [class' "p-4 border-t-2 border-dominant-soft-dark"]
+        [ class'
+            "p-4 border-t-2 border-dominant-soft-light \
+             dark:border-dominant-soft-dark" ]
         [ text
             "Posca is a social network which offers a new communication \
              approach. The central node of Posca is the communities which can \

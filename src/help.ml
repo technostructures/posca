@@ -31,7 +31,9 @@ let filters_section () =
     li
       [class' "flex items-center py-2"]
       [ i
-          [class' "w-[40px] relative fill-none mr-2"]
+          [ class'
+              "w-[40px] relative stroke-contrast-light \
+               dark:stroke-contrast-dark fill-none mr-2" ]
           [Icons.icon icon ~class':icon_classes]
       ; text icon_label ]
   in
@@ -39,7 +41,9 @@ let filters_section () =
     [class' "p-4"]
     [ h1 [class' "text-3xl"] [text "Sidebar navigation"]
     ; ul
-        [class' "my-3 py-1 border-t-2 border-dominant-soft-dark"]
+        [ class'
+            "my-3 py-1 border-t-2 border-dominant-soft-light \
+             dark:border-dominant-soft-dark" ]
         (List.map filter_item sidebar_filters) ]
 
 let room_type_section () =
@@ -48,11 +52,14 @@ let room_type_section () =
   let room_type {color; room_label} =
     li
       [class' "flex items-center py-2"]
-      [span [class' (color ^ " w-4 h-4 m-2 rounded-full")] []; text room_label]
+      [ span [class' (color ^ " w-4 h-4 my-2 ml-2 mr-5 rounded-full")] []
+      ; text room_label ]
   in
   section
     [class' "p-4 "]
     [ h1 [class' "text-3xl"] [text "Room types"]
     ; ul
-        [class' "my-3 py-1 border-t-2 border-dominant-soft-dark"]
+        [ class'
+            "my-3 py-1 border-t-2 border-dominant-soft-light \
+             dark:border-dominant-soft-dark" ]
         (List.map room_type room_types) ]
