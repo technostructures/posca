@@ -51,17 +51,15 @@ let send_box (model : Room.model) timeline room =
                focus-visible:dark:border-contrast-dark/50" ]
           [ textarea
               [ class'
-                  "mx-5 h-14 resize-none border-b-2 border-dominant-dark \n\
-                  \                   border-dominant-light \
-                   bg-dominant-soft-light p-2 text-2xl font-bold \
+                  "mb-2 h-14 w-full resize-none rounded-[18px] \
+                   bg-dominant-light p-2 text-2xl font-bold \
                    text-neutral-soft-dark shadow-none outline-none \
-                   dark:border-dominant-dark dark:bg-dominant-soft-dark \
-                   dark:text-neutral-soft-light"
+                   dark:bg-dominant-soft-dark dark:text-neutral-soft-light "
               ; value timeline.new_post_title
               ; Html.on_ctrl_enter (editorMsg Send)
               ; onInput ~key:room##roomId savePostTitle ]
               [text ""]
-          ; Editor.view_inner ~border:false timeline.send_editor
+          ; Editor.view_inner ~border:true timeline.send_editor
             |> Vdom.map editorMsg ]
       ; button
           [class' "ml-4"; type' "submit"; onClick (editorMsg Send)]
