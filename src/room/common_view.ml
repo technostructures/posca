@@ -207,13 +207,14 @@ let message_card ?(large = true) ~room ~event ?(parent = None)
             [replies_count_view room event; likes_count_view room event] ]
     ; reply_box ]
 
-let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
+let thread_buttons ?(additional_classes = "") (model : Room.model) room
+    root_event current_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let state = Event.get_state event in
-  let shows_children =
-    match state.show_children with None -> false | _ -> true
-  in
+  (* let state = Event.get_state event in *)
+  (* let shows_children = *)
+  (*   match state.show_children with None -> false | _ -> true *)
+  (* in *)
   let collapse_one_button =
     (* match state.traversal with *)
     (* | Breadth *)
@@ -225,7 +226,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
     (*       "chevron-top" "Collapse one level" *)
     (* | _ -> *)
     (*     noNode *)
-    match Event.get_parent event with
+    match Event.get_parent current_event with
     | Some parent_id ->
         Components.rpill_button ~icon_only:true
           (goTo @@ Room (Id room##roomId, Some parent_id))
@@ -233,33 +234,33 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room event =
     | None ->
         noNode
   in
-  let change_order_button =
-    if shows_children && Belt.Set.String.size state.children != 0 then
-      Components.rpill_button ~icon_only:true
-        (eventMsg event (ChangeTraversal Depth))
-        "heart" "Sort by likes (NOT IMPLEMENTED)"
-    else noNode
-  in
-  let change_traversal_button =
-    match state.traversal with
-    | Breadth when shows_children && Belt.Set.String.size state.children != 0 ->
-        Components.rpill_button (* ~key:("depth-" ^ event##getId ()) *)
-          ~icon_only:true
-          (eventMsg event (ChangeTraversal Depth))
-          "arrow-bottom" "Linear mode"
-    (* | Depth when shows_children && Belt.Array.length state.children != 0 -> *)
-    (*     Components.rpill_button *)
-    (*     (* ~key:("breadth-" ^ event##getId ()) *) *)
-    (*       ~icon_only:true *)
-    (*       (eventMsg event (ChangeTraversal Breadth)) *)
-    (*       "room-menu" "traverse breadth-first" *)
-    | _ ->
-        noNode
-  in
+  (* let change_order_button = *)
+  (*   if shows_children && Belt.Set.String.size state.children != 0 then *)
+  (*     Components.rpill_button ~icon_only:true *)
+  (*       (eventMsg event (ChangeTraversal Depth)) *)
+  (*       "heart" "Sort by likes (NOT IMPLEMENTED)" *)
+  (*   else noNode *)
+  (* in *)
+  (* let change_traversal_button = *)
+  (*   match (Event.get_state root_event).traversal with *)
+  (*   | Breadth -> *)
+  (*       Components.rpill_button (* ~key:("depth-" ^ event##getId ()) *) *)
+  (*         ~icon_only:true *)
+  (*         (eventMsg root_event (ChangeTraversal Depth)) *)
+  (*         "arrow-bottom" "Linear mode" *)
+  (*   | Depth -> *)
+  (*       Components.rpill_button (* ~key:("breadth-" ^ event##getId ()) *) *)
+  (*         ~icon_only:true *)
+  (*         (eventMsg root_event (ChangeTraversal Breadth)) *)
+  (*         "room-menu" "Classic mode" *)
+  (*   (* | _ -> *) *)
+  (*   (*     noNode *) *)
+  (* in *)
   div
     [ class' @@ "m-4 flex flex-row items-center justify-evenly "
       ^ additional_classes ]
-    [collapse_one_button; change_order_button; change_traversal_button]
+    [collapse_one_button]
+(* TODO: reimplement linear mode - change traversal button *)
 
 let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     ~event ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)

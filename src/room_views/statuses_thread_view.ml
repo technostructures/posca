@@ -18,5 +18,5 @@ let view model timeline room root_event current_event =
       [ div
           [class' ""]
           [ Common_view.thread_buttons ~additional_classes:"md:!flex" model room
-              current_event
+              root_event current_event
           ; tree ] ] ]

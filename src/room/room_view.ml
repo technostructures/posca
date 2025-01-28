@@ -138,7 +138,7 @@ let dispatch_display_thread (model : Room.model) event timeline room =
   | Matrix.Chat ->
       Chat_thread_view.view model timeline room ancestor
   | Media ->
-      Media_thread_view.view model timeline room ancestor
+      Media_thread_view.view model timeline room ancestor event
   | Statuses ->
       Statuses_thread_view.view model timeline room ancestor event
   | Forum ->

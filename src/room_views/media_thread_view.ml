@@ -1,4 +1,4 @@
-let thread_view (model : Room.model) room timeline root_event =
+let thread_view (model : Room.model) room timeline root_event current_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   match Matrix.parse_message root_event with
@@ -84,8 +84,8 @@ let thread_view (model : Room.model) room timeline root_event =
                     ~additional_classes:
                       "bg-transparent !left-8 !top-0 z-50 !float-none \
                        justify-center py-2 "
-                    model room root_event
+                    model room root_event current_event
                 ; comments_part ] ] ]
 
-let view (model : Room.model) timeline room event =
-  [thread_view model room timeline event]
+let view (model : Room.model) timeline room root_event current_event =
+  [thread_view model room timeline root_event current_event]
