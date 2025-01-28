@@ -239,8 +239,8 @@ let view model =
   div
     [ id "body"
     ; classList
-        [ ("dark", model.content.settings.color_theme == Dark)
-        ; ("light", model.content.settings.color_theme == Light)
+        [ ("dark", !Settings.color_theme == Dark)
+        ; ("light", !Settings.color_theme == Light)
         ; ( "flex h-screen flex-col bg-dominant-light dark:bg-dominant-dark"
           , true ) ] ]
     [ prompt_view ()
