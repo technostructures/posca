@@ -12,8 +12,6 @@ type device_id = string
 
 type login_map = string Js.Dict.t
 
-type data
-
 type event_emitter
 
 type event_type = string
@@ -201,6 +199,9 @@ external from_discovery_config : client_well_known -> client_config Js.Promise.t
 (*   -> string Js.Promise.t = "sendStateEvent" *)
 (*   [@@mel.send] *)
 
+type room_timeline_data =
+  < liveEvent: bool Js.Undefined.t ; timeline: Models.event_timeline > Js.t
+
 type sync_data =
   < error: string Js.Nullable.t
   ; oldSyncToken: string Js.Nullable.t
@@ -214,9 +215,9 @@ external on :
   -> ([ `timeline of
            Models.matrix_event
         -> Models.room Js.Nullable.t
-        -> bool (* toStartOfTimeLine *)
+        -> bool Js.Undefined.t (* toStartOfTimeLine *)
         -> bool (* removed *)
-        -> data
+        -> room_timeline_data
         -> unit
         [@mel.as "Room.timeline"]
       | `room_accountdata of
@@ -237,7 +238,7 @@ external off :
         -> Models.room Js.Nullable.t
         -> bool
         -> bool
-        -> data
+        -> room_timeline_data
         -> unit
         [@mel.as "Room.timeline"] ]
      [@mel.string] )

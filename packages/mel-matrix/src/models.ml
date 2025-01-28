@@ -19,9 +19,12 @@ type matrix_event =
       (* ; event : event *)
       (* should not be used *)
   ; forwardLooking: bool
-  ; sender: Room_member.t
+  ; sender: Room_member.t Js.Nullable.t
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
+  ; getStatus: unit -> string
+        [@mel.meth] (* when using external use polymorphic variant *)
+  ; isSending: unit -> bool [@mel.meth]
   ; replyEventId: string Js.Undefined.t
   ; isRedaction: unit -> bool [@mel.meth]
   ; isRedacted: unit -> bool [@mel.meth]
@@ -43,7 +46,8 @@ type matrix_event =
   ; getAge: unit -> int [@mel.meth]
   ; getLocalAge: unit -> int [@mel.meth]
   ; getStateKey: unit -> string Js.Undefined.t [@mel.meth]
-  ; isState: unit -> bool [@mel.meth] >
+  ; isState: unit -> bool [@mel.meth]
+  ; threadRootId: string Js.Undefined.t >
   Js.t
 
 and thread =
@@ -55,6 +59,7 @@ and thread =
   ; replyToEvent: matrix_event Js.Nullable.t Js.Undefined.t
   ; rootEvent: matrix_event Js.Undefined.t
   ; getUnfilteredTimelineSet: unit -> event_timeline_set [@mel.meth]
+  ; lastReply: unit -> matrix_event Js.Nullable.t [@mel.meth]
   ; liveTimeline: event_timeline >
   Js.t
 
@@ -64,12 +69,17 @@ and event_timeline =
          (* [`forwards [@mel.as "f"] | `backwards [@mel.as "b"]] *)
          string
       -> room_state Js.Undefined.t
-        [@mel.meth] >
+        [@mel.meth]
+  ; getBaseIndex: unit -> int [@mel.meth]
+  ; getRoomId: unit -> string [@mel.meth]
+  ; getTimelineSet: unit -> event_timeline_set [@mel.meth]
+  ; toString: unit -> string [@mel.meth] >
   Js.t
 
 and event_timeline_set =
   < thread: thread Js.Undefined.t
   ; room: room
+  ; findEventById: Common.event_id -> matrix_event Js.Undefined.t [@mel.meth]
   ; getLiveTimeline: unit -> event_timeline [@mel.meth] >
   Js.t
 
@@ -78,6 +88,7 @@ and room =
       account_data (* ; getLastActiveTimestamp: unit -> int [@mel.meth] *)
   ; getAccountData: string -> matrix_event Js.Undefined.t [@mel.meth]
   ; getType: unit -> string Js.Undefined.t [@mel.meth]
+  ; getThread: string -> thread Js.Nullable.t [@mel.meth]
   ; getThreads: unit -> thread array [@mel.meth]
   ; currentState: room_state
   ; myUserId: Common.user_id

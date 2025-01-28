@@ -16,7 +16,7 @@ type msg =
 
 let msg_to_string = function
   | RoomsMsg msg ->
-      "room msg: " ^ Rooms.msg_to_string msg
+      Rooms.msg_to_string msg
   | LoginMsg _msg ->
       "login msg" (*Login.msg_to_string msg*)
   | RegisterMsg msg ->
