@@ -49,12 +49,12 @@ let view model =
           ~props:[class' "flex flex-row justify-center p-0 md:justify-start"]
           [ img
               [ class' "m-0 hidden h-10 dark:block"
-              ; src "/logo_posca.svg"
+              ; src "logo_posca.svg"
               ; Tea.Html.Attributes.alt "Posca" ]
               []
           ; img
               [ class' "m-0 h-10 dark:hidden"
-              ; src "/logo_posca_light.svg"
+              ; src "logo_posca_light.svg"
               ; Tea.Html.Attributes.alt "Posca" ]
               [] ] ]
   in
