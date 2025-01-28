@@ -9,9 +9,7 @@ type children_display =
   | All
 
 type state =
-  { level: int
-  ; thread: Matrix.matrix_event option
-  ; children: Belt.Set.String.t
+  { children: Belt.Set.String.t
   ; show_children: children_display
   ; traversal: traversal
   ; reply_editor: Editor.model
@@ -22,8 +20,6 @@ type state =
 
 let init event_id =
   { children= Belt.Set.String.empty
-  ; thread= None
-  ; level= 0
   ; show_children= None
   ; traversal= Breadth
   ; reply_editor= Editor.init event_id
