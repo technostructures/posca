@@ -30,6 +30,8 @@ let message_body ?(should_remove_title = false) event =
         []
   | Image image_params ->
       Matrix.image_to_html image_params
+  | Video video_params ->
+      Matrix.video_to_html ~classes:"max-w-full" video_params
 
 let replies_count_view ?(invert_colors = false) room event =
   let event_id = event##getId () in
