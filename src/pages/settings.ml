@@ -8,7 +8,7 @@ type msg =
   | ChangeLocale of string
 [@@deriving accessors]
 
-let init () = {color_theme= Dark; locale= Locale.init}
+let init () = {color_theme= Light; locale= Locale.init}
 
 let update model = function
   | GoTo _ ->
@@ -36,7 +36,7 @@ let view model =
       [class' "grid"]
       [ label [for' "locale-field"; class' "p-2"] [text "Interface language"]
       ; select
-          [ class' "bg-dominant-dark p-2"
+          [ class' "bg-dominant-soft-light p-2 dark:bg-dominant-dark"
           ; id "locale-field"
           ; onChange changeLocale ]
           [select_option "en"; select_option "fr"] ]
@@ -80,7 +80,9 @@ let view model =
   div ~unique:"settings"
     [class' "grid h-full place-content-center"]
     [ div
-        [class' "cut-corners mx-auto bg-dominant-soft-dark p-10"]
+        [ class'
+            "cut-corners-borders border-contrast-light mx-auto \
+             bg-dominant-light p-10 dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Settings"]
         ; locale_options
         ; color_theme_options ] ]

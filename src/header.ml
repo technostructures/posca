@@ -29,7 +29,7 @@ let sync_state_view sync_state =
       | `ERROR | `STOPPED ->
           "border-icon-red" )
     | None ->
-        "border-paper-white border-b-beware-orange"
+        "border-neutral-dark border-b-beware-orange dark:border-neutral-light"
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -48,8 +48,13 @@ let view model =
       [ Router.link goTo Index
           ~props:[class' "flex flex-row justify-center p-0 md:justify-start"]
           [ img
-              [ class' "m-0 h-10"
+              [ class' "m-0 hidden h-10 dark:block"
               ; src "/logo_posca.svg"
+              ; Tea.Html.Attributes.alt "Posca" ]
+              []
+          ; img
+              [ class' "m-0 h-10 dark:hidden"
+              ; src "/logo_posca_light.svg"
               ; Tea.Html.Attributes.alt "Posca" ]
               [] ] ]
   in
@@ -95,7 +100,8 @@ let view model =
               (img
                  [ class'
                      "mr-2 inline-block h-6 w-6 rounded-full border-2 \
-                      border-contrast-dark text-right"
+                      border-contrast-light text-right \
+                      dark:border-contrast-dark"
                  ; src url ]
                  [] ) )
       | None ->
@@ -135,9 +141,10 @@ let view model =
   in
   header
     [ class'
-        "mx-4 h-14 shrink-0 items-center border-b-4 border-contrast-dark \
-         bg-cardboard-gray text-lg text-dominant-dark dark:bg-dominant-dark \
-         dark:text-cardboard-gray md:mx-0 md:h-16" ]
+        "h-14 shrink-0 items-center border-b-[3px] border-contrast-light \
+         bg-dominant-light px-4 text-lg text-neutral-soft-dark dark:border-b-4 \
+         dark:border-contrast-dark dark:bg-dominant-dark \
+         dark:text-neutral-soft-light md:mx-0 md:h-16" ]
     [ nav
         [class' "h-full"]
         [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] all_buttons]

@@ -66,7 +66,8 @@ let reply_view matrix_event =
           img
             [ class'
                 "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
-                 border-dominant-soft-dark text-right"
+                 border-dominant-soft-light text-right \
+                 dark:border-dominant-soft-dark"
             ; src url ]
             []
       | None ->
@@ -116,7 +117,8 @@ let message_view room event =
           img
             [ class'
                 "mr-2 inline-block rounded-full border-[0.1em] \
-                 border-dominant-soft-dark text-right"
+                 border-dominant-soft-light text-right \
+                 dark:border-dominant-soft-dark"
             ; src url ]
             []
       | None ->
@@ -132,7 +134,9 @@ let message_view room event =
   (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
   let content_view =
     div
-      [class' "rounded-lg p-1 group-hover:bg-dominant-soft-dark"]
+      [ class'
+          "rounded-lg p-1 group-hover:bg-dominant-light \
+           group-hover:dark:bg-dominant-soft-dark" ]
       [message_content room matrix_event]
   in
   let message_view =

@@ -12,7 +12,9 @@ let message_body ?(should_remove_title = false) event =
         if should_remove_title then Matrix.remove_title body else body
       in
       div
-        [class' "prose max-w-screen-lg text-cardboard-gray dark:prose-invert"]
+        [ class'
+            "prose max-w-screen-lg text-dominant-dark dark:prose-invert \
+             dark:text-dominant-light" ]
         [p [class' "whitespace-pre-wrap"] [text body]]
   | Text (FormattedBody formatted_body) ->
       let formatted_body =
@@ -20,7 +22,9 @@ let message_body ?(should_remove_title = false) event =
         else formatted_body
       in
       div
-        [ class' "prose max-w-screen-lg text-cardboard-gray dark:prose-invert"
+        [ class'
+            "prose max-w-screen-lg text-dominant-dark dark:prose-invert \
+             dark:text-dominant-light"
         ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
         []
   | Image image_params ->
@@ -111,7 +115,9 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       with
       | Some url ->
           img
-            [ class' "h-10 w-10 rounded-full border-2 border-contrast-dark"
+            [ class'
+                "h-10 w-10 rounded-full border-2 border-contrast-light \
+                 dark:border-contrast-dark"
             ; src url ]
             []
       | None ->
@@ -128,7 +134,9 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
     div
       [class' "flex w-full flex-wrap items-center justify-between"]
       [ div
-          [class' "mr-2 flex-auto text-base italic text-cardboard-gray/50"]
+          [ class'
+              "mr-2 flex-auto text-base italic text-neutral-soft-dark/50 \
+               dark:text-neutral-soft-light/50" ]
           [text matrix_event##sender##userId] ]
   in
   div
@@ -138,16 +146,19 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
     [ avatar_view
     ; div [] [user_name_view; user_id_view]
     ; time_view room matrix_event "ml-auto"
-        "whitespace-nowrap text-sm italic text-alternate-gray" ]
+        "whitespace-nowrap text-sm italic dark:text-alternate-gray" ]
 
 let message_card_reply_box event key current_input =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
     [class' "p-2"]
-    [ Editor.view ~container_classes:"border-t-2 border-dominant-soft-dark"
-        ~textarea_classes:"h-24 !bg-dominant-dark" ~close_button:false
-        event.Event.reply_editor
+    [ Editor.view
+        ~container_classes:
+          "border-t-2 border-dominant-soft-light  \
+           dark:border-dominant-soft-dark"
+        ~textarea_classes:"h-24 !bg-dominant-light dark:!bg-dominant-dark"
+        ~close_button:false event.Event.reply_editor
       |> Vdom.map (fun msg -> eventMsg event.Event.event (Event.editorMsg msg))
     ]
 
@@ -180,8 +191,10 @@ let message_card ?(large = true) room event parent is_indented left right =
   div
     [ classList
         [ ("grow overflow-hidden p-5", true)
-        ; ("cut-corners bg-dominant-soft-dark", not is_focused)
-        ; ( "cut-corners-borders border-contrast-dark bg-dominant-dark"
+        ; ( "cut-corners bg-dominant-light dark:bg-dominant-soft-dark"
+          , not is_focused )
+        ; ( "cut-corners-borders dark:cut-corners-borders-dark \
+             bg-dominant-light dark:bg-dominant-dark"
           , is_focused )
         ; ("ml-4", (not is_indented) && left = noNode)
         ; ("md:ml-5", (not is_indented) && left = noNode && large)
@@ -300,7 +313,7 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick
                   @@ eventMsg event.event (Event.showChild index) ]
-                [Icons.icon ~class':"h-5 w-5" icon] ]
+                [Icons.icon ~class':"h-10 w-10" icon] ]
       | None ->
           noNode
     in
@@ -338,7 +351,8 @@ let rec tree_of_cards ?(large = true) (model : Room.model) room event parent
                 && Belt.Array.length event.children != 0 )
             ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
                  before:w-0 before:border-y-[8px] before:border-l-[8px] \
-                 before:border-y-[transparent] before:border-l-contrast-dark"
+                 before:border-y-[transparent] before:border-l-contrast-light \
+                 before:dark:border-l-contrast-dark"
               , is_indented )
             ; ("my-5 block", event.level != 0) ]
         ; id event_id ]

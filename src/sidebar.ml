@@ -530,15 +530,15 @@ let chat_dropdown _chat =
 let room_type_gradient_from room =
   match Matrix.room_type room with
   | Space ->
-      "from-room-space"
+      "from-room-space/50 dark:from-room-space"
   | Chat ->
-      "from-room-chat"
+      "from-room-chat/35 dark:from-room-chat"
   | Statuses ->
-      "from-room-statuses"
+      "from-room-statuses/50 dark:from-room-statuses"
   | Forum ->
-      "from-room-forum"
+      "from-room-forum/50 dark:from-room-forum"
   | Media ->
-      "from-room-media"
+      "from-room-media/50 dark:from-room-media"
 
 let room_type_border_left room =
   match Matrix.room_type room with
@@ -577,7 +577,8 @@ let avatar_view ?(on_hover_hide = false) room =
       div
         [ class'
             ( "mr-2 inline-block overflow-hidden border-[1px] \
-               border-cardboard-gray/50 " ^ shape_outer ) ]
+               border-neutral-soft-dark dark:border-neutral-soft-light/50 "
+            ^ shape_outer ) ]
         [ div
             [class' shape_between]
             [img [class' ("" ^ shape_inner); src url] []] ]
@@ -586,8 +587,9 @@ let avatar_view ?(on_hover_hide = false) room =
       div
         [ class'
             ( "mr-2 inline-block flex shrink-0 items-center justify-center \
-               border-[1px] border-cardboard-gray/50 bg-dominant-soft-dark \
-               uppercase " ^ shape_outer ) ]
+               border-[1px] border-neutral-soft-dark bg-dominant-soft-light \
+               uppercase dark:border-neutral-soft-light/50 \
+               dark:bg-dominant-soft-dark " ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
 
 (* TODO: avatar for direct rooms *)
@@ -600,15 +602,18 @@ let rec room_view route = function
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
                  justify-between border-l-4 border-y-[transparent] px-0 \
-                 transition duration-100 hover:bg-contrast-dark/10 "
-                ^ room_type_border_left room
+                 transition duration-100 bg-gradient-to-r \
+                 hover:from-contrast-light/15 to-transparent \
+                 hover:dark:bg-contrast-dark/10 " ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "to-transparent border-y-0 bg-gradient-to-r transition \
-                 duration-300 after:absolute after:right-0 after:z-50 \
-                 after:h-12 after:w-1 after:border-y-[4px] \
-                 after:border-r-[4px] after:border-y-contrast-dark \
-                 after:border-r-[transparent] after:bg-dominant-dark "
+                 duration-300 after:absolute after:right-[-11px] \
+                 dark:after:right-[1px] after:z-50 after:h-12 after:w-1 \
+                 after:border-y-[4px] after:border-r-[4px] \
+                 after:border-y-contrast-light after:border-r-[transparent] \
+                 after:bg-dominant-light after:dark:border-y-contrast-dark \
+                 after:dark:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ div
@@ -633,14 +638,17 @@ let rec room_view route = function
         [ div
             [ class'
                 "align-stretch group relative m-1 ml-1 flex w-full \
-                 justify-between rounded p-1 font-bold text-contrast-dark" ]
+                 justify-between rounded p-1 font-bold text-contrast-light \
+                 dark:text-contrast-dark" ]
             [ div
                 [class' "flex shrink flex-row overflow-hidden"]
                 [ div
                     [ class'
-                        "mr-2 hidden h-8 w-8 shrink-0 items-center \
+                        "dark:bg-dominant-soft-dark border-neutral-soft-dark \
+                         mr-2 hidden h-8 w-8 shrink-0 items-center \
                          justify-center rounded-sm border-[1px] \
-                         border-cardboard-gray/50 group-hover:flex " ]
+                         bg-dominant-soft-light group-hover:flex \
+                         dark:border-neutral-soft-light/50 " ]
                     [Icons.icon ~class':"h-5 w-5" "arrow-right"]
                 ; avatar_view ~on_hover_hide:true room
                 ; a
@@ -691,7 +699,8 @@ let room_list_view route model =
     [ id "sidebar-list"
     ; class'
         ( "sidebar-list sidebar-group-list min-h-full overflow-auto \
-           transition-[padding-top] duration-300 ease-in-out " ^ padding_top )
+           border-r-[10px] border-dominant-soft-light transition-[padding-top] \
+           duration-300 ease-in-out dark:border-dominant-dark " ^ padding_top )
     ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
@@ -709,19 +718,23 @@ let view route model =
         ; input'
             [ type' "text"
             ; class'
-                "text-color-main-text inline h-8 w-full rounded-full pl-8 \
-                 shadow-none outline-none hover:border-contrast-dark/50 \
-                 focus:border-contrast-dark/50 \
-                 focus-visible:border-contrast-dark/50 \
-                 dark:bg-dominant-soft-dark dark:text-cardboard-gray md:w-48"
+                "text-color-main-text inline h-8 w-full rounded-full \
+                 bg-dominant-soft-light pl-8 text-neutral-soft-dark \
+                 outline-none hover:border-contrast-light/50 \
+                 focus:border-contrast-light/50 \
+                 focus-visible:border-contrast-light/50 \
+                 dark:bg-dominant-soft-dark dark:text-neutral-soft-light \
+                 hover:dark:border-contrast-dark/50  \
+                 focus:dark:border-contrast-dark/50 \
+                 focus-visible:dark:border-contrast-dark/50 md:w-48"
             ; id "sidebar-filter-field"
             ; Tea.Html.Events.onInput setFilterName
             ; value model.filter_name ]
             [text "Filter"]
         ; button
             [ class'
-                ( "absolute right-2 top-1/2 -translate-y-1/2 scale-[0.6] \
-                   transform border-contrast-dark "
+                ( "absolute right-2 top-1/2 translate-y-1/2 scale-[0.6] \
+                   transform border-contrast-light dark:border-contrast-dark "
                 ^ if model.filter_name == "" then "hidden" else "visible" )
             ; title "Reset"
             ; Tea.Html.Events.onClick ResetFilterName ]
@@ -730,8 +743,11 @@ let view route model =
     let filter_checkbox label' ~icon ?(classes = "") checked' msg =
       let icon_classes =
         if checked' then
-          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-cardboard-gray "
-        else "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-none"
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-neutral-soft-dark \
+           dark:fill-neutral-soft-light "
+        else
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer !fill-none  \
+           stroke-neutral-soft-dark dark:stroke-neutral-soft-light "
       in
       label
         [title label']
@@ -749,29 +765,32 @@ let view route model =
     in
     let focused_space_bar () =
       div
-        [class' "bg-dominant-dark px-4 py-2"]
+        [class' "bg-dominant-light px-4 py-2 dark:bg-dominant-dark"]
         [ div
             [ class'
                 "row group relative flex items-center  overflow-hidden \
-                 bg-dominant-soft-dark font-bold transition-all ease-in-out \
-                 duration-300" ]
+                 bg-dominant-soft-light font-bold transition-all duration-300  \
+                 ease-in-out dark:bg-dominant-soft-dark" ]
             [ ( match model.focus_space with
               | None ->
                   div
-                    [class' "h-0.5 transition-all ease-in-out duration-300"]
+                    [class' "h-0.5 transition-all duration-300 ease-in-out"]
                     []
               | Some room ->
                   div
                     [ class'
                         "row mx-auto flex h-14 items-center p-3 transition-all \
-                         ease-in-out duration-300" ]
+                         duration-300 ease-in-out" ]
                     [ div
                         [class' "shrink-0"]
                         [ div
                             [ class'
                                 "mr-2 hidden h-8 w-8 shrink-0 items-center \
-                                 justify-center rounded-sm border-[1px] \
-                                 border-cardboard-gray/50 group-hover:flex " ]
+                                 justify-center rounded-sm border-[1px]  \
+                                 border-neutral-soft-dark \
+                                 bg-dominant-soft-light group-hover:flex \
+                                 dark:border-neutral-soft-light/50 \
+                                 dark:bg-dominant-soft-dark " ]
                             [Icons.icon ~class':"h-5 w-5" "arrow-left"]
                         ; avatar_view ~on_hover_hide:true room ]
                     ; a
@@ -781,7 +800,8 @@ let view route model =
                         ; class'
                             "shrink cursor-pointer after:absolute \
                              after:inset-0 after:content-[''] \
-                             hover:text-contrast-dark/50" ]
+                             hover:text-contrast-light \
+                             hover:dark:text-contrast-dark/50" ]
                         [text room##name] ] ) ] ]
     in
     let sort_button () =
@@ -798,7 +818,10 @@ let view route model =
             [ Tea.Html.Events.onClick toggleOrder
             ; Icons.aria_label tooltip
             ; title tooltip
-            ; class' "hover:text-contrast-dark/50" ]
+            ; class'
+                "fill-contrast-light stroke-contrast-light \
+                 hover:text-contrast-light/50 dark:fill-contrast-dark \
+                 dark:stroke-contrast-dark hover:dark:text-contrast-dark/50" ]
             [Icons.icon ~class':"inline-block !h-8 !w-8 cursor-pointer" icon] ]
     in
     let has_active_filters =
@@ -812,7 +835,8 @@ let view route model =
     let reset_button =
       button
         [ classList
-            [ ("m-2 scale-125", true)
+            [ ( "m-2 scale-125 stroke-contrast-light dark:stroke-contrast-dark"
+              , true )
             ; ("visible", has_active_filters)
             ; ("hidden", not has_active_filters) ]
         ; title "Reset"
@@ -827,9 +851,10 @@ let view route model =
       [ div
           [ id "sidebar-header"
           ; class'
-              "bg-dominant-dark after:absolute after:right-[14px] after:h-4 \
-               after:w-full after:bg-gradient-to-b after:from-dominant-dark \
-               after:content-['']" ]
+              "bg-dominant-light after:absolute after:right-[14px] after:h-4 \
+               after:w-full after:bg-gradient-to-b after:from-dominant-light \
+               after:content-[''] dark:bg-dominant-dark \
+               after:dark:from-dominant-dark" ]
           [ div
               [class' "flex h-12 items-center justify-between duration-500"]
               [filter_name_field; header_dropdown ()]
@@ -873,11 +898,15 @@ let view route model =
              overflow-hidden whitespace-nowrap p-0 transition-[width] \
              duration-500 ease-in-out after:absolute after:right-[10px] \
              after:top-0 after:h-full after:min-h-full after:overflow-auto \
-             after:border-l-[4px] after:border-contrast-dark md:w-full" ]
+             after:border-l-[3px] after:border-contrast-light \
+             dark:after:border-l-[4px] after:dark:border-contrast-dark \
+             md:w-full" ]
         (header_content ())
     ; div
         [class' "relative w-1/12 md:hidden"]
         [ div
-            [ class' "absolute inset-0 left-[-10px] cursor-pointer"
+            [ class'
+                "absolute inset-0 left-[-10px] cursor-pointer \
+                 bg-dominant-soft-light dark:bg-dominant-soft-dark"
             ; Tea.Html.Events.onClick toggleMenu ]
             [] ] ]
