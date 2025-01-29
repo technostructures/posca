@@ -89,7 +89,7 @@ let thread_preview room event =
                group-hover:opacity-100 justify-center hidden md:block" ]
           [ img
               [ class' "h-full min-w-full object-cover"
-              ; src "public/fallback_thumbnail.png" ]
+              ; src "fallback_thumbnail.png" ]
               [] ]
       in
       let pills_over =
