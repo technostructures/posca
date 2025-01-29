@@ -217,7 +217,8 @@ let thread_view (model : Room.model) timeline room events root_event root_title
       Components.button_link ~msg
         ~classes:
           "mr-20 w-fit cursor-pointer rounded-lg border bg-dominant-soft-light \
-           px-8 py-2 hover:dark:bg-dominant-soft-dark"
+           bg-dominant-soft-light hover:bg-dominant-light px-8 py-2 \
+           dark:bg-dominant-dark dark:hover:bg-dominant-soft-dark"
         "Reply"
     else noNode
   in
