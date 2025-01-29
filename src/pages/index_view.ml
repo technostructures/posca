@@ -1,38 +1,45 @@
-let logged_in_index_view _model =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
+open Tea.Html
+open Tea.Html.Attributes
+
+let title_view () =
+  h1
+    [class' "text-3xl font-semibold py-4"]
+    [text "A social network for communities"]
+
+let description_view () =
+  section []
+    [ p
+        [ class'
+            "py-4 px-2 border-t-2 border-dominant-soft-light \
+             dark:border-dominant-soft-dark" ]
+        [ text
+            "Posca is a social network that offers a new communication \
+             approach." ]
+    ; p
+        [class' "pb-4 px-2"]
+        [ text
+            "Communities can decide themselves of the shape of their space. \
+             Chat? Forum? Microblogging? Media sharing? All of them? The \
+             community decides." ]
+    ; p
+        [class' "pb-4 px-2"]
+        [text "They are also autonomous in moderation decisions."]
+    ; p
+        [class' "px-2"]
+        [ text "Built on top of "
+        ; a [href "https://matrix.org"; class' "underline"] [text "Matrix"]
+        ; text ", it is decentralized and (soon) encrypted." ] ]
+
+let view _model =
   div
     [ id "welcome-page"
-    ; class' "h-full text-lg m-4 md:mx-auto md:p-16 max-w-3xl overflow-y-scroll"
-    ]
-    [ h1 [class' "text-3xl font-semibold py-4"] [text (T.content_welcome ())]
-    ; section
-        [class' "pb-4"]
-        [ p
-            [ class'
-                "py-4 px-2 border-t-2 border-dominant-soft-light \
-                 dark:border-dominant-soft-dark" ]
-            [ text
-                "Posca is a social network which offers a new communication \
-                 approach. The central node of Posca is the communities which \
-                 can decide themselves of the shape of their space. Chat? \
-                 Forum? Microblogging? Image sharing? All of them? The \
-                 community decides. They're also autonomous in the choice of \
-                 the moderation rules and apply them." ]
-        ; p
-            [class' "px-2"]
-            [text "On the top of all, Posca is decentralized and encrypted!"] ]
-    ; div
-        [class' "md:flex justify-between"]
-        [Help.filters_section (); Help.room_type_section ()] ]
-
-let logged_out_index_view _model =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  div
-    [class' "mx-auto mt-16 max-w-prose"]
-    [h3 [class' "text-center text-3xl"] [text (T.content_welcome ())]]
-
-let view model =
-  if Auth.is_logged_in () then logged_in_index_view model
-  else logged_out_index_view model
+    ; class' "h-full overflow-y-scroll flex items-center justify-center" ]
+    [ div
+        [class' "text-lg max-w-3xl p-4 max-h-full"]
+        [ title_view ()
+        ; description_view ()
+        ; ( if Auth.is_logged_in () then
+              div
+                [class' "mt-4 md:flex justify-between"]
+                [Help.filters_section (); Help.room_type_section ()]
+            else noNode ) ] ]

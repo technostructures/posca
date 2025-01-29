@@ -3,14 +3,14 @@ type navigation_filter = {icon: string; icon_label: string; icon_classes: string
 type room_type = {color: string; room_label: string}
 
 let sidebar_filters =
-  [ {icon= "filter-space"; icon_label= "Only spaces"; icon_classes= "h-8 w-8"}
-  ; {icon= "filter-room"; icon_label= "Only rooms"; icon_classes= "h-8 w-8"}
+  [ {icon= "filter-space"; icon_label= "Spaces"; icon_classes= "h-8 w-8"}
+  ; {icon= "filter-room"; icon_label= "Rooms"; icon_classes= "h-8 w-8"}
   ; { icon= "filter-direct"
     ; icon_label= "Direct messages"
     ; icon_classes= "h-8 w-8" }
   ; {icon= "filter-favourite"; icon_label= "Favorites"; icon_classes= "h-8 w-8"}
-  ; {icon= "filter-new"; icon_label= "New messages"; icon_classes= "h-7 w-7"}
-  ; {icon= "filter-unread"; icon_label= "Notifications"; icon_classes= "h-8 w-8"}
+    (* ; {icon= "filter-new"; icon_label= "New messages"; icon_classes= "h-7 w-7"} *)
+    (* ; {icon= "filter-unread"; icon_label= "Notifications"; icon_classes= "h-8 w-8"} *)
   ; { icon= "reset"
     ; icon_label= "Reset all filters"
     ; icon_classes= "translate-x-1 h-6 w-6" } ]
@@ -36,14 +36,13 @@ let filters_section () =
   in
   section
     [class' "py-4"]
-    [ h1 [class' "text-3xl font-semibold"] [text "Sidebar navigation"]
+    [ h1 [class' "text-3xl font-semibold"] [text "Sidebar filters"]
     ; ul
         [ class'
             "my-3 py-1 px-2 md:px-0 border-t-2 border-dominant-soft-light \
              dark:border-dominant-soft-dark" ]
         (List.map filter_item sidebar_filters)
-    ; p [class' "px-2 md:px-0"] [text "And enter a space by clicking on it !"]
-    ]
+    ; p [class' "px-2 md:px-0"] [text "Focus on a space by clicking on it."] ]
 
 let room_type_section () =
   let open Tea.Html in
