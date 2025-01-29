@@ -165,7 +165,7 @@ let message_view room event =
     [class' "group mt-2 block flex flex-row"; id (event##getId ())]
     [avatar_view; message_view]
 
-let input_area model timeline room =
+let input_area timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   if room##maySendMessage () then
@@ -176,7 +176,7 @@ let input_area model timeline room =
         |> Vdom.map editorMsg ]
   else noNode
 
-let view model timeline room events =
+let view timeline room events =
   let message_list =
     events |> Event.sort_reverse
     |. Belt.Array.map (message_view room)
@@ -190,4 +190,4 @@ let view model timeline room events =
       ; class' "grow overflow-y-scroll pl-4"
       ; Scroll.on_scroll scrolled ]
       message_list
-  ; input_area model timeline room ]
+  ; input_area timeline room ]

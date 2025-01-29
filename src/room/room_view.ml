@@ -9,31 +9,18 @@ let display_to_icon = function
       "edit"
   | Microblogging ->
       "heart"
-      (* "twitter" *)
-      (* "microphone" *)
+  (* "twitter" *)
+  (* "microphone" *)
   | Media ->
       "video"
 (* "upload" *)
 
 let display_modal model room =
-  let room_id = room##roomId in
-  (*  let open Tea.Html in let open Tea.Html.Attributes in *)
   let current_display = model.display in
-  let is_current_display display =
-    current_display = string_to_display display
-  in
   let default_display = Matrix.room_default_type room in
   let other_displays =
     Belt.List.keep [Matrix.Chat; Forum; Microblogging; Media] (fun display ->
         display != current_display )
-  in
-  let button_text =
-    if current_display = default_display then display_to_string current_display
-    else
-      display_to_string current_display
-      ^ " (default: "
-      ^ display_to_string default_display
-      ^ ")"
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -80,13 +67,13 @@ let dispatch_display_index (model : Room.model) timeline room =
   in
   match model.display with
   | Matrix.Chat ->
-      Chat_index_view.view model timeline room events
+      Chat_index_view.view timeline room events
   | Media ->
-      Media_index_view.view model timeline room events
+      Media_index_view.view room events
   | Microblogging ->
-      Microblogging_index_view.view model timeline room events
+      Microblogging_index_view.view timeline room events
   | Forum ->
-      Forum_index_view.view model timeline room events
+      Forum_index_view.view timeline room events
   | Space ->
       (* TODO *)
       []
@@ -138,7 +125,7 @@ let dispatch_display_thread (model : Room.model) event timeline room =
   (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
   match model.display with
   | Matrix.Chat ->
-      Chat_thread_view.view model timeline room ancestor
+      Chat_thread_view.view ()
   | Media ->
       Media_thread_view.view model timeline room ancestor event
   | Microblogging ->
@@ -268,7 +255,7 @@ let view model room =
   let display_if_loaded display_callback =
     (* Js.log maybe_timeline; *)
     match maybe_timeline with
-    | Some ({status= Loaded; id; timeline_window; _} as timeline) ->
+    | Some ({status= Loaded; id; _} as timeline) ->
         display_callback timeline
         |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->

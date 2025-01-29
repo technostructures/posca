@@ -139,7 +139,7 @@ let filter_name name rooms =
 
 let make_space_tree rooms =
   let rec filter_room = function
-    | Room r ->
+    | Room _r ->
         None
     | Space (r, children) ->
         let filtered_children = Belt.Array.keepMap children filter_room in
@@ -159,7 +159,7 @@ let rec remove_spaces ?(acc = [||]) rooms =
                   existing_room##roomId = r##roomId )
           then acc
           else Belt.Array.concat acc [|Room r|]
-      | Space (r, children) ->
+      | Space (_r, children) ->
           remove_spaces ~acc children )
 
 let is_direct room =
@@ -229,7 +229,7 @@ let maybe_filter_name model rooms =
 
 let focus_space space rooms =
   let rec filter_room = function
-    | Room r ->
+    | Room _r ->
         None
     | Space (r, children) -> (
         if r##roomId = space##roomId then Some (Space (r, children))
@@ -407,7 +407,7 @@ let update model = function
       let model = {model with filter_name} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
-  | AddRoom room ->
+  | AddRoom _ ->
       let rooms = get_rooms () |> apply_filters model in
       let show_menu =
         match (Array.length rooms, Html.is_mobile ()) with
@@ -747,7 +747,7 @@ let view route model =
             ; Tea.Html.Events.onClick ResetFilterName ]
             [Icons.icon "close"] ]
     in
-    let filter_checkbox label' ~icon ?(classes = "") checked' msg =
+    let filter_checkbox label' ~icon checked' msg =
       let icon_classes =
         if checked' then
           "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-neutral-soft-dark \

@@ -87,9 +87,9 @@ let view (route : Router.route) model =
       | Logout ->
           div [] []
       | Settings ->
-          Settings.view model.settings |> Vdom.map settingsMsg
+          Settings.view () |> Vdom.map settingsMsg
       | Room (_room_address, _maybe_event) ->
           Rooms_view.view model.rooms |> Vdom.map roomsMsg
-      | CreateRoom (room_type, maybe_space_id) ->
-          Create_room.view model.create_chat room_type maybe_space_id
+      | CreateRoom (_room_type, maybe_space_id) ->
+          Create_room.view model.create_chat maybe_space_id
           |> Vdom.map createRoomMsg ) ]
