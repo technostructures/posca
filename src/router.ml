@@ -104,9 +104,7 @@ let set_title_for_route = function
       set_title "Settings"
   | CreateRoom _ ->
       set_title (T.router_title {page= "create-chat"})
-  | Room (Id room_id, _) ->
-      set_title (T.router_title {page= "room"})
-  | Room (Alias room_alias, _) ->
+  | Room ((Id _ | Alias _), _) ->
       set_title (T.router_title {page= "room"})
 
 let location_of_route = function

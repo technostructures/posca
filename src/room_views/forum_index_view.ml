@@ -22,7 +22,7 @@ let filter_post event =
 
 let filter_posts events = Belt.Array.keepMap events filter_post
 
-let send_box (model : Room.model) timeline room =
+let send_box timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -91,7 +91,6 @@ let sort_threads_by_latest_reply threads =
 
 let thread_preview room ((event : Matrix.matrix_event), post_title) =
   let event_id = event##getId () in
-  let state = Event.get_state event in
   let open Tea.Html in
   let open Tea.Html.Attributes in
   (* Js.log event; *)
@@ -114,8 +113,7 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
         [ class'
             "flex justify-center whitespace-nowrap px-4 py-2 md:table-cell \
              md:py-0" ]
-        [ Common_view.all_replies_count_view_thread ~invert_colors:true room
-            event ]
+        [Common_view.all_replies_count_view_thread ~invert_colors:true event]
     ; td
         [ class'
             "flex justify-center whitespace-nowrap px-4 pb-4 text-center \n\
@@ -123,8 +121,7 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
              dark:text-neutral-soft-light/50 md:table-cell md:pb-0" ]
         [Common_view.time_view room (get_latest_reply event) "" "italic"] ]
 
-let view (model : Room.model) timeline room (events : Matrix.matrix_event array)
-    =
+let view timeline room (events : Matrix.matrix_event array) =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   (* Js.log events; *)
@@ -156,4 +153,4 @@ let view (model : Room.model) timeline room (events : Matrix.matrix_event array)
                   ; th [class' "whitespace-nowrap"] []
                   ; th [class' "whitespace-nowrap"] [] ] ]
           ; tbody [] thread_list ] ]
-  ; send_box model timeline room ]
+  ; send_box timeline room ]

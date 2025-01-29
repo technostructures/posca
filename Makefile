@@ -51,7 +51,7 @@ clean: ## Clean build artifacts and other generated files
 
 .PHONY: format
 format: ## Format the codebase with ocamlformat
-	$(DUNE) build @fmt --auto-promote
+	$(DUNE) fmt
 
 .PHONY: format-check
 format-check: ## Checks if format is correct

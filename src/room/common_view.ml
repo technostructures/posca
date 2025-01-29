@@ -66,7 +66,7 @@ let all_replies_count_view ?(invert_colors = false) room event =
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
     (reply_count event) false None
 
-let all_replies_count_view_thread ?(invert_colors = false) room event =
+let all_replies_count_view_thread ?(invert_colors = false) event =
   let event_id = event##getId () in
   let maybe_thread = event##getThread () |> Js.Undefined.toOption in
   let reply_count =
@@ -112,7 +112,6 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   | Some sender ->
       let open Tea.Html in
       let open Tea.Html.Attributes in
-      let event_id = event##getId () in
       let avatar_view =
         let homeserver_url = Matrix.client##getHomeserverUrl () in
         let img =
@@ -153,7 +152,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
         ; time_view room event "ml-auto"
             "whitespace-nowrap text-sm italic dark:text-alternate-gray" ]
 
-let message_card_reply_box event state key current_input =
+let message_card_reply_box event state =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
@@ -162,13 +161,11 @@ let message_card_reply_box event state key current_input =
         ~container_classes:
           "border-t-2 border-dominant-soft-light  \
            dark:border-dominant-soft-dark"
-        ~textarea_classes:"h-24 !bg-dominant-light dark:!bg-dominant-dark"
         ~close_button:false state.Event.reply_editor
       |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
 
-let message_card ?(large = true) ~room ~event ?(parent = None)
-    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
-    ~on_click () =
+let message_card ?(large = true) ~room ~event ?(is_indented = false)
+    ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -186,7 +183,7 @@ let message_card ?(large = true) ~room ~event ?(parent = None)
   in
   let reply_box =
     if room##maySendMessage () && state.reply_editor.state != Closed then
-      message_card_reply_box event state event_id state.new_reply
+      message_card_reply_box event state
     else noNode
   in
   div
@@ -215,8 +212,7 @@ let message_card ?(large = true) ~room ~event ?(parent = None)
             [replies_count_view room event; likes_count_view room event] ]
     ; reply_box ]
 
-let thread_buttons ?(additional_classes = "") (model : Room.model) room
-    root_event current_event =
+let thread_buttons ?(additional_classes = "") room current_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   (* let state = Event.get_state event in *)
@@ -271,7 +267,7 @@ let thread_buttons ?(additional_classes = "") (model : Room.model) room
 (* TODO: reimplement linear mode - change traversal button *)
 
 let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
-    ~event ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
+    ~event ?(is_indented = false) ?(left = Tea.Html.noNode)
     ?(right = Tea.Html.noNode) ?(level = 0) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -321,7 +317,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                (* Js.log "found selected child" ; *)
                div [noProp]
                  [ tree_of_cards ~model ~timeline ~room ~event:e
-                     ~parent:(Some event_id) ~is_indented:false
+                     ~is_indented:false
                      ~left:(maybe_sibling_button "chevron-left" previous_child)
                      ~right:(maybe_sibling_button "chevron-right" next_child)
                      ~on_click ~level:(level + 1) () ] )
@@ -337,8 +333,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
           |. Belt.Array.map (fun child ->
                  (* comment_view child |> Vdom.map (eventMsg child) ) *)
                  tree_of_cards ~model ~timeline ~room ~event:child
-                   ~parent:(Some event_id) ~is_indented:true ~on_click
-                   ~level:(level + 1) () )
+                   ~is_indented:true ~on_click ~level:(level + 1) () )
           |> Belt.List.fromArray )
   in
   div []
@@ -361,7 +356,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         [ div
             [class' "flex flex-row items-stretch"]
             [ left
-            ; message_card ~large ~room ~event ~parent ~is_indented ~left ~right
+            ; message_card ~large ~room ~event ~is_indented ~left ~right
                 ~on_click ()
             ; right ]
         ; replies_view ] ]
