@@ -1,8 +1,5 @@
 import { defineConfig } from 'vite'
 
-// import nodePolyfills from "rollup-plugin-polyfill-node";
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
-
 import path from 'path'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons-next'
 
@@ -32,15 +29,6 @@ export default defineConfig({
       emitDir: "src",
       buildCommand: "make build",
       watchCommand: "make watch",
-    }),
-    nodePolyfills({
-      include: ['buffer', 'process'],
-      globals: {
-        Buffer: true,
-        global: true,
-        process: true,
-      },
-      protocolImports: false,
     }),
     createSvgIconsPlugin({
       // Specify the icon folder to be cached
