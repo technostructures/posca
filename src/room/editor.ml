@@ -231,7 +231,6 @@ let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
           outline-none dark:border-dominant-dark dark:bg-dominant-soft-dark \
           dark:text-neutral-soft-light " ^ height_class ^ " "
       ^ if border then "border-2" else "" )
-      (* ^ textarea_classes ) *)
     ; value model.md (* ; on_send send_msg *)
     ; send_property send_on_enter
     ; Tea.Html.Events.onInput ~key:model.key saveMd ]
@@ -505,8 +504,8 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
                 []
             ; text "Rich text" ] ] ]
 
-let view ?(container_classes = "") ?(textarea_classes = "")
-    ?(close_button = true) ?(send_on_enter = false) ?(thin = false) model =
+let view ?(container_classes = "") ?(close_button = true)
+    ?(send_on_enter = false) ?(thin = false) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in

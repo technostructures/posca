@@ -102,7 +102,6 @@ let set_state event = Js.Dict.set room_states (event##getId ())
 let get_state_option event = Js.Dict.get room_states (event##getId ())
 
 let rec send_reply_cmd message event as_thread =
-  let state = get_state event in
   let room_id = event##getRoomId () in
   let thread_id =
     if as_thread then
@@ -305,8 +304,7 @@ and update room event state msg =
     match Editor.get_content state.reply_editor with
     | Plain "" | Html ("", _) ->
         (state, Tea.Cmd.none)
-    | _ as message_body ->
-        let cmd = send_reply_cmd message_body event true in
+    | _message_body ->
         let reply_editor = Editor.after_send state.reply_editor in
         ({state with reply_editor}, Tea.Cmd.none) )
   | EditorMsg editor_msg ->
@@ -326,25 +324,25 @@ and update_event room (event : Matrix.matrix_event) = function
 
 let sort events =
   let () =
-    Belt.SortArray.stableSortInPlaceBy events (fun e1 e2 ->
+    Belt.SortArray.stableSortInPlaceBy events (fun _e1 _e2 ->
         (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
         (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
         (* e1_time < e2_time *)
         (* let e1_time = e1.event##getDate () in *)
         (* let e2_time = e2.event##getDate () in *)
-        [%raw {|e2.getDate() - e1.getDate()|}] )
+        [%raw {|_e2.getDate() - _e1.getDate()|}] )
   in
   events
 
 let sort_reverse events =
   let () =
-    Belt.SortArray.stableSortInPlaceBy events (fun e1 e2 ->
+    Belt.SortArray.stableSortInPlaceBy events (fun _e1 _e2 ->
         (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
         (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
         (* e1_time < e2_time *)
         (* let e1_time = e1.event##getDate () in *)
         (* let e2_time = e2.event##getDate () in *)
-        [%raw {|e1.getDate() - e2.getDate()|}] )
+        [%raw {|_e1.getDate() - _e2.getDate()|}] )
   in
   events
 
