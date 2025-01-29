@@ -298,9 +298,10 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
   client##createRoom options
 
 let current_user () =
-  let user_id = client##getSafeUserId () in
-  let user = client##getUser user_id in
-  Js.Nullable.toOption user
+  client##getUserId ()
+  |. Js.Nullable.toOption
+  |. Belt.Option.flatMap (fun user_id ->
+         client##getUser user_id |> Js.Nullable.toOption )
 
 let current_user_name _client =
   current_user () |. Belt.Option.map (function user -> user##displayName)
