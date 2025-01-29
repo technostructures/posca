@@ -1,27 +1,82 @@
+type media_query_list = {matches: bool}
+
+external match_media : string -> media_query_list = "matchMedia"
+[@@mel.scope "window"]
+
+external media_query_listen : string -> (media_query_list -> unit) -> unit
+  = "addEventListener"
+[@@mel.send.pipe: media_query_list]
+
 type color_theme = Dark | Light
 
-type model = {color_theme: color_theme; locale: string ref}
+let color_theme = ref Dark
+
+type color_theme_preference = Force of color_theme | Automatic
+
+let color_theme_preference = ref Automatic
+
+type model = Empty
 
 type msg =
   | GoTo of Router.route
-  | ChangeColorTheme of string
-  | ChangeLocale of string
+  | SetColorTheme of string
+  | SetLocale of string
 [@@deriving accessors]
 
-let init () = {color_theme= Dark; locale= Locale.init}
+let get_browser_color_theme () =
+  let light_preference = match_media "(prefers-color-scheme: light)" in
+  if light_preference.matches then Light else Dark
+
+let _ =
+  let light_preference = match_media "(prefers-color-scheme: light)" in
+  media_query_listen "change"
+    (fun query_list ->
+      if !color_theme_preference = Automatic then
+        if query_list.matches then color_theme := Light else color_theme := Dark
+      )
+    light_preference
+
+let init () =
+  Dom.Storage.getItem "locale" Dom.Storage.localStorage
+  |. Belt.Option.forEach Locale.set ;
+  let () =
+    match Dom.Storage.getItem "color_theme" Dom.Storage.localStorage with
+    | Some "light" ->
+        color_theme := Light ;
+        color_theme_preference := Force Light
+    | Some "dark" ->
+        color_theme := Dark ;
+        color_theme_preference := Force Dark
+    | Some _ | None ->
+        color_theme := get_browser_color_theme () ;
+        color_theme_preference := Automatic
+  in
+  Empty
 
 let update model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
-  | ChangeColorTheme "light" ->
-      ({model with color_theme= Light}, Tea.Cmd.none)
-  | ChangeColorTheme "dark" ->
-      ({model with color_theme= Dark}, Tea.Cmd.none)
-  | ChangeColorTheme _ ->
+  | SetColorTheme "light" ->
+      Dom.Storage.setItem "color_theme" "light" Dom.Storage.localStorage ;
+      color_theme := Light ;
+      color_theme_preference := Force Light ;
       (model, Tea.Cmd.none)
-  | ChangeLocale lc ->
-      model.locale := lc ;
+  | SetColorTheme "dark" ->
+      Dom.Storage.setItem "color_theme" "dark" Dom.Storage.localStorage ;
+      color_theme := Dark ;
+      color_theme_preference := Force Dark ;
+      (model, Tea.Cmd.none)
+  | SetColorTheme "automatic" ->
+      Dom.Storage.removeItem "color_theme" Dom.Storage.localStorage ;
+      color_theme := get_browser_color_theme () ;
+      color_theme_preference := Automatic ;
+      (model, Tea.Cmd.none)
+  | SetColorTheme _ ->
+      (model, Tea.Cmd.none)
+  | SetLocale lc ->
+      Locale.set lc ;
       Time_ago.update_locale lc ;
+      Dom.Storage.setItem "locale" lc Dom.Storage.localStorage ;
       (model, Tea.Cmd.none)
 
 let view model =
@@ -29,28 +84,37 @@ let view model =
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
   let locale_options =
-    let select_option locale =
-      option [value locale; selected (locale = !(model.locale))] [text locale]
+    let select_option (code, name) =
+      option [value code; selected (code = !Locale.lc)] [text name]
     in
     div
       [class' "grid"]
       [ label [for' "locale-field"; class' "p-2"] [text "Interface language"]
       ; select
-          [ class' "bg-dominant-dark p-2"
+          [ class' "bg-dominant-soft-light p-2 dark:bg-dominant-dark"
           ; id "locale-field"
-          ; onChange changeLocale ]
-          [select_option "en"; select_option "fr"] ]
+          ; onChange setLocale ]
+          (Belt.Array.map Locale.available select_option |> Belt.List.fromArray)
+      ]
   in
   let color_theme_options =
     let color_theme_label color_theme =
       match color_theme with
-      | Dark ->
+      | Force Dark ->
           T.header_dark_mode ()
-      | Light ->
+      | Force Light ->
           T.header_light_mode ()
+      | Automatic ->
+          "Automatic"
     in
     let color_theme_name color_theme =
-      match color_theme with Dark -> "dark" | Light -> "light"
+      match color_theme with
+      | Force Dark ->
+          "dark"
+      | Force Light ->
+          "light"
+      | Automatic ->
+          "automatic"
     in
     let radio_and_label color_theme =
       let radio_input color_theme =
@@ -59,8 +123,8 @@ let view model =
           ; class' "mr-1"
           ; name "display"
           ; value @@ color_theme_name color_theme
-          ; onChange changeColorTheme
-          ; checked (color_theme = model.color_theme) ]
+          ; onChange setColorTheme
+          ; checked (color_theme = !color_theme_preference) ]
           []
       in
       label
@@ -72,7 +136,9 @@ let view model =
       [ label [for' "color-scheme-field"; class' "p-2"] [text "Color scheme"]
       ; div
           [class' "flex flex-row"]
-          [radio_and_label Dark; radio_and_label Light] ]
+          [ radio_and_label (Force Dark)
+          ; radio_and_label (Force Light)
+          ; radio_and_label Automatic ] ]
   in
   let setting name options =
     div [class' ""] [div [class' ""] [text name]; div [class' ""] [options]]
@@ -80,7 +146,9 @@ let view model =
   div ~unique:"settings"
     [class' "grid h-full place-content-center"]
     [ div
-        [class' "cut-corners mx-auto bg-dominant-soft-dark p-10"]
+        [ class'
+            "cut-corners-borders border-contrast-light mx-auto \
+             bg-dominant-light p-10 dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Settings"]
         ; locale_options
         ; color_theme_options ] ]

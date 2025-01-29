@@ -38,14 +38,11 @@
     "@tiptap/starter-kit": "^2.2.4",
     "bytesize-icons": "^1.4.0",
     "dompurify": "^3.1.0",
-    "esbuild-plugin-polyfill-node": "^0.3.0",
     "fuse.js": "^7.0.0",
     "javascript-time-ago": "^2.5.9",
     "matrix-js-sdk": "^34.0.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
-    "rollup-plugin-polyfill-node": "^0.13.0",
     "tailwindcss": "^3.4.3",
-    "tiptap-markdown": "^0.8.10",
-    "vite-plugin-node-polyfills": "^0.21.0"
+    "tiptap-markdown": "^0.8.10"
   }
 }

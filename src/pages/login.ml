@@ -125,7 +125,9 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ Tea.Html.form ~unique:"login"
         [ id "login"
-        ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10"
+        ; class'
+            "cut-corners-borders border-contrast-light mx-auto \
+             bg-dominant-light p-10 dark:bg-dominant-soft-dark"
         ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
         ; error_view model.error
@@ -134,7 +136,9 @@ let view model =
             [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
             ; input'
                 [ type' "text"
-                ; class' "mb-4 rounded-lg bg-dominant-dark p-1 outline-none"
+                ; class'
+                    "mb-4 rounded-lg bg-dominant-soft-light p-1 outline-none \
+                     dark:bg-dominant-dark"
                 ; id "homeserver-field"
                 ; onInput saveHomeserver
                 ; value model.homeserver ]
@@ -144,7 +148,9 @@ let view model =
                 [text (T.login_username_label ())]
             ; input'
                 [ type' "text"
-                ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                ; class'
+                    "rounded-lg bg-dominant-soft-light p-1 outline-none \
+                     dark:bg-dominant-dark"
                 ; id "username-field"
                 ; onInput saveUserName
                 ; value model.username ]
@@ -155,7 +161,9 @@ let view model =
             ; input'
                 [ type' "password"
                 ; id "password-field"
-                ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+                ; class'
+                    "rounded-lg bg-dominant-soft-light p-1 outline-none \
+                     dark:bg-dominant-dark"
                 ; onInput savePassword
                 ; value model.password ]
                 []
@@ -164,8 +172,9 @@ let view model =
                 [ button
                     [ type' "submit"
                     ; class'
-                        "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                         hover:bg-dominant-dark" ]
+                        "mb-4 mt-8 rounded-lg bg-dominant-soft-light \
+                         dark:bg-dominant-soft-dark hover:bg-dominant-light \
+                         border-2 px-8 py-2 dark:hover:bg-dominant-dark" ]
                     [text (T.login_submit ())] ] ]
         ; div
             [class' "flex justify-between"]

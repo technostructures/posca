@@ -9,6 +9,12 @@ type msg =
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
+  | GotEvent of
+      Matrix.matrix_event
+      * Matrix.room Js.Nullable.t
+      * bool Js.Undefined.t
+      * bool
+      * Matrix_sdk.Client.room_timeline_data
   | ResetUpdatedClient
   | StartedClient of (unit, string) result
   | PromptRefresh
@@ -34,6 +40,8 @@ let msg_to_string (msg : msg) =
       "got Sync"
   | GotRoom _ ->
       "got Room"
+  | GotEvent _ ->
+      "got Event"
   | ResetUpdatedClient ->
       "reset updated client"
   | StartedClient _ ->
@@ -131,11 +139,11 @@ let update model = function
   | HeaderMsg (GoTo route) ->
       update_route_and_navigate model route
   | HeaderMsg ToggleMenu ->
-      let sidebar =
-        {model.sidebar with show_menu= not model.sidebar.show_menu}
-      in
-      let model = {model with sidebar} in
-      (model, Tea.Cmd.none)
+      (* let sidebar = *)
+      (*   {model.sidebar with show_menu= not model.sidebar.show_menu} *)
+      (* in *)
+      (* let model = {model with sidebar} in *)
+      (model, Tea.Cmd.msg @@ SidebarMsg ToggleMenu)
   | HeaderMsg (SetSync _) ->
       (model, Tea.Cmd.none)
   (* | HeaderMsg header_msg -> *)
@@ -164,6 +172,18 @@ let update model = function
       let content = {model.content with rooms} in
       ( {model with sidebar; content}
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
+  | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
+      let sidebar, _sidebar_cmd =
+        Sidebar.update model.sidebar
+          (GotEvent (event, nullable_room, to_start_of_timeline, removed, data))
+      in
+      let rooms, rooms_cmd =
+        Rooms.update model.content.rooms
+          (GotEvent (event, nullable_room, to_start_of_timeline, removed, data))
+      in
+      let content = {model.content with rooms} in
+      ( {model with sidebar; content}
+      , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
   | ResetUpdatedClient ->
       let () = Matrix.reset_updated_client () in
       let sc = Matrix.start_client () in
@@ -187,7 +207,9 @@ let prompt_view question buttons =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "left-8 top-8 dark:bg-dominant-dark dark:text-cardboard-gray"]
+    [ class'
+        "left-8 top-8 bg-dominant-light text-neutral-soft-dark \
+         dark:bg-dominant-dark dark:text-neutral-soft-light" ]
     [ div
         [class' "mx-auto w-fit"]
         [ p []
@@ -217,21 +239,23 @@ let view model =
   div
     [ id "body"
     ; classList
-        [ ("dark", model.content.settings.color_theme == Dark)
-        ; ("light", model.content.settings.color_theme == Light)
-        ; ("flex h-screen flex-col bg-dominant-dark", true) ] ]
+        [ ("dark", !Settings.color_theme == Dark)
+        ; ("light", !Settings.color_theme == Light)
+        ; ( "flex h-screen flex-col bg-dominant-light dark:bg-dominant-dark"
+          , true ) ] ]
     [ prompt_view ()
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex min-h-0 grow flex-row bg-cardboard-gray text-dominant-dark \
-             dark:bg-dominant-dark dark:text-cardboard-gray" ]
+            "flex min-h-0 grow flex-row bg-dominant-light \
+             text-neutral-soft-dark dark:bg-dominant-dark \
+             dark:text-neutral-soft-light" ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'
-            "hidden shrink-0 bg-cardboard-gray p-4 text-dominant-dark \
-             dark:bg-dominant-dark dark:text-cardboard-gray" ]
+            "hidden shrink-0 bg-dominant-light p-4 text-neutral-soft-dark \
+             dark:bg-dominant-dark dark:text-neutral-soft-light" ]
         [text "Posca 2023"] ]
 
 let immediate_msg_sub name tagger =
@@ -253,6 +277,7 @@ let subscriptions model =
       |> Tea.Sub.map (fun m -> contentMsg (Content.registerMsg m))
     ; Matrix.subscribe_on_sync gotSync
     ; Matrix.subscribe_on_room gotRoom
+    ; Matrix.subscribe_to_timeline gotEvent
     ; Rooms.subscriptions model.content.rooms
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
   in

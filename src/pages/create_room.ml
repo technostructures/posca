@@ -109,27 +109,27 @@ let update model = function
 
 let display_border = function
   | Matrix.Space ->
-      "border-room-space"
+      "border-room-space hover:bg-room-space"
   | Chat ->
-      "border-room-chat"
+      "border-room-chat hover:bg-room-chat/20"
   | Statuses ->
-      "border-room-statuses"
+      "border-room-statuses hover:bg-room-statuses/20"
   | Forum ->
-      "border-room-forum"
+      "border-room-forum hover:bg-room-forum/20"
   | Media ->
-      "border-room-media"
+      "border-room-media hover:bg-room-media/20"
 
 let display_bg = function
   | Matrix.Space ->
       "has-[:checked]:bg-room-space"
   | Chat ->
-      "has-[:checked]:bg-room-chat"
+      "has-[:checked]:bg-room-chat/40"
   | Statuses ->
-      "has-[:checked]:bg-room-statuses"
+      "has-[:checked]:bg-room-statuses/40"
   | Forum ->
-      "has-[:checked]:bg-room-forum"
+      "has-[:checked]:bg-room-forum/40"
   | Media ->
-      "has-[:checked]:bg-room-media"
+      "has-[:checked]:bg-room-media/40"
 
 let display_selector model =
   let open Tea.Html in
@@ -178,7 +178,9 @@ let form_view model maybe_space_id =
   Tea.Html.form
     ~unique:(Belt.Option.getWithDefault maybe_space_id "")
     [ onSubmit (createRoom maybe_space_id)
-    ; class' "cut-corners mx-auto bg-dominant-soft-dark p-10" ]
+    ; class'
+        "cut-corners-borders mx-auto bg-dominant-light p-10 \
+         dark:bg-dominant-soft-dark" ]
     [ h1
         [class' "mb-5 text-center text-2xl font-bold"]
         [text @@ title' model.display]
@@ -190,7 +192,9 @@ let form_view model maybe_space_id =
             [text (T.create_chat_name_label ())]
         ; input'
             [ type' "text"
-            ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+            ; class'
+                "rounded-lg bg-dominant-soft-light p-1 outline-none \
+                 dark:bg-dominant-dark"
             ; id "name-field"
             ; onInput saveName ]
             [text model.name]
@@ -199,7 +203,9 @@ let form_view model maybe_space_id =
             [text (T.create_chat_topic_label ())]
         ; input'
             [ type' "text"
-            ; class' "rounded-lg bg-dominant-dark p-1 outline-none"
+            ; class'
+                "rounded-lg bg-dominant-soft-light  p-1 outline-none \
+                 dark:bg-dominant-dark"
             ; id "topic-field"
             ; onInput saveTopic ]
             [text model.topic]
@@ -207,8 +213,9 @@ let form_view model maybe_space_id =
             [class' "text-center"]
             [ button
                 [ class'
-                    "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                     hover:bg-dominant-dark"
+                    "mb-4 mt-8 rounded-lg border-2 bg-dominant-light px-8 py-2 \
+                     hover:bg-dominant-soft-light dark:bg-dominant-soft-dark \
+                     dark:hover:bg-dominant-dark"
                 ; type' "submit" ]
                 [text (T.create_chat_submit ())] ] ] ]
 

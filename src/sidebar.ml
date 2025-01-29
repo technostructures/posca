@@ -1,8 +1,12 @@
 type room = Room of Matrix.room | Space of Matrix.room * room array
 
+type sort_order = Alphabetical | Recent
+
 type model =
   { show_menu: bool
   ; rooms: room array
+  ; sort_order: sort_order
+  ; focus_space: Matrix.room option
   ; filter_name: string
   ; filter_favorites: bool
   ; filter_direct: bool
@@ -14,7 +18,10 @@ type model =
   ; filter_media: bool }
 
 type msg =
+  | ToggleMenu
   | SetFilterName of string
+  | ToggleOrder
+  | FocusSpace of Matrix.room option
   | ToggleFilterFavorites
   | ToggleFilterDirect
   | ToggleFilterSpace
@@ -24,17 +31,25 @@ type msg =
   | ToggleFilterStatuses
   | ToggleFilterMedia
   | ResetFilters
+  | ResetFilterName
   | GoTo of Router.route
   | AddRoom of Matrix.room
+  | GotEvent of
+      Matrix.matrix_event
+      * Matrix.room Js.Nullable.t
+      * bool Js.Undefined.t
+      * bool
+      * Matrix_sdk.Client.room_timeline_data
 [@@deriving accessors]
 
 let msg_to_string _msg = "content msg"
 
 let init () =
-  let show_menu = if Html.is_mobile () then false else true in
-  { show_menu
-  ; filter_name= ""
+  { show_menu= false
   ; rooms= [||]
+  ; sort_order= Recent
+  ; focus_space= None
+  ; filter_name= ""
   ; filter_favorites= false
   ; filter_direct= false
   ; filter_space= false
@@ -132,13 +147,20 @@ let make_space_tree rooms =
   in
   Belt.Array.keepMap rooms filter_room
 
-let rec remove_spaces rooms =
-  Belt.Array.reduce rooms [||] (fun acc room ->
+let rec remove_spaces ?(acc = [||]) rooms =
+  Belt.Array.reduce rooms acc (fun acc room ->
       match room with
       | Room r ->
-          Belt.Array.concat acc [|Room r|]
+          if
+            Belt.Array.some acc (function
+              | Space _ ->
+                  false
+              | Room existing_room ->
+                  existing_room##roomId = r##roomId )
+          then acc
+          else Belt.Array.concat acc [|Room r|]
       | Space (r, children) ->
-          Belt.Array.concat acc (remove_spaces children) )
+          remove_spaces ~acc children )
 
 let is_direct room =
   match Matrix.client##getAccountData "m.direct" |> Js.Undefined.toOption with
@@ -205,35 +227,223 @@ let maybe_filter_favorite model rooms =
 let maybe_filter_name model rooms =
   match model.filter_name with "" -> rooms | name -> filter_name name rooms
 
+let focus_space space rooms =
+  let rec filter_room = function
+    | Room r ->
+        None
+    | Space (r, children) -> (
+        if r##roomId = space##roomId then Some (Space (r, children))
+        else
+          match Belt.Array.keepMap children filter_room with
+          | [|s|] ->
+              Some s
+          | _ ->
+              None )
+  in
+  match Belt.Array.keepMap rooms (fun r -> filter_room r) with
+  | [|Space (_, children)|] ->
+      children
+  | _ ->
+      [||]
+
+let maybe_focus_space model rooms =
+  match model.focus_space with
+  | None ->
+      rooms
+  | Some room ->
+      focus_space room rooms
+
+external array_sort : ('a -> 'a -> int) -> 'a array = "toSorted"
+[@@mel.send.pipe: 'a array]
+
+external array_sort_in_place : ('a -> 'a -> int) -> unit = "sort"
+[@@mel.send.pipe: 'a array]
+
+let sort ~with_space_first_child cmp rooms =
+  let rec compare room1 room2 = cmp (get_room room1) (get_room room2)
+  and get_room = function
+    | Room room ->
+        room
+    | Space (space, children) when with_space_first_child -> (
+      match Belt.Array.get children 0 with
+      | Some (Room first_child) ->
+          first_child
+      | Some (Space _ as space) ->
+          get_room space
+      | None ->
+          space )
+    | Space (space, _children) ->
+        space
+  and sort_tree = function
+    | Room room ->
+        Room room
+    | Space (space, children) ->
+        let sorted_children =
+          Belt.Array.map children sort_tree |> array_sort compare
+        in
+        Space (space, sorted_children)
+  in
+  Belt.Array.map rooms sort_tree |> array_sort compare
+
+external string_compare : string -> string -> int = "localeCompare" [@@mel.send]
+
+let sort_alphabetical rooms =
+  let cmp room1 room2 = string_compare room1##name room2##name in
+  sort ~with_space_first_child:false cmp rooms
+
+external max : float array -> float = "max"
+[@@mel.scope "Math"] [@@mel.variadic]
+
+(* inspired by https://github.com/element-hq/element-web/blob/9cc5564d500b3fe72752b5cf71ba0e43770e9e42/src/stores/room-list/algorithms/tag-sorting/RecentAlgorithm.ts *)
+
+let member_event_changes_membership event =
+  let content = Matrix.MemberEvent.get_content event in
+  let prev_content = Matrix.MemberEvent.get_prev_content event in
+  content##membership <> prev_content##membership
+
+let event_bumps_room event =
+  if event##getSender () = Matrix.client##getSafeUserId () then
+    event##getType () <> "m.room.member"
+    || member_event_changes_membership event
+  else Matrix.event_triggers_unread_count event
+
+external max_int : float = "MAX_SAFE_INTEGER" [@@mel.scope "Number"]
+
+let room_last_timestamp room =
+  let main_timeline_ts =
+    (* TODO: handle invited but not joined rooms *)
+    let main_timeline = room##timeline in
+    let default =
+      match Belt.Array.get main_timeline 0 with
+      | Some event ->
+          event##getTs ()
+      | None ->
+          max_int
+    in
+    Belt.Array.reverse main_timeline
+    |. Belt.Array.getBy (fun event -> event_bumps_room event)
+    |. Belt.Option.map (fun event -> (* Js.log event ; *)
+                                     event##getTs () )
+    |. Belt.Option.getWithDefault default
+  in
+  let thread_timelines_tss =
+    room##getThreads ()
+    |. Belt.Array.map (fun thread ->
+           thread##replyToEvent |> Js.Undefined.toOption
+           |. Belt.Option.flatMap Js.Nullable.toOption
+           |> Belt.Option.orElse (thread##rootEvent |> Js.Undefined.toOption)
+           |. Belt.Option.map (fun event -> event##getTs ())
+           |. Belt.Option.getWithDefault 0.0 )
+  in
+  max (Belt.Array.concat [|main_timeline_ts|] thread_timelines_tss)
+
+let sort_recent rooms =
+  let timestamp_cache = Js.Dict.empty () in
+  let cmp room1 room2 =
+    let room1_last_timestamp =
+      match Js.Dict.get timestamp_cache room1##roomId with
+      | Some timestamp ->
+          timestamp
+      | None ->
+          room_last_timestamp room1
+    in
+    let room2_last_timestamp =
+      match Js.Dict.get timestamp_cache room2##roomId with
+      | Some timestamp ->
+          timestamp
+      | None ->
+          room_last_timestamp room2
+    in
+    Js.Dict.set timestamp_cache room1##roomId room1_last_timestamp ;
+    Js.Dict.set timestamp_cache room2##roomId room2_last_timestamp ;
+    (* Js.log @@ "comparing " ^ room1##name ^ " (" *)
+    (* ^ [%raw {| new Date(room1_last_timestamp) |}] *)
+    (* ^ ") with " *)
+    (* ^ room2##name ^ " (" *)
+    (* ^ [%raw {| new Date(room2_last_timestamp) |}] *)
+    (* (* ^ ")" ; *) *)
+    (* ^ string_of_float (room2_last_timestamp -. room1_last_timestamp) ; *)
+    Float.compare room2_last_timestamp room1_last_timestamp
+  in
+  sort ~with_space_first_child:true cmp rooms
+
+let order model rooms =
+  match model.sort_order with
+  | Alphabetical ->
+      sort_alphabetical rooms
+  | Recent ->
+      sort_recent rooms
+
 let apply_filters model rooms =
   if
     model.filter_space
     && not (model.filter_room || model.filter_direct || model.filter_favorites)
-  then make_space_tree rooms |> maybe_filter_name model
+  then
+    rooms |> maybe_focus_space model |> make_space_tree
+    |> maybe_filter_name model |> order model
   else
-    rooms |> maybe_filter_space model |> maybe_filter_room model
-    |> maybe_filter_direct model
+    rooms |> maybe_focus_space model |> maybe_filter_space model
+    |> maybe_filter_room model |> maybe_filter_direct model
     |> maybe_filter_favorite model
-    |> maybe_filter_name model
+    |> maybe_filter_name model |> order model
+
+let reset_filters model =
+  { model with
+    filter_favorites= false
+  ; filter_direct= false
+  ; filter_space= false
+  ; filter_chat= false
+  ; filter_forum= false
+  ; filter_statuses= false
+  ; filter_media= false
+  ; filter_room= false }
+
+let reset_filter_name model = {model with filter_name= ""}
 
 let update model = function
+  | ToggleMenu ->
+      ({model with show_menu= not model.show_menu}, Tea.Cmd.none)
   | SetFilterName filter_name ->
       let model = {model with filter_name} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
-  | AddRoom _ ->
-      let rooms = get_rooms () in
+  | AddRoom room ->
+      let rooms = get_rooms () |> apply_filters model in
+      let show_menu =
+        match (Array.length rooms, Html.is_mobile ()) with
+        | 1, false ->
+            true
+        | _, _ ->
+            model.show_menu
+      in
+      ({model with rooms; show_menu}, Tea.Cmd.none)
+  | GotEvent (event, _nullable_room, _to_start_of_timeline, _removed, _data) ->
+      let rooms =
+        if event_bumps_room event then get_rooms () |> apply_filters model
+        else model.rooms
+      in
+      ({model with rooms}, Tea.Cmd.none)
+  | ToggleOrder ->
+      let sort_order =
+        match model.sort_order with
+        | Alphabetical ->
+            Recent
+        | Recent ->
+            Alphabetical
+      in
+      let model = {model with sort_order} in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
+  | FocusSpace maybe_room ->
+      let model = {model with focus_space= maybe_room} in
+      let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterFavorites ->
       let model = {model with filter_favorites= not model.filter_favorites} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterDirect ->
-      let filter_direct = not model.filter_direct in
-      (* let filter_space = not filter_direct in *)
-      (* let filter_room = true in *)
-      (* let model = {model with filter_direct; filter_space; filter_room} in *)
-      let model = {model with filter_direct} in
+      let model = {model with filter_direct= not model.filter_direct} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterSpace ->
@@ -261,16 +471,13 @@ let update model = function
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ResetFilters ->
-      ( { model with
-          filter_name= ""
-        ; filter_favorites= false
-        ; filter_direct= false
-        ; filter_space= false
-        ; filter_chat= false
-        ; filter_forum= false
-        ; filter_statuses= false
-        ; filter_media= false }
-      , Tea.Cmd.none )
+      let updated_model = reset_filters model in
+      let rooms = get_rooms () |> apply_filters updated_model in
+      ({updated_model with rooms}, Tea.Cmd.none)
+  | ResetFilterName ->
+      let updated_model = reset_filter_name model in
+      let rooms = get_rooms () |> apply_filters updated_model in
+      ({updated_model with rooms}, Tea.Cmd.none)
   | GoTo _ ->
       (model, Tea.Cmd.none)
 
@@ -307,8 +514,7 @@ let header_dropdown () =
 
 let space_dropdown space =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
-    Components.ClickDropdown.element
-      "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block"
+    Components.ClickDropdown.element "sidebar-item__dropdown mr-2"
       ~items:
         [ Components.button_link
             ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId))
@@ -322,22 +528,22 @@ let space_dropdown space =
 let chat_dropdown _chat =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
     Components.ClickDropdown.element
-      "sidebar-item__dropdown mr-2 hidden pl-3 group-hover:block" ~items:[]
+      "sidebar-item__dropdown mr-2 hidden group-hover:block" ~items:[]
       ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
 let room_type_gradient_from room =
   match Matrix.room_type room with
   | Space ->
-      "from-room-space"
+      "from-room-space/50 dark:from-room-space"
   | Chat ->
-      "from-room-chat"
+      "from-room-chat/35 dark:from-room-chat"
   | Statuses ->
-      "from-room-statuses"
+      "from-room-statuses/50 dark:from-room-statuses"
   | Forum ->
-      "from-room-forum"
+      "from-room-forum/50 dark:from-room-forum"
   | Media ->
-      "from-room-media"
+      "from-room-media/50 dark:from-room-media"
 
 let room_type_border_left room =
   match Matrix.room_type room with
@@ -352,18 +558,21 @@ let room_type_border_left room =
   | Media ->
       "border-l-room-media"
 
-let avatar_view room =
+let avatar_view ?(on_hover_hide = false) room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   (* rounded-full h-8 w-8 *)
   let shape_outer, shape_between, shape_inner =
     if room##getType () |> Js.Undefined.toOption = Some "m.space" then
-      ("rounded-sm h-8 w-8", "", "")
+      let on_hover_classes =
+        if on_hover_hide then "group-hover:hidden" else ""
+      in
+      ("h-8 w-8 rounded-sm " ^ on_hover_classes, "", "")
     else if is_direct room then
-      ( "rotate-45 h-6 w-6 rounded-sm"
-      , "top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 relative h-8 w-8"
+      ( "ml-1 mr-3 h-6 w-6 rotate-45 rounded-sm"
+      , "relative left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2"
       , "-rotate-45" )
-    else ("rounded-full h-8 w-8", "", "")
+    else ("h-8 w-8 rounded-full", "", "")
   in
   let homeserver_url = Matrix.client##getHomeserverUrl () in
   match
@@ -372,8 +581,9 @@ let avatar_view room =
   | Some url ->
       div
         [ class'
-            ( "mr-2 inline-block border-[1px] overflow-hidden \
-               border-cardboard-gray/50 " ^ shape_outer ) ]
+            ( "mr-2 inline-block overflow-hidden border-[1px] \
+               border-neutral-soft-dark dark:border-neutral-soft-light/50 "
+            ^ shape_outer ) ]
         [ div
             [class' shape_between]
             [img [class' ("" ^ shape_inner); src url] []] ]
@@ -381,9 +591,10 @@ let avatar_view room =
       let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
       div
         [ class'
-            ( "mr-2 inline-block border-[1px] border-cardboard-gray/50 flex \
-               shrink-0 justify-center items-center bg-dominant-soft-dark "
-            ^ shape_outer ) ]
+            ( "mr-2 inline-block flex shrink-0 items-center justify-center \
+               border-[1px] border-neutral-soft-dark bg-dominant-soft-light \
+               uppercase dark:border-neutral-soft-light/50 \
+               dark:bg-dominant-soft-dark " ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
 
 (* TODO: avatar for direct rooms *)
@@ -395,28 +606,34 @@ let rec room_view route = function
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
-                 justify-between border-l-4 overflow-hidden \
-                 border-y-[transparent] px-0 transition duration-100 \
-                 hover:bg-contrast-dark/10 " ^ room_type_border_left room
+                 justify-between border-l-4 border-y-[transparent] px-0 \
+                 transition duration-100 bg-gradient-to-r \
+                 hover:from-contrast-light/15 to-transparent \
+                 hover:dark:bg-contrast-dark/10 " ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
-            ; ( "to-transparentbg-gradient-to-r to-transparent border-y-0 \
-                 bg-gradient-to-r transition duration-300 after:absolute \
-                 after:right-0 after:z-50 after:h-12 after:w-1 \
+            ; ( "to-transparent border-y-0 bg-gradient-to-r transition \
+                 duration-300 after:absolute after:right-[-11px] \
+                 dark:after:right-[1px] after:z-50 after:h-12 after:w-1 \
                  after:border-y-[4px] after:border-r-[4px] \
-                 after:border-y-contrast-dark after:border-r-[transparent] \
-                 after:bg-dominant-dark "
+                 after:border-y-contrast-light after:border-r-[transparent] \
+                 after:bg-dominant-light after:dark:border-y-contrast-dark \
+                 after:dark:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
-        [ Router.link
-            ~props:
-              [ class'
-                  "my-1 flex flex-grow items-center overflow-ellipsis \
-                   whitespace-nowrap p-1 pl-6" ]
-            goTo
-            (Room (Id room##roomId, None)) (* XXX *)
+        [ div
+            [ class'
+                "my-1 flex w-full flex-grow items-center overflow-ellipsis \
+                 whitespace-nowrap p-1 pl-3" ]
             [ avatar_view room
-            ; div [class' "room-name overflow-hidden"] [text room##name] ]
+            ; Router.link
+                ~props:
+                  [ class'
+                      "room-name shrink overflow-hidden after:absolute \
+                       after:inset-0 after:content-['']" ]
+                goTo
+                (Room (Id room##roomId, None))
+                [text room##name] ]
           (* ; chat_dropdown room ] *) ]
   | Space (room, children) ->
       let open Tea.Html in
@@ -425,13 +642,31 @@ let rec room_view route = function
         [class' "sidebar-item m-0 border-l-2 border-[transparent] px-0"]
         [ div
             [ class'
-                "align-stretch group m-1 ml-1  flex justify-between rounded \
-                 p-1 font-bold text-contrast-dark" ]
+                "align-stretch group relative m-1 ml-1 flex w-full \
+                 justify-between rounded p-1 font-bold text-contrast-light \
+                 dark:text-contrast-dark" ]
             [ div
-                [class' "flex flex-row overflow-hidden"]
-                [ avatar_view room
-                ; span [class' "room-name shrink p-1"] [text room##name] ]
-            ; space_dropdown room ]
+                [class' "flex shrink flex-row overflow-hidden"]
+                [ div
+                    [ class'
+                        "dark:bg-dominant-soft-dark border-neutral-soft-dark \
+                         mr-2 hidden h-8 w-8 shrink-0 items-center \
+                         justify-center rounded-sm border-[1px] \
+                         bg-dominant-soft-light group-hover:flex \
+                         dark:border-neutral-soft-light/50 " ]
+                    [Icons.icon ~class':"h-5 w-5" "arrow-right"]
+                ; avatar_view ~on_hover_hide:true room
+                ; a
+                    [ Tea.Html.Events.onClick (focusSpace (Some room))
+                    ; Icons.aria_label "Focus on space"
+                    ; title "Focus on space"
+                    ; class'
+                        "room-name shrink cursor-pointer p-1 after:absolute \
+                         after:inset-0 after:content-['']" ]
+                    [text room##name] ]
+            ; div
+                [class' "hidden flex-row group-hover:flex"]
+                [space_dropdown room] ]
           (* Old design *)
           (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)
           (* [ span [class' "room-name bg-bleu-gris block rounded-t-lg"] [text room##name] *)
@@ -462,9 +697,16 @@ let room_list_view route model =
   (*         [span [class' "room-name"] [text room##name]] *)
   (*     ; chat_dropdown room ] *)
   (* in *)
+  let padding_top =
+    match model.focus_space with None -> "pt-[108px]" | Some _ -> "pt-[162px]"
+  in
   ul
     [ id "sidebar-list"
-    ; class' "sidebar-list sidebar-group-list min-h-full overflow-auto pt-24" ]
+    ; class'
+        ( "sidebar-list sidebar-group-list min-h-full overflow-auto \
+           border-r-[10px] border-dominant-soft-light transition-[padding-top] \
+           duration-300 ease-in-out dark:border-dominant-dark " ^ padding_top )
+    ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
 
 let view route model =
@@ -481,20 +723,36 @@ let view route model =
         ; input'
             [ type' "text"
             ; class'
-                "text-color-main-text inline h-8 w-full rounded-full pl-8 \
-                 shadow-none outline-none hover:border-contrast-dark/50 \
-                 focus:border-contrast-dark/50 \
-                 focus-visible:border-contrast-dark/50 \
-                 dark:bg-dominant-soft-dark dark:text-cardboard-gray md:w-48"
+                "text-color-main-text inline h-8 w-full rounded-full \
+                 bg-dominant-soft-light pl-8 text-neutral-soft-dark \
+                 outline-none hover:border-contrast-light/50 \
+                 focus:border-contrast-light/50 \
+                 focus-visible:border-contrast-light/50 \
+                 dark:bg-dominant-soft-dark dark:text-neutral-soft-light \
+                 hover:dark:border-contrast-dark/50  \
+                 focus:dark:border-contrast-dark/50 \
+                 focus-visible:dark:border-contrast-dark/50 md:w-48"
             ; id "sidebar-filter-field"
-            ; Tea.Html.Events.onInput setFilterName ]
-            [text "Filter"] ]
+            ; Tea.Html.Events.onInput setFilterName
+            ; value model.filter_name ]
+            [text "Filter"]
+        ; button
+            [ class'
+                ( "absolute right-2 top-1/2 translate-y-1/2 scale-[0.6] \
+                   transform border-contrast-light dark:border-contrast-dark "
+                ^ if model.filter_name == "" then "hidden" else "visible" )
+            ; title "Reset"
+            ; Tea.Html.Events.onClick ResetFilterName ]
+            [Icons.icon "close"] ]
     in
     let filter_checkbox label' ~icon ?(classes = "") checked' msg =
       let icon_classes =
         if checked' then
-          "inline-block cursor-pointer !w-8 !h-8 mx-1 fill-cardboard-gray"
-        else "inline-block cursor-pointer !w-8 !h-8 mx-1 fill-none"
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-neutral-soft-dark \
+           dark:fill-neutral-soft-light "
+        else
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer !fill-none  \
+           stroke-neutral-soft-dark dark:stroke-neutral-soft-light "
       in
       label
         [title label']
@@ -510,43 +768,150 @@ let view route model =
             []
         ; Icons.icon ~class':icon_classes icon ]
     in
+    let focused_space_bar () =
+      div
+        [class' "bg-dominant-light px-4 py-2 dark:bg-dominant-dark"]
+        [ div
+            [ class'
+                "row group relative flex items-center  overflow-hidden \
+                 bg-dominant-soft-light font-bold transition-all duration-300  \
+                 ease-in-out dark:bg-dominant-soft-dark" ]
+            [ ( match model.focus_space with
+              | None ->
+                  div
+                    [class' "h-0.5 transition-all duration-300 ease-in-out"]
+                    []
+              | Some room ->
+                  div
+                    [ class'
+                        "row mx-auto flex h-14 items-center p-3 transition-all \
+                         duration-300 ease-in-out" ]
+                    [ div
+                        [class' "shrink-0"]
+                        [ div
+                            [ class'
+                                "mr-2 hidden h-8 w-8 shrink-0 items-center \
+                                 justify-center rounded-sm border-[1px]  \
+                                 border-neutral-soft-dark \
+                                 bg-dominant-soft-light group-hover:flex \
+                                 dark:border-neutral-soft-light/50 \
+                                 dark:bg-dominant-soft-dark " ]
+                            [Icons.icon ~class':"h-5 w-5" "arrow-left"]
+                        ; avatar_view ~on_hover_hide:true room ]
+                    ; a
+                        [ Tea.Html.Events.onClick (focusSpace None)
+                        ; Icons.aria_label "Unfocus on space"
+                        ; title "Unfocus on space"
+                        ; class'
+                            "shrink cursor-pointer after:absolute \
+                             after:inset-0 after:content-[''] \
+                             hover:text-contrast-light \
+                             hover:dark:text-contrast-dark/50" ]
+                        [text room##name] ] ) ] ]
+    in
+    let sort_button () =
+      let tooltip, icon =
+        match model.sort_order with
+        | Alphabetical ->
+            ("Sort by more recent", "alphabetical")
+        | Recent ->
+            ("Sort by alphabetical order", "recent")
+      in
+      div
+        [class' "flex items-center"]
+        [ button
+            [ Tea.Html.Events.onClick toggleOrder
+            ; Icons.aria_label tooltip
+            ; title tooltip
+            ; class'
+                "fill-contrast-light stroke-contrast-light \
+                 hover:text-contrast-light/50 dark:fill-contrast-dark \
+                 dark:stroke-contrast-dark hover:dark:text-contrast-dark/50" ]
+            [Icons.icon ~class':"inline-block !h-8 !w-8 cursor-pointer" icon] ]
+    in
+    let has_active_filters =
+      Belt.List.some
+        [ model.filter_space
+        ; model.filter_room
+        ; model.filter_direct
+        ; model.filter_favorites ]
+        Fun.id
+    in
+    let reset_button =
+      button
+        [ classList
+            [ ( "m-2 scale-125 stroke-contrast-light dark:stroke-contrast-dark"
+              , true )
+            ; ("visible", has_active_filters)
+            ; ("hidden", not has_active_filters) ]
+        ; title "Reset"
+        ; Tea.Html.Events.onClick ResetFilters ]
+        [Icons.icon "reset"]
+    in
     div
-      [ id "sidebar-header"
-      ; classList
-          [ ("z-10 w-full bg-dominant-dark md:w-[15rem]", model.show_menu)
+      [ classList
+          [ ("z-10 w-full", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
-          ; ("absolute", true) ] ]
+          ; ("absolute pr-[14px]", true) ] ]
       [ div
-          [class' "flex h-12 items-center justify-between duration-500"]
-          [filter_name_field; header_dropdown ()]
-      ; div
-          [class' "flex"]
-          [ filter_checkbox "Filter spaces" ~icon:"filter-space"
-              model.filter_space toggleFilterSpace
-          ; filter_checkbox "Filter rooms" ~icon:"filter-room" model.filter_room
-              toggleFilterRoom
-          ; filter_checkbox "Filter direct" ~icon:"filter-direct"
-              model.filter_direct toggleFilterDirect
-          ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
-              model.filter_favorites toggleFilterFavorites
-            (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
-            (*     model.filter_chat *)
-            (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
-            (*     model.filter_forum *)
-            (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
-            (*     model.filter_statuses *)
-            (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
-            (*     model.filter_media ] *) ] ]
+          [ id "sidebar-header"
+          ; class'
+              "bg-dominant-light after:absolute after:right-[14px] after:h-4 \
+               after:w-full after:bg-gradient-to-b after:from-dominant-light \
+               after:content-[''] dark:bg-dominant-dark \
+               after:dark:from-dominant-dark" ]
+          [ div
+              [class' "flex h-12 items-center justify-between duration-500"]
+              [filter_name_field; header_dropdown ()]
+          ; div
+              [class' "relative flex flex-row justify-between pl-1 pr-2"]
+              [ div
+                  [class' "flex h-10 items-center"]
+                  [ filter_checkbox "Filter spaces" ~icon:"filter-space"
+                      model.filter_space toggleFilterSpace
+                  ; filter_checkbox "Filter rooms" ~icon:"filter-room"
+                      model.filter_room toggleFilterRoom
+                  ; filter_checkbox "Filter direct" ~icon:"filter-direct"
+                      model.filter_direct toggleFilterDirect
+                  ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
+                      model.filter_favorites toggleFilterFavorites
+                    (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
+                    (*     model.filter_chat *)
+                    (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
+                    (*     model.filter_forum *)
+                    (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
+                    (*     model.filter_statuses *)
+                    (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
+                    (*     model.filter_media ] *)
+                  ; reset_button ]
+              ; sort_button () ]
+          ; focused_space_bar () ] ]
+  in
+  let header_content () =
+    if Auth.is_logged_in () then [header; room_list_view route model] else []
   in
   div
-    [ id "sidebar"
-    ; classList
+    [ classList
         [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ( "relative flex shrink-0 scroll-px-1 flex-col overflow-hidden \
-             whitespace-nowrap p-0 duration-500 ease-in-out after:absolute \
-             after:right-[10px] after:top-0 after:h-full after:min-h-full \
-             after:overflow-auto after:border-l-[4px] \
-             after:border-contrast-dark"
+        ; ( "flex h-full shrink-0 flex-row overflow-hidden transition-[width] \
+             duration-500"
           , true ) ] ]
-    (if Auth.is_logged_in () then [header; room_list_view route model] else [])
+    [ div
+        [ class'
+            "relative flex h-full w-11/12 shrink-0 scroll-px-1 flex-col \
+             overflow-hidden whitespace-nowrap p-0 transition-[width] \
+             duration-500 ease-in-out after:absolute after:right-[10px] \
+             after:top-0 after:h-full after:min-h-full after:overflow-auto \
+             after:border-l-[3px] after:border-contrast-light \
+             dark:after:border-l-[4px] after:dark:border-contrast-dark \
+             md:w-full" ]
+        (header_content ())
+    ; div
+        [class' "relative w-1/12 md:hidden"]
+        [ div
+            [ class'
+                "absolute inset-0 left-[-10px] cursor-pointer \
+                 bg-dominant-soft-light dark:bg-dominant-soft-dark"
+            ; Tea.Html.Events.onClick toggleMenu ]
+            [] ] ]

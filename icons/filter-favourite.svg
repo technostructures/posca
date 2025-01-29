@@ -3,7 +3,7 @@
 <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
 	 viewBox="0 0 116.6 115.1" style="enable-background:new 0 0 116.6 115.1;" xml:space="preserve">
 <style type="text/css">
-	.st0{stroke:#FFFFFF;stroke-width:4;stroke-miterlimit:10;}
+	.st0{stroke-width:4;stroke-miterlimit:10;}
 </style>
 <polygon class="st0" points="58.3,18 71.2,44 99.9,48.2 79.1,68.5 84,97.1 58.3,83.6 32.6,97.1 37.5,68.5 16.7,48.2 45.5,44 "/>
 </svg>

@@ -40,8 +40,9 @@ let display_modal model room =
   let other_buttons =
     Belt.List.map other_displays (fun display ->
         let classes =
-          "block cursor-pointer overflow-hidden hover:bg-dominant-dark \
-           active:bg-deco-blue "
+          "block cursor-pointer overflow-hidden hover:bg-dominant-light \
+           active:bg-deco-blue/50 hover:dark:bg-dominant-dark \
+           active:dark:bg-deco-blue "
           ^ if default_display = display then "font-bold" else ""
         in
         let msg = ChangeDisplay (display_to_identifier_string display) in
@@ -58,8 +59,9 @@ let display_modal model room =
   Vdom.fullnode "" "dialog" "" ""
     [ id "display_modal"
     ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-dark \
-         text-cardboard-gray" ]
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+         text-neutral-soft-dark dark:bg-dominant-soft-dark \
+         dark:text-neutral-soft-light" ]
     [ div
         [class' "flex justify-between border-b-2"]
         [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Change display"]
@@ -71,17 +73,100 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let dispatch_display (model : Room.model) subroom room events = function
+let dispatch_display_index (model : Room.model) timeline room =
+  let events =
+    timeline.Timeline.timeline_window##getEvents ()
+    |> Timeline.filter_displayable
+  in
+  match model.display with
   | Matrix.Chat ->
-      Chat_view.view model subroom room events
+      Chat_index_view.view model timeline room events
   | Media ->
-      Media_view.view model subroom room events
+      Media_index_view.view model timeline room events
   | Statuses ->
-      Statuses_view.view model subroom room events
+      Statuses_index_view.view model timeline room events
   | Forum ->
-      Forum_view.view model subroom room events
-  | _ ->
-      Chat_view.view model subroom room events
+      Forum_index_view.view model timeline room events
+  | Space ->
+      (* TODO *)
+      []
+
+let rec find_ancestor room timeline event =
+  Event.get_parent event
+  |. Belt.Option.flatMap (Event.find_or_fetch_event room timeline)
+  |. Belt.Option.map (fun parent -> find_ancestor room timeline parent)
+  |. Belt.Option.getWithDefault event
+(* match Event.get_parent event with *)
+(* | None -> *)
+(*     event *)
+(* | Some parent_id -> ( *)
+(*   match *)
+(*     timeline.Timeline.timeline_window##timelineSet##findEventById parent_id *)
+(*     |> Js.Undefined.toOption *)
+(*   with *)
+(*   | None -> *)
+(*       event *)
+(*   | Some parent -> *)
+(*       find_ancestor timeline parent ) *)
+
+(* let dispatch_display_thread (model : Room.model) thread_id timeline room = *)
+(*   Js.log "THREAD" ; *)
+(*   Js.log timeline.Timeline.timeline_window##timelineSet ; *)
+(*   match *)
+(*     timeline.Timeline.timeline_window##timelineSet##findEventById thread_id *)
+(*     |> Js.Undefined.toOption *)
+(*   with *)
+(*   | None -> *)
+(*       [Tea.Html.text "Can't find thread"] *)
+(*   | Some event -> ( *)
+(*     match model.display with *)
+(*     | Matrix.Chat -> *)
+(*         Chat_thread_view.view model timeline room event *)
+(*     | Media -> *)
+(*         Media_thread_view.view model timeline room event *)
+(*     | Statuses -> *)
+(*         Statuses_thread_view.view model timeline room event *)
+(*     | Forum -> *)
+(*         Forum_thread_view.view model timeline room event *)
+(*     | Space -> *)
+(*         (* TODO *) *)
+(*         [] ) *)
+
+let dispatch_display_thread (model : Room.model) event timeline room =
+  let ancestor = find_ancestor room timeline.Timeline.timeline_window event in
+  (* Js.log @@ timeline.Timeline.timeline_window ; *)
+  (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
+  match model.display with
+  | Matrix.Chat ->
+      Chat_thread_view.view model timeline room ancestor
+  | Media ->
+      Media_thread_view.view model timeline room ancestor event
+  | Statuses ->
+      Statuses_thread_view.view model timeline room ancestor event
+  | Forum ->
+      Forum_thread_view.view model timeline room ancestor
+  | Space ->
+      (* TODO *)
+      []
+
+(* let dispatch_display (model : Room.model) = *)
+(*   Js.log model.current_thread ; *)
+(*   match model.current_thread with *)
+(*   | None -> *)
+(*       dispatch_display_index model *)
+(*   | Some thread_id -> *)
+(*       dispatch_display_thread model thread_id *)
+
+(* let dispatch_display (model : Room.model) = *)
+(*   match model.current_event with *)
+(*   | None -> *)
+(*       dispatch_display_index model *)
+(*   | Some event -> ( *)
+(*     match event##getThread () |> Js.Undefined.toOption with *)
+(*     | None -> *)
+(*         dispatch_display_index model *)
+(*     | Some thread -> *)
+(*         dispatch_display_thread model thread##id ) *)
 
 let is_thread_view model =
   match (model.display, model.current_event) with
@@ -91,6 +176,28 @@ let is_thread_view model =
       false
   | _, Some _ ->
       true
+
+let thread_option model =
+  match (model.display, model.current_event) with
+  | _, None ->
+      None
+  | Matrix.Chat, _ ->
+      None
+  | _, Some event ->
+      Some event
+
+(* let dispatch_display (model : Room.model) = *)
+(*   if is_thread_view model then *)
+(*         dispatch_display_thread model *)
+(*   else *)
+(*       dispatch_display_index model *)
+
+let dispatch_display (model : Room.model) =
+  match thread_option model with
+  | Some event ->
+      dispatch_display_thread model event
+  | None ->
+      dispatch_display_index model
 
 let view model room =
   (* let () = Js.log model.events in *)
@@ -104,8 +211,9 @@ let view model room =
     | Some url ->
         img
           [ class'
-              ( "mr-2 inline-block rounded-full border-2 \
-                 border-dominant-soft-dark " ^ classes )
+              ( "mr-2 inline-block rounded-full border-2  \
+                 border-dominant-soft-light dark:border-dominant-soft-dark "
+              ^ classes )
           ; src url ]
           []
     | None ->
@@ -127,7 +235,9 @@ let view model room =
             let parsed_content =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
-            let classes = "italic text-cardboard-gray/50" in
+            let classes =
+              "italic text-neutral-soft-dark/50 dark:text-neutral-soft-light/50"
+            in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
                 div [class' classes] [text parsed_content##text]
@@ -147,19 +257,20 @@ let view model room =
       [ span
           [ id "room-loading-spinner"
           ; class'
-              "h-32 w-32 animate-spin rounded-full border-8 border-paper-white \
-               border-b-beware-orange" ]
+              "h-32 w-32 animate-spin rounded-full border-8 \
+               border-neutral-dark border-b-beware-orange \
+               dark:border-neutral-light" ]
           [] ]
   in
   (* Js.log model.current_event; *)
-  (* Js.log model.subrooms; *)
-  let maybe_subroom = get_current_subroom model in
+  (* Js.log model.timelines; *)
+  let maybe_timeline = get_current_timeline model in
   let display_if_loaded display_callback =
-    (* Js.log maybe_subroom; *)
-    match maybe_subroom with
-    | Some ({status= Loaded; id; events; _} as subroom) ->
-        display_callback subroom events
-        |> List.map (fun v -> Vdom.map (subRoomMsg id) v)
+    (* Js.log maybe_timeline; *)
+    match maybe_timeline with
+    | Some ({status= Loaded; id; timeline_window; _} as timeline) ->
+        display_callback timeline
+        |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->
         [spinner_view]
   in
@@ -167,8 +278,8 @@ let view model room =
     if is_thread_view model then
       div
         [ class'
-            "mx-4 flex items-center justify-between border-dominant-soft-dark \
-             pb-2 pt-4" ]
+            "mx-4 flex items-center justify-between border-dominant-soft-light \
+             pb-2 pt-4 dark:border-dominant-soft-dark" ]
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
             "arrow-left" "Back to room"
@@ -182,8 +293,9 @@ let view model room =
     else
       div
         [ class'
-            "mx-4 flex items-center justify-between border-dominant-soft-dark \
-             pb-2 pt-4" ]
+            "from-inherit to-transparent mx-4 flex items-center \
+             justify-between border-dominant-soft-light bg-gradient-to-b pb-2 \
+             pt-4 dark:border-dominant-soft-dark" ]
         [ avatar_view "h-10 w-10"
         ; div
             [class' "w-full"]
@@ -194,9 +306,9 @@ let view model room =
         ; room_dropdown ]
   in
   (* Js.log events ; *)
-  (* Js.log model.subrooms; *)
+  (* Js.log model.timelines; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [display_modal model room; room_header]
-    @ display_if_loaded (fun subroom events ->
-          dispatch_display model subroom room events model.display ) )
+    @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
+    )

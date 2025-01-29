@@ -19,6 +19,8 @@ type access_token_request = {responseKey: string; messageType: string}
 
 type event = {data: access_token_request; source: event_source; origin: string}
 
+external has_sw : bool = "serviceWorker" [@@mel.scope "navigator"]
+
 external sw_add_event_listener : string -> (event -> unit) -> unit
   = "addEventListener"
 [@@mel.scope "navigator", "serviceWorker"]
@@ -31,14 +33,17 @@ let container =
   Html.get_element_by_id "main" |. Belt.Option.map Webapi.Dom.Element.asNode
 
 let subscribe_to_sw_token_request () =
-  sw_add_event_listener "message" (fun event ->
-      if event.data.messageType = "accesstoken" && event.origin = window_origin
-      then
-        let accessToken = Matrix.client##getAccessToken () in
-        let homeserver = Matrix.client##getHomeserverUrl () in
-        let responseKey = event.data.responseKey in
-        post_message event.source
-          [%mel.obj {responseKey; accessToken; homeserver}] )
+  if has_sw then
+    sw_add_event_listener "message" (fun event ->
+        if
+          event.data.messageType = "accesstoken" && event.origin = window_origin
+        then
+          let accessToken = Matrix.client##getAccessToken () in
+          let homeserver = Matrix.client##getHomeserverUrl () in
+          let responseKey = event.data.responseKey in
+          post_message event.source
+            [%mel.obj {responseKey; accessToken; homeserver}] )
+  else Js.log "No service worker API"
 
 let run () =
   let () = Js.log @@ "Running Posca version " ^ Config.version in

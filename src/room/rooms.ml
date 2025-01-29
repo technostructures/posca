@@ -5,14 +5,19 @@ type msg =
   | Peeked of (Matrix.room * Matrix.event_id option, string) result
   | AddRoom of Matrix.room
   | RoomMsg of Matrix.room * Room.msg
-  | GotEvent of Matrix.matrix_event * Matrix.room Js.Nullable.t
+  | GotEvent of
+      Matrix.matrix_event
+      * Matrix.room Js.Nullable.t
+      * bool Js.Undefined.t (* toStartOfTimeline *)
+      * bool (* removed *)
+      * Matrix_sdk.Client.room_timeline_data
   | GotAccountData of Matrix.matrix_event * Matrix.room * Matrix.matrix_event
   | GotRedaction of Matrix.matrix_event * Matrix.room
 [@@deriving accessors]
 
 let msg_to_string = function
-  | SetCurrent _ ->
-      "SetCurrentRoom"
+  | SetCurrent (room_id, _) ->
+      "Rooms.SetCurrent " ^ room_id
   | GoTo _ ->
       "GoTo"
   | GotRoomId _ ->
@@ -23,8 +28,8 @@ let msg_to_string = function
       "AddRoom"
   | RoomMsg (_, room_msg) ->
       Room.msg_to_string room_msg
-  | GotEvent (_, _) ->
-      "GotEvent 1"
+  | GotEvent _ ->
+      "Rooms.GotEvent"
   | GotAccountData (_, _, _) ->
       "GotAccountData"
   | GotRedaction (_, _) ->
@@ -56,8 +61,7 @@ let init () = {current_room= NoRoom; rooms= Js.Dict.empty ()}
 
 let subscriptions model =
   Tea.Sub.batch
-    [ Matrix.subscribe_to_timeline gotEvent
-    ; Matrix.subscribe_to_room_accountdata gotAccountData
+    [ Matrix.subscribe_to_room_accountdata gotAccountData
     ; Matrix.subscribe_to_room_redaction gotRedaction ]
 
 let peek_room_cmd room_id maybe_event_id msg =
@@ -71,6 +75,7 @@ let resolve_alias_cmd room_alias msg =
 
 let set_route model = function
   | Matrix.Id room_id, maybe_event_id ->
+      let () = Js.log "Rooms.set_route" in
       Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id))
   | Alias room_alias, maybe_event_id ->
       Matrix.client##getRoomIdForAlias room_alias
@@ -107,6 +112,7 @@ let update model = function
       match Matrix.client##getSyncState () |> Js.Nullable.toOption with
       | None ->
           let _ = Js.log "sync not prepared, try again in 100 ms" in
+          (* Js.log @@ Matrix.client##getRoom room_id ; *)
           ( {model with current_room= Loading}
           , Tea_time.delay 100.0 (SetCurrent (room_id, maybe_event_id)) )
       | Some _ -> (
@@ -156,13 +162,28 @@ let update model = function
         let room_model, room_cmd = Room.init room None in
         Js.Dict.set model.rooms room##roomId room_model ;
         (model, Tea.Cmd.map (roomMsg room) room_cmd) )
-  | GotEvent (event, nullable_room) ->
-      (* let () = Js.log event in *)
+  | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
+      (* let () = Js.log @@ event in *)
+      (* let () = Js.log @@ event##getContent () in *)
+      (* let () = *)
+      (*   Js.log *)
+      (*     ( "Rooms.GotEvent\n  " *)
+      (*     ^ event##getType () *)
+      (*     ^ " in " *)
+      (*     ^ data##timeline##toString () ) *)
+      (* in *)
+      (* let () = Js.log @@ data##timeline##getTimelineSet () in *)
+      (* let () = Js.log @@ event##getType () in *)
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
         | Some event_room, "m.room.message" ->
             let is_current = model.current_room = Room event_room in
-            Tea.Cmd.msg (RoomMsg (event_room, Room.GotEvent (event, is_current)))
+            Tea.Cmd.msg
+              (RoomMsg
+                 ( event_room
+                 , Room.GotEvent
+                     (event, to_start_of_timeline, removed, data, is_current) )
+              )
         | _ ->
             Tea.Cmd.none
       in
@@ -191,16 +212,21 @@ let update model = function
       (model, Tea.Cmd.none)
   | RoomMsg (_room, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
-  | RoomMsg (room, msg) -> (
-    match Js.Dict.get model.rooms room##roomId with
-    | Some room_model ->
-        let before_room_model, before_room_cmd = (room_model, Tea.Cmd.none) in
-        let new_room_model, new_room_cmd =
-          Room.update room before_room_model msg
-        in
-        let () = Js.Dict.set model.rooms room##roomId new_room_model in
-        ( model
-        , Tea.Cmd.map (roomMsg room)
-            (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) )
-    | None ->
-        (model, Tea.Cmd.none) )
+  | RoomMsg (room, msg) ->
+      (* Js.log "room msg" ; *)
+      let before_room_model, before_room_cmd =
+        match Js.Dict.get model.rooms room##roomId with
+        | Some room_model ->
+            (* Js.log "found" ; *)
+            (room_model, Tea.Cmd.none)
+        | None ->
+            (* Js.log "not found" ; *)
+            Room.init room None
+      in
+      let new_room_model, new_room_cmd =
+        Room.update room before_room_model msg
+      in
+      let () = Js.Dict.set model.rooms room##roomId new_room_model in
+      ( model
+      , Tea.Cmd.map (roomMsg room)
+          (Tea.Cmd.batch [before_room_cmd; new_room_cmd]) )

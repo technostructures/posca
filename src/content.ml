@@ -16,7 +16,7 @@ type msg =
 
 let msg_to_string = function
   | RoomsMsg msg ->
-      "room msg: " ^ Rooms.msg_to_string msg
+      Rooms.msg_to_string msg
   | LoginMsg _msg ->
       "login msg" (*Login.msg_to_string msg*)
   | RegisterMsg msg ->
@@ -75,7 +75,9 @@ let view (route : Router.route) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [id "content"; class' "grow overflow-hidden"]
+    [ id "content"
+    ; class' "grow overflow-hidden bg-dominant-soft-light dark:bg-dominant-dark"
+    ]
     [ ( match route with
       | Index ->
           Index_view.view model
