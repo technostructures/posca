@@ -17,7 +17,7 @@ let is_rich text =
     [|"paragraph_open"; "paragraph_close"; "text"; "softbreak"; "inline"|]
   in
   let rec node_is_plain node =
-    Belt.Array.some plain_types (( = ) node.type')
+    Belt.Array.some plain_types (String.equal node.type')
     &&
     match Js.Nullable.toOption node.children with
     | None ->
