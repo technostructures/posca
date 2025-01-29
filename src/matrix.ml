@@ -107,7 +107,9 @@ let remove_all_listeners () = client##removeAllListeners ()
 
 let destroy_store () = client##store##destroy ()
 
-let set_client new_client = [%mel.raw {|window.matrixc = new_client|}] |> ignore
+(* CAUTION: don't change the variable name otherwise it is going to break :-) *)
+let set_client (_new_client : _ Js.t) =
+  [%mel.raw {|window.matrixc = _new_client|}] |> ignore
 
 let trigger_client_start () =
   [%mel.raw {|window.updatedClient = true|}] |> ignore
@@ -156,7 +158,8 @@ let register username password session_id auth =
          (* TODO: we probably should do it only if it's a MatrixError (has `errcode`, `data`, `name`) *)
          (* TODO: we probably should do it somewhere else? *)
          let set_prototype : 'a -> prototype -> unit =
-          fun a b -> [%raw {|Object.setPrototypeOf(a, b)|}]
+          (* CAUTION: don't change the variable names otherwise it'll break :-) *)
+          fun _a _b -> [%raw {|Object.setPrototypeOf(_a, _b)|}]
          in
          set_prototype e matrix_error_class##prototype ;
          Js.Promise.reject @@ Obj.magic e )
@@ -176,7 +179,7 @@ let find_server_config homeserver =
          | _ ->
              let base_url =
                if Js.String.includes ~search:"://" homeserver then homeserver
-               else "https://" ^ homeserver
+               else Printf.sprintf "https://%s" homeserver
              in
              let fake_config =
                Js.Dict.fromArray [|("m.homeserver", {base_url})|]
@@ -253,7 +256,7 @@ let room_type room =
       Chat
 
 let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
-    ?(topic = "") ?space ?(display = Chat) name =
+    ?(topic = "") ?(display = Chat) name =
   let type' =
     match display with
     | Space ->
@@ -505,8 +508,7 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
   let open Tea.Html.Attributes in
   img [class' classes; src uri; title image_params.body] []
 
-let video_to_html ?(width = Some 600) ?(height = Some 400)
-    ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
+let video_to_html ?(allow_direct_links = true) ?(classes = "")
     ?(autoplay_enabled = true) ?(controls_enabled = true)
     (video_params : video_params) =
   let base_url = client##getHomeserverUrl () in

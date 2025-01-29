@@ -26,14 +26,14 @@ let create_room_cmd model maybe_space_id =
   Matrix.create_room model.name ~topic:model.topic ~display:model.display
   |. Tea_promise.result (createdRoom maybe_space_id)
 
-let send_space_events_cmd model room_id = function
+let send_space_events_cmd room_id = function
   | None ->
       Tea.Cmd.none
   | Some space_id -> (
     match Matrix.client##getRoom space_id |> Js.Nullable.toOption with
     | None ->
         Tea.Cmd.none
-    | Some space ->
+    | Some _space ->
         let domain = Matrix.client##getDomain () in
         [| Matrix.SpaceRelationState.send_state_event Matrix.client space_id
              "m.space.child" [%mel.obj {via= [|domain|]}] room_id
@@ -96,7 +96,7 @@ let update model = function
   | CreatedRoom (maybe_space_id, Ok res) ->
       ( model
       , Tea.Cmd.batch
-          [ send_space_events_cmd model res##room_id maybe_space_id
+          [ send_space_events_cmd res##room_id maybe_space_id
           ; Tea.Cmd.msg (goTo (Room (Id res##room_id, None))) ] )
   | CreatedRoom (_maybe_space, Error err) ->
       let () = Js.log ("create space failed: " ^ err) in
@@ -219,7 +219,7 @@ let form_view model maybe_space_id =
                 ; type' "submit" ]
                 [text (T.create_chat_submit ())] ] ] ]
 
-let view model room_type maybe_space_id =
+let view model maybe_space_id =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div ~unique:"create_chat"

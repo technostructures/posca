@@ -72,9 +72,7 @@ let update_route model = function
   (*     let auth, route = Auth.update_route model.auth auth_route in *)
   (*     {auth; route}, location_of_route route |> Tea.Navigation.newUrl *)
   | Room (room_address, maybe_event) as route ->
-      let chat_cmd =
-        Rooms.set_route model.content.rooms (room_address, maybe_event)
-      in
+      let chat_cmd = Rooms.set_route (room_address, maybe_event) in
       ( {model with route}
       , Tea.Cmd.map (fun m -> contentMsg (Content.roomsMsg m)) chat_cmd )
   | CreateRoom (display, space) as route ->
@@ -159,7 +157,7 @@ let update model = function
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
-  | GotSync (state, prev_state, data) ->
+  | GotSync (state, _prev_state, _data) ->
       (* Js.log state ; *)
       let sync_state = Matrix_sdk.Client.sync_stateFromJs state in
       let header, _header_cmd =
@@ -278,7 +276,7 @@ let subscriptions model =
     ; Matrix.subscribe_on_sync gotSync
     ; Matrix.subscribe_on_room gotRoom
     ; Matrix.subscribe_to_timeline gotEvent
-    ; Rooms.subscriptions model.content.rooms
+    ; Rooms.subscriptions ()
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
   in
   let subs =

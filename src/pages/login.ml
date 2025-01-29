@@ -54,7 +54,7 @@ let parse_username username =
       (* FIXME also test for invalid chararacters *)
       Local username
 
-let find_server_config_cmd model localpart domain =
+let find_server_config_cmd localpart domain =
   Matrix.find_server_config domain
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve (res, localpart))
   |. Tea_promise.result gotClientConfig
@@ -70,9 +70,9 @@ let update model = function
       let cmd =
         match parse_username model.username with
         | Remote (localpart, domain) ->
-            find_server_config_cmd model localpart domain
+            find_server_config_cmd localpart domain
         | Local localpart ->
-            find_server_config_cmd model localpart model.homeserver
+            find_server_config_cmd localpart model.homeserver
       in
       (model, cmd)
   | LoggedIn (Ok (res, homeserver)) ->
