@@ -591,10 +591,10 @@ let avatar_view ?(on_hover_hide = false) room =
       let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
       div
         [ class'
-            ( "mr-2 inline-block flex shrink-0 items-center justify-center \
-               border-[1px] border-neutral-soft-dark bg-dominant-soft-light \
-               uppercase dark:border-neutral-soft-light/50 \
-               dark:bg-dominant-soft-dark " ^ shape_outer ) ]
+            ( "mr-2 flex shrink-0 items-center justify-center border-[1px] \
+               border-neutral-soft-dark bg-dominant-soft-light uppercase \
+               dark:border-neutral-soft-light/50 dark:bg-dominant-soft-dark "
+            ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
 
 (* TODO: avatar for direct rooms *)

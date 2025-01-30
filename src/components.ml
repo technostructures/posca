@@ -48,7 +48,7 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
   let link_inner =
     match (icon, image) with
     | Some icon, _ ->
-        [Icons.icon ~class':"h-10 w-10" icon; link_text]
+        [Icons.icon icon; link_text]
     | _, Some image ->
         [image; link_text]
     | _ ->
