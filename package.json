@@ -40,7 +40,7 @@
     "dompurify": "^3.1.0",
     "fuse.js": "^7.0.0",
     "javascript-time-ago": "^2.5.9",
-    "matrix-js-sdk": "^34.0.0",
+    "matrix-js-sdk": "^36.0.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
     "tailwindcss": "^3.4.3",
     "tiptap-markdown": "^0.8.10"
