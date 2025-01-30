@@ -80,7 +80,7 @@ let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
         ; ( "relative before:absolute before:bottom-0  before:left-0 \n\
             \             before:top-0 before:border-l-4 \
              before:border-l-dominant-soft-light \
-             before:dark:border-l-dominant-soft-dark"
+             dark:before:border-l-dominant-soft-dark"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
         ; ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)

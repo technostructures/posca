@@ -1,10 +1,87 @@
-@import "tailwindcss/base";
-@import "./base.css";
+@import 'tailwindcss';
+@import './base.css' layer(base);
+@import './toggle.css';
+@import './tiptap.css';
+@import './cut-corners.css';
+@import './scrollbars.css' layer(utilities);
 
-@import "tailwindcss/components";
-@import "./toggle.css";
-@import "./tiptap.css";
+@plugin '@tailwindcss/typography';
 
-@import "tailwindcss/utilities";
-@import "./cut-corners.css";
-@import "./scrollbars.css";
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-*: initial;
+  --color-abyss-blue: #2980b9;
+  --color-alternate-gray: #bdc3c7;
+  --color-beware-orange: #f67400;
+  --color-burnt-charcoal: #3b4045;
+  --color-cardboard-gray: #eff0f1;
+  --color-charcoal-gray: #31363b;
+  --color-coastal-fog: #7f8c8d;
+  --color-danger-red: #ed1515;
+  --color-deco-blue: #1e92ff;
+  --color-hover-blue: #93cee9;
+  --color-hyper-blue: #3daee6;
+  --color-icon-blue: #1d99f3;
+  --color-icon-gray: #4d4d4d;
+  --color-icon-green: #2ecc71;
+  --color-icon-prune: #804453;
+  --color-icon-red: #da4453;
+  --color-icon-yellow: #fdbc4b;
+  --color-lazy-gray: #afb0b3;
+  --color-noble-fir: #27ae60;
+  --color-paper-white: #fcfcfc;
+  --color-pimpinella: #e74c3c;
+  --color-plasma-blue: #3daee9;
+  --color-shade-black: #232629;
+  --color-sunbeam-yellow: #c9ce3b;
+  --color-verdant-green: #11d116;
+  --color-white: #fff;
+  --color-black: #000;
+
+  --color-dominant-dark: #122149;
+  --color-dominant-light: #e1e8f5;
+  --color-dominant-soft-dark: #1d2f56;
+  --color-dominant-soft-light: #fbfaf7;
+
+  --color-contrast-dark: #ffffff;
+  --color-contrast-light: #16163c;
+
+  --color-neutral-dark: #232629;
+  --color-neutral-light: #fcfcfc;
+  --color-neutral-soft-dark: #31363b;
+  --color-neutral-soft-light: #eff0f1;
+
+  --color-room-space: #efa437;
+  --color-room-statuses: #4e8384;
+  --color-room-chat: #0f5932;
+  --color-room-forum: #f4cd51;
+  --color-room-media: #ce6a42;
+
+  --color-username-1: #efa437;
+  --color-username-2: #7c4d59;
+  --color-username-3: #4e8384;
+  --color-username-4: #f4cd51;
+  --color-username-5: #ce6a42;
+  --color-username-6: #4e6282;
+  --color-username-7: #6b4e7f;
+  --color-username-8: #0f5932;
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}

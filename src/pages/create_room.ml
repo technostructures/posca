@@ -121,15 +121,15 @@ let display_border = function
 
 let display_bg = function
   | Matrix.Space ->
-      "has-[:checked]:bg-room-space"
+      "has-checked:bg-room-space"
   | Chat ->
-      "has-[:checked]:bg-room-chat/40"
+      "has-checked:bg-room-chat/40"
   | Statuses ->
-      "has-[:checked]:bg-room-statuses/40"
+      "has-checked:bg-room-statuses/40"
   | Forum ->
-      "has-[:checked]:bg-room-forum/40"
+      "has-checked:bg-room-forum/40"
   | Media ->
-      "has-[:checked]:bg-room-media/40"
+      "has-checked:bg-room-media/40"
 
 let display_selector model =
   let open Tea.Html in
@@ -193,7 +193,7 @@ let form_view model maybe_space_id =
         ; input'
             [ type' "text"
             ; class'
-                "rounded-lg bg-dominant-soft-light p-1 outline-none \
+                "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                  dark:bg-dominant-dark"
             ; id "name-field"
             ; onInput saveName ]
@@ -204,7 +204,7 @@ let form_view model maybe_space_id =
         ; input'
             [ type' "text"
             ; class'
-                "rounded-lg bg-dominant-soft-light  p-1 outline-none \
+                "rounded-lg bg-dominant-soft-light  p-1 outline-hidden \
                  dark:bg-dominant-dark"
             ; id "topic-field"
             ; onInput saveTopic ]

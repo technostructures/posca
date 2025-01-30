@@ -11,8 +11,8 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
     ; class'
         ( "bg-[transparent] p-2 duration-300 hover:border-contrast-light/50 \
            hover:text-contrast-light/50 focus:border-contrast-light/50 \
-           hover:dark:border-contrast-dark/50 hover:dark:text-contrast-dark/50 \
-           focus:dark:border-contrast-dark/50 " ^ button_other_class ) ]
+           dark:hover:border-contrast-dark/50 dark:hover:text-contrast-dark/50 \
+           dark:focus:border-contrast-dark/50 " ^ button_other_class ) ]
     [Icons.icon ~class':"h-5 w-5" icon; span [] [button_text]]
 
 let rpill_link msg route icon label' =
@@ -72,10 +72,10 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
   let open Tea.Html.Attributes in
   let bg_class =
     if invert_colors then
-      "bg-gradient-to-r from-dominant-light to-dominant-light/20 \
+      "bg-linear-to-r from-dominant-light to-dominant-light/20 \
        dark:from-dominant-dark dark:to-dominant-soft-dark"
     else
-      "bg-gradient-to-r from-dominant-light/20 to-dominant-soft-light \
+      "bg-linear-to-r from-dominant-light/20 to-dominant-soft-light \
        dark:from-dominant-dark dark:to-dominant-dark/50 "
   in
   let border_class =
@@ -122,7 +122,7 @@ module ClickDropdown = struct
 
   let opened : Dom.node option ref = ref None
 
-  let toggle_visibility _elem = [%raw {|_elem.classList.toggle('!block')|}]
+  let toggle_visibility _elem = [%raw {|_elem.classList.toggle('block!')|}]
 
   let get_rect _elem = [%raw {|_elem.getBoundingClientRect()|}]
 
@@ -214,7 +214,7 @@ module ClickDropdown = struct
       li
         [ class'
             "block cursor-pointer font-normal hover:bg-dominant-light \
-             dark:hover:bg-dominant-dark active:dark:bg-deco-blue" ]
+             dark:hover:bg-dominant-dark dark:active:bg-deco-blue" ]
         [item]
     in
     let button_classes =
@@ -229,9 +229,9 @@ module ClickDropdown = struct
                  justify-center self-center bg-[transparent] p-1 text-center \
                  duration-300 hover:border-contrast-light/50 \
                  hover:text-contrast-light/50 focus:border-contrast-light/50 \
-                 hover:dark:border-contrast-dark/50 \
-                 hover:dark:text-contrast-dark/50 \
-                 focus:dark:border-contrast-dark/50 " ^ button_classes )
+                 dark:hover:border-contrast-dark/50 \
+                 dark:hover:text-contrast-dark/50 \
+                 dark:focus:border-contrast-dark/50 " ^ button_classes )
           ; Icons.aria_label button_label
           ; title button_label
             (* ; Tea.Html.onCB "click" "" (fun event -> *)

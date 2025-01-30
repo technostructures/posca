@@ -130,4 +130,4 @@ let view (model : Room.model) timeline room events =
       [ id "message-grid"
       ; class' "flex flex-wrap overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
-      (message_list @ [div [class' "grow-[10]"] []]) ]
+      (message_list @ [div [class' "grow-10"] []]) ]
