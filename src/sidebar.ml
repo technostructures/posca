@@ -912,6 +912,6 @@ let view route model =
         [ div
             [ class'
                 "absolute inset-0 left-[-10px] cursor-pointer \
-                 bg-dominant-soft-light dark:bg-dominant-soft-dark"
+                 bg-dominant-soft-light dark:bg-dominant-dark"
             ; Tea.Html.Events.onClick toggleMenu ]
             [] ] ]
