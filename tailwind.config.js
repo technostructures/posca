@@ -33,9 +33,9 @@ module.exports = {
       black: "#000",
       dominant: {
         dark: "#122149",
-        light: "#E1E8F5",
+        light: "#e2eafb",
         "soft-dark": "#1d2f56",
-        "soft-light": "#FBFAF7",
+        "soft-light": "#f8f8f7",
       },
       contrast: {
         dark: "#ffffff",
