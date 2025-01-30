@@ -77,7 +77,7 @@ let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
         ; ("grow overflow-hidden p-5", true)
         ; ( "relative before:absolute before:bottom-0 before:left-0 \
              before:top-0 before:border-l-4 before:border-l-contrast-light \
-             before:dark:border-l-dominant-soft-dark"
+             dark:before:border-l-dominant-soft-dark"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
         ; ( "cut-corners-borders border-contrast-light bg-dominant-light \

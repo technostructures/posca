@@ -17,11 +17,9 @@
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.12",
-    "autoprefixer": "^10.4.19",
     "buffer": "^6.0.3",
     "mel-fluent-compiler": "git+https://gitlab.com/technostructures/lib/mel-fluent-compiler.git#main",
     "postcss": "^8.4.38",
-    "postcss-import": "^16.1.0",
     "typescript": "^5.6.3",
     "vite": "^6.0.0",
     "vite-plugin-melange": "^3.9.0",
@@ -42,7 +40,7 @@
     "javascript-time-ago": "^2.5.9",
     "matrix-js-sdk": "^36.0.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
-    "tailwindcss": "^3.4.3",
+    "tailwindcss": "^4.0.0",
     "tiptap-markdown": "^0.8.10"
   }
 }

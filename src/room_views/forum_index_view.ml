@@ -43,17 +43,17 @@ let send_box (model : Room.model) timeline room =
       ; div
           [ class'
               "h-46 flex flex-1 flex-col overflow-hidden rounded-[18px] \
-               text-neutral-soft-dark shadow-none outline-none \
+               text-neutral-soft-dark shadow-none outline-hidden \
                hover:border-contrast-light/50 focus:border-contrast-light/50 \
                focus-visible:border-contrast-light/50 \
-               dark:text-neutral-soft-light hover:dark:border-contrast-dark/50 \
-               focus:dark:border-contrast-dark/50 \
-               focus-visible:dark:border-contrast-dark/50" ]
+               dark:text-neutral-soft-light dark:hover:border-contrast-dark/50 \
+               dark:focus:border-contrast-dark/50 \
+               dark:focus-visible:border-contrast-dark/50" ]
           [ textarea
               [ class'
                   "mb-2 h-12 w-full resize-none rounded-[18px] \
                    bg-dominant-light px-4 py-2 text-xl font-semibold \
-                   text-neutral-soft-dark shadow-none outline-none \
+                   text-neutral-soft-dark shadow-none outline-hidden \
                    dark:bg-dominant-soft-dark dark:text-neutral-soft-light "
               ; value timeline.new_post_title
               ; Html.on_ctrl_enter (editorMsg Send)
@@ -150,7 +150,7 @@ let view (model : Room.model) timeline room (events : Matrix.matrix_event array)
                              border-2 bg-dominant-soft-light px-8 py-2 shadow \
                              hover:bg-dominant-light hover:shadow-md \
                              dark:bg-dominant-dark \
-                             hover:dark:bg-dominant-soft-dark"
+                             dark:hover:bg-dominant-soft-dark"
                           "New thread" ]
                   ; th [class' "whitespace-nowrap"] []
                   ; th [class' "whitespace-nowrap"] []

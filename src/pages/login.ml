@@ -137,7 +137,7 @@ let view model =
             ; input'
                 [ type' "text"
                 ; class'
-                    "mb-4 rounded-lg bg-dominant-soft-light p-1 outline-none \
+                    "mb-4 rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                      dark:bg-dominant-dark"
                 ; id "homeserver-field"
                 ; onInput saveHomeserver
@@ -149,7 +149,7 @@ let view model =
             ; input'
                 [ type' "text"
                 ; class'
-                    "rounded-lg bg-dominant-soft-light p-1 outline-none \
+                    "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                      dark:bg-dominant-dark"
                 ; id "username-field"
                 ; onInput saveUserName
@@ -162,7 +162,7 @@ let view model =
                 [ type' "password"
                 ; id "password-field"
                 ; class'
-                    "rounded-lg bg-dominant-soft-light p-1 outline-none \
+                    "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                      dark:bg-dominant-dark"
                 ; onInput savePassword
                 ; value model.password ]
