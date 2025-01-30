@@ -118,9 +118,9 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
             event ]
     ; td
         [ class'
-            "flex justify-center whitespace-nowrap px-4 pb-4 text-center \n\
-            \             text-neutral-soft-dark/50 \
-             dark:text-neutral-soft-light/50 md:table-cell md:pb-0" ]
+            "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
+             text-neutral-soft-dark/50 dark:text-neutral-soft-light/50 \
+             md:table-cell md:pb-0" ]
         [Common_view.time_view room (get_latest_reply event) "" "italic"] ]
 
 let view (model : Room.model) timeline room (events : Matrix.matrix_event array)

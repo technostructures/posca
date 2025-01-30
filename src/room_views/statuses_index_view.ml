@@ -17,9 +17,9 @@ let input_area model timeline room =
         [class' "flex flex-col items-center p-4"]
         [ Components.button_link ~msg:ShowSendBox
             ~classes:
-              "mb-4 w-fit font-bold cursor-pointer rounded-lg border-2 \
-               bg-dominant-soft-light px-8 py-2 shadow hover:bg-dominant-light \
-               hover:shadow-md dark:bg-dominant-dark \
+              "mb-4 w-fit cursor-pointer rounded-lg border-2 \
+               bg-dominant-soft-light px-8 py-2 font-bold shadow \
+               hover:bg-dominant-light hover:shadow-md dark:bg-dominant-dark \
                hover:dark:bg-dominant-soft-dark"
             "New status" ]
   else noNode
@@ -43,6 +43,6 @@ let view model timeline room events =
   ; div
       ~unique:(room##roomId ^ "statuses")
       [ id "message-list"
-      ; class' "grow overflow-y-scroll space-y-10 pb-4"
+      ; class' "grow space-y-10 overflow-y-scroll pb-4"
       ; Scroll.on_scroll scrolled ]
       message_list ]

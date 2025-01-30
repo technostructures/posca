@@ -147,7 +147,7 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
-            "cut-corners-borders border-contrast-light mx-auto \
+            "cut-corners-borders mx-auto border-contrast-light \
              bg-dominant-light p-10 dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Settings"]
         ; locale_options

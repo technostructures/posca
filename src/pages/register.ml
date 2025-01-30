@@ -279,8 +279,8 @@ let view model =
               ; input'
                   [ type' "text"
                   ; class'
-                      "mb-4 rounded-lg bg-dominant-soft-light \
-                       bg-dominant-light p-1 outline-none \
+                      "mb-4 rounded-lg bg-dominant-light \
+                       bg-dominant-soft-light p-1 outline-none \
                        dark:bg-dominant-dark"
                   ; id "homeserver-field"
                   ; onInput saveHomeserver
@@ -341,9 +341,9 @@ let view model =
                   [ button
                       [ type' "submit"
                       ; class'
-                          "mb-4 mt-8 rounded-lg border-2 px-8 py-2 \
-                           bg-dominant-soft-light hover:bg-dominant-light \
-                           dark:bg-dominant-soft-dark \
+                          "mb-4 mt-8 rounded-lg border-2 \
+                           bg-dominant-soft-light px-8 py-2 \
+                           hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            hover:dark:bg-dominant-dark" ]
                       [text (T.signup_submit ())] ] ] ]
     | Recaptcha ->
@@ -399,7 +399,7 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
-            "cut-corners-borders border-contrast-light mx-auto \
+            "cut-corners-borders mx-auto border-contrast-light \
              bg-dominant-light p-10 dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Register"]
         ; error_view model.error

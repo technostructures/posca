@@ -75,16 +75,16 @@ let thread_preview room event =
           ~additional_classes:
             "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
              bg-dominant-soft-light/85 p-2 opacity-0 transition-opacity \
-             duration-300 group-hover:opacity-100 md:flex \
-             dark:bg-dominant-dark/70"
+             duration-300 group-hover:opacity-100 dark:bg-dominant-dark/70 \
+             md:flex"
           ~large:false room event
       in
       let video_hover =
         div
           [ class'
-              "absolute top-0 left-0 h-full w-full flex items-center \
-               transition-opacity duration-300 opacity-0 grayscale \
-               mix-blend-exclusion group-hover:opacity-100 justify-center \
+              "absolute left-0 top-0 flex h-full w-full items-center \
+               justify-center opacity-0 mix-blend-exclusion grayscale \
+               transition-opacity duration-300 group-hover:opacity-100 \
                md:block" ]
           [ img
               [ class' "h-full min-w-full object-cover"

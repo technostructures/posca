@@ -126,7 +126,7 @@ let view model =
     [ Tea.Html.form ~unique:"login"
         [ id "login"
         ; class'
-            "cut-corners-borders border-contrast-light mx-auto \
+            "cut-corners-borders mx-auto border-contrast-light \
              bg-dominant-light p-10 dark:bg-dominant-soft-dark"
         ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
@@ -172,9 +172,10 @@ let view model =
                 [ button
                     [ type' "submit"
                     ; class'
-                        "mb-4 mt-8 rounded-lg bg-dominant-soft-light \
-                         dark:bg-dominant-soft-dark hover:bg-dominant-light \
-                         border-2 px-8 py-2 dark:hover:bg-dominant-dark" ]
+                        "mb-4 mt-8 rounded-lg border-2 bg-dominant-soft-light \
+                         px-8 py-2 hover:bg-dominant-light \
+                         dark:bg-dominant-soft-dark \
+                         dark:hover:bg-dominant-dark" ]
                     [text (T.login_submit ())] ] ]
         ; div
             [class' "flex justify-between"]

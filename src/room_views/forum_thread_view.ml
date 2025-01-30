@@ -74,15 +74,14 @@ let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
           , level = 1 )
         ; ( "border-t-2 border-dominant-light dark:border-dominant-soft-dark"
           , level > 1 && not is_indented )
-        ; ("grow p-5 overflow-hidden", true)
+        ; ("grow overflow-hidden p-5", true)
         ; ( "relative before:absolute before:bottom-0 before:left-0 \
              before:top-0 before:border-l-4 before:border-l-contrast-light \
              before:dark:border-l-dominant-soft-dark"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
-        ; ( "cut-corners-borders border-contrast-light \
-             dark:border-dominant-soft-dark bg-dominant-light \
-             dark:bg-dominant-soft-dark"
+        ; ( "cut-corners-borders border-contrast-light bg-dominant-light \
+             dark:border-dominant-soft-dark dark:bg-dominant-soft-dark"
           , is_focused )
         ; ("dark:bg-dominant-dark", not is_focused)
         ; ("ml-4", (not is_indented) && left = noNode)
@@ -214,9 +213,9 @@ let thread_view (model : Room.model) timeline room events root_event root_title
       (* TODO: use key_prefix for unique *)
       Components.button_link ~msg
         ~classes:
-          "mr-20 w-fit font-bold cursor-pointer rounded-lg border-2 \
-           bg-dominant-soft-light bg-dominant-soft-light \
-           hover:bg-dominant-light px-8 py-2 dark:bg-dominant-dark \
+          "mr-20 w-fit cursor-pointer rounded-lg border-2 \
+           bg-dominant-soft-light bg-dominant-soft-light px-8 py-2 font-bold \
+           hover:bg-dominant-light dark:bg-dominant-dark \
            dark:hover:bg-dominant-soft-dark"
         "Reply"
     else noNode

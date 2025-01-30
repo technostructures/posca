@@ -13,7 +13,7 @@ let sidebar_filters =
     (* ; {icon= "filter-unread"; icon_label= "Notifications"; icon_classes= "h-8 w-8"} *)
   ; { icon= "reset"
     ; icon_label= "Reset all filters"
-    ; icon_classes= "translate-x-1 h-6 w-6" } ]
+    ; icon_classes= "h-6 w-6 translate-x-1" } ]
 
 let room_types =
   [ {color= "bg-room-chat"; room_label= "Chat"}
@@ -29,8 +29,8 @@ let filters_section () =
       [class' "flex items-center py-2"]
       [ i
           [ class'
-              "w-[40px] relative stroke-contrast-light \
-               dark:stroke-contrast-dark fill-none mr-2" ]
+              "relative mr-2 w-[40px] fill-none stroke-contrast-light \
+               dark:stroke-contrast-dark" ]
           [Icons.icon icon ~class':icon_classes]
       ; text icon_label ]
   in
@@ -39,8 +39,8 @@ let filters_section () =
     [ h1 [class' "text-3xl font-semibold"] [text "Sidebar filters"]
     ; ul
         [ class'
-            "my-3 py-1 px-2 md:px-0 border-t-2 border-dominant-light \
-             dark:border-dominant-soft-dark" ]
+            "my-3 border-t-2 border-dominant-light px-2 py-1 \
+             dark:border-dominant-soft-dark md:px-0" ]
         (List.map filter_item sidebar_filters)
     ; p [class' "px-2 md:px-0"] [text "Focus on a space by clicking on it."] ]
 
@@ -50,7 +50,7 @@ let room_type_section () =
   let room_type {color; room_label} =
     li
       [class' "flex items-center py-2"]
-      [ span [class' (color ^ " w-4 h-4 my-2 ml-2 mr-5 rounded-full")] []
+      [ span [class' (color ^ " my-2 ml-2 mr-5 h-4 w-4 rounded-full")] []
       ; text room_label ]
   in
   section
@@ -58,6 +58,6 @@ let room_type_section () =
     [ h1 [class' "text-3xl font-semibold"] [text "Room types"]
     ; ul
         [ class'
-            "my-3 py-1 px-2 md:px-0 border-t-2 border-dominant-light \
-             dark:border-dominant-soft-dark" ]
+            "my-3 border-t-2 border-dominant-light px-2 py-1 \
+             dark:border-dominant-soft-dark md:px-0" ]
         (List.map room_type room_types) ]
