@@ -51,8 +51,8 @@ let send_box (model : Room.model) timeline room =
                focus-visible:dark:border-contrast-dark/50" ]
           [ textarea
               [ class'
-                  "mb-2 h-14 w-full resize-none rounded-[18px] \
-                   bg-dominant-light p-2 text-2xl font-bold \
+                  "mb-2 h-12 w-full resize-none rounded-[18px] \
+                   bg-dominant-light px-4 py-2 text-xl font-semibold \
                    text-neutral-soft-dark shadow-none outline-none \
                    dark:bg-dominant-soft-dark dark:text-neutral-soft-light "
               ; value timeline.new_post_title
@@ -97,7 +97,7 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
   (* Js.log event; *)
   tr
     [ class'
-        "border-b-4 border-dominant-soft-light last:border-b-0 \
+        "border-b-4 border-dominant-light last:border-b-0 \
          dark:border-dominant-soft-dark" ]
     [ td
         [class' "w-full max-w-0 truncate py-4 text-2xl font-bold"]
