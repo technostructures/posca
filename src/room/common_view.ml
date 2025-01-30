@@ -17,7 +17,8 @@ let message_body ?(should_remove_title = false) event =
         if should_remove_title then Matrix.remove_title body else body
       in
       div
-        [class' ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)]
+        [ class'
+            ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color) ]
         [p [class' "whitespace-pre-wrap"] [text body]]
   | Text (FormattedBody formatted_body) ->
       let formatted_body =
@@ -25,7 +26,8 @@ let message_body ?(should_remove_title = false) event =
         else formatted_body
       in
       div
-        [ class' ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
+        [ class'
+            ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
         ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
         []
   | Image image_params ->

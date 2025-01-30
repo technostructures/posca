@@ -200,8 +200,8 @@ let new_editor ?(send_on_enter = false) elem =
             { class'=
                 "prose w-full max-w-full rounded-b-[18px] \
                  bg-dominant-soft-light p-2 text-neutral-soft-dark shadow-none \
-                 outline-hidden dark:prose-invert hover:border-contrast-light/50 \
-                 focus:border-contrast-light/50 \
+                 outline-hidden dark:prose-invert \
+                 hover:border-contrast-light/50 focus:border-contrast-light/50 \
                  focus-visible:border-contrast-light/50 prose-headings:m-0 \
                  prose-p:mb-2 prose-a:cursor-pointer prose-blockquote:m-0 \
                  prose-hr:mb-4 dark:bg-dominant-soft-dark \
