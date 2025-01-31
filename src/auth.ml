@@ -117,6 +117,9 @@ let update = function
       save_cmd guest_params
   | GotGuestParams (Error err) ->
       let () = Js.log err in
+      Matrix.set_client @@ Matrix.create_client true ;
+      Matrix.client##setGuest true ;
+      (* Matrix.trigger_client_start () ; *)
       Tea.Cmd.none
   | ListInfo (Ok res) ->
       let () = Js.log res in
@@ -139,6 +142,7 @@ let update = function
       Matrix.logout () |> ignore ;
       Matrix.stop_client () ;
       Matrix.remove_all_listeners () ;
-      Matrix.destroy_store () ;
+      Matrix.clear_store () ;
+      (* Matrix.destroy_store () ; *)
       Tea.Cmd.batch
         [remove_storage_cmd; register_guest_cmd (); Tea.Cmd.msg @@ GoTo Index]

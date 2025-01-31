@@ -105,6 +105,8 @@ let stop_client () = client##stopClient ()
 
 let remove_all_listeners () = client##removeAllListeners ()
 
+let clear_store () = client##store##backend##clearDatabase ()
+
 let destroy_store () = client##store##destroy ()
 
 let set_client new_client = [%mel.raw {|window.matrixc = new_client|}] |> ignore

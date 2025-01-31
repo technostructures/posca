@@ -8,8 +8,11 @@ type filter
 
 type account_data
 
+type backend = < clearDatabase: unit -> unit [@mel.meth] > Js.t
+
 type t =
   < accountData: account_data
+  ; backend: backend
   ; filters: filter Js.Dict.t
   ; groups: group Js.Dict.t
   ; localStorage: storage
