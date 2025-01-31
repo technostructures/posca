@@ -17,7 +17,8 @@ let message_body ?(should_remove_title = false) event =
         if should_remove_title then Matrix.remove_title body else body
       in
       div
-        [class' ("prose max-w-screen-lg dark:prose-invert " ^ text_color)]
+        [ class'
+            ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color) ]
         [p [class' "whitespace-pre-wrap"] [text body]]
   | Text (FormattedBody formatted_body) ->
       let formatted_body =
@@ -25,7 +26,8 @@ let message_body ?(should_remove_title = false) event =
         else formatted_body
       in
       div
-        [ class' ("prose max-w-screen-lg dark:prose-invert " ^ text_color)
+        [ class'
+            ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
         ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
         []
   | Image image_params ->
@@ -162,7 +164,7 @@ let message_card_reply_box event state key current_input =
         ~container_classes:
           "border-t-2 border-dominant-soft-light  \
            dark:border-dominant-soft-dark"
-        ~textarea_classes:"h-24 !bg-dominant-light dark:!bg-dominant-dark"
+        ~textarea_classes:"h-24 bg-dominant-light! dark:bg-dominant-dark!"
         ~close_button:false state.Event.reply_editor
       |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
 
@@ -345,7 +347,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     [ div
         ~unique:(event##getId ())
         [ classList
-            [ ("mx-auto max-w-screen-md", true)
+            [ ("mx-auto max-w-(--breakpoint-md)", true)
             ; ("relative mb-8 block", level = 0)
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
                  before:border-l-2"
@@ -354,7 +356,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
             ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
                  before:w-0 before:border-y-[8px] before:border-l-[8px] \
                  before:border-y-[transparent] before:border-l-contrast-light \
-                 before:dark:border-l-contrast-dark"
+                 dark:before:border-l-contrast-dark"
               , is_indented )
             ; ("my-5 block", level != 0) ]
         ; id event_id ]

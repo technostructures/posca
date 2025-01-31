@@ -147,7 +147,7 @@ let message_view room event =
     div
       [ class'
           "rounded-lg p-2 group-hover:bg-dominant-light \
-           group-hover:dark:bg-dominant-soft-dark" ]
+           dark:group-hover:bg-dominant-soft-dark" ]
       [message_content room event]
   in
   let message_view =

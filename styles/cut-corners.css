@@ -1,34 +1,32 @@
-@layer utilities {
-  .cut-corners {
-    clip-path: polygon(
-      0 16px,
-      16px 0,
-      calc(100% - 16px) 0,
-      100% 16px,
-      100% calc(100% - 16px),
-      calc(100% - 16px) 100%,
-      16px 100%,
-      0 calc(100% - 16px)
-    );
-  }
+@utility cut-corners {
+  clip-path: polygon(
+    0 16px,
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+}
 
-  .cut-corners-borders {
-    position: relative;
-    clip-path: polygon(
-      0 16px,
-      16px 0,
-      calc(100% - 16px) 0,
-      100% 16px,
-      100% calc(100% - 16px),
-      calc(100% - 16px) 100%,
-      16px 100%,
-      0 calc(100% - 16px)
-    );
-  }
+@utility cut-corners-borders {
+  position: relative;
+  clip-path: polygon(
+    0 16px,
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
 
-  .cut-corners-borders:before {
-    content: "";
-    background-color: theme("colors.dominant.dark");
+  &:before {
+    content: '';
+    background-color: var(--color-dominant-dark);
     position: absolute;
     inset: 0;
     clip-path: polygon(
@@ -52,8 +50,10 @@
       2px calc(16px + 1.66px)
     );
   }
+}
 
-  .cut-corners-borders-dark:before {
-    background-color: theme("colors.dominant.light");
+@utility cut-corners-borders-dark {
+  &:before {
+    background-color: var(--color-dominant-light);
   }
 }
