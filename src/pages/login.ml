@@ -1,10 +1,18 @@
 type error = HomeserverError | CredentialsError | NoError
 
 type model =
-  {homeserver: string; username: string; password: string; error: error}
+  { homeserver: string
+  ; username: string
+  ; password: string
+  ; error: error
+  ; waiting: bool }
 
 let init () =
-  {homeserver= Config.matrix_domain; username= ""; password= ""; error= NoError}
+  { homeserver= Config.matrix_domain
+  ; username= ""
+  ; password= ""
+  ; error= NoError
+  ; waiting= false }
 
 type msg =
   | GoTo of Router.route
@@ -74,13 +82,14 @@ let update model = function
         | Local localpart ->
             find_server_config_cmd model localpart model.homeserver
       in
-      (model, cmd)
+      ({model with waiting= true}, cmd)
   | LoggedIn (Ok (res, homeserver)) ->
       let () = Js.log res in
-      (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver])
+      ( {model with waiting= false}
+      , Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver] )
   | LoggedIn (Error err) ->
       let () = Js.log ("login failed: " ^ err) in
-      ({model with error= CredentialsError}, Tea.Cmd.none)
+      ({model with error= CredentialsError; waiting= false}, Tea.Cmd.none)
   | SavedSession (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
@@ -171,12 +180,15 @@ let view model =
                 [class' "text-center"]
                 [ button
                     [ type' "submit"
+                    ; disabled model.waiting
                     ; class'
                         "mb-4 mt-8 rounded-lg border-2 bg-dominant-soft-light \
                          px-8 py-2 hover:bg-dominant-light \
                          dark:bg-dominant-soft-dark \
                          dark:hover:bg-dominant-dark" ]
-                    [text (T.login_submit ())] ] ]
+                    [ text
+                        ( if model.waiting then "Processing..."
+                          else T.login_submit () ) ] ] ]
         ; div
             [class' "flex justify-between"]
             [ div [class' ""] [text (T.login_no_account_yet ())]
