@@ -16,7 +16,7 @@ COPY --link --chown=1000:1000 packages /home/opam/packages/
 
 RUN npm install --legacy-peer-deps
 
-COPY --link --chown=1000:1000 dune dune-project index.html postcss.config.js tailwind.config.js vite.config.js Makefile /home/opam/
+COPY --link --chown=1000:1000 dune dune-project index.html vite.config.js Makefile /home/opam/
 
 COPY --link --chown=1000:1000 icons /home/opam/icons/
 
