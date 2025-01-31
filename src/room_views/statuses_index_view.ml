@@ -9,7 +9,7 @@ let input_area model timeline room =
         [class' "flex flex-col items-center p-4"]
         [ Editor.view
             ~container_classes:
-              "w-full max-w-screen-md items-center justify-center"
+              "w-full max-w-(--breakpoint-md) items-center justify-center"
             ~textarea_classes:"h-24" timeline.send_editor
           |> Vdom.map editorMsg ]
     else
@@ -20,7 +20,7 @@ let input_area model timeline room =
               "mb-4 w-fit cursor-pointer rounded-lg border-2 \
                bg-dominant-soft-light px-8 py-2 font-bold shadow \
                hover:bg-dominant-light hover:shadow-md dark:bg-dominant-dark \
-               hover:dark:bg-dominant-soft-dark"
+               dark:hover:bg-dominant-soft-dark"
             "New status" ]
   else noNode
 
@@ -32,7 +32,7 @@ let view model timeline room events =
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
            div
-             [class' "mx-auto max-w-screen-md"]
+             [class' "mx-auto max-w-(--breakpoint-md)"]
              [ Common_view.message_card ~room ~event
                  ~on_click:(fun room event ->
                    goTo @@ Room (Id room##roomId, Some (event##getId ())) )

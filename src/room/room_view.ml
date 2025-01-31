@@ -41,8 +41,8 @@ let display_modal model room =
     Belt.List.map other_displays (fun display ->
         let classes =
           "block cursor-pointer overflow-hidden hover:bg-dominant-light \
-           active:bg-deco-blue/50 hover:dark:bg-dominant-dark \
-           active:dark:bg-deco-blue "
+           active:bg-deco-blue/50 dark:hover:bg-dominant-dark \
+           dark:active:bg-deco-blue "
           ^ if default_display = display then "font-bold" else ""
         in
         let msg = ChangeDisplay (display_to_identifier_string display) in
@@ -294,7 +294,7 @@ let view model room =
       div
         [ class'
             "from-inherit to-transparent mx-4 flex items-center \
-             justify-between border-dominant-soft-light bg-gradient-to-b pb-2 \
+             justify-between border-dominant-soft-light bg-linear-to-b pb-2 \
              pt-4 dark:border-dominant-soft-dark" ]
         [ avatar_view "h-10 w-10"
         ; div

@@ -7,6 +7,8 @@ import melangePlugin from 'vite-plugin-melange'
 
 import { VitePWA } from 'vite-plugin-pwa'
 
+import tailwindcss from '@tailwindcss/vite'
+
 export default defineConfig({
   base: "",
   build: {
@@ -30,6 +32,7 @@ export default defineConfig({
       buildCommand: "make build",
       watchCommand: "make watch",
     }),
+    tailwindcss(),
     createSvgIconsPlugin({
       // Specify the icon folder to be cached
       iconDirs: [path.resolve(process.cwd(), 'node_modules/bytesize-icons/dist/icons'), path.resolve(process.cwd(), 'icons')],
