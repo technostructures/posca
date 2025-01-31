@@ -1,10 +1,18 @@
 type error = HomeserverError | CredentialsError | NoError
 
 type model =
-  {homeserver: string; username: string; password: string; error: error}
+  { homeserver: string
+  ; username: string
+  ; password: string
+  ; error: error
+  ; waiting: bool }
 
 let init () =
-  {homeserver= Config.matrix_domain; username= ""; password= ""; error= NoError}
+  { homeserver= Config.matrix_domain
+  ; username= ""
+  ; password= ""
+  ; error= NoError
+  ; waiting= false }
 
 type msg =
   | GoTo of Router.route
@@ -74,13 +82,14 @@ let update model = function
         | Local localpart ->
             find_server_config_cmd model localpart model.homeserver
       in
-      (model, cmd)
+      ({model with waiting= true}, cmd)
   | LoggedIn (Ok (res, homeserver)) ->
       let () = Js.log res in
-      (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver])
+      ( {model with waiting= false}
+      , Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res homeserver] )
   | LoggedIn (Error err) ->
       let () = Js.log ("login failed: " ^ err) in
-      ({model with error= CredentialsError}, Tea.Cmd.none)
+      ({model with error= CredentialsError; waiting= false}, Tea.Cmd.none)
   | SavedSession (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
@@ -126,7 +135,7 @@ let view model =
     [ Tea.Html.form ~unique:"login"
         [ id "login"
         ; class'
-            "cut-corners-borders border-contrast-light mx-auto \
+            "cut-corners-borders mx-auto border-contrast-light \
              bg-dominant-light p-10 dark:bg-dominant-soft-dark"
         ; onSubmit login ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
@@ -137,7 +146,7 @@ let view model =
             ; input'
                 [ type' "text"
                 ; class'
-                    "mb-4 rounded-lg bg-dominant-soft-light p-1 outline-none \
+                    "mb-4 rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                      dark:bg-dominant-dark"
                 ; id "homeserver-field"
                 ; onInput saveHomeserver
@@ -149,7 +158,7 @@ let view model =
             ; input'
                 [ type' "text"
                 ; class'
-                    "rounded-lg bg-dominant-soft-light p-1 outline-none \
+                    "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                      dark:bg-dominant-dark"
                 ; id "username-field"
                 ; onInput saveUserName
@@ -162,7 +171,7 @@ let view model =
                 [ type' "password"
                 ; id "password-field"
                 ; class'
-                    "rounded-lg bg-dominant-soft-light p-1 outline-none \
+                    "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                      dark:bg-dominant-dark"
                 ; onInput savePassword
                 ; value model.password ]
@@ -171,11 +180,15 @@ let view model =
                 [class' "text-center"]
                 [ button
                     [ type' "submit"
+                    ; disabled model.waiting
                     ; class'
-                        "mb-4 mt-8 rounded-lg bg-dominant-soft-light \
-                         dark:bg-dominant-soft-dark hover:bg-dominant-light \
-                         border-2 px-8 py-2 dark:hover:bg-dominant-dark" ]
-                    [text (T.login_submit ())] ] ]
+                        "mb-4 mt-8 rounded-lg border-2 bg-dominant-soft-light \
+                         px-8 py-2 hover:bg-dominant-light \
+                         dark:bg-dominant-soft-dark \
+                         dark:hover:bg-dominant-dark" ]
+                    [ text
+                        ( if model.waiting then "Processing..."
+                          else T.login_submit () ) ] ] ]
         ; div
             [class' "flex justify-between"]
             [ div [class' ""] [text (T.login_no_account_yet ())]

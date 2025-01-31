@@ -29,7 +29,7 @@ let sync_state_view sync_state =
       | `ERROR | `STOPPED ->
           "border-icon-red" )
     | None ->
-        "border-neutral-dark border-b-beware-orange dark:border-neutral-light"
+        "border-neutral-dark dark:border-neutral-light"
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -61,7 +61,7 @@ let view model =
   let hamburger_button =
     Components.button_link ~icon_only:true ~msg:ToggleMenu ~icon:"main-menu"
       ~mobile_icon_only:true
-      ~classes:"w-8 justify-center !p-0 md:w-[60px] md:!px-5 md:!py-2.5"
+      ~classes:"w-8 justify-center p-0! md:w-[60px] md:px-5! md:py-2.5!"
       (T.header_toggle_menu ())
   in
   let login_button =
@@ -118,7 +118,7 @@ let view model =
       (T.header_logout ())
   in
   let overflow_button items =
-    Components.ClickDropdown.element "md:py-2.5mr-2 !p-0 pl-3 md:hidden md:px-5"
+    Components.ClickDropdown.element "md:py-2.5mr-2 p-0! pl-3 md:hidden md:px-5"
       ~items ~button_icon:"ellipsis-vertical" ~button_label:"More"
   in
   let left_buttons =

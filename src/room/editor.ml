@@ -228,7 +228,7 @@ let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     [ ( class'
       @@ "w-full flex-1 rounded-[18px] border-2 border-contrast-light \
           bg-dominant-soft-light p-2 text-neutral-soft-dark shadow-none \
-          outline-none dark:border-dominant-dark dark:bg-dominant-soft-dark \
+          outline-hidden dark:border-dominant-dark dark:bg-dominant-soft-dark \
           dark:text-neutral-soft-light " ^ height_class ^ " "
       ^ if border then "border-2" else "" )
       (* ^ textarea_classes ) *)
@@ -318,7 +318,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
           [ input'
               [ type' "text"
               ; class'
-                  "rounded-lg bg-dominant-light p-1 outline-none \
+                  "rounded-lg bg-dominant-light p-1 outline-hidden \
                    dark:bg-dominant-dark"
               ; id "link_input"
               ; onInput saveLink ]
@@ -336,10 +336,10 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
                hover:text-contrast-light/50 \
                disabled:text-neutral-soft-dark/20  dark:border-dominant-dark \
                dark:text-neutral-soft-light/50 \
-               hover:dark:text-neutral-soft-light \
-               disabled:dark:text-neutral-soft-light/20"
+               dark:hover:text-neutral-soft-light \
+               dark:disabled:text-neutral-soft-light/20"
             , true )
-          ; ("!dark:text-neutral-soft-light !text-neutral-soft-dark", active)
+          ; ("!dark:text-neutral-soft-light text-neutral-soft-dark!", active)
           ; ("border-r", br)
           ; ("border-l", bl) ]
       ; Attributes.disabled disabled
@@ -362,8 +362,8 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
                 hover:text-neutral-soft-dark disabled:cursor-default \
                 disabled:text-neutral-soft-dark/20 dark:border-dominant-dark \
                 dark:text-neutral-soft-light/50 \
-                hover:dark:text-neutral-soft-light \
-                disabled:dark:text-neutral-soft-light/20"
+                dark:hover:text-neutral-soft-light \
+                dark:disabled:text-neutral-soft-light/20"
            ; title "Heading" ]
            [Icons.icon "heading"] )
         [ btn

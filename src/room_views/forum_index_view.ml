@@ -43,17 +43,17 @@ let send_box (model : Room.model) timeline room =
       ; div
           [ class'
               "h-46 flex flex-1 flex-col overflow-hidden rounded-[18px] \
-               text-neutral-soft-dark shadow-none outline-none \
+               text-neutral-soft-dark shadow-none outline-hidden \
                hover:border-contrast-light/50 focus:border-contrast-light/50 \
                focus-visible:border-contrast-light/50 \
-               dark:text-neutral-soft-light hover:dark:border-contrast-dark/50 \
-               focus:dark:border-contrast-dark/50 \
-               focus-visible:dark:border-contrast-dark/50" ]
+               dark:text-neutral-soft-light dark:hover:border-contrast-dark/50 \
+               dark:focus:border-contrast-dark/50 \
+               dark:focus-visible:border-contrast-dark/50" ]
           [ textarea
               [ class'
-                  "mb-2 h-14 w-full resize-none rounded-[18px] \
-                   bg-dominant-light p-2 text-2xl font-bold \
-                   text-neutral-soft-dark shadow-none outline-none \
+                  "mb-2 h-12 w-full resize-none rounded-[18px] \
+                   bg-dominant-light px-4 py-2 text-xl font-semibold \
+                   text-neutral-soft-dark shadow-none outline-hidden \
                    dark:bg-dominant-soft-dark dark:text-neutral-soft-light "
               ; value timeline.new_post_title
               ; Html.on_ctrl_enter (editorMsg Send)
@@ -97,7 +97,7 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
   (* Js.log event; *)
   tr
     [ class'
-        "border-b-4 border-dominant-soft-light last:border-b-0 \
+        "border-b-4 border-dominant-light last:border-b-0 \
          dark:border-dominant-soft-dark" ]
     [ td
         [class' "w-full max-w-0 truncate py-4 text-2xl font-bold"]
@@ -118,9 +118,9 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
             event ]
     ; td
         [ class'
-            "flex justify-center whitespace-nowrap px-4 pb-4 text-center \n\
-            \             text-neutral-soft-dark/50 \
-             dark:text-neutral-soft-light/50 md:table-cell md:pb-0" ]
+            "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
+             text-neutral-soft-dark/50 dark:text-neutral-soft-light/50 \
+             md:table-cell md:pb-0" ]
         [Common_view.time_view room (get_latest_reply event) "" "italic"] ]
 
 let view (model : Room.model) timeline room (events : Matrix.matrix_event array)
@@ -150,7 +150,7 @@ let view (model : Room.model) timeline room (events : Matrix.matrix_event array)
                              border-2 bg-dominant-soft-light px-8 py-2 shadow \
                              hover:bg-dominant-light hover:shadow-md \
                              dark:bg-dominant-dark \
-                             hover:dark:bg-dominant-soft-dark"
+                             dark:hover:bg-dominant-soft-dark"
                           "New thread" ]
                   ; th [class' "whitespace-nowrap"] []
                   ; th [class' "whitespace-nowrap"] []
