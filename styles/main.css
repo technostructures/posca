@@ -85,3 +85,12 @@
     border-color: var(--color-gray-200, currentColor);
   }
 }
+
+/*
+  The preflight reset breaks the <dialog> element margins
+*/
+@layer base {
+  dialog {
+    margin: auto;
+  }
+}
