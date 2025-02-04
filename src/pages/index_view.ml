@@ -32,17 +32,21 @@ let description_view () =
 
 let links_view () =
   section
-    [class' "mt-12 pb-4"]
+    [ class'
+        "flex flex-col md:flex-row justify-between items-center mt-4 pb-4 \
+         gap-4 border-t-2 pt-4 border-dominant-light \
+         dark:border-dominant-soft-dark" ]
     [ p
         [ class'
-            "px-2 py-4 dark:border-dominant-soft-dark flex flex-col \
-             items-center align-items opacity-70 hover:opacity-100" ]
+            "group flex flex-col md:flex-row items-center gap-4 \
+             mix-blend-luminosity hover:mix-blend-normal" ]
         [ a
             [href "https://technostructures.org"; target "_blank"]
-            [ Icons.icon ~class':"inline-block h-20! w-20!"
+            [ Icons.icon ~class':"inline-block h-15! w-15!"
                 "technostructures-cube" ]
         ; a
-            [href "https://technostructures.org"; class' "underline"]
+            [ href "https://technostructures.org"
+            ; class' "underline opacity-70 group-hover:opacity-100" ]
             [text "A Technostructures project"] ]
     ; p
         [class' "text-center"]
