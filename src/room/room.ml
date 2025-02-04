@@ -32,8 +32,8 @@ let display_to_string = function
       "chat"
   | Forum ->
       "forum"
-  | Statuses ->
-      "statuses"
+  | Microblogging ->
+      "microblogging"
   | Media ->
       "media"
   | Space ->
@@ -44,8 +44,8 @@ let display_to_identifier_string = function
       "org.technostructures.posca.chat"
   | Forum ->
       "org.technostructures.posca.forum"
-  | Statuses ->
-      "org.technostructures.posca.statuses"
+  | Microblogging ->
+      "org.technostructures.posca.microblogging"
   | Media ->
       "org.technostructures.posca.media"
   | Space ->
@@ -54,8 +54,8 @@ let display_to_identifier_string = function
 let string_to_display = function
   | "org.technostructures.posca.forum" ->
       Matrix.Forum
-  | "org.technostructures.posca.statuses" ->
-      Statuses
+  | "org.technostructures.posca.microblogging" ->
+      Microblogging
   | "org.technostructures.posca.media" ->
       Media
   | _ ->

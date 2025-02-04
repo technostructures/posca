@@ -93,7 +93,7 @@ let scrolled_cmd display direction timeline_window =
       paginate_backwards_cmd timeline_window scroll_height
   | Forum, Up ->
       paginate_backwards_cmd timeline_window scroll_height
-  | Statuses, Down ->
+  | Microblogging, Down ->
       paginate_backwards_cmd timeline_window None
   | Media, Down ->
       paginate_backwards_cmd timeline_window None
@@ -110,7 +110,7 @@ let paginated_scroll_cmd offset = function
       scroll_down_cmd ~offset ()
   | Forum ->
       scroll_down_cmd ~offset ()
-  | Statuses ->
+  | Microblogging ->
       Tea.Cmd.none
   | Media ->
       Tea.Cmd.none
@@ -129,7 +129,7 @@ let init_scroll_cmd scrolled_position = function
       keep_scrolled_down scrolled_position
   | Forum ->
       keep_scrolled_down scrolled_position
-  | Statuses ->
+  | Microblogging ->
       Tea.Cmd.none
   | Media ->
       Tea.Cmd.none
@@ -141,7 +141,7 @@ let new_event_scroll_cmd scrolled_position = function
       keep_scrolled_down scrolled_position
   | Forum ->
       keep_scrolled_down scrolled_position
-  | Statuses ->
+  | Microblogging ->
       Tea.Cmd.none
   | Media ->
       Tea.Cmd.none

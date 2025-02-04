@@ -47,8 +47,8 @@ let display_to_string = function
       "Chat"
   | Forum ->
       "Forum"
-  | Statuses ->
-      "Statuses"
+  | Microblogging ->
+      "Microblogging"
   | Media ->
       "Media"
   | Space ->
@@ -59,8 +59,8 @@ let display_to_identifier_string = function
       "org.technostructures.posca.chat"
   | Forum ->
       "org.technostructures.posca.forum"
-  | Statuses ->
-      "org.technostructures.posca.statuses"
+  | Microblogging ->
+      "org.technostructures.posca.microblogging"
   | Media ->
       "org.technostructures.posca.media"
   | Space ->
@@ -69,8 +69,8 @@ let display_to_identifier_string = function
 let string_to_display = function
   | "org.technostructures.posca.forum" ->
       Matrix.Forum
-  | "org.technostructures.posca.statuses" ->
-      Statuses
+  | "org.technostructures.posca.microblogging" ->
+      Microblogging
   | "org.technostructures.posca.media" ->
       Media
   | "m.space" ->
@@ -112,8 +112,8 @@ let display_border = function
       "border-room-space hover:bg-room-space"
   | Chat ->
       "border-room-chat hover:bg-room-chat/20"
-  | Statuses ->
-      "border-room-statuses hover:bg-room-statuses/20"
+  | Microblogging ->
+      "border-room-microblogging hover:bg-room-microblogging/20"
   | Forum ->
       "border-room-forum hover:bg-room-forum/20"
   | Media ->
@@ -124,8 +124,8 @@ let display_bg = function
       "has-checked:bg-room-space"
   | Chat ->
       "has-checked:bg-room-chat/40"
-  | Statuses ->
-      "has-checked:bg-room-statuses/40"
+  | Microblogging ->
+      "has-checked:bg-room-microblogging/40"
   | Forum ->
       "has-checked:bg-room-forum/40"
   | Media ->
@@ -160,7 +160,7 @@ let display_selector model =
     ; div
         [class' "grid grid-cols-2 grid-rows-2 gap-x-8 gap-y-4"]
         [ radio_input_and_label Matrix.Chat
-        ; radio_input_and_label Matrix.Statuses
+        ; radio_input_and_label Matrix.Microblogging
         ; radio_input_and_label Matrix.Media
         ; radio_input_and_label Matrix.Forum ] ]
 
