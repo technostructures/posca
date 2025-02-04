@@ -30,10 +30,43 @@ let description_view () =
         ; a [href "https://matrix.org"; class' "underline"] [text "Matrix"]
         ; text ", it is decentralized and (soon) encrypted." ] ]
 
+let links_view () =
+  section
+    [class' "mt-12 pb-4"]
+    [ p
+        [ class'
+            "px-2 py-4 dark:border-dominant-soft-dark flex flex-col \
+             items-center align-items opacity-70 hover:opacity-100" ]
+        [ a
+            [href "https://technostructures.org"; target "_blank"]
+            [ Icons.icon ~class':"inline-block h-20! w-20!"
+                "technostructures-cube" ]
+        ; a
+            [href "https://technostructures.org"; class' "underline"]
+            [text "A Technostructures project"] ]
+    ; p
+        [class' "text-center"]
+        [ a
+            [ href "https://technostructures.org/en/projects/posca/"
+            ; target "_blank"
+            ; class' "underline opacity-70 hover:opacity-100" ]
+            [text "Presentation"]
+        ; text {js| · |js}
+        ; a
+            [ href "https://gitlab.com/technostructures/posca/posca/"
+            ; target "_blank"
+            ; class' "underline opacity-70 hover:opacity-100" ]
+            [text "Code"]
+        ; text {js| · |js}
+        ; a
+            [ href "https://matrix.to/#/#posca:matrix.asso-fare.fr"
+            ; target "_blank"
+            ; class' "underline opacity-70 hover:opacity-100" ]
+            [text "Matrix"] ] ]
+
 let view _model =
   div
-    [ id "welcome-page"
-    ; class' "flex h-full items-center justify-center overflow-y-scroll" ]
+    [class' "flex h-full items-center justify-center overflow-y-scroll"]
     [ div
         [class' "max-h-full max-w-3xl p-4 text-lg"]
         [ title_view ()
@@ -42,4 +75,5 @@ let view _model =
               div
                 [class' "mt-4 justify-between md:flex"]
                 [Help.filters_section (); Help.room_type_section ()]
-            else noNode ) ] ]
+            else noNode )
+        ; links_view () ] ]
