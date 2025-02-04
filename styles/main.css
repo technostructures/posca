@@ -6,6 +6,7 @@
 @import './scrollbars.css' layer(utilities);
 
 @plugin '@tailwindcss/typography';
+@plugin '@igorkowalczyk/is-browser';
 
 @custom-variant dark (&:is(.dark *));
 
