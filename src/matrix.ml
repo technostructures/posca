@@ -187,15 +187,15 @@ let find_server_config homeserver =
 
 let logout () = client##logout true
 
-type room_type = Space | Chat | Forum | Statuses | Media
+type room_type = Space | Chat | Forum | Microblogging | Media
 
 let room_type_of_string = function
   | "space" ->
       Space
   | "forum" ->
       Forum
-  | "statuses" ->
-      Statuses
+  | "microblogging" ->
+      Microblogging
   | "media" ->
       Media
   | _ ->
@@ -206,8 +206,8 @@ let string_of_room_type = function
       "space"
   | Forum ->
       "forum"
-  | Statuses ->
-      "statuses"
+  | Microblogging ->
+      "microblogging"
   | Media ->
       "media"
   | Chat ->
@@ -217,8 +217,8 @@ let parse_room_type type_string =
   match type_string with
   | "m.space" ->
       Space
-  | "org.technostructures.posca.statuses" ->
-      Statuses
+  | "org.technostructures.posca.microblogging" ->
+      Microblogging
   | "org.technostructures.posca.forum" ->
       Forum
   | "org.technostructures.posca.media" ->
@@ -262,8 +262,8 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
         Some ("type", "m.space")
     | Chat ->
         None
-    | Statuses ->
-        Some ("type", "org.technostructures.posca.statuses")
+    | Microblogging ->
+        Some ("type", "org.technostructures.posca.microblogging")
     | Forum ->
         Some ("type", "org.technostructures.posca.forum")
     | Media ->

@@ -14,7 +14,7 @@ type model =
   ; filter_room: bool
   ; filter_chat: bool
   ; filter_forum: bool
-  ; filter_statuses: bool
+  ; filter_microblogging: bool
   ; filter_media: bool }
 
 type msg =
@@ -28,7 +28,7 @@ type msg =
   | ToggleFilterRoom
   | ToggleFilterChat
   | ToggleFilterForum
-  | ToggleFilterStatuses
+  | ToggleFilterMicroblogging
   | ToggleFilterMedia
   | ResetFilters
   | ResetFilterName
@@ -56,7 +56,7 @@ let init () =
   ; filter_room= false
   ; filter_chat= false
   ; filter_forum= false
-  ; filter_statuses= false
+  ; filter_microblogging= false
   ; filter_media= false }
 
 let get_parents room =
@@ -394,7 +394,7 @@ let reset_filters model =
   ; filter_space= false
   ; filter_chat= false
   ; filter_forum= false
-  ; filter_statuses= false
+  ; filter_microblogging= false
   ; filter_media= false
   ; filter_room= false }
 
@@ -462,8 +462,10 @@ let update model = function
       let model = {model with filter_forum= not model.filter_forum} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
-  | ToggleFilterStatuses ->
-      let model = {model with filter_statuses= not model.filter_statuses} in
+  | ToggleFilterMicroblogging ->
+      let model =
+        {model with filter_microblogging= not model.filter_microblogging}
+      in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
   | ToggleFilterMedia ->
@@ -538,8 +540,8 @@ let room_type_gradient_from room =
       "from-room-space/50 dark:from-room-space"
   | Chat ->
       "from-room-chat/35 dark:from-room-chat"
-  | Statuses ->
-      "from-room-statuses/50 dark:from-room-statuses"
+  | Microblogging ->
+      "from-room-microblogging/50 dark:from-room-microblogging"
   | Forum ->
       "from-room-forum/50 dark:from-room-forum"
   | Media ->
@@ -551,8 +553,8 @@ let room_type_border_left room =
       "border-l-room-space"
   | Chat ->
       "border-l-room-chat"
-  | Statuses ->
-      "border-l-room-statuses"
+  | Microblogging ->
+      "border-l-room-microblogging"
   | Forum ->
       "border-l-room-forum"
   | Media ->
@@ -613,11 +615,11 @@ let rec room_view route = function
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "to-transparent border-y-0 bg-linear-to-r transition \
-                 duration-300 after:absolute after:right-[-11px] after:z-50 \
-                 after:h-12 after:w-1 after:border-y-[4px] \
-                 after:border-r-[4px] after:border-y-contrast-light \
-                 after:border-r-[transparent] after:bg-dominant-light \
-                 dark:after:right-[1px] dark:after:border-y-contrast-dark \
+                 duration-300 after:absolute firefox:after:right-0 \
+                 chrome:after:right-[-10px] after:z-50 after:h-12 after:w-1 \
+                 after:border-y-[4px] after:border-r-[4px] \
+                 after:border-y-contrast-light after:border-r-[transparent] \
+                 after:bg-dominant-light dark:after:border-y-contrast-dark \
                  dark:after:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
@@ -879,8 +881,8 @@ let view route model =
                     (*     model.filter_chat *)
                     (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
                     (*     model.filter_forum *)
-                    (* ; filter_checkbox "Filter statuses" ~classes:"bg-room-statuses" *)
-                    (*     model.filter_statuses *)
+                    (* ; filter_checkbox "Filter microblogging" ~classes:"bg-room-microblogging" *)
+                    (*     model.filter_microblogging *)
                     (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
                     (*     model.filter_media ] *)
                   ; reset_button ]

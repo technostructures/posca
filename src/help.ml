@@ -18,7 +18,7 @@ let sidebar_filters =
 let room_types =
   [ {color= "bg-room-chat"; room_label= "Chat"}
   ; {color= "bg-room-forum"; room_label= "Forum"}
-  ; {color= "bg-room-statuses"; room_label= "Microblogging"}
+  ; {color= "bg-room-microblogging"; room_label= "Microblogging"}
   ; {color= "bg-room-media"; room_label= "Media sharing"} ]
 
 let filters_section () =

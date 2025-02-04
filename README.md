@@ -17,11 +17,11 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
     - [x] Displayed in a breadth-first way
     - [x] Displayed in a depth-first way
     - [ ] Sorted by likes
-- [x] Typed rooms for specific displays: statuses, forum, media (using [MSC1772](https://github.com/matrix-org/matrix-spec-proposals/pull/1772))
+- [x] Typed rooms for specific displays: microblogging, forum, media (using [MSC1772](https://github.com/matrix-org/matrix-spec-proposals/pull/1772))
 - [x] Chat view
     - [ ] Threads
     - [ ] Reply tree
-- [x] Statuses view
+- [x] Microblogging view
     - [x] Threads
     - [x] Reply tree
 - [x] Forum view

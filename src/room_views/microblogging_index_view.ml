@@ -41,7 +41,7 @@ let view model timeline room events =
   in
   [ input_area model timeline room
   ; div
-      ~unique:(room##roomId ^ "statuses")
+      ~unique:(room##roomId ^ "microblogging")
       [ id "message-list"
       ; class' "grow space-y-10 overflow-y-scroll pb-4"
       ; Scroll.on_scroll scrolled ]

@@ -7,7 +7,7 @@ let display_to_icon = function
       "message" (* "mail" *)
   | Forum ->
       "edit"
-  | Statuses ->
+  | Microblogging ->
       "heart"
       (* "twitter" *)
       (* "microphone" *)
@@ -24,7 +24,7 @@ let display_modal model room =
   in
   let default_display = Matrix.room_default_type room in
   let other_displays =
-    Belt.List.keep [Matrix.Chat; Forum; Statuses; Media] (fun display ->
+    Belt.List.keep [Matrix.Chat; Forum; Microblogging; Media] (fun display ->
         display != current_display )
   in
   let button_text =
@@ -83,8 +83,8 @@ let dispatch_display_index (model : Room.model) timeline room =
       Chat_index_view.view model timeline room events
   | Media ->
       Media_index_view.view model timeline room events
-  | Statuses ->
-      Statuses_index_view.view model timeline room events
+  | Microblogging ->
+      Microblogging_index_view.view model timeline room events
   | Forum ->
       Forum_index_view.view model timeline room events
   | Space ->
@@ -124,8 +124,8 @@ let rec find_ancestor room timeline event =
 (*         Chat_thread_view.view model timeline room event *)
 (*     | Media -> *)
 (*         Media_thread_view.view model timeline room event *)
-(*     | Statuses -> *)
-(*         Statuses_thread_view.view model timeline room event *)
+(*     | Microblogging -> *)
+(*         Microblogging_thread_view.view model timeline room event *)
 (*     | Forum -> *)
 (*         Forum_thread_view.view model timeline room event *)
 (*     | Space -> *)
@@ -141,8 +141,8 @@ let dispatch_display_thread (model : Room.model) event timeline room =
       Chat_thread_view.view model timeline room ancestor
   | Media ->
       Media_thread_view.view model timeline room ancestor event
-  | Statuses ->
-      Statuses_thread_view.view model timeline room ancestor event
+  | Microblogging ->
+      Microblogging_thread_view.view model timeline room ancestor event
   | Forum ->
       Forum_thread_view.view model timeline room ancestor
   | Space ->

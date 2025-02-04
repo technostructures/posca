@@ -121,7 +121,7 @@ let rec send_reply_cmd message event as_thread =
   (*   | None -> *)
   (*       parent_id *)
   (* in *)
-  (* in statuses view replies in subthread should still reply to the replied message and not the last in subthread *)
+  (* in microblogging view replies in subthread should still reply to the replied message and not the last in subthread *)
   let relates_to =
     { Matrix.rel_type= "m.thread"
     ; event_id= thread_id
