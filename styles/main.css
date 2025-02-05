@@ -41,17 +41,17 @@
   --color-black: #000;
 
   --color-dominant-dark: #122149;
-  --color-dominant-light: #e2eafb;
+  --color-dominant-light:rgb(202, 209, 243);
   --color-dominant-soft-dark: #1d2f56;
-  --color-dominant-soft-light: #f8f8f7;
+  --color-dominant-soft-light:rgb(241, 242, 247);
 
   --color-contrast-dark: #ffffff;
-  --color-contrast-light: #16163c;
+  --color-contrast-light:rgb(21, 20, 78);
 
-  --color-neutral-dark: #232629;
-  --color-neutral-light: #fcfcfc;
-  --color-neutral-soft-dark: #31363b;
-  --color-neutral-soft-light: #eff0f1;
+  --color-neutral-dark:rgb(23, 24, 32);
+  --color-neutral-light:rgb(233, 234, 241);
+  --color-neutral-soft-dark:rgb(26, 29, 54);
+  --color-neutral-soft-light:rgb(237, 235, 255);
 
   --color-room-space: #efa437;
   --color-room-microblogging: #4e8384;
