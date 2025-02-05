@@ -520,18 +520,31 @@ let video_to_html ?(width = Some 600) ?(height = Some 400)
     Matrix_sdk.Client.get_http_uri_for_mxc base_url
       ~mxc:video_params.thumbnail_url ~allow_direct_links ()
   in
-  let open Tea.Html in
+  (* let open Tea.Html in *)
   let open Tea.Html.Attributes in
   (* Js.log ("video_uri " ^ video_uri) ; *)
-  video
-    [ class' classes
-    ; controls controls_enabled
-    ; autoplay autoplay_enabled
-    ; loop true
-    ; poster thumbnail_uri
-    ; src video_uri
-    ; title video_params.body ]
-    []
+  let controls_view () =
+    Vdom.fullnode "" "media-control-bar" "" ""
+      [class' "flex flex-row w-full justify-between"]
+      [ Vdom.fullnode "" "media-play-button" "" "" [class' ""] []
+      ; Vdom.fullnode "" "media-mute-button" "" "" [class' ""] []
+      ; Vdom.fullnode "" "media-volume-button" "" "" [class' ""] []
+      ; Vdom.fullnode "" "media-time-button" "" "" [class' ""] []
+      ; Vdom.fullnode "" "media-pip-button" "" "" [class' ""] []
+      ; Vdom.fullnode "" "media-fullscreen-button" "" "" [class' ""] [] ]
+  in
+  Vdom.fullnode "" "media-controller" "" "" []
+    [ Vdom.fullnode "" "matrix-video" "" ""
+        [ class' classes
+        ; controls false
+        ; autoplay autoplay_enabled
+        ; loop true
+        ; poster thumbnail_uri
+        ; src video_uri
+        ; title video_params.body
+        ; Vdom.attribute "" "slot" "media" ]
+        []
+    ; (if controls_enabled then controls_view () else Tea.Html.noNode) ]
 
 module TypeState = Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
