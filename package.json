@@ -41,7 +41,9 @@
     "fuse.js": "^7.0.0",
     "javascript-time-ago": "^2.5.9",
     "matrix-js-sdk": "^36.0.0",
+    "media-chrome": "^4.4.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
+    "super-media-element": "^1.4.2",
     "tiptap-markdown": "^0.8.10"
   }
 }
