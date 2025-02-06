@@ -1,15 +1,26 @@
-import { SuperVideoElement } from 'super-media-element';
+import { CustomVideoElement } from 'custom-media-element';
 
-class MatrixVideo extends SuperVideoElement {
+class MatrixVideo extends CustomVideoElement {
+  static getTemplateHTML = (attrs) => {
+    const { src, ...rest } = attrs;
+    return super.getTemplateHTML(rest);
+  };
 
-  async load() {
-    // we start rendering nativeEl and add a tick so it exists
-    this.loadComplete?.resolve();
-    await this.loadComplete;
-    await Promise.resolve();
+  attributeChangedCallback(attrName, oldValue, newValue) {
+    if (attrName !== 'src') {
+      super.attributeChangedCallback(attrName, oldValue, newValue);
+    }
 
-    if (!this.src.startsWith('blob:')) {
-      await window.fetch(this.src)
+    if (attrName === 'src' && oldValue != newValue) {
+      this.load(oldValue, newValue);
+    }
+  }
+
+  async load(oldSrc, newSrc) {
+    URL.revokeObjectURL(oldSrc);
+
+    if (!newSrc.startsWith('blob:')) {
+      await window.fetch(newSrc)
         .then((response) => {
           if (!response.ok) {
             throw new Error(`HTTP error! Status: ${response.status}`);
@@ -18,7 +29,10 @@ class MatrixVideo extends SuperVideoElement {
           return response.blob();
         })
         .then((response) => {
-          this.nativeEl.src = URL.createObjectURL(response);
+          const object_url = URL.createObjectURL(response);
+
+          this.setAttribute('src', object_url);
+          this.nativeEl.setAttribute('src', object_url);
         });
     }
   }
