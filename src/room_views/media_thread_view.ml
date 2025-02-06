@@ -2,12 +2,7 @@ let thread_view (model : Room.model) room timeline root_event current_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   match Matrix.parse_message root_event with
-  | Text (Body _body) ->
-      div []
-        [ text
-            "Thread is not an image thread, use another display mode to see it."
-        ]
-  | Text (FormattedBody _formatted_body) ->
+  | Text _ ->
       div []
         [ text
             "Thread is not an image thread, use another display mode to see it."
