@@ -59,7 +59,7 @@ let init () = {current_room= NoRoom; rooms= Js.Dict.empty ()}
 (* "chat" *)
 (* Js.Dict.get model.current_display room##roomId |> string_of_option *)
 
-let subscriptions model =
+let subscriptions () =
   Tea.Sub.batch
     [ Matrix.subscribe_to_room_accountdata gotAccountData
     ; Matrix.subscribe_to_room_redaction gotRedaction ]
@@ -73,7 +73,7 @@ let peek_room_cmd room_id maybe_event_id msg =
 let resolve_alias_cmd room_alias msg =
   Tea_promise.result (Matrix.client##getRoomIdForAlias room_alias) msg
 
-let set_route model = function
+let set_route = function
   | Matrix.Id room_id, maybe_event_id ->
       let () = Js.log "Rooms.set_route" in
       Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id))
@@ -156,7 +156,7 @@ let update model = function
       ({model with current_room= Error err}, Tea.Cmd.none)
   | AddRoom room -> (
     match Js.Dict.get model.rooms room##roomId with
-    | Some room_model ->
+    | Some _room_model ->
         (model, Tea.Cmd.none)
     | None ->
         let room_model, room_cmd = Room.init room None in
@@ -188,9 +188,9 @@ let update model = function
             Tea.Cmd.none
       in
       (model, cmd)
-  | GotRedaction (event, room) ->
+  | GotRedaction (_event, _room) ->
       (model, Tea.Cmd.none)
-  | GotAccountData (event, room, previous_event) ->
+  | GotAccountData (event, room, _previous_event) ->
       let event_type = event##getType () in
       let event_content = event##getContent () in
       (* Js.log event_type ; *)

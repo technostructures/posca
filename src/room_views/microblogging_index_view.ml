@@ -1,6 +1,6 @@
 open Timeline
 
-let input_area model timeline room =
+let input_area timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   if room##maySendMessage () then
@@ -24,7 +24,7 @@ let input_area model timeline room =
             "New status" ]
   else noNode
 
-let view model timeline room events =
+let view timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let message_list =
@@ -39,7 +39,7 @@ let view model timeline room events =
                  () ] )
     |> Belt.List.fromArray
   in
-  [ input_area model timeline room
+  [ input_area timeline room
   ; div
       ~unique:(room##roomId ^ "microblogging")
       [ id "message-list"

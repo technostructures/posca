@@ -93,7 +93,7 @@ let subscribe_to_iauth model created_tagger state_updated_tagger =
             (Js.Null.toOption auth_dict) )
         ~stateUpdated:(fun auth_type stage_status ->
           callbacks.enqueue (state_updated_tagger auth_type stage_status) )
-        ~requestEmailToken:(fun email secret attempt session_id ->
+        ~requestEmailToken:(fun email secret attempt _session_id ->
           Matrix.request_register_email_token email secret attempt )
         ()
     in

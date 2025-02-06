@@ -7,7 +7,7 @@ let ri = register_icons
 let aria_label label = Vdom.attribute "" "aria-label" label
 
 let icon ?(path = "") ?(prefix = "") ?(class' = "") name =
-  let href = path ^ "#" ^ prefix ^ "icon-" ^ name in
+  let href = Printf.sprintf "%s#%sicon-%s" path prefix name in
   let open Vdom in
   fullnode "http://www.w3.org/2000/svg" "svg" "" ""
     [ attribute "" "class"

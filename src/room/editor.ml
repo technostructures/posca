@@ -220,7 +220,8 @@ let update model = function
 let send_property send_on_enter =
   if send_on_enter then Html.on_enter send else Html.on_ctrl_enter send
 
-let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
+let markdown_editor ~send_on_enter ?(thin = false) ?(border = true)
+    ?(textarea_classes = "") model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let height_class = if thin then "min-h-16" else "min-h-32" in
@@ -230,8 +231,7 @@ let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
           bg-dominant-soft-light p-2 text-neutral-soft-dark shadow-none \
           outline-hidden dark:border-dominant-dark dark:bg-dominant-soft-dark \
           dark:text-neutral-soft-light " ^ height_class ^ " "
-      ^ if border then "border-2" else "" )
-      (* ^ textarea_classes ) *)
+      ^ if border then "border-2 " else "" ^ textarea_classes )
     ; value model.md (* ; on_send send_msg *)
     ; send_property send_on_enter
     ; Tea.Html.Events.onInput ~key:model.key saveMd ]
@@ -474,19 +474,21 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       ^ if border then "border-2" else "" ) ]
     (link_modal model :: main_content)
 
-let editor_view ~send_on_enter ?(thin = false) ?(border = true) model =
+let editor_view ~send_on_enter ?(thin = false) ?(border = true)
+    ?(textarea_classes = "") model =
   match !default_editor with
   | Markdown ->
-      markdown_editor ~send_on_enter ~thin ~border model
+      markdown_editor ~send_on_enter ~thin ~border ~textarea_classes model
   | Tiptap ->
       tiptap_editor ~send_on_enter ~thin ~border model
 
-let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
+let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true)
+    ?(textarea_classes = "") model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
     [class' "grow overflow-hidden"]
-    [ editor_view ~send_on_enter ~thin ~border model
+    [ editor_view ~send_on_enter ~thin ~border ~textarea_classes model
     ; div
         [class' "m-1"]
         [ label
@@ -521,9 +523,9 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     else noNode
   in
   div
-    [class' ("relative flex shrink-0" ^ container_classes)]
+    [class' ("relative flex shrink-0 " ^ container_classes)]
     [ hide_button
-    ; view_inner ~send_on_enter ~thin model
+    ; view_inner ~send_on_enter ~thin ~textarea_classes model
     ; button
         [class' "ml-2"; type' "submit"; onClick send]
         [Icons.icon ~class':"h-5 w-5" "send2"] ]

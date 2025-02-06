@@ -282,7 +282,7 @@ let update room display model = function
   (* | SetCurrent ( Some current_event) -> *)
   (*     Js.log "FOCUS SENT"; *)
   (*     ({model with current_event = Some current_event}, Tea.Cmd.msg (EventMsg (current_event, Event.Focus))) *)
-  | GotEvent (event, to_start_of_timeline, removed, data, is_current) ->
+  | GotEvent (_event, to_start_of_timeline, _removed, data, _is_current) ->
       (* ( {model with events= Event.add_event model.events event} *)
       (* , new_event_scroll_cmd model.scrolled_position display ) *)
       (* TODO: use paginate *)
@@ -339,19 +339,19 @@ let update room display model = function
   | SentMessage (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | EventMsg (event, event_msg) ->
+  | EventMsg (_event, _event_msg) ->
       failwith "gated"
-      (* let event_cmd = Event.update_event room event event_msg in *)
-      (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
-      (* let event_state = Event.get_state event in *)
-      (* let event_new_state, event_cmd = *)
-      (*   Event.update event_state event_msg in *)
-      (* Event.set_state event event_new_state; *)
-      (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
-      (* let events, cmd = *)
-      (*   Event.update_events model.events event event_msg *)
-      (* in *)
-      (* ({model with events}, Tea.Cmd.map (eventMsg event) cmd) *)
+  (* let event_cmd = Event.update_event room event event_msg in *)
+  (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
+  (* let event_state = Event.get_state event in *)
+  (* let event_new_state, event_cmd = *)
+  (*   Event.update event_state event_msg in *)
+  (* Event.set_state event event_new_state; *)
+  (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
+  (* let events, cmd = *)
+  (*   Event.update_events model.events event event_msg *)
+  (* in *)
+  (* ({model with events}, Tea.Cmd.map (eventMsg event) cmd) *)
   | ShowSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Show in
       ({model with send_editor}, Tea.Cmd.none)
@@ -364,10 +364,10 @@ let update room display model = function
     match Editor.get_content model.send_editor with
     | Plain "" | Html ("", _) ->
         (model, Tea.Cmd.none)
-    | _ as message_body ->
+    | message_body ->
         let cmd = send_message_cmd model room message_body in
         let send_editor = Editor.after_send model.send_editor in
-        ({model with send_editor; new_post_title= ""}, Tea.Cmd.none) )
+        ({model with send_editor; new_post_title= ""}, cmd) )
   | EditorMsg editor_msg ->
       let send_editor, editor_cmd =
         Editor.update model.send_editor editor_msg
