@@ -12,7 +12,7 @@ let message_body ?(should_remove_title = false) event =
     else "text-dominant-dark dark:text-dominant-light"
   in
   match Matrix.parse_message event with
-  | Text (Body body) ->
+  | Text {body; formatted_body= None} ->
       let body =
         if should_remove_title then Matrix.remove_title body else body
       in
@@ -20,7 +20,7 @@ let message_body ?(should_remove_title = false) event =
         [ class'
             ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color) ]
         [p [class' "whitespace-pre-wrap"] [text body]]
-  | Text (FormattedBody formatted_body) ->
+  | Text {formatted_body= Some formatted_body; _} ->
       let formatted_body =
         if should_remove_title then Matrix.remove_title_formatted formatted_body
         else formatted_body
