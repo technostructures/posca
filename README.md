@@ -137,6 +137,7 @@ Posca leverages the following open-source dependencies – thanks to them!
 - [javascript-time-ago](https://gitlab.com/catamphetamine/javascript-time-ago)
 - [markdown-it](https://github.com/markdown-it/markdown-it)
 - [matrix-js-sdk](https://github.com/matrix-org/matrix-js-sdk)
+- [Media Chrome](https://www.media-chrome.org)
 - [Melange](https://melange.re)
 - [Remix Icon](https://remixicon.com)
 - [Tailwind CSS](https://tailwindcss.com)
