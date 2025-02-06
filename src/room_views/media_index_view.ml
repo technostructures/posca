@@ -4,9 +4,9 @@ let thread_preview room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   match Matrix.parse_message event with
-  | Text (Body body) ->
+  | Text {body; formatted_body= None} ->
       noNode
-  | Text (FormattedBody formatted_body) ->
+  | Text {body; formatted_body= Some formatted_body} ->
       noNode
   | Image image_params ->
       let event_id = event##getId () in

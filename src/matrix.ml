@@ -430,67 +430,69 @@ let remove_mx_reply formatted_body =
   Js.String.replaceByRe ~regexp ~replacement:"" formatted_body
 
 (* https://spec.matrix.org/latest/client-server-api/#mroommessage-msgtypes *)
+(* TODO: this all assumes no encryption *)
 
-type body = FormattedBody of string | Body of string
+type text_params = {body: string; formatted_body: string option}
 
-type image_params = {body: string; url: string}
+type image_params = {body: string; formatted_body: string option; url: string}
 
-(* type video_metadata =
-     { duration: int option
-     ; h: int option
-     ; mimetype: string option
-     ; size: int option
-     ; w: int option
-     ; blurhash: string option }
+type thumbnail_info = {h: int; mimetype: string; size: int; w: int}
 
-    type thumbnail_info =
-     {h: int option; mimetype: string option; size: int option; w: int option} *)
-
-(* type video_thumbnail = {url: string option info: thumbnail_info } *)
+type video_info =
+  { duration: int
+  ; h: int
+  ; mimetype: string
+  ; size: int
+  ; thumbnail_info: thumbnail_info
+  ; thumbnail_url: string
+  ; w: int }
 
 type video_params =
-  { body: string
-  ; url: string (* ; metadata: video_metadata *)
-  ; thumbnail_url: string }
+  {body: string; formatted_body: string option; url: string; info: video_info}
 
-(* @TODO: uncomment and implement all message types *)
+(* TODO: uncomment and implement all message types *)
 type parsed_message =
-  | Text of body
+  | Text of text_params
   | Image of image_params
   | Video of video_params
-
 (* | Emote of body *)
 (* | Notice of body *)
 (* | File of ... *)
 (* | Audio of ... *)
 (* | Location of ... *)
+
 let parse_message event =
   let content = event##getContent () in
+  Js.log content ;
   match Js.Dict.get content "msgtype" with
   | None ->
-      Text (Body (Js.Dict.unsafeGet content "body"))
-  | Some "m.text" -> (
-    match Js.Dict.get content "formatted_body" with
-    | Some formatted_body ->
-        Text (FormattedBody formatted_body)
-    | None ->
-        Text (Body (Js.Dict.unsafeGet content "body")) )
+      Text
+        { body= Js.Dict.unsafeGet content "body"
+        ; formatted_body= Js.Dict.get content "formatted_body" }
+  | Some "m.text" ->
+      Text
+        { body= Js.Dict.unsafeGet content "body"
+        ; formatted_body= Js.Dict.get content "formatted_body" }
   | Some "m.image" ->
-      let body = Js.Dict.unsafeGet content "body" in
-      let url = Js.Dict.unsafeGet content "url" in
-      Image {body; url}
+      Image
+        { body= Js.Dict.unsafeGet content "body"
+        ; formatted_body= Js.Dict.get content "formatted_body"
+        ; url= Js.Dict.unsafeGet content "url" }
   | Some "m.video" ->
-      let body = Js.Dict.unsafeGet content "body" in
-      let url = Js.Dict.unsafeGet content "url" in
-      let thumbnail_url = Js.Dict.unsafeGet content "thumbnail_url" in
-      Video {body; url; thumbnail_url}
+      Video
+        { body= Js.Dict.unsafeGet content "body"
+        ; formatted_body= Js.Dict.get content "formatted_body"
+        ; url= Js.Dict.unsafeGet content "url"
+        ; info= Js.Dict.unsafeGet content "info" |> Obj.magic }
   (* | Some "m.emote" -> *)
   (* | Some "m.notice" -> *)
   (* | Some "m.file" -> *)
   (* | Some "m.audio" -> *)
   (* | Some "m.location" -> *)
   | Some _ ->
-      Text (Body (Js.Dict.unsafeGet content "body"))
+      Text
+        { body= Js.Dict.unsafeGet content "body"
+        ; formatted_body= Js.Dict.get content "formatted_body" }
 
 let image_to_html ?(width = Some 400) ?(height = Some 400)
     ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
@@ -518,7 +520,7 @@ let video_to_html ?(width = Some 600) ?(height = Some 400)
   in
   let thumbnail_uri =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url
-      ~mxc:video_params.thumbnail_url ~allow_direct_links ()
+      ~mxc:video_params.info.thumbnail_url ~allow_direct_links ()
   in
   (* let open Tea.Html in *)
   let open Tea.Html.Attributes in
