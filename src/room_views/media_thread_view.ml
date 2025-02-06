@@ -70,7 +70,8 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                 ; comments_part_view model room timeline root_event ] ] ]
   | Video video_params ->
       let video_tag =
-        Matrix.video_to_html ~classes:"max-h-full max-w-full"
+        Matrix.video_to_html
+          ~classes:"md:absolute top-0 left-0 w-full h-full max-h-[80vh]"
           ~autoplay_enabled:true ~controls_enabled:true video_params
       in
       div
@@ -78,7 +79,7 @@ let thread_view (model : Room.model) room timeline root_event current_event =
         [class' "flex grow flex-col overflow-auto md:flex-row"]
         [ sender_before_view room root_event
         ; div
-            [ class' "mb-4 flex grow items-center justify-center"
+            [ class' "mb-4 flex grow items-center justify-center relative"
             ; id (root_event##getId ()) ]
             [video_tag]
           (* bg-dominant-soft-dark *)
