@@ -1,8 +1,34 @@
 open Timeline
+open Tea.Html
+open Tea.Html.Attributes
+
+let sender_before_view room event =
+  Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden" room
+    event
+
+let sender_over_view room event =
+  Common_view.message_card_sender
+    ~additional_classes:
+      "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
+       bg-dominant-light/85 p-2 opacity-0 transition-opacity duration-300 \
+       group-hover:opacity-100 dark:bg-dominant-dark/70 md:flex"
+    ~large:false room event
+
+let pills_over_view room event =
+  div
+    [ class'
+        "absolute bottom-2 hidden w-full justify-around opacity-0 \
+         transition-opacity duration-300 group-hover:opacity-100 md:flex" ]
+    [ Common_view.replies_count_view room event
+    ; Common_view.likes_count_view room event ]
+
+let pills_after_view room event =
+  div
+    [class' "flex justify-around p-2 md:hidden"]
+    [ Common_view.replies_count_view ~invert_colors:true room event
+    ; Common_view.likes_count_view ~invert_colors:true room event ]
 
 let thread_preview room event =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
   match Matrix.parse_message event with
   | Text _ ->
       noNode
@@ -16,43 +42,15 @@ let thread_preview room event =
                 "max-h-full min-w-full object-cover align-bottom shadow-lg"
               image_params ]
       in
-      let sender_before =
-        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
-          room event
-      in
-      let sender_over =
-        Common_view.message_card_sender
-          ~additional_classes:
-            "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
-             bg-dominant-light/85 p-2 opacity-0 transition-opacity \
-             duration-300 group-hover:opacity-100 dark:bg-dominant-dark/70 \
-             md:flex"
-          ~large:false room event
-      in
-      let pills_over =
-        div
-          [ class'
-              "absolute bottom-2 hidden w-full justify-around opacity-0 \
-               transition-opacity duration-300 group-hover:opacity-100 md:flex"
-          ]
-          [ Common_view.replies_count_view room event
-          ; Common_view.likes_count_view room event ]
-      in
-      let pills_after =
-        div
-          [class' "flex justify-around p-2 md:hidden"]
-          [ Common_view.replies_count_view ~invert_colors:true room event
-          ; Common_view.likes_count_view ~invert_colors:true room event ]
-      in
       div
         ~unique:(event##getId ())
         [class' "flex grow flex-col"]
-        [ sender_before
+        [ sender_before_view room event
         ; div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (event##getId ()) ]
-            [img_tag; sender_over; pills_over]
-        ; pills_after ]
+            [img_tag; sender_over_view room event; pills_over_view room event]
+        ; pills_after_view room event ]
   | Video video_params ->
       let event_id = event##getId () in
       let controls_enabled = if Html.is_mobile () then true else false in
@@ -63,19 +61,6 @@ let thread_preview room event =
           [ Matrix.video_to_html
               ~classes:"max-h-full min-w-full object-cover align-bottom "
               ~autoplay_enabled ~controls_enabled video_params ]
-      in
-      let sender_before =
-        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
-          room event
-      in
-      let sender_over =
-        Common_view.message_card_sender
-          ~additional_classes:
-            "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
-             bg-dominant-soft-light/85 p-2 opacity-0 transition-opacity \
-             duration-300 group-hover:opacity-100 dark:bg-dominant-dark/70 \
-             md:flex"
-          ~large:false room event
       in
       let video_hover =
         div
@@ -89,30 +74,18 @@ let thread_preview room event =
               ; src "fallback_thumbnail.png" ]
               [] ]
       in
-      let pills_over =
-        div
-          [ class'
-              "absolute bottom-2 hidden w-full justify-around opacity-0 \
-               transition-opacity duration-300 group-hover:opacity-100 md:flex"
-          ]
-          [ Common_view.replies_count_view room event
-          ; Common_view.likes_count_view room event ]
-      in
-      let pills_after =
-        div
-          [class' "flex justify-around p-2 md:hidden"]
-          [ Common_view.replies_count_view ~invert_colors:true room event
-          ; Common_view.likes_count_view ~invert_colors:true room event ]
-      in
       div
         ~unique:(event##getId ())
         [class' "flex grow flex-col"]
-        [ sender_before
+        [ sender_before_view room event
         ; div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (event##getId ()) ]
-            [video_hover; video_tag; sender_over; pills_over]
-        ; pills_after ]
+            [ video_hover
+            ; video_tag
+            ; sender_over_view room event
+            ; pills_over_view room event ]
+        ; pills_after_view room event ]
 
 let view room events =
   let open Tea.Html in
