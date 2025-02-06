@@ -527,11 +527,12 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
   (* Js.log ("video_uri " ^ video_uri) ; *)
   let controls_view () =
     Vdom.fullnode "" "media-control-bar" "" ""
-      [class' "flex flex-row w-full justify-between"]
+      [class' ""]
       [ Vdom.fullnode "" "media-play-button" "" "" [class' ""] []
       ; Vdom.fullnode "" "media-mute-button" "" "" [class' ""] []
-      ; Vdom.fullnode "" "media-volume-button" "" "" [class' ""] []
-      ; Vdom.fullnode "" "media-time-button" "" "" [class' ""] []
+      ; Vdom.fullnode "" "media-volume-range" "" "" [class' ""] []
+      ; Vdom.fullnode "" "media-time-range" "" "" [class' ""] []
+      ; Vdom.fullnode "" "media-time-display" "" "" [class' ""] []
       ; Vdom.fullnode "" "media-pip-button" "" "" [class' ""] []
       ; Vdom.fullnode "" "media-fullscreen-button" "" "" [class' ""] [] ]
   in
