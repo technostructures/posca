@@ -58,9 +58,9 @@ let thread_preview room event =
       let video_tag =
         Router.link ~key:event_id goTo
           (Room (Id room##roomId, Some event_id))
-          [ Matrix.video_to_html
+          [ Matrix.video_to_html ~fit:"cover"
               ~classes:
-                "contents max-h-full min-w-full object-cover align-bottom "
+                "md:max-h-full min-w-full h-full align-bottom max-h-[80vh]"
               ~autoplay_enabled ~controls_enabled video_params ]
       in
       (* let video_hover = *)

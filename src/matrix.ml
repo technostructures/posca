@@ -512,7 +512,7 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
   img [class' classes; src uri; title image_params.body] []
 
 let video_to_html ?(allow_direct_links = true) ?(classes = "")
-    ?(autoplay_enabled = true) ?(controls_enabled = true)
+    ?(autoplay_enabled = true) ?(controls_enabled = true) ?(fit = "scale-down")
     (video_params : video_params) =
   let base_url = client##getHomeserverUrl () in
   let video_uri =
@@ -538,9 +538,12 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
       ; Vdom.fullnode "" "media-fullscreen-button" "" "" [class' ""] [] ]
   in
   Vdom.fullnode "" "media-controller" "" ""
-    [class' classes]
+    [ class' (" " ^ classes)
+    ; style "--media-background-color" "var(--color-dominant-dark)" ]
     [ Vdom.fullnode "" "matrix-video" "" ""
-        [ controls false
+        [ class' ""
+        ; controls false
+        ; style "--media-object-fit" fit
         ; autoplay autoplay_enabled
         ; loop true
         ; poster thumbnail_uri
