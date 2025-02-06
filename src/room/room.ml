@@ -88,7 +88,7 @@ let msg_to_string = function
       "FetchedEvent"
   | EventMsg _ ->
       "EventMsg"
-  | TimelineMsg (room_id, msg) ->
+  | TimelineMsg (_room_id, msg) ->
       Timeline.msg_to_string msg
 
 let timeline_set_for_event display (room : Matrix.room) event =
@@ -103,23 +103,23 @@ let timeline_set_for_event display (room : Matrix.room) event =
         let thread = room##createThread (event##getId ()) event [||] false in
         thread##getUnfilteredTimelineSet () )
 
-let timeline_id_of_event model event =
+let timeline_id_of_event event =
   match event##threadRootId |> Js.Undefined.toOption with
   | Some thread_id ->
       thread_id
   | None ->
       ""
 
-let timeline_id_of_event_option model maybe_event =
+let timeline_id_of_event_option maybe_event =
   maybe_event
-  |. Belt.Option.map (fun event -> timeline_id_of_event model event)
+  |. Belt.Option.map timeline_id_of_event
   |. Belt.Option.getWithDefault ""
 
 let get_timeline model maybe_event =
   (* timeline_id_of_event_option maybe_event in *)
   let timeline_id =
     maybe_event
-    |. Belt.Option.map (fun event -> timeline_id_of_event model event)
+    |. Belt.Option.map timeline_id_of_event
     |. Belt.Option.getWithDefault ""
   in
   Js.Dict.get model.timelines timeline_id
@@ -143,8 +143,8 @@ let fetch_event_cmd room event_id =
       Js.Promise.resolve e
   | None ->
       Matrix.client##fetchRoomEvent room##roomId event_id
-      |> Js.Promise.then_ (fun t ->
-             let e = [%raw {| matrixc.getEventMapper()(t)|}] in
+      |> Js.Promise.then_ (fun _t ->
+             let e = [%raw {| matrixc.getEventMapper()(_t)|}] in
              Js.Promise.resolve e ) )
   |. Tea_promise.result fetchedEvent
 
@@ -170,11 +170,11 @@ let load_timeline_window_event_cmd timeline_window event =
   (* |. Tea_promise.result (loadedTimelineWindow (Some event)) *)
   |. Tea_promise.result (fun result ->
          (* TimelineMsg *)
-         (*   ( timeline_id_of_event display event *)
+         (*   ( timeline_id_of_event event *)
          (*   , Timeline.LoadedTimelineWindow (Some event, result) ) ) *)
          LoadedTimelineWindow (Some event, result) )
 
-let init room ?timeline_set maybe_event_id =
+let init room maybe_event_id =
   (* let () = Js.log "INIT ROOM" in *)
   ( { display= Matrix.room_type room
     ; timelines= Js.Dict.empty ()
@@ -216,7 +216,7 @@ let update (room : Matrix.room) model = function
       in
       (model, load_timeline_window_live_cmd timeline_window)
   | FetchedEvent (Ok event) ->
-      let timeline_id = timeline_id_of_event model event in
+      let timeline_id = timeline_id_of_event event in
       (* Js.log timeline_id ; *)
       let cmd1 =
         (* TODO *)
@@ -288,10 +288,8 @@ let update (room : Matrix.room) model = function
       (*   | Some thread -> *)
       (*       thread##id *)
       (* in *)
-      let event_timeline = timeline_id_of_event model event in
-      let current_timeline =
-        timeline_id_of_event_option model model.current_event
-      in
+      let event_timeline = timeline_id_of_event event in
+      let current_timeline = timeline_id_of_event_option model.current_event in
       (* Js.log event_timeline ; *)
       let is_current_timeline =
         is_current && event_timeline = current_timeline
@@ -313,7 +311,7 @@ let update (room : Matrix.room) model = function
       (* Js.log timeline_window ; *)
       (* Js.log (timeline_window##getEvents ()) ; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
-      let timeline_index = timeline_id_of_event_option model current_event in
+      let timeline_index = timeline_id_of_event_option current_event in
       let timeline_model, timeline_cmd =
         Timeline.init timeline_index model.current_event timeline_window
       in
@@ -322,7 +320,7 @@ let update (room : Matrix.room) model = function
       (* |. Belt.Array.forEach (fun e -> Event.get_state e |> ignore) ; *)
       Js.Dict.set model.timelines timeline_index timeline_model ;
       (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd)
-  | LoadedTimelineWindow (maybe_event_id, Error err) ->
+  | LoadedTimelineWindow (_maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
   | EventMsg (event, event_msg) ->
       let event_cmd = Event.update_event room event event_msg in

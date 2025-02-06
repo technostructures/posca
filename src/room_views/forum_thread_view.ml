@@ -2,12 +2,11 @@ open Timeline
 open Tea.Html
 open Tea.Html.Attributes
 
-let message_view_sender ?(large = true) ?(additional_classes = "") room event =
+let message_view_sender ?(additional_classes = "") room event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
       Tea.Html.noNode
   | Some sender ->
-      let event_id = event##getId () in
       let avatar_view =
         let homeserver_url = Matrix.client##getHomeserverUrl () in
         let img =
@@ -48,8 +47,8 @@ let message_view_sender ?(large = true) ?(additional_classes = "") room event =
         ; Common_view.time_view room event "my-2 ml-auto md:ml-0"
             "mr-2 text-sm italic text-alternate-gray" ]
 
-let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
-    ~right ~level () =
+let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
+    ~level () =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
@@ -62,7 +61,7 @@ let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
   in
   let reply_box =
     if room##maySendMessage () && state.reply_editor.state != Closed then
-      Common_view.message_card_reply_box event state event_id state.new_reply
+      Common_view.message_card_reply_box event state
     else noNode
   in
   let shows_children =
@@ -93,7 +92,7 @@ let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
         [class' "flex grow flex-col md:flex-row"]
         [ div
             [class' "pr-5"] (* flex flex-col justify-between *)
-            [ message_view_sender ~large room event
+            [ message_view_sender room event
             ; div
                 [class' "hidden md:block"]
                 [ Common_view.likes_count_view ~invert_colors:true room event
@@ -109,8 +108,8 @@ let message_view_inner ?(large = true) ~room ~event ~parent ~is_indented ~left
     ; reply_box ]
 
 let rec message_view ?(large = true) ~model ~timeline ~room ~event
-    ?(parent = None) ?(is_indented = false) ?(left = Tea.Html.noNode)
-    ?(right = Tea.Html.noNode) ?(level = 0) () =
+    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
+    ?(level = 0) () =
   let event_id = event##getId () in
   let state = Event.get_state event in
   (* Js.log @@ event##getContent () ; *)
@@ -149,8 +148,7 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
           |> Event.sort_reverse
           |. Belt.Array.map (fun child ->
                  message_view ~model ~timeline ~room ~event:child
-                   ~parent:(Some event_id) ~is_indented:(level >= 1)
-                   ~level:(level + 1) () )
+                   ~is_indented:(level >= 1) ~level:(level + 1) () )
           |> Belt.List.fromArray )
     | One child_id, _ ->
         let children =
@@ -165,7 +163,7 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
         |. Belt.Option.map (fun e ->
                div []
                  [ message_view ~model ~timeline ~room ~event:e
-                     ~parent:(Some event_id) ~is_indented:false
+                     ~is_indented:false
                      ~left:(maybe_sibling_button "chevron-left" previous_child)
                      ~right:(maybe_sibling_button "chevron-right" next_child)
                      ~level:(level + 1) () ] )
@@ -186,27 +184,24 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
     [ div
         [class' "flex flex-row items-stretch overflow-hidden"]
         [ left
-        ; message_view_inner ~large ~room ~event ~parent ~is_indented ~left
-            ~right ~level ()
+        ; message_view_inner ~large ~room ~event ~is_indented ~left ~right
+            ~level ()
         ; right ]
     ; replies_view ]
 
-let reply_root_box model timeline room event key current_input =
-  let state = Event.get_state event in
+let reply_root_box timeline room =
   if room##maySendMessage () && timeline.send_editor.state != Closed then
     Editor.view
       ~container_classes:
         "border-t-2 border-dominant-soft-light dark:border-dominant-soft-dark"
-      ~textarea_classes:"h-40" timeline.send_editor
+      timeline.send_editor
     |> Vdom.map (fun msg -> editorMsg msg)
   else noNode
 
-let thread_view (model : Room.model) timeline room events root_event root_title
-    =
-  let state = Event.get_state root_event in
+let thread_view (model : Room.model) timeline room root_event root_title =
   let reply_link =
     if room##maySendMessage () then
-      let key_prefix, msg =
+      let _key_prefix, msg =
         if timeline.send_editor.state != Closed then ("hide", hideSendBox)
         else ("close", showSendBox)
       in
@@ -228,14 +223,12 @@ let thread_view (model : Room.model) timeline room events root_event root_title
   ; div
       [class' "grow overflow-y-auto px-5"]
       [message_view ~model ~timeline ~room ~event:root_event ()]
-  ; reply_root_box model timeline room root_event
-      (root_event##getId ())
-      (Event.get_state root_event).new_reply ]
+  ; reply_root_box timeline room ]
 
 let view (model : Room.model) timeline room event =
   match Forum_index_view.filter_post event with
   | Some (root_event, title) ->
-      thread_view model timeline room event root_event title
+      thread_view model timeline room root_event title
   | _ ->
       [ div [noProp]
           [ text

@@ -79,7 +79,7 @@ let update model = function
       Dom.Storage.setItem "locale" lc Dom.Storage.localStorage ;
       (model, Tea.Cmd.none)
 
-let view model =
+let view () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -139,9 +139,6 @@ let view model =
           [ radio_and_label (Force Dark)
           ; radio_and_label (Force Light)
           ; radio_and_label Automatic ] ]
-  in
-  let setting name options =
-    div [class' ""] [div [class' ""] [text name]; div [class' ""] [options]]
   in
   div ~unique:"settings"
     [class' "grid h-full place-content-center"]

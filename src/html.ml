@@ -63,26 +63,26 @@ let on_key_value ?(key = "") test_key msg =
 
 let on_enter ?(key = "enter") msg =
   on_key ~key
-    (fun ev ->
-      [%raw {|ev.keyCode|}] = 13
-      && [%raw {|!ev.ctrlKey|}] && [%raw {|!ev.shiftKey|}] )
+    (fun _ev ->
+      [%raw {|_ev.keyCode|}] = 13
+      && [%raw {|!_ev.ctrlKey|}] && [%raw {|!_ev.shiftKey|}] )
     msg
 
 let on_enter_value ?(key = "enter") msg =
   on_key_value ~key
-    (fun ev ->
-      [%raw {|ev.keyCode|}] = 13
-      && [%raw {|!ev.ctrlKey|}] && [%raw {|!ev.shiftKey|}] )
+    (fun _ev ->
+      [%raw {|_ev.keyCode|}] = 13
+      && [%raw {|!_ev.ctrlKey|}] && [%raw {|!_ev.shiftKey|}] )
     msg
 
 let on_ctrl_enter ?(key = "ctrl_enter") msg =
   on_key ~key
-    (fun ev -> [%raw {|ev.keyCode|}] = 13 && [%raw {|ev.ctrlKey|}])
+    (fun _ev -> [%raw {|_ev.keyCode|}] = 13 && [%raw {|_ev.ctrlKey|}])
     msg
 
 let on_ctrl_enter_value ?(key = "ctrl_enter") msg =
   on_key_value ~key
-    (fun ev -> [%raw {|ev.keyCode|}] = 13 && [%raw {|ev.ctrlKey|}])
+    (fun _ev -> [%raw {|_ev.keyCode|}] = 13 && [%raw {|_ev.ctrlKey|}])
     msg
 
 let registerGlobal name key tagger =
