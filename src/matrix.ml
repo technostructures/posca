@@ -537,10 +537,10 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
       ; Vdom.fullnode "" "media-pip-button" "" "" [class' ""] []
       ; Vdom.fullnode "" "media-fullscreen-button" "" "" [class' ""] [] ]
   in
-  Vdom.fullnode "" "media-controller" "" "" []
+  Vdom.fullnode "" "media-controller" "" ""
+    [class' classes]
     [ Vdom.fullnode "" "matrix-video" "" ""
-        [ class' classes
-        ; controls false
+        [ controls false
         ; autoplay autoplay_enabled
         ; loop true
         ; poster thumbnail_uri

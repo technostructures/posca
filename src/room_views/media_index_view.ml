@@ -59,21 +59,22 @@ let thread_preview room event =
         Router.link ~key:event_id goTo
           (Room (Id room##roomId, Some event_id))
           [ Matrix.video_to_html
-              ~classes:"max-h-full min-w-full object-cover align-bottom "
+              ~classes:
+                "contents max-h-full min-w-full object-cover align-bottom "
               ~autoplay_enabled ~controls_enabled video_params ]
       in
-      let video_hover =
-        div
-          [ class'
-              "absolute left-0 top-0 flex h-full w-full items-center \
-               justify-center opacity-0 mix-blend-exclusion grayscale \
-               transition-opacity duration-300 group-hover:opacity-100 \
-               md:block" ]
-          [ img
-              [ class' "h-full min-w-full object-cover"
-              ; src "fallback_thumbnail.png" ]
-              [] ]
-      in
+      (* let video_hover = *)
+      (*   div *)
+      (*     [ class' *)
+      (* "absolute left-0 top-0 flex h-full w-full items-center \ *)
+         (*          justify-center opacity-0 mix-blend-exclusion grayscale \ *)
+         (*          transition-opacity duration-300 group-hover:opacity-100 \ *)
+         (*          md:block" ] *)
+      (*     [ img *)
+      (*         [ class' "h-full min-w-full object-cover" *)
+      (*         ; src "fallback_thumbnail.png" ] *)
+      (*         [] ] *)
+      (* in *)
       div
         ~unique:(event##getId ())
         [class' "flex grow flex-col"]
@@ -81,8 +82,8 @@ let thread_preview room event =
         ; div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (event##getId ()) ]
-            [ video_hover
-            ; video_tag
+            [ (* video_hover *)
+              video_tag
             ; sender_over_view room event
             ; pills_over_view room event ]
         ; pills_after_view room event ]
