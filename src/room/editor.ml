@@ -262,7 +262,7 @@ let update model = function
       (model, cmd)
   | FileUploaded (Ok mxc) ->
       let () = Js.log ("File uploaded successfully: " ^ mxc) in
-      let base_url = Matrix.client##getHomeserverUrl () in
+      (* let base_url = Matrix.client##getHomeserverUrl () in *)
       ({model with current_file= None}, Tea.Cmd.msg (setImage mxc))
   | FileUploaded (Error error) ->
       let () = Js.log ("File upload failed: " ^ error) in
