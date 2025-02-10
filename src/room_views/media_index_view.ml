@@ -24,7 +24,9 @@ let pills_over_view room event =
 
 let pills_after_view room event =
   div
-    [class' "flex justify-around p-2 md:hidden"]
+    [ class'
+        "flex justify-around p-2 mx-4 border-b-2 border-dominant-light \
+         dark:border-dominant-soft-dark md:hidden" ]
     [ Common_view.replies_count_view ~invert_colors:true room event
     ; Common_view.likes_count_view ~invert_colors:true room event ]
 
