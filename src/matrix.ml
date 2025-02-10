@@ -540,13 +540,13 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
   let controls_view () =
     Vdom.fullnode "" "media-control-bar" "" ""
       [class' ""]
-      [ Vdom.fullnode "" "media-play-button" "" "" [class' ""] []
-      ; Vdom.fullnode "" "media-mute-button" "" "" [class' ""] []
+      [ Vdom.fullnode "" "media-play-button" "" "" [class' "px-2"] []
+      ; Vdom.fullnode "" "media-mute-button" "" "" [class' "px-2"] []
       ; Vdom.fullnode "" "media-volume-range" "" "" [class' ""] []
       ; Vdom.fullnode "" "media-time-range" "" "" [class' ""] []
-      ; Vdom.fullnode "" "media-time-display" "" "" [class' ""] []
-      ; Vdom.fullnode "" "media-pip-button" "" "" [class' ""] []
-      ; Vdom.fullnode "" "media-fullscreen-button" "" "" [class' ""] [] ]
+      ; Vdom.fullnode "" "media-time-display" "" "" [class' "px-2"] []
+      ; Vdom.fullnode "" "media-pip-button" "" "" [class' "px-2"] []
+      ; Vdom.fullnode "" "media-fullscreen-button" "" "" [class' "px-2"] [] ]
   in
   Vdom.fullnode "" "media-controller" "" ""
     [ class' (" " ^ classes)
