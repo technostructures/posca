@@ -125,6 +125,7 @@ end)
 let filter_name name rooms =
   let fuse_options =
     { RoomFuse.includeScore= true
+    ; ignoreDiacritics= true
     ; threshold= 0.4
     ; useExtendedSearch= true
     ; keys= [|{name= "name"; getFn= (fun room -> room##name)}|] }
