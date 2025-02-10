@@ -539,7 +539,7 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
   in
   Vdom.fullnode "" "media-controller" "" ""
     [ class' (" " ^ classes)
-    ; style "--media-background-color" "var(--color-dominant-dark)" ]
+      (* ; style "--media-background-color" "var(--color-dominant-dark)" *) ]
     [ Vdom.fullnode "" "matrix-video" "" ""
         [ class' ""
         ; controls false

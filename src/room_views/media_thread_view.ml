@@ -79,7 +79,7 @@ let thread_view (model : Room.model) room timeline root_event current_event =
         [class' "flex grow flex-col overflow-auto md:flex-row"]
         [ sender_before_view room root_event
         ; div
-            [ class' "mb-4 flex grow items-center justify-center relative"
+            [ class' "md:m-4 flex grow items-center justify-center relative"
             ; id (root_event##getId ()) ]
             [video_tag]
           (* bg-dominant-soft-dark *)
