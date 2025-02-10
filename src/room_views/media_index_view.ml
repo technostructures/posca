@@ -56,7 +56,6 @@ let thread_preview room event =
   | Video video_params ->
       let event_id = event##getId () in
       let controls_enabled = if Html.is_mobile () then true else false in
-      let autoplay_enabled = if Html.is_mobile () then false else false in
       let play_on_hover = if Html.is_mobile () then false else true in
       let muted = if Html.is_mobile () then false else true in
       let video_tag =
@@ -65,8 +64,7 @@ let thread_preview room event =
           [ Matrix.video_to_html ~fit:"cover"
               ~classes:
                 "md:max-h-full min-w-full h-full align-bottom max-h-[80vh]"
-              ~autoplay_enabled ~controls_enabled ~play_on_hover ~muted
-              video_params ]
+              ~controls_enabled ~play_on_hover ~muted video_params ]
       in
       (* let video_hover = *)
       (*   div *)

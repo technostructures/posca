@@ -512,7 +512,7 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
   img [class' classes; src uri; title image_params.body] []
 
 let video_to_html ?(allow_direct_links = true) ?(classes = "")
-    ?(autoplay_enabled = true) ?(controls_enabled = true) ?(fit = "scale-down")
+    ?(autoplay_enabled = false) ?(controls_enabled = true) ?(fit = "scale-down")
     ?(play_on_hover = false) ?(muted = false) ?(on_click = `PlayPause)
     (video_params : video_params) =
   let base_url = client##getHomeserverUrl () in
