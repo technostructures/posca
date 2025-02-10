@@ -57,13 +57,16 @@ let thread_preview room event =
       let event_id = event##getId () in
       let controls_enabled = if Html.is_mobile () then true else false in
       let autoplay_enabled = if Html.is_mobile () then false else false in
+      let play_on_hover = if Html.is_mobile () then false else true in
+      let muted = if Html.is_mobile () then false else true in
       let video_tag =
         Router.link ~key:event_id goTo
           (Room (Id room##roomId, Some event_id))
           [ Matrix.video_to_html ~fit:"cover"
               ~classes:
                 "md:max-h-full min-w-full h-full align-bottom max-h-[80vh]"
-              ~autoplay_enabled ~controls_enabled video_params ]
+              ~autoplay_enabled ~controls_enabled ~play_on_hover ~muted
+              video_params ]
       in
       (* let video_hover = *)
       (*   div *)

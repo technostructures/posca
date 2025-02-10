@@ -513,6 +513,7 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
 
 let video_to_html ?(allow_direct_links = true) ?(classes = "")
     ?(autoplay_enabled = true) ?(controls_enabled = true) ?(fit = "scale-down")
+    ?(play_on_hover = false) ?(muted = false) ?(on_click = `PlayPause)
     (video_params : video_params) =
   let base_url = client##getHomeserverUrl () in
   let video_uri =
@@ -522,6 +523,16 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
   let thumbnail_uri =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url
       ~mxc:video_params.info.thumbnail_url ~allow_direct_links ()
+  in
+  let click_prop =
+    match on_click with
+    | `PlayPause ->
+        Tea.Html.Events.onCB "click" ~key:video_params.url (fun _ev ->
+            let () =
+              [%raw
+                {|_ev.target.paused ? _ev.target.play() : _ev.target.pause()|}]
+            in
+            None )
   in
   (* let open Tea.Html in *)
   let open Tea.Html.Attributes in
@@ -539,17 +550,32 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
   in
   Vdom.fullnode "" "media-controller" "" ""
     [ class' (" " ^ classes)
-      (* ; style "--media-background-color" "var(--color-dominant-dark)" *) ]
+      (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
+    ; Vdom.attribute "" "gesturesdisabled" "true" ]
     [ Vdom.fullnode "" "matrix-video" "" ""
         [ class' ""
         ; controls false
         ; style "--media-object-fit" fit
         ; autoplay autoplay_enabled
+        ; Vdom.attribute "" "muted" (if muted then "true" else "false")
         ; loop true
         ; poster thumbnail_uri
         ; src video_uri
         ; title video_params.body
-        ; Vdom.attribute "" "slot" "media" ]
+        ; Vdom.attribute "" "slot" "media"
+        ; click_prop
+        ; ( if play_on_hover then
+              Tea.Html.Events.onCB "mouseenter" ~key:video_params.url
+                (fun _ev ->
+                  let () = [%raw {|_ev.target.play()|}] in
+                  None )
+            else noProp )
+        ; ( if play_on_hover then
+              Tea.Html.Events.onCB "mouseleave" ~key:video_params.url
+                (fun _ev ->
+                  let () = [%raw {|_ev.target.pause()|}] in
+                  None )
+            else noProp ) ]
         []
     ; (if controls_enabled then controls_view () else Tea.Html.noNode) ]
 
