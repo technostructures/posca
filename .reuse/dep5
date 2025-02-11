@@ -1,0 +1,12 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Posca
+Upstream-Contact: Pierre de Lacroix <pdelacroix@technostructures.org>
+Source: https://gitlab.com/technostructures/posca/posca
+
+Files: src/* locales/* public/* packages/mel-matrix/* styles/* .dockerignore .env .gitignore .gitlab-ci.yml .ocamlformat .renovaterc.json .vscode/settings.json CONTRIBUTING.md Dockerfile Dockerfile.builder Makefile README.md dune dune-project index.html nginx-app-config.sh nginx.conf package-lock.json package.json posca.opam sort_tailwind_classes.cjs tsconfig.json vite.config.js
+Copyright: 2022-2025 Technostructures
+License: AGPL-3.0-only
+
+Files: CODE_OF_CONDUCT.md
+Copyright: 2014-2025 Coraline Ada Ehmke
+License: CC-BY-4.0
