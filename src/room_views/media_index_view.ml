@@ -58,14 +58,32 @@ let thread_preview room event =
       let controls_enabled = if Html.is_mobile () then true else false in
       let play_on_hover = if Html.is_mobile () then false else true in
       let muted = if Html.is_mobile () then false else true in
-      let video_tag =
+      let video_content =
+        Matrix.video_to_html ~fit:"cover"
+          ~classes:"md:max-h-full min-w-full h-full align-bottom max-h-[80vh] "
+          ~controls_enabled ~play_on_hover ~muted video_params
+      in
+      let pills_content =
         Router.link ~key:event_id goTo
           (Room (Id room##roomId, Some event_id))
-          [ Matrix.video_to_html ~fit:"cover"
-              ~classes:
-                "md:max-h-full min-w-full h-full align-bottom max-h-[80vh]"
-              ~controls_enabled ~play_on_hover ~muted video_params ]
+          [ div
+              [class' "absolute bottom-0 left-0 right-0"]
+              [pills_over_view room event] ]
       in
+      let pills_after =
+        Router.link ~key:(event_id ^ "_after") goTo
+          (Room (Id room##roomId, Some event_id))
+          [pills_after_view room event]
+      in
+      (* let video_tag =
+           Router.link ~key:event_id goTo
+             (Room (Id room##roomId, Some event_id))
+             [ Matrix.video_to_html ~fit:"cover"
+                 ~classes:
+                   "md:max-h-full min-w-full h-full align-bottom max-h-[80vh]"
+                 ~controls_enabled ~play_on_hover ~muted video_params ]
+         in *)
+
       (* let video_hover = *)
       (*   div *)
       (*     [ class' *)
@@ -86,10 +104,10 @@ let thread_preview room event =
             [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (event##getId ()) ]
             [ (* video_hover *)
-              video_tag
+              video_content
             ; sender_over_view room event
-            ; pills_over_view room event ]
-        ; pills_after_view room event ]
+            ; pills_content ]
+        ; pills_after ]
 
 let view room events =
   let open Tea.Html in
