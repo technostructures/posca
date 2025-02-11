@@ -63,27 +63,27 @@ let thread_preview room event =
           ~classes:"md:max-h-full min-w-full h-full align-bottom max-h-[80vh] "
           ~controls_enabled ~play_on_hover ~muted video_params
       in
-      let pills_content =
-        Router.link ~key:event_id goTo
-          (Room (Id room##roomId, Some event_id))
-          [ div
-              [class' "absolute bottom-0 left-0 right-0"]
-              [pills_over_view room event] ]
+      let video_tag =
+        if Html.is_mobile () then video_content
+        else
+          Router.link ~key:event_id goTo
+            (Room (Id room##roomId, Some event_id))
+            [video_content]
       in
       let pills_after =
         Router.link ~key:(event_id ^ "_after") goTo
           (Room (Id room##roomId, Some event_id))
           [pills_after_view room event]
       in
-      (* let video_tag =
-           Router.link ~key:event_id goTo
-             (Room (Id room##roomId, Some event_id))
-             [ Matrix.video_to_html ~fit:"cover"
-                 ~classes:
-                   "md:max-h-full min-w-full h-full align-bottom max-h-[80vh]"
-                 ~controls_enabled ~play_on_hover ~muted video_params ]
-         in *)
-
+      let pills_over =
+        div
+          [class' "absolute bottom-0 left-0 right-0"]
+          [ ( if Html.is_mobile () then
+                Router.link ~key:event_id goTo
+                  (Room (Id room##roomId, Some event_id))
+                  [pills_over_view room event]
+              else pills_over_view room event ) ]
+      in
       (* let video_hover = *)
       (*   div *)
       (*     [ class' *)
@@ -96,17 +96,12 @@ let thread_preview room event =
       (*         ; src "fallback_thumbnail.png" ] *)
       (*         [] ] *)
       (* in *)
-      div
-        ~unique:(event##getId ())
+      div ~unique:event_id
         [class' "flex grow flex-col"]
         [ sender_before_view room event
         ; div
-            [ class' "group relative grow md:m-2 md:h-[30vh]"
-            ; id (event##getId ()) ]
-            [ (* video_hover *)
-              video_content
-            ; sender_over_view room event
-            ; pills_content ]
+            [class' "group relative grow md:m-2 md:h-[30vh]"; id event_id]
+            [video_tag; sender_over_view room event; pills_over]
         ; pills_after ]
 
 let view room events =
