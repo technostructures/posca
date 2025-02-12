@@ -82,25 +82,35 @@ let thread_preview room event =
              max-h-[calc(100vh-18rem)] "
           ~controls_enabled ~play_on_hover ~muted video_params
       in
+      let video_icon =
+        div
+          (* center arrow icon : *)
+          (* top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 \ *)
+          [ class'
+              "absolute bottom-2 left-2 size-fit opacity-100 invert \
+               dark:invert-0 mix-blend-exclusion transition-opacity \
+               duration-300 group-hover:opacity-0" ]
+          [Icons.icon ~class':"!size-[7vh]" "play-video"]
+      in
+      (* let video_hover =
+           div
+             [ class'
+         "absolute left-0 top-0 flex h-full w-full items-center \
+                     justify-center opacity-0 mix-blend-exclusion grayscale \
+                     transition-opacity duration-300 group-hover:opacity-100 \
+                     md:block" ]
+             [ img
+                 [ class' "h-full min-w-full object-cover"
+                 ; src "fallback_thumbnail.png" ]
+                 [] ]
+         in *)
       let video_tag =
         if Html.is_mobile () then video_content
         else
           Router.link ~key:event_id goTo
             (Room (Id room##roomId, Some event_id))
-            [video_content]
+            [video_content; video_icon]
       in
-      (* let video_hover = *)
-      (*   div *)
-      (*     [ class' *)
-      (* "absolute left-0 top-0 flex h-full w-full items-center \ *)
-         (*          justify-center opacity-0 mix-blend-exclusion grayscale \ *)
-         (*          transition-opacity duration-300 group-hover:opacity-100 \ *)
-         (*          md:block" ] *)
-      (*     [ img *)
-      (*         [ class' "h-full min-w-full object-cover" *)
-      (*         ; src "fallback_thumbnail.png" ] *)
-      (*         [] ] *)
-      (* in *)
       div ~unique:event_id
         [class' "flex grow flex-col snap-center snap-always"]
         [ sender_before_view room event
