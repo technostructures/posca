@@ -58,9 +58,12 @@ let thread_preview room event =
       let controls_enabled = if Html.is_mobile () then true else false in
       let play_on_hover = if Html.is_mobile () then false else true in
       let muted = if Html.is_mobile () then false else true in
+      let fit = if Html.is_mobile () then "contain" else "cover" in
       let video_content =
-        Matrix.video_to_html ~fit:"cover"
-          ~classes:"md:max-h-full min-w-full h-full align-bottom max-h-[80vh] "
+        Matrix.video_to_html ~fit
+          ~classes:
+            "md:max-h-full min-w-full h-full align-bottom \
+             max-h-[calc(100vh-18rem)] "
           ~controls_enabled ~play_on_hover ~muted video_params
       in
       let video_tag =
