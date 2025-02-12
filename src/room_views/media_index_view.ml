@@ -30,6 +30,20 @@ let pills_after_view room event =
     [ Common_view.replies_count_view ~invert_colors:true room event
     ; Common_view.likes_count_view ~invert_colors:true room event ]
 
+let pills_after room event event_id =
+  Router.link ~key:(event_id ^ "_after") goTo
+    (Room (Id room##roomId, Some event_id))
+    [pills_after_view room event]
+
+let pills_over room event event_id =
+  div
+    [class' "absolute bottom-0 left-0 right-0"]
+    [ ( if Html.is_mobile () then
+          Router.link ~key:event_id goTo
+            (Room (Id room##roomId, Some event_id))
+            [pills_over_view room event]
+        else pills_over_view room event ) ]
+
 let thread_preview room event =
   match Matrix.parse_message event with
   | Text _ ->
@@ -51,8 +65,10 @@ let thread_preview room event =
         ; div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
             ; id (event##getId ()) ]
-            [img_tag; sender_over_view room event; pills_over_view room event]
-        ; pills_after_view room event ]
+            [ img_tag
+            ; sender_over_view room event
+            ; pills_over room event event_id ]
+        ; pills_after room event event_id ]
   | Video video_params ->
       let event_id = event##getId () in
       let controls_enabled = if Html.is_mobile () then true else false in
@@ -73,20 +89,6 @@ let thread_preview room event =
             (Room (Id room##roomId, Some event_id))
             [video_content]
       in
-      let pills_after =
-        Router.link ~key:(event_id ^ "_after") goTo
-          (Room (Id room##roomId, Some event_id))
-          [pills_after_view room event]
-      in
-      let pills_over =
-        div
-          [class' "absolute bottom-0 left-0 right-0"]
-          [ ( if Html.is_mobile () then
-                Router.link ~key:event_id goTo
-                  (Room (Id room##roomId, Some event_id))
-                  [pills_over_view room event]
-              else pills_over_view room event ) ]
-      in
       (* let video_hover = *)
       (*   div *)
       (*     [ class' *)
@@ -104,8 +106,10 @@ let thread_preview room event =
         [ sender_before_view room event
         ; div
             [class' "group relative grow md:m-2 md:h-[30vh]"; id event_id]
-            [video_tag; sender_over_view room event; pills_over]
-        ; pills_after ]
+            [ video_tag
+            ; sender_over_view room event
+            ; pills_over room event event_id ]
+        ; pills_after room event event_id ]
 
 let view room events =
   let open Tea.Html in
