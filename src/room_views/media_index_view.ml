@@ -60,7 +60,7 @@ let thread_preview room event =
       in
       div
         ~unique:(event##getId ())
-        [class' "flex grow flex-col"]
+        [class' "flex grow flex-col snap-center snap-always"]
         [ sender_before_view room event
         ; div
             [ class' "group relative grow md:m-2 md:h-[30vh]"
@@ -102,7 +102,7 @@ let thread_preview room event =
       (*         [] ] *)
       (* in *)
       div ~unique:event_id
-        [class' "flex grow flex-col"]
+        [class' "flex grow flex-col snap-center snap-always"]
         [ sender_before_view room event
         ; div
             [class' "group relative grow md:m-2 md:h-[30vh]"; id event_id]
@@ -122,6 +122,7 @@ let view room events =
   [ div
       ~unique:(room##roomId ^ "media")
       [ id "message-grid"
-      ; class' "flex flex-wrap overflow-y-scroll"
+      ; class'
+          "flex flex-wrap overflow-y-scroll snap-y snap-mandatory md:snap-none"
       ; Scroll.on_scroll scrolled ]
       (message_list @ [div [class' "grow-10"] []]) ]
