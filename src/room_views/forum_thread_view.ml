@@ -93,7 +93,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
         ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
     (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
     [ div
-        [class' "flex grow flex-col md:flex-row"]
+        [class' "group flex grow flex-col md:flex-row"]
         [ div
             [class' "pr-5"] (* flex flex-col justify-between *)
             [ message_view_sender room event
@@ -108,7 +108,9 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
                 [class' "flex flex-row justify-around md:hidden"]
                 [ Common_view.likes_count_view ~invert_colors:true room event
                 ; Common_view.replies_count_view ~invert_colors:true room event
-                ] ] ]
+                ] ]
+        ; Common_view.message_dropdown
+            "md:mr-auto md:invisible group-hover:visible" ]
     ; reply_box ]
 
 let rec message_view ?(large = true) ~model ~timeline ~room ~event
