@@ -157,7 +157,8 @@ let message_view room event =
           [class' "flex items-center justify-between"]
           [ username_view
           ; Common_view.time_view room event "ml-auto"
-              "invisible p-1 font-light italic group-hover:visible" ]
+              "invisible p-1 font-light italic group-hover:visible"
+          ; Common_view.message_dropdown "ml-4 invisible group-hover:visible" ]
       ; content_view ]
   in
   div
