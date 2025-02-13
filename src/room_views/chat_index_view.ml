@@ -152,19 +152,22 @@ let message_view room event =
   in
   let message_view =
     div
-      [class' "mr-8 w-full"]
+      [class' "w-full"]
       [ div
           [class' "flex items-center justify-between"]
           [ username_view
           ; Common_view.time_view room event "ml-auto"
-              "invisible p-1 font-light italic group-hover:visible"
-          ; Common_view.message_dropdown "ml-4 invisible group-hover:visible" ]
+              "md:invisible p-1 font-light max-md:text-xs italic \
+               group-hover:visible" ]
       ; content_view ]
   in
   div
     ~unique:(event##getId ())
     [class' "group mt-2 block flex flex-row"; id (event##getId ())]
-    [avatar_view; message_view]
+    [ avatar_view
+    ; message_view
+    ; Common_view.message_dropdown
+        "md:mr-8 mt-8 md:invisible group-hover:visible" ]
 
 let input_area timeline room =
   let open Tea.Html in

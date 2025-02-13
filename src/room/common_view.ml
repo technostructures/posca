@@ -126,7 +126,7 @@ let message_dropdown dropdown_classes =
     ~items:
       [ Components.button_link ~icon:"edit" "Edit"
       ; Components.button_link ~icon:"delete" "Delete" ]
-    ~button_icon:"room-menu" ~button_label:"More"
+    ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let message_card_sender ?(large = true) ?(additional_classes = "") room event =
   match event##sender |> Js.Nullable.toOption with
