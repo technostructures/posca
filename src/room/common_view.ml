@@ -360,11 +360,12 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                    ~is_indented:true ~on_click ~level:(level + 1) () )
           |> Belt.List.fromArray )
   in
-  div []
+  div
+    [class' "group flex"]
     [ div
         ~unique:(event##getId ())
         [ classList
-            [ ("mx-auto max-w-(--breakpoint-md)", true)
+            [ ("w-full mx-auto max-w-(--breakpoint-md)", true)
             ; ("relative mb-8 block", level = 0)
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
                  before:border-l-2"
@@ -383,4 +384,5 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
             ; message_card ~large ~room ~event ~is_indented ~left ~right
                 ~on_click ()
             ; right ]
-        ; replies_view ] ]
+        ; replies_view ]
+    ; message_dropdown "mr-4 mt-4 group-hover:visible" ]
