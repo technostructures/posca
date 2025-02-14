@@ -508,10 +508,10 @@ let header_dropdown () =
       ~items:
         [ Components.button_link
             ~route:(goTo, Router.CreateRoom (Chat, None))
-            ~icon:"plus" "New room"
+            ~icon:"plus" (T.sidebar_new_chat ())
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, None))
-            ~icon:"plus" "New space" ]
+            ~icon:"plus" (T.sidebar_new_space ()) ]
       ~button_icon:"ellipsis-vertical" ~button_label:"More"
   else Tea.Html.noNode
 
