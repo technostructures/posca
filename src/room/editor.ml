@@ -302,7 +302,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
           [class' "flex justify-between border-b-2"]
           [ h3
               [class' "m-4 text-center text-xl font-bold"]
-              [text "Set a link URL"]
+              [text (T.editor_set_link ())]
           ; button
               [ class' "float-right m-4"
               ; Icons.aria_label "Close"
