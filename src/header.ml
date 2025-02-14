@@ -82,7 +82,7 @@ let view model =
       | Some name ->
           name
       | None ->
-          "Not connected"
+          T.login_not_connected ()
     in
     let icon, image =
       let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
