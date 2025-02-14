@@ -6,20 +6,23 @@ let sidebar_filters =
   [ {icon= "filter-space"; icon_label= "Spaces"; icon_classes= "h-8 w-8"}
   ; {icon= "filter-room"; icon_label= "Rooms"; icon_classes= "h-8 w-8"}
   ; { icon= "filter-direct"
-    ; icon_label= "Direct messages"
+    ; icon_label= T.help_filter_direct_messages ()
     ; icon_classes= "h-8 w-8" }
-  ; {icon= "filter-favourite"; icon_label= "Favorites"; icon_classes= "h-8 w-8"}
+  ; { icon= "filter-favourite"
+    ; icon_label= T.help_filter_favorites ()
+    ; icon_classes= "h-8 w-8" }
     (* ; {icon= "filter-new"; icon_label= "New messages"; icon_classes= "h-7 w-7"} *)
     (* ; {icon= "filter-unread"; icon_label= "Notifications"; icon_classes= "h-8 w-8"} *)
   ; { icon= "reset"
-    ; icon_label= "Reset all filters"
+    ; icon_label= T.help_filter_reset ()
     ; icon_classes= "h-6 w-6 translate-x-1" } ]
 
 let room_types =
-  [ {color= "bg-room-chat"; room_label= "Chat"}
-  ; {color= "bg-room-forum"; room_label= "Forum"}
-  ; {color= "bg-room-microblogging"; room_label= "Microblogging"}
-  ; {color= "bg-room-media"; room_label= "Media sharing"} ]
+  [ {color= "bg-room-chat"; room_label= T.help_room_type_chat ()}
+  ; {color= "bg-room-forum"; room_label= T.help_room_type_forum ()}
+  ; { color= "bg-room-microblogging"
+    ; room_label= T.help_room_type_microblogging () }
+  ; {color= "bg-room-media"; room_label= T.help_room_type_media ()} ]
 
 let filters_section () =
   let open Tea.Html in
@@ -36,13 +39,15 @@ let filters_section () =
   in
   section
     [class' "py-4"]
-    [ h1 [class' "text-3xl font-semibold"] [text "Sidebar filters"]
+    [ h1
+        [class' "text-3xl font-semibold"]
+        [text (T.help_sidebar_filters_title ())]
     ; ul
         [ class'
             "my-3 border-t-2 border-dominant-light px-2 py-1 \
              dark:border-dominant-soft-dark md:px-0" ]
         (List.map filter_item sidebar_filters)
-    ; p [class' "px-2 md:px-0"] [text "Focus on a space by clicking on it."] ]
+    ; p [class' "px-2 md:px-0"] [text (T.help_focus_space_instruction ())] ]
 
 let room_type_section () =
   let open Tea.Html in
@@ -55,7 +60,7 @@ let room_type_section () =
   in
   section
     [class' "py-4 "]
-    [ h1 [class' "text-3xl font-semibold"] [text "Room types"]
+    [ h1 [class' "text-3xl font-semibold"] [text (T.help_room_types_title ())]
     ; ul
         [ class'
             "my-3 border-t-2 border-dominant-light px-2 py-1 \
