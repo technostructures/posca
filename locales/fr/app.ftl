@@ -20,6 +20,7 @@ router =
             [chat] Chat – Posca
             [group] Groupe – Posca
         }
+
 header =
     .settings = Paramètres
     .profile = Profil
@@ -28,27 +29,35 @@ header =
     .dark-mode = Mode nuit
     .light-mode = Mode jour
     .toggle-menu = Afficher le menu
+
 login =
     .username-label = Nom d'utilisateur
     .password-label = Mot de passe
     .submit = Envoyer
     .no-account-yet = Pas encore de compte ?
     .register-button = Créer un compte
+    .not-connected = Non connecté·e
+
 signup =
     .username-label = Nom d'utilisateur
     .password-label = Mot de passe
     .submit = Envoyer
+
 content =
     .welcome = Bienvenue sur Posca !
+
 sidebar =
     .new-chat = Nouvelle conversation
+    .new-space = Nouvel espace
     .outside-groups = En-dehors des groupes
     .create-group = Créer un groupe
+
 group =
     .links-title = Liens
     .chats-title = Conversations
     .events-title = Évènements
     .room-not-found = Salon introuvable
+
 chat =
     .room-not-found = Salon introuvable
     .message-date = { DATETIME($date, day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit") }
@@ -57,3 +66,34 @@ create-chat =
     .name-label = Nom
     .topic-label = Description
     .submit = Créer
+
+settings =
+    .settings = Paramètres
+    .interface-language = Langue de l'interface
+    .color-scheme = Thème de couleur
+
+index =
+    .title = Un réseau social pour les communautés
+    .description-posca = Posca est un réseau social qui propose une nouvelle approche de la communication.
+    .description-communities = Les communautés peuvent décider elles-mêmes de la forme de leur espace. \
+             Chat ? Forum ? Microblogging ? Partage de médias ? Tout ça ? La communauté décide.
+    .description-autonomous = Elles sont également autonomes dans leurs décisions de modération.
+    .built-on-prefix = Construit sur 
+    .built-on-suffix = , c'est décentralisé et (bientôt) chiffré.
+
+help =
+    .sidebar-filters-title = Filtres de la barre latérale
+    .focus-space-instruction = Zoomez sur un espace en cliquant dessus.
+    .room-types-title = Types de salons
+    .filter-spaces = Espaces
+    .filter-rooms = Salons
+    .filter-direct-messages = Messages directs
+    .filter-favorites = Favoris
+    .filter-reset = Réinitialiser les filtres
+    .room-type-chat = Discussion
+    .room-type-forum = Forum
+    .room-type-microblogging = Microblogging
+    .room-type-media = Partage de médias
+
+editor =
+    .set-link = "Indiquer l'URL du lien"

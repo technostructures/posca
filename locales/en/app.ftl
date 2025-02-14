@@ -35,6 +35,7 @@ login =
     .submit = Login
     .no-account-yet = No account yet?
     .register-button = Register
+    .not-connected = Not connected
 
 signup =
     .username-label = Username
@@ -46,6 +47,7 @@ content =
 
 sidebar =
     .new-chat = New chat
+    .new-space = New space
     .outside-groups = Outside groups
     .create-group = Create group
 
@@ -63,3 +65,34 @@ create-chat =
     .name-label = Name
     .topic-label = Topic
     .submit = Create
+
+settings =
+    .settings = Settings
+    .interface-language = Interface language
+    .color-scheme = Color scheme
+    
+index =
+    .title = A social network for communities
+    .description-posca = Posca is a social network that offers a new communication approach.
+    .description-communities = Communities can decide themselves of the shape of their space. \
+             Chat? Forum? Microblogging? Media sharing? All of them? The community decides.
+    .description-autonomous = They are also autonomous in moderation decisions.
+    .built-on-prefix = Built on top of 
+    .built-on-suffix = , it is decentralized and (soon) encrypted.
+
+help =
+    .sidebar-filters-title = Sidebar filters
+    .focus-space-instruction = Focus on a space by clicking on it.
+    .room-types-title = Room types
+    .filter-spaces = Spaces
+    .filter-rooms = Rooms
+    .filter-direct-messages = Direct messages
+    .filter-favorites = Favorites
+    .filter-reset = Reset all filters
+    .room-type-chat = Chat
+    .room-type-forum = Forum
+    .room-type-microblogging = Microblogging
+    .room-type-media = Media sharing
+
+editor =
+    .set-link = "Set a link URL"

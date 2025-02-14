@@ -2,9 +2,7 @@ open Tea.Html
 open Tea.Html.Attributes
 
 let title_view () =
-  h1
-    [class' "py-4 text-3xl font-semibold"]
-    [text "A social network for communities"]
+  h1 [class' "py-4 text-3xl font-semibold"] [text (T.index_title ())]
 
 let description_view () =
   section []
@@ -12,23 +10,14 @@ let description_view () =
         [ class'
             "border-t-2 border-dominant-light px-2 py-4 \
              dark:border-dominant-soft-dark" ]
-        [ text
-            "Posca is a social network that offers a new communication \
-             approach." ]
-    ; p
-        [class' "px-2 pb-4"]
-        [ text
-            "Communities can decide themselves of the shape of their space. \
-             Chat? Forum? Microblogging? Media sharing? All of them? The \
-             community decides." ]
-    ; p
-        [class' "px-2 pb-4"]
-        [text "They are also autonomous in moderation decisions."]
+        [text (T.index_description_posca ())]
+    ; p [class' "px-2 pb-4"] [text (T.index_description_communities ())]
+    ; p [class' "px-2 pb-4"] [text (T.index_description_autonomous ())]
     ; p
         [class' "px-2"]
-        [ text "Built on top of "
+        [ text (T.index_built_on_prefix () ^ " ")
         ; a [href "https://matrix.org"; class' "underline"] [text "Matrix"]
-        ; text ", it is decentralized and (soon) encrypted." ] ]
+        ; text (T.index_built_on_suffix ()) ] ]
 
 let links_view () =
   section
