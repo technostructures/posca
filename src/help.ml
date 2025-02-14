@@ -2,7 +2,7 @@ type navigation_filter = {icon: string; icon_label: string; icon_classes: string
 
 type room_type = {color: string; room_label: string}
 
-let sidebar_filters =
+let sidebar_filters () =
   [ { icon= "filter-space"
     ; icon_label= T.help_filter_spaces ()
     ; icon_classes= "h-8 w-8" }
@@ -21,7 +21,7 @@ let sidebar_filters =
     ; icon_label= T.help_filter_reset ()
     ; icon_classes= "h-6 w-6 translate-x-1" } ]
 
-let room_types =
+let room_types () =
   [ {color= "bg-room-chat"; room_label= T.help_room_type_chat ()}
   ; {color= "bg-room-forum"; room_label= T.help_room_type_forum ()}
   ; { color= "bg-room-microblogging"
@@ -50,7 +50,7 @@ let filters_section () =
         [ class'
             "my-3 border-t-2 border-dominant-soft-light px-2 py-1 md:px-0 \
              dark:border-dominant-soft-dark" ]
-        (List.map filter_item sidebar_filters)
+        (List.map filter_item (sidebar_filters ()))
     ; p [class' "px-2 md:px-0"] [text (T.help_focus_space_instruction ())] ]
 
 let room_type_section () =
@@ -69,4 +69,4 @@ let room_type_section () =
         [ class'
             "my-3 border-t-2 border-dominant-soft-light px-2 py-1 md:px-0 \
              dark:border-dominant-soft-dark" ]
-        (List.map room_type room_types) ]
+        (List.map room_type (room_types ())) ]
