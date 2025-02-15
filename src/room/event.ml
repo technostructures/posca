@@ -85,11 +85,11 @@ let like_cmd event =
   (* let matrix_event = event.event in *)
   let room_id = event##getRoomId () in
   let content =
-    { Matrix.relates_to=
+    { Matrix_event.relates_to=
         {event_id= event##getId (); key= {js|👍️|js}; rel_type= "m.annotation"} }
   in
   Tea_promise.result
-    (Matrix.ReactionMessage.send_event Matrix.client room_id "m.reaction"
+    (Matrix_event.ReactionMessage.send_event Matrix.client room_id "m.reaction"
        content )
     sentReply
 
@@ -122,7 +122,7 @@ let rec send_reply_cmd message event as_thread =
   (* in *)
   (* in microblogging view replies in subthread should still reply to the replied message and not the last in subthread *)
   let relates_to =
-    { Matrix.rel_type= "m.thread"
+    { Matrix_event.rel_type= "m.thread"
     ; event_id= thread_id
     ; is_falling_back= false (* true if not subthread? *)
     ; in_reply_to= {event_id= parent_id} }
@@ -131,13 +131,13 @@ let rec send_reply_cmd message event as_thread =
   let content =
     match message with
     | Editor.Plain text ->
-        Matrix.thread_message_content ~relates_to ~msgtype ~body:text ()
+        Matrix_event.thread_message_content ~relates_to ~msgtype ~body:text ()
     | Html (text, html) ->
-        Matrix.thread_message_content ~relates_to ~msgtype ~body:text
+        Matrix_event.thread_message_content ~relates_to ~msgtype ~body:text
           ~format:"org.matrix.custom.html" ~formatted_body:html ()
   in
   Tea_promise.result
-    (Matrix.ThreadMessage.send_message Matrix.client room_id content)
+    (Matrix_event.ThreadMessage.send_message Matrix.client room_id content)
     sentReply
 
 and add_in_tree room event =

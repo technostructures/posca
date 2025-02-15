@@ -11,7 +11,7 @@ let message_body ?(should_remove_title = false) event =
       "text-dominant-dark/50 dark:text-dominant-light/50"
     else "text-dominant-dark dark:text-dominant-light"
   in
-  match Matrix.parse_message event with
+  match Matrix_event.parse_message event with
   | Text {body; formatted_body= None} ->
       let body =
         if should_remove_title then Matrix.remove_title body else body
@@ -31,9 +31,9 @@ let message_body ?(should_remove_title = false) event =
         ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
         []
   | Image image_params ->
-      Matrix.image_to_html image_params
+      Media_components.image_to_html image_params
   | Video video_params ->
-      Matrix.video_to_html ~classes:"max-w-full" video_params
+      Media_components.video_to_html ~classes:"max-w-full" video_params
 
 let replies_count_view ?(invert_colors = false) room event =
   let event_id = event##getId () in

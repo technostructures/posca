@@ -26,7 +26,7 @@ let sender_before_view room root_event =
     root_event
 
 let thread_view (model : Room.model) room timeline root_event current_event =
-  match Matrix.parse_message root_event with
+  match Matrix_event.parse_message root_event with
   | Text _ ->
       div []
         [ text
@@ -35,8 +35,9 @@ let thread_view (model : Room.model) room timeline root_event current_event =
   | Image image_params ->
       let state = Event.get_state root_event in
       let img_tag =
-        Matrix.image_to_html ~classes:"max-h-full max-w-full shadow-lg"
-          ~width:None ~height:None ~resize_method:None image_params
+        Media_components.image_to_html
+          ~classes:"max-h-full max-w-full shadow-lg" ~width:None ~height:None
+          ~resize_method:None image_params
       in
       let reply_box =
         if room##maySendMessage () && state.reply_editor.state != Closed then
@@ -70,7 +71,7 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                 ; comments_part_view model room timeline root_event ] ] ]
   | Video video_params ->
       let video_tag =
-        Matrix.video_to_html
+        Media_components.video_to_html
           ~classes:"md:absolute top-0 left-0 w-full h-full max-h-[80vh]"
           ~autoplay_enabled:true ~controls_enabled:true video_params
       in
