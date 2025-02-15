@@ -64,7 +64,7 @@ let reply_view event =
         Tea.Html.noNode
     | Some sender ->
         let avatar_view =
-          let homeserver_url = Matrix.client##getHomeserverUrl () in
+          let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
           match
             sender##getAvatarUrl homeserver_url 100 100 "scale"
             |> Js.Nullable.toOption
@@ -112,7 +112,7 @@ let message_view room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view =
-    let homeserver_url = Matrix.client##getHomeserverUrl () in
+    let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
     let image_tag =
       match
         event##sender |> Js.Nullable.toOption

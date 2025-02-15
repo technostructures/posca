@@ -115,7 +115,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       let open Tea.Html in
       let open Tea.Html.Attributes in
       let avatar_view =
-        let homeserver_url = Matrix.client##getHomeserverUrl () in
+        let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
         let img =
           match
             sender##getAvatarUrl homeserver_url 100 100 "scale"

@@ -89,8 +89,8 @@ let like_cmd event =
         {event_id= event##getId (); key= {js|👍️|js}; rel_type= "m.annotation"} }
   in
   Tea_promise.result
-    (Matrix_event.ReactionMessage.send_event Matrix.client room_id "m.reaction"
-       content )
+    (Matrix_event.ReactionMessage.send_event Matrix.Client.client room_id
+       "m.reaction" content )
     sentReply
 
 let eq e1 e2 = e1##getId () = e2##getId ()
@@ -137,7 +137,8 @@ let rec send_reply_cmd message event as_thread =
           ~format:"org.matrix.custom.html" ~formatted_body:html ()
   in
   Tea_promise.result
-    (Matrix_event.ThreadMessage.send_message Matrix.client room_id content)
+    (Matrix_event.ThreadMessage.send_message Matrix.Client.client room_id
+       content )
     sentReply
 
 and add_in_tree room event =
@@ -176,7 +177,8 @@ and get_state event =
   | None ->
       let state =
         match
-          Matrix.client##getRoom (event##getRoomId ()) |> Js.Nullable.toOption
+          Matrix.Client.client##getRoom (event##getRoomId ())
+          |> Js.Nullable.toOption
         with
         | None ->
             Js.log "not found room for event state creation" ;

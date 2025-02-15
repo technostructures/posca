@@ -8,7 +8,7 @@ let message_view_sender ?(additional_classes = "") room event =
       Tea.Html.noNode
   | Some sender ->
       let avatar_view =
-        let homeserver_url = Matrix.client##getHomeserverUrl () in
+        let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
         let img =
           match
             sender##getAvatarUrl homeserver_url 100 100 "scale"

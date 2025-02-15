@@ -1,7 +1,7 @@
 let image_to_html ?(width = Some 400) ?(height = Some 400)
     ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
     (image_params : Matrix_event.image_params) =
-  let base_url = Matrix.client##getHomeserverUrl () in
+  let base_url = Matrix.Client.client##getHomeserverUrl () in
   let uri =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_params.url
       ~width:(Js.Undefined.fromOption width)
@@ -17,7 +17,7 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
     ?(autoplay_enabled = false) ?(controls_enabled = true) ?(fit = "scale-down")
     ?(play_on_hover = false) ?(muted = false) ?(on_click = `PlayPause)
     (video_params : Matrix_event.video_params) =
-  let base_url = Matrix.client##getHomeserverUrl () in
+  let base_url = Matrix.Client.client##getHomeserverUrl () in
   let video_uri =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:video_params.url
       ~allow_direct_links ()
