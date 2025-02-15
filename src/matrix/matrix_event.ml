@@ -3,9 +3,18 @@ type event_id = Matrix_sdk.Common.event_id
 (* https://spec.matrix.org/latest/client-server-api/#mroommessage-msgtypes *)
 (* TODO: this all assumes no encryption *)
 
-type text_params = {body: string; formatted_body: string option}
+type text_content = {body: string; formatted_body: string Js.Undefined.t}
 
-type image_params = {body: string; formatted_body: string option; url: string}
+module TextMessage = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = text_content
+end)
+
+type image_content =
+  {body: string; formatted_body: string Js.Undefined.t; url: string}
+
+module ImageMessage = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = image_content
+end)
 
 type thumbnail_info = {h: int; mimetype: string; size: int; w: int}
 
@@ -18,14 +27,21 @@ type video_info =
   ; thumbnail_url: string
   ; w: int }
 
-type video_params =
-  {body: string; formatted_body: string option; url: string; info: video_info}
+type video_content =
+  { body: string
+  ; formatted_body: string Js.Undefined.t
+  ; url: string
+  ; info: video_info }
+
+module VideoMessage = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = video_content
+end)
 
 (* TODO: uncomment and implement all message types *)
-type parsed_message =
-  | Text of text_params
-  | Image of image_params
-  | Video of video_params
+type message =
+  | Text of text_content
+  | Image of image_content
+  | Video of video_content
 (* | Emote of body *)
 (* | Notice of body *)
 (* | File of ... *)
@@ -36,33 +52,20 @@ let parse_message event =
   let content = event##getContent () in
   match Js.Dict.get content "msgtype" with
   | None ->
-      Text
-        { body= Js.Dict.unsafeGet content "body"
-        ; formatted_body= Js.Dict.get content "formatted_body" }
+      Text (TextMessage.get_content event)
   | Some "m.text" ->
-      Text
-        { body= Js.Dict.unsafeGet content "body"
-        ; formatted_body= Js.Dict.get content "formatted_body" }
+      Text (TextMessage.get_content event)
   | Some "m.image" ->
-      Image
-        { body= Js.Dict.unsafeGet content "body"
-        ; formatted_body= Js.Dict.get content "formatted_body"
-        ; url= Js.Dict.unsafeGet content "url" }
+      Image (ImageMessage.get_content event)
   | Some "m.video" ->
-      Video
-        { body= Js.Dict.unsafeGet content "body"
-        ; formatted_body= Js.Dict.get content "formatted_body"
-        ; url= Js.Dict.unsafeGet content "url"
-        ; info= Js.Dict.unsafeGet content "info" |> Obj.magic }
+      Video (VideoMessage.get_content event)
   (* | Some "m.emote" -> *)
   (* | Some "m.notice" -> *)
   (* | Some "m.file" -> *)
   (* | Some "m.audio" -> *)
   (* | Some "m.location" -> *)
   | Some _ ->
-      Text
-        { body= Js.Dict.unsafeGet content "body"
-        ; formatted_body= Js.Dict.get content "formatted_body" }
+      Text (TextMessage.get_content event)
 
 module TypeState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t

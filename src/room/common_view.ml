@@ -12,28 +12,32 @@ let message_body ?(should_remove_title = false) event =
     else "text-dominant-dark dark:text-dominant-light"
   in
   match Matrix_event.parse_message event with
-  | Text {body; formatted_body= None} ->
-      let body =
-        if should_remove_title then Matrix.remove_title body else body
-      in
-      div
-        [ class'
-            ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color) ]
-        [p [class' "whitespace-pre-wrap"] [text body]]
-  | Text {formatted_body= Some formatted_body; _} ->
-      let formatted_body =
-        if should_remove_title then Matrix.remove_title_formatted formatted_body
-        else formatted_body
-      in
-      div
-        [ class'
-            ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
-        ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
-        []
-  | Image image_params ->
-      Media_components.image_to_html image_params
-  | Video video_params ->
-      Media_components.video_to_html ~classes:"max-w-full" video_params
+  | Text {body; formatted_body} -> (
+    match Js.Undefined.toOption formatted_body with
+    | None ->
+        let body =
+          if should_remove_title then Matrix.remove_title body else body
+        in
+        div
+          [ class'
+              ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
+          ]
+          [p [class' "whitespace-pre-wrap"] [text body]]
+    | Some formatted_body ->
+        let formatted_body =
+          if should_remove_title then
+            Matrix.remove_title_formatted formatted_body
+          else formatted_body
+        in
+        div
+          [ class'
+              ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
+          ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
+          [] )
+  | Image image_content ->
+      Media_components.image_to_html image_content
+  | Video video_content ->
+      Media_components.video_to_html ~classes:"max-w-full" video_content
 
 let replies_count_view ?(invert_colors = false) room event =
   let event_id = event##getId () in

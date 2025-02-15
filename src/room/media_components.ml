@@ -1,9 +1,9 @@
 let image_to_html ?(width = Some 400) ?(height = Some 400)
     ?(resize_method = Some "scale") ?(allow_direct_links = true) ?(classes = "")
-    (image_params : Matrix_event.image_params) =
+    (image_content : Matrix_event.image_content) =
   let base_url = Matrix.Client.client##getHomeserverUrl () in
   let uri =
-    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_params.url
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:image_content.url
       ~width:(Js.Undefined.fromOption width)
       ~height:(Js.Undefined.fromOption height)
       ~resize_method:(Js.Undefined.fromOption resize_method)
@@ -11,25 +11,25 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  img [class' classes; src uri; title image_params.body] []
+  img [class' classes; src uri; title image_content.body] []
 
 let video_to_html ?(allow_direct_links = true) ?(classes = "")
     ?(autoplay_enabled = false) ?(controls_enabled = true) ?(fit = "scale-down")
     ?(play_on_hover = false) ?(muted = false) ?(on_click = `PlayPause)
-    (video_params : Matrix_event.video_params) =
+    (video_content : Matrix_event.video_content) =
   let base_url = Matrix.Client.client##getHomeserverUrl () in
   let video_uri =
-    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:video_params.url
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:video_content.url
       ~allow_direct_links ()
   in
   let thumbnail_uri =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url
-      ~mxc:video_params.info.thumbnail_url ~allow_direct_links ()
+      ~mxc:video_content.info.thumbnail_url ~allow_direct_links ()
   in
   let click_prop =
     match on_click with
     | `PlayPause ->
-        Tea.Html.Events.onCB "click" ~key:video_params.url (fun _ev ->
+        Tea.Html.Events.onCB "click" ~key:video_content.url (fun _ev ->
             let () =
               [%raw
                 {|_ev.target.paused ? _ev.target.play() : _ev.target.pause()|}]
@@ -78,17 +78,17 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
         ; loop true
         ; poster thumbnail_uri
         ; src video_uri
-        ; title video_params.body
+        ; title video_content.body
         ; Vdom.attribute "" "slot" "media"
         ; click_prop
         ; ( if play_on_hover then
-              Tea.Html.Events.onCB "mouseenter" ~key:video_params.url
+              Tea.Html.Events.onCB "mouseenter" ~key:video_content.url
                 (fun _ev ->
                   let () = [%raw {|_ev.target.play()|}] in
                   None )
             else noProp )
         ; ( if play_on_hover then
-              Tea.Html.Events.onCB "mouseleave" ~key:video_params.url
+              Tea.Html.Events.onCB "mouseleave" ~key:video_content.url
                 (fun _ev ->
                   let () = [%raw {|_ev.target.pause()|}] in
                   None )
