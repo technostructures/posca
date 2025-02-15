@@ -83,6 +83,8 @@ type auth_dict
 type whoami_response =
   {device_id: string; is_guest: string Js.Undefined.t; user_id: string}
 
+type join_room_opts = < reason: string ; user_id: user_id Js.Nullable.t > Js.t
+
 type client =
   < credentials: < userId: user_id > Js.t
   ; baseUrl: string
@@ -157,7 +159,14 @@ type client =
         (*       [@mel.meth] *)
   ; getRoomIdForAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t
         [@mel.meth]
-  ; peekInRoom: Common.room_id -> Models.room Js.Promise.t [@mel.meth]
+  ; peekInRoom: Common.room_id -> Models.room Js.Promise.t
+        [@mel.meth]
+        (* https://spec.matrix.org/latest/client-server-api/#joining-rooms *)
+        (* joinRoom(roomIdOrAlias, opts, callback) → {Promise|module:http-api.MatrixError} *)
+  ; joinRoom:
+      Common.room_id -> join_room_opts -> < room_id: string > Js.t Js.Promise.t
+        [@mel.meth]
+        (* ; joinRoom: Common.room_id -> < > Js.t -> Models.room Js.Promise.t [@mel.meth] *)
   ; _AutoDiscovery: auto_discovery
   ; setMaxListeners: int -> unit [@mel.meth]
   ; supportsThreads: unit -> bool [@mel.meth]
