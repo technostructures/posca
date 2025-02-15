@@ -61,8 +61,8 @@ let init () = {current_room= NoRoom; rooms= Js.Dict.empty ()}
 
 let subscriptions () =
   Tea.Sub.batch
-    [ Matrix.subscribe_to_room_accountdata gotAccountData
-    ; Matrix.subscribe_to_room_redaction gotRedaction ]
+    [ Matrix_subscriptions.subscribe_to_room_accountdata gotAccountData
+    ; Matrix_subscriptions.subscribe_to_room_redaction gotRedaction ]
 
 let peek_room_cmd room_id maybe_event_id msg =
   (* if Matrix.client##isLoggedIn () then *)

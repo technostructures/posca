@@ -45,7 +45,7 @@ let pills_over room event event_id =
         else pills_over_view room event ) ]
 
 let thread_preview room event =
-  match Matrix.parse_message event with
+  match Matrix_event.parse_message event with
   | Text _ ->
       noNode
   | Image image_params ->
@@ -53,7 +53,7 @@ let thread_preview room event =
       let img_tag =
         Router.link ~key:event_id goTo
           (Room (Id room##roomId, Some event_id))
-          [ Matrix.image_to_html
+          [ Media_components.image_to_html
               ~classes:
                 "max-h-full min-w-full object-cover align-bottom shadow-lg"
               image_params ]
@@ -76,7 +76,7 @@ let thread_preview room event =
       let muted = if Html.is_mobile () then false else true in
       let fit = if Html.is_mobile () then "contain" else "cover" in
       let video_content =
-        Matrix.video_to_html ~fit
+        Media_components.video_to_html ~fit
           ~classes:
             "md:max-h-full min-w-full h-full align-bottom \
              max-h-[calc(100vh-18rem)] "

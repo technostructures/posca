@@ -65,7 +65,7 @@ let subscriptions () =
   (* let () = Js.log "chat subs" in *)
   match Matrix.client##clientRunning with
   | true ->
-      Matrix.subscribe_once_logged_out (fun _error -> logout)
+      Matrix_subscriptions.subscribe_once_logged_out (fun _error -> logout)
   | false ->
       Tea.Sub.none
 

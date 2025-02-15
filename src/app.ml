@@ -273,9 +273,9 @@ let subscriptions model =
     [ Auth.subscriptions () |> Tea.Sub.map authMsg
     ; Register.subscriptions model.content.register
       |> Tea.Sub.map (fun m -> contentMsg (Content.registerMsg m))
-    ; Matrix.subscribe_on_sync gotSync
-    ; Matrix.subscribe_on_room gotRoom
-    ; Matrix.subscribe_to_timeline gotEvent
+    ; Matrix_subscriptions.subscribe_on_sync gotSync
+    ; Matrix_subscriptions.subscribe_on_room gotRoom
+    ; Matrix_subscriptions.subscribe_to_timeline gotEvent
     ; Rooms.subscriptions ()
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
   in
