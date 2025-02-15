@@ -70,7 +70,7 @@ let subscriptions () =
       Tea.Sub.none
 
 let login_with_password username password =
-  Matrix.login_with_password username password |> ignore
+  Matrix.Client.login_with_password username password |> ignore
 
 let is_logged_in () = Matrix.client##isLoggedIn ()
 
@@ -81,14 +81,14 @@ let user_id () = Matrix.client##credentials##userId
 let init () = restore_cmd ()
 
 let register_guest_cmd () =
-  let tmp_client = Matrix.create_client true in
+  let tmp_client = Matrix.Client.create_client true in
   tmp_client##registerGuest () |. Tea_promise.result gotGuestParams
 
 let save_cmd guest_params =
   [ Tea.Ex.LocalStorage.setItem "access_token"
       guest_params.Matrix_sdk.Client.access_token
   ; Tea.Ex.LocalStorage.setItem "matrix_id" guest_params.user_id
-  ; Tea.Ex.LocalStorage.setItem "home_server" Matrix.default_server
+  ; Tea.Ex.LocalStorage.setItem "home_server" Matrix.Client.default_server
   ; Tea.Ex.LocalStorage.setItem "is_guest" "true"
     (* login_response##home_server *)
     (* can't do that because synapse strips the port from the homeserver url *)
@@ -98,28 +98,29 @@ let save_cmd guest_params =
 let update = function
   | RestoredSession (Ok (access_token, matrix_id, home_server, is_guest)) ->
       let () = Js.log "restored access token" in
-      Matrix.set_client
-      @@ Matrix.create_client_with_token ~base_url:home_server matrix_id
+      Matrix.Client.set_client
+      @@ Matrix.Client.create_client_with_token ~base_url:home_server matrix_id
            access_token is_guest ;
-      Matrix.client##setGuest is_guest ;
-      Matrix.trigger_client_start () ;
+      Matrix.Client.client##setGuest is_guest ;
+      Matrix.Client.trigger_client_start () ;
       Tea.Cmd.none
   | RestoredSession (Error err) ->
       let () = Js.log ("restore failed: " ^ err) in
       register_guest_cmd ()
   | GotGuestParams (Ok guest_params) ->
       let () = Js.log guest_params in
-      Matrix.set_client
-      @@ Matrix.create_client_with_token ~base_url:Matrix.default_server
-           guest_params.user_id guest_params.access_token true ;
-      Matrix.client##setGuest true ;
-      Matrix.trigger_client_start () ;
+      Matrix.Client.set_client
+      @@ Matrix.Client.create_client_with_token
+           ~base_url:Matrix.Client.default_server guest_params.user_id
+           guest_params.access_token true ;
+      Matrix.Client.client##setGuest true ;
+      Matrix.Client.trigger_client_start () ;
       save_cmd guest_params
   | GotGuestParams (Error err) ->
       let () = Js.log err in
-      Matrix.set_client @@ Matrix.create_client true ;
-      Matrix.client##setGuest true ;
-      (* Matrix.trigger_client_start () ; *)
+      Matrix.Client.set_client @@ Matrix.Client.create_client true ;
+      Matrix.Client.client##setGuest true ;
+      (* Matrix.Client.trigger_client_start () ; *)
       Tea.Cmd.none
   | ListInfo (Ok res) ->
       let () = Js.log res in
@@ -139,10 +140,10 @@ let update = function
       (* let () = Js.log state in *)
       Tea.Cmd.none
   | Logout ->
-      Matrix.logout () |> ignore ;
-      Matrix.stop_client () ;
-      Matrix.remove_all_listeners () ;
-      Matrix.clear_store () ;
-      (* Matrix.destroy_store () ; *)
+      Matrix.Client.logout () |> ignore ;
+      Matrix.Client.stop_client () ;
+      Matrix.Client.remove_all_listeners () ;
+      Matrix.Client.clear_store () ;
+      (* Matrix.Client.destroy_store () ; *)
       Tea.Cmd.batch
         [remove_storage_cmd; register_guest_cmd (); Tea.Cmd.msg @@ GoTo Index]

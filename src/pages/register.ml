@@ -172,7 +172,8 @@ let update model = function
             homeserver_wellknown##base_url
             |> Js.Nullable.toOption |. Belt.Option.getUnsafe
           in
-          Matrix.set_client @@ Matrix.create_client_to_server base_url ;
+          Matrix.Client.set_client
+          @@ Matrix.Client.create_client_to_server base_url ;
           ({model with step= InteractiveStart; error= NoError}, Tea.Cmd.none)
       | _ ->
           ({model with error= HomeserverError}, Tea.Cmd.none) )
@@ -211,10 +212,10 @@ let update model = function
       Js.log 2 ;
       let () = Js.log res in
       let base_url = Matrix.client##baseUrl in
-      Matrix.set_client
-      @@ Matrix.create_client_with_token ~base_url res##user_id
+      Matrix.Client.set_client
+      @@ Matrix.Client.create_client_with_token ~base_url res##user_id
            res##access_token false ;
-      Matrix.trigger_client_start () ;
+      Matrix.Client.trigger_client_start () ;
       (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res base_url])
   | AttemptedAuth (Error err) -> (
       Js.log 3 ;

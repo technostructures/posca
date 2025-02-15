@@ -1,3 +1,5 @@
+type event_id = Matrix_sdk.Common.event_id
+
 (* https://spec.matrix.org/latest/client-server-api/#mroommessage-msgtypes *)
 (* TODO: this all assumes no encryption *)
 
@@ -62,27 +64,27 @@ let parse_message event =
         { body= Js.Dict.unsafeGet content "body"
         ; formatted_body= Js.Dict.get content "formatted_body" }
 
-module TypeState = Matrix.Client.MakeEventAccessors (struct
+module TypeState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t
 end)
 
-module IdState = Matrix.Client.MakeEventAccessors (struct
+module IdState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < id: Matrix_sdk.Common.room_id > Js.t
 end)
 
-module SpaceParentState = Matrix.Client.MakeEventAccessors (struct
+module SpaceParentState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < canonical: bool ; via: string array > Js.t
 end)
 
-module SpaceChildState = Matrix.Client.MakeEventAccessors (struct
+module SpaceChildState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < suggested: bool ; via: string array > Js.t
 end)
 
-module SpaceRelationState = Matrix.Client.MakeEventAccessors (struct
+module SpaceRelationState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < via: string array > Js.t
 end)
 
-module MemberEvent = Matrix.Client.MakeEventAccessors (struct
+module MemberEvent = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < membership: string > Js.t
 end)
 
@@ -107,16 +109,15 @@ type thread_message_content =
         [@mel.as "m.relates_to"] [@mel.optional] }
 [@@deriving jsProperties]
 
-module ThreadMessage = Matrix.Client.MakeEventAccessors (struct
+module ThreadMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = thread_message_content
 end)
 
-type reaction_relates_to =
-  {event_id: Matrix.event_id; rel_type: string; key: string}
+type reaction_relates_to = {event_id: event_id; rel_type: string; key: string}
 
 type reaction_content =
   {relates_to: reaction_relates_to [@mel.as "m.relates_to"]}
 
-module ReactionMessage = Matrix.Client.MakeEventAccessors (struct
+module ReactionMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = reaction_content
 end)

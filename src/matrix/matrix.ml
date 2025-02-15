@@ -1,4 +1,6 @@
-module Client = Matrix_sdk.Client
+module Client = Matrix_client
+module Event = Matrix_event
+module Subscriptions = Matrix_subscriptions
 
 type room_id = Matrix_sdk.Common.room_id
 
@@ -8,143 +10,34 @@ type event_id = Matrix_sdk.Common.event_id
 
 type client = Matrix_sdk.Client.client
 
-type room = Matrix_sdk.Models.room
-
-type matrix_event = Matrix_sdk.Models.matrix_event
-
-type event_content = Matrix_sdk.Models.event_content
-
-type event_relation = Matrix_sdk.Event_relation.event_relation
-
 type create_room_response = Matrix_sdk.Client.create_room_response
 
 type login_response = Matrix_sdk.Client.login_response
 
 type client_config = Matrix_sdk.Client.client_config
 
+type sync_state = Matrix_sdk.Client.sync_state
+
+type room = Matrix_sdk.Models.room
+
+type matrix_event = Matrix_sdk.Models.matrix_event
+
+type event_content = Matrix_sdk.Models.event_content
+
 type event_timeline = Matrix_sdk.Models.event_timeline
+
+type event_relation = Matrix_sdk.Event_relation.event_relation
 
 type timeline_window = Matrix_sdk.Timeline_window.t
 
-(* let matrixcs = Matrix_sdk.matrixcs *)
-
-(* let matrixcs =  *)
-
-(* external client : client ref = "matrixcs" [@@mel.module "document"] *)
-
-(* let client = Client.matrixcs *)
-
 type room_address = Id of room_id | Alias of room_alias
 
-external client : client = "matrixc" [@@mel.scope "window"]
-
-external updated_client : bool = "updatedClient" [@@mel.scope "window"]
-
-external window_indexed_db : Matrix_sdk.Client.indexed_db = "indexedDB"
-[@@mel.scope "window"]
-
-external window_local_storage : Matrix_sdk.Client.local_storage = "localStorage"
-[@@mel.scope "window"]
-
-let default_server = Config.matrix_url
-
-external new_indexed_db_worker : unit -> Matrix_sdk.Client.indexed_db_worker
-  = "default"
-[@@mel.new] [@@mel.module "./store_worker.ml?worker"]
-
-let new_store db_name =
-  Matrix_sdk.Client.new_indexed_db_store
-    { indexedDB= window_indexed_db
-    ; localStorage= window_local_storage
-    ; dbName= db_name
-    ; workerFactory= (fun () -> new_indexed_db_worker ()) }
-
-let create_client is_guest =
-  let _ = Js.log default_server in
-  let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
-  let store = new_store store_name in
-  Matrix_sdk.Client.create_client
-    [%mel.obj {baseUrl= default_server; store; timelineSupport= true}]
-
-let create_client_to_server server =
-  let _ = Js.log server in
-  let store = new_store "posca:logged-in" in
-  let s =
-    Matrix_sdk.Client.create_client
-      [%mel.obj {baseUrl= server; store; timelineSupport= true}]
-  in
-  Js.log s ; s
-
-let create_client_with_token ?(base_url = default_server) user_id access_token
-    is_guest =
-  let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
-  let store = new_store store_name in
-  let login_map =
-    [%mel.obj
-      { baseUrl= base_url
-      ; accessToken= access_token
-      ; userId= user_id
-      ; timelineSupport= true
-      ; store }]
-  in
-  Matrix_sdk.Client.create_client_params login_map
-
-(* external start_client : client -> unit = "startClient" [@@mel.send] *)
-
-let start_client () =
-  client##setMaxListeners 500 ;
-  let threadSupport = not @@ client##isGuest () in
-  client##store##startup ()
-  |> Js.Promise.then_ (fun _ ->
-         Js.log "START CLIENT" ;
-         client##startClient {threadSupport} )
-
-(* external stop_client : client -> unit = "stopClient" [@@mel.send] *)
-
-let stop_client () = client##stopClient ()
-
-let remove_all_listeners () = client##removeAllListeners ()
-
-let clear_store () = client##store##backend##clearDatabase ()
-
-let destroy_store () = client##store##destroy ()
-
-(* CAUTION: don't change the variable name otherwise it is going to break :-) *)
-let set_client (_new_client : _ Js.t) =
-  [%mel.raw {|window.matrixc = _new_client|}] |> ignore
-
-let trigger_client_start () =
-  [%mel.raw {|window.updatedClient = true|}] |> ignore
-
-let reset_updated_client () =
-  [%mel.raw {|window.updatedClient = false|}] |> ignore
+let client = Client.client
 
 let get_joined_rooms client =
   client##getJoinedRooms ()
   |> Js.Promise.then_ (fun res ->
          res##joined_rooms |> Belt.List.fromArray |> Js.Promise.resolve )
-
-(* let new_client_params matrix_id access_token = *)
-(*   let login_map = Js.Dict.empty () in *)
-(*   let () = Js.Dict.set login_map "baseUrl" "http://matrix.imago.local:8008" in *)
-(*   let () = Js.Dict.set login_map "accessToken" access_token in *)
-(*   let () = Js.Dict.set login_map "userId" matrix_id in *)
-(*   create_client_params login_map *)
-
-(* let login client username password = *)
-(* let login_map = Js.Dict.empty () in *)
-(* let () = Js.Dict.set login_map "user" username in *)
-(* let () = Js.Dict.set login_map "password" password in *)
-(* client##login "m.login.password" login_map *)
-
-let login_with_password username password =
-  client##loginWithPassword username password
-
-(* let login_with_token client token = *)
-(*   client##loginWithToken token *)
-
-(* let register client username password = *)
-(*   client##register username password *)
 
 type prototype
 
@@ -172,7 +65,7 @@ let request_register_email_token email secret attempt =
 type client_well_known_part = {base_url: string}
 
 let find_server_config homeserver =
-  Client.find_client_config homeserver
+  Matrix_sdk.Client.find_client_config homeserver
   |> Js.Promise.then_ (fun config ->
          let homeserver_wellknown = Js.Dict.unsafeGet config "m.homeserver" in
          match homeserver_wellknown##state with
@@ -186,9 +79,7 @@ let find_server_config homeserver =
              let fake_config =
                Js.Dict.fromArray [|("m.homeserver", {base_url})|]
              in
-             Client.from_discovery_config (Obj.magic fake_config) )
-
-let logout () = client##logout true
+             Matrix_sdk.Client.from_discovery_config (Obj.magic fake_config) )
 
 type room_type = Space | Chat | Forum | Microblogging | Media
 

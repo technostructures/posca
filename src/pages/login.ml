@@ -31,11 +31,11 @@ type msg =
 (*   |. Tea_promise.result loggedIn *)
 
 let login_to_remote_server_cmd model localpart base_url =
-  Matrix.set_client @@ Matrix.create_client_to_server base_url ;
-  Matrix.login_with_password localpart model.password
+  Matrix.Client.set_client @@ Matrix.Client.create_client_to_server base_url ;
+  Matrix.Client.login_with_password localpart model.password
   |> Js.Promise.then_ (fun res ->
          Js.log res ;
-         Matrix.trigger_client_start () ;
+         Matrix.Client.trigger_client_start () ;
          Js.Promise.resolve (res, base_url) )
   |. Tea_promise.result loggedIn
 

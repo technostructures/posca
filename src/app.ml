@@ -92,7 +92,7 @@ let update_route_and_navigate model = function
       , Tea.Cmd.batch [cmd; location_of_route route |> Tea.Navigation.newUrl] )
 
 let init () location =
-  Matrix.set_client @@ Matrix.create_client true ;
+  Matrix.Client.set_client @@ Matrix.Client.create_client true ;
   let auth_cmd = Auth.init () in
   let model =
     { content= Content.init ()
@@ -109,7 +109,7 @@ let init () location =
   (model, cmd)
 
 let start_client_cmd () =
-  Matrix.start_client () |. Tea_promise.result startedClient
+  Matrix.Client.start_client () |. Tea_promise.result startedClient
 
 let update model = function
   (* | Logout -> *)
@@ -183,8 +183,8 @@ let update model = function
       ( {model with sidebar; content}
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
   | ResetUpdatedClient ->
-      let () = Matrix.reset_updated_client () in
-      let sc = Matrix.start_client () in
+      let () = Matrix.Client.reset_updated_client () in
+      let sc = Matrix.Client.start_client () in
       Js.log sc ; (model, Tea.Cmd.none)
       (* (model, start_client_cmd ()) *)
   | StartedClient (Ok ()) ->
@@ -280,7 +280,7 @@ let subscriptions model =
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
   in
   let subs =
-    if Matrix.updated_client then
+    if Matrix.Client.updated_client then
       Belt.List.concat non_matrix_subs
         [immediate_msg_sub "reset_updated_client" resetUpdatedClient]
     else Belt.List.concat non_matrix_subs matrix_subs

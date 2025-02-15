@@ -1,11 +1,11 @@
-type model = {sync_state: Matrix.Client.sync_state option}
+type model = {sync_state: Matrix.sync_state option}
 
 let init () = {sync_state= None}
 
 type msg =
   | GoTo of Router.route
   | ToggleMenu
-  | SetSync of Matrix.Client.sync_state option
+  | SetSync of Matrix.sync_state option
 [@@deriving accessors]
 
 let update model = function
