@@ -16,6 +16,8 @@ type msg =
   | FetchedEvent of (Matrix.matrix_event, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | TimelineMsg of string * Timeline.msg
+  | JoinRoom
+  | RoomJoined of (< room_id: string > Js.t, string) result
   | LeaveRoom
   | RoomLeft of (unit, string) result
   | ShowModal of Room_modals.modal
@@ -91,6 +93,10 @@ let msg_to_string = function
       Event.msg_to_string msg
   | TimelineMsg (_room_id, msg) ->
       Timeline.msg_to_string msg
+  | JoinRoom ->
+      "JoinRooms"
+  | RoomJoined _ ->
+      "RoomJoined"
   | LeaveRoom ->
       "LeaveRoom"
   | RoomLeft _ ->
@@ -228,6 +234,13 @@ let redact_cmd event msg =
   Tea_promise.result
     (Matrix.Client.client##redactEvent room_id (event##getId ()))
     msg
+
+let join_room_cmd room_id =
+  (* Matrix.Client.client##joinRoom room_id join_opts *)
+  let current_user_id = Matrix.Client.client##getUserId () in
+  let join_opts = [%mel.obj {reason= "Invited"; user_id= current_user_id}] in
+  Matrix.Client.client##joinRoom room_id join_opts
+  |. Tea_promise.result roomJoined
 
 let update (room : Matrix.room) model = function
   | GoTo _ ->
@@ -389,6 +402,8 @@ let update (room : Matrix.room) model = function
         in
         let () = Js.Dict.set model.timelines timeline_id timeline_model in
         (model, Tea.Cmd.map (timelineMsg timeline_id) timeline_cmd) )
+  | JoinRoom ->
+      (model, join_room_cmd room##roomId)
   | LeaveRoom ->
       (model, leave_room_cmd room##roomId)
   | RoomLeft (Ok ()) ->
@@ -415,4 +430,6 @@ let update (room : Matrix.room) model = function
   | RedactedMessage (Error err) ->
       let () = Js.log err in
       (* TODO: show an error message *)
+      (model, Tea.Cmd.none)
+  | RoomJoined _ ->
       (model, Tea.Cmd.none)
