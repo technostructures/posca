@@ -540,16 +540,31 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
   let controls_view () =
     Vdom.fullnode "" "media-control-bar" "" ""
       [class' ""]
-      [ Vdom.fullnode "" "media-play-button" "" "" [class' "px-2"] []
-      ; Vdom.fullnode "" "media-mute-button" "" "" [class' "px-2"] []
-      ; Vdom.fullnode "" "media-volume-range" "" "" [class' ""] []
-      ; Vdom.fullnode "" "media-time-range" "" "" [class' ""] []
+      [ Vdom.fullnode "" "media-play-button" "" ""
+          [class' "px-2 hover:[--media-button-icon-transform:scale(1.1)]"]
+          []
+      ; Vdom.fullnode "" "media-mute-button" "" ""
+          [class' "px-2 hover:[--media-button-icon-transform:scale(1.1)]"]
+          []
+      ; Vdom.fullnode "" "media-volume-range" "" ""
+          [class' "hover:[--media-range-thumb-transform:scale(1.2)]"]
+          []
+      ; Vdom.fullnode "" "media-time-range" "" ""
+          [class' "hover:[--media-range-thumb-transform:scale(1.2)]"]
+          []
       ; Vdom.fullnode "" "media-time-display" "" "" [class' "px-2"] []
-      ; Vdom.fullnode "" "media-pip-button" "" "" [class' "px-2"] []
-      ; Vdom.fullnode "" "media-fullscreen-button" "" "" [class' "px-2"] [] ]
+      ; Vdom.fullnode "" "media-pip-button" "" ""
+          [class' "px-2 hover:[--media-button-icon-transform:scale(1.1)]"]
+          []
+      ; Vdom.fullnode "" "media-fullscreen-button" "" ""
+          [class' "px-2 hover:[--media-button-icon-transform:scale(1.1)]"]
+          [] ]
   in
   Vdom.fullnode "" "media-controller" "" ""
-    [ class' (" " ^ classes)
+    [ class'
+        ( "[--media-control-background:--alpha(var(--color-neutral-dark)_/_70%)] \
+           [--media-control-hover-background:--alpha(var(--color-neutral-dark)_/_70%)] "
+        ^ classes )
       (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
     ; Vdom.attribute "" "gesturesdisabled" "true" ]
     [ Vdom.fullnode "" "matrix-video" "" ""
