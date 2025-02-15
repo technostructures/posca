@@ -336,8 +336,25 @@ let view model room =
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
+  (* TODO: make it a modal? *)
+  let invitation_view =
+    div
+      [class' "flex flex-col items-center justify-center h-full gap-4"]
+      [ h2 [class' "text-2xl"] [text "You've been invited to this room!"]
+      ; div
+          [class' "flex gap-4"]
+          [ button
+              [class' "" (* ; onClick (fun _ -> JoinRoom room##roomId) *)]
+              [text "Join Room"]
+          ; button
+              [class' "" (* ; onClick (fun _ -> RejectInvite room##roomId) *)]
+              [text "Decline"] ] ]
+  in
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
     ( [display_modal model room; leave_room_modal room; room_header]
-    @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
+    @
+    if is_invited room then [invitation_view]
+    else
+      display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )
