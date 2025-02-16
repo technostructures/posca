@@ -41,7 +41,7 @@ type msg =
   | SaveMd of string
   | Send
   | ShowUploadModal
-  | PromptUpload of Webapi.File.t
+  | PreviewUpload of Webapi.File.t
   | CancelUpload
   | SaveUpload
   | FileUploaded of (string, string) result
@@ -236,7 +236,7 @@ let update model = function
       let modal = Html.get_element_by_id "upload_modal" in
       let () = Html.show_modal_unsafe modal in
       (model, Tea.Cmd.none)
-  | PromptUpload file ->
+  | PreviewUpload file ->
       let modal = Html.get_element_by_id "upload_modal" in
       let () = Html.show_modal_unsafe modal in
       ({model with current_file= Some file}, Tea.Cmd.none)
@@ -545,7 +545,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
         ; onCB ~key:(model.key ^ "upload_input") "change" (fun event ->
               match Html.files (Webapi.Dom.Event.target event) with
               | [|file|] ->
-                  Some (PromptUpload file)
+                  Some (PreviewUpload file)
               | _ ->
                   None ) ]
         []
@@ -660,10 +660,24 @@ let view ?(container_classes = "") ?(textarea_classes = "")
         [Icons.icon "close"]
     else noNode
   in
+  let upload_button () = button
+        [ class'
+            "ml-2"
+        ; title "Upload file"
+        ; onCB ~key:(model.key ^ "upload_click") "click" (fun _event ->
+              Js.log "upload click" ;
+              Html.get_element_by_id (model.key ^ "upload_input")
+              |. Belt.Option.flatMap Webapi.Dom.Element.asHtmlElement
+              |. Belt.Option.forEach (fun input ->
+                     Webapi.Dom.HtmlElement.click input ) ;
+              None ) ]
+        [Icons.icon "upload"]
+  in
   div
     [class' ("relative flex shrink-0 " ^ container_classes)]
     [ hide_button
     ; view_inner ~send_on_enter ~thin ~textarea_classes model
+    ; upload_button ()
     ; button
         [class' "ml-2"; type' "submit"; onClick send]
         [Icons.icon ~class':"h-5 w-5" "send2"] ]
