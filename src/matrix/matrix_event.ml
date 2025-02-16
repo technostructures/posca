@@ -37,15 +37,22 @@ module VideoMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = video_content
 end)
 
+type audio_content =
+  {body: string; formatted_body: string Js.Undefined.t; url: string}
+
+module AudioMessage = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = audio_content
+end)
+
 (* TODO: uncomment and implement all message types *)
 type message =
   | Text of text_content
   | Image of image_content
   | Video of video_content
+  | Audio of audio_content
 (* | Emote of body *)
 (* | Notice of body *)
 (* | File of ... *)
-(* | Audio of ... *)
 (* | Location of ... *)
 
 let parse_message event =
@@ -59,6 +66,8 @@ let parse_message event =
       Image (ImageMessage.get_content event)
   | Some "m.video" ->
       Video (VideoMessage.get_content event)
+  | Some "m.audio" ->
+      Audio (AudioMessage.get_content event)
   (* | Some "m.emote" -> *)
   (* | Some "m.notice" -> *)
   (* | Some "m.file" -> *)

@@ -16,7 +16,7 @@ let image_to_html ?(width = Some 400) ?(height = Some 400)
 let video_to_html ?(allow_direct_links = true) ?(classes = "")
     ?(autoplay_enabled = false) ?(controls_enabled = true) ?(fit = "scale-down")
     ?(play_on_hover = false) ?(muted = false) ?(on_click = `PlayPause)
-    (video_content : Matrix_event.video_content) =
+    ?(media_classes = "") (video_content : Matrix_event.video_content) =
   let base_url = Matrix.Client.client##getHomeserverUrl () in
   let video_uri =
     Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:video_content.url
@@ -70,7 +70,7 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
       (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
     ; Vdom.attribute "" "gesturesdisabled" "true" ]
     [ Vdom.fullnode "" "matrix-video" "" ""
-        [ class' ""
+        [ class' media_classes
         ; controls false
         ; style "--media-object-fit" fit
         ; autoplay autoplay_enabled
@@ -95,3 +95,68 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
             else noProp ) ]
         []
     ; (if controls_enabled then controls_view () else Tea.Html.noNode) ]
+
+let audio_to_html ?(allow_direct_links = true) ?(classes = "")
+    ?(autoplay_enabled = false) ?(controls_enabled = true) ?(muted = false)
+    (audio_content : Matrix_event.audio_content) =
+  let base_url = Matrix.Client.client##getHomeserverUrl () in
+  let audio_uri =
+    Matrix_sdk.Client.get_http_uri_for_mxc base_url ~mxc:audio_content.url
+      ~allow_direct_links ()
+  in
+  (* let open Tea.Html in *)
+  let open Tea.Html.Attributes in
+  (* Js.log ("audio_uri " ^ audio_uri) ; *)
+  let controls_view () =
+    Vdom.fullnode "" "media-control-bar" "" ""
+      [class' "w-full"]
+      [ Vdom.fullnode "" "media-play-button" "" ""
+          [class' "px-2 hover:[--media-button-icon-transform:scale(1.1)]"]
+          []
+      ; Vdom.fullnode "" "media-time-display" "" ""
+          [class' "px-2"; Vdom.attribute "" "showduration" "true"]
+          []
+      ; Vdom.fullnode "" "media-mute-button" "" ""
+          [class' "px-2 hover:[--media-button-icon-transform:scale(1.1)]"]
+          []
+      ; Vdom.fullnode "" "media-volume-range" "" ""
+          [class' "hover:[--media-range-thumb-transform:scale(1.2)]"]
+          []
+      ; Vdom.fullnode "" "media-time-range" "" ""
+          [class' "hover:[--media-range-thumb-transform:scale(1.2)]"]
+          []
+      ; Vdom.fullnode "" "media-playback-rate-button" "" ""
+          [class' "px-2 hover:[--media-button-icon-transform:scale(1.1)]"]
+          [] ]
+  in
+  Vdom.fullnode "" "media-controller" "" ""
+    [ class' classes
+      (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
+    ; Vdom.attribute "" "gesturesdisabled" "true"
+    ; Vdom.attribute "" "audio" "true" ]
+    [ Vdom.fullnode "" "matrix-audio" "" ""
+        [ class' ""
+        ; controls false
+        ; autoplay autoplay_enabled
+        ; Vdom.attribute "" "muted" (if muted then "true" else "false")
+        ; loop false
+        ; src audio_uri
+        ; title audio_content.body
+        ; Vdom.attribute "" "slot" "media" ]
+        []
+    ; (if controls_enabled then controls_view () else Tea.Html.noNode) ]
+
+external media_chrome : string = "media-chrome" [@@mel.module]
+
+external media_chrome_matrix_video : string
+  = "../lib/media_chrome_matrix_video.js"
+[@@mel.module]
+
+external media_chrome_matrix_audio : string
+  = "../lib/media_chrome_matrix_audio.js"
+[@@mel.module]
+
+let () =
+  Js.log media_chrome ;
+  Js.log media_chrome_matrix_video ;
+  Js.log media_chrome_matrix_audio

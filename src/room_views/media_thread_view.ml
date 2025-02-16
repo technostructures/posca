@@ -99,6 +99,35 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                        justify-center py-2 "
                     room current_event
                 ; comments_part_view model room timeline root_event ] ] ]
+  | Audio audio_params ->
+      let audio_tag =
+        Media_components.audio_to_html ~classes:"w-full " ~autoplay_enabled:true
+          audio_params
+      in
+      div
+        ~unique:(root_event##getId ())
+        [class' "flex grow flex-col overflow-auto md:flex-row"]
+        [ sender_before_view room root_event
+        ; div
+            [ class' "md:m-4 flex grow items-center justify-center relative"
+            ; id (root_event##getId ()) ]
+            [audio_tag]
+          (* bg-dominant-soft-dark *)
+        ; div
+            [class' ""]
+            [ div
+                [class' "max-h-full overflow-y-auto md:w-[500px]"]
+                [ Common_view.message_card_sender
+                    ~additional_classes:
+                      "m-4 hidden md:block md:flex md:justify-between" room
+                    root_event
+                ; pills_after_view room root_event
+                ; Common_view.thread_buttons
+                    ~additional_classes:
+                      "bg-transparent !left-8 !top-0 z-50 !float-none \
+                       justify-center py-2 "
+                    room current_event
+                ; comments_part_view model room timeline root_event ] ] ]
 
 let view (model : Room.model) timeline room root_event current_event =
   [thread_view model room timeline root_event current_event]

@@ -37,7 +37,12 @@ let message_body ?(should_remove_title = false) event =
   | Image image_content ->
       Media_components.image_to_html image_content
   | Video video_content ->
-      Media_components.video_to_html ~classes:"max-w-full" video_content
+      Media_components.video_to_html
+        ~classes:"max-w-full overflow-hidden max-h-[calc(100vh-18rem)]"
+        ~media_classes:"max-w-full overflow-hidden " ~fit:"scale-down"
+        video_content
+  | Audio audio_content ->
+      Media_components.audio_to_html ~classes:"max-w-full" audio_content
 
 let replies_count_view ?(invert_colors = false) room event =
   let event_id = event##getId () in

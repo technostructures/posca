@@ -82,7 +82,7 @@ let thread_preview room event =
              max-h-[calc(100vh-18rem)] "
           ~controls_enabled ~play_on_hover ~muted video_params
       in
-      let video_icon =
+      let play_icon =
         div
           (* center arrow icon : *)
           (* top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 \ *)
@@ -109,7 +109,7 @@ let thread_preview room event =
         else
           Router.link ~key:event_id goTo
             (Room (Id room##roomId, Some event_id))
-            [video_content; video_icon]
+            [video_content; play_icon]
       in
       div ~unique:event_id
         [class' "flex grow flex-col snap-center snap-always"]
@@ -117,6 +117,43 @@ let thread_preview room event =
         ; div
             [class' "group relative grow md:m-2 md:h-[30vh]"; id event_id]
             [ video_tag
+            ; sender_over_view room event
+            ; pills_over room event event_id ]
+        ; pills_after room event event_id ]
+  | Audio audio_params ->
+      let event_id = event##getId () in
+      let controls_enabled = if Html.is_mobile () then true else false in
+      let muted = if Html.is_mobile () then false else true in
+      let audio_content =
+        Media_components.audio_to_html
+          ~classes:
+            "md:max-h-full min-w-44 w-full h-full align-bottom \
+             max-h-[calc(100vh-18rem)] "
+          ~controls_enabled ~muted audio_params
+      in
+      let play_icon =
+        div
+          (* center arrow icon : *)
+          (* top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 \ *)
+          [ class'
+              "absolute bottom-2 left-2 size-fit opacity-100 invert \
+               dark:invert-0 mix-blend-exclusion transition-opacity \
+               duration-300 group-hover:opacity-0" ]
+          [Icons.icon ~class':"!size-[7vh]" "play-video"]
+      in
+      let audio_tag =
+        if Html.is_mobile () then audio_content
+        else
+          Router.link ~key:event_id goTo
+            (Room (Id room##roomId, Some event_id))
+            [audio_content; play_icon]
+      in
+      div ~unique:event_id
+        [class' "flex grow flex-col snap-center snap-always"]
+        [ sender_before_view room event
+        ; div
+            [class' "group relative grow md:m-2 md:h-[30vh]"; id event_id]
+            [ audio_tag
             ; sender_over_view room event
             ; pills_over room event event_id ]
         ; pills_after room event event_id ]

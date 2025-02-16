@@ -117,13 +117,3 @@ let global_callback_cmd name tagger =
   Tea_cmd.call (fun callbacks ->
       window_set Webapi.Dom.window name (fun param ->
           !callbacks.enqueue (tagger param) ) )
-
-external video_chrome : string = "media-chrome" [@@mel.module]
-
-external video_chrome_matrix_video : string
-  = "./lib/media_chrome_matrix_video.js"
-[@@mel.module]
-
-let () =
-  Js.log video_chrome ;
-  Js.log video_chrome_matrix_video
