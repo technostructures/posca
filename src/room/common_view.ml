@@ -44,7 +44,7 @@ let message_body ?(should_remove_title = false) event =
   | Audio audio_content ->
       Media_components.audio_to_html ~classes:"max-w-full" audio_content
 
-let replies_count_view ?(invert_colors = false) room event =
+let replies_count_view ?(invert_colors = false) ?msg room event =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let count =
@@ -56,9 +56,13 @@ let replies_count_view ?(invert_colors = false) room event =
         else Belt.Set.String.size state.children
   in
   let key_prefix, msg =
-    if state.reply_editor.state != Closed then
-      ("hide", eventMsg event HideReplyBox)
-    else ("close", eventMsg event ShowReplyBox)
+    match msg with
+    | Some msg ->
+        ("msg", msg)
+    | None ->
+        if state.reply_editor.state != Closed then
+          ("hide", eventMsg event HideReplyBox)
+        else ("close", eventMsg event ShowReplyBox)
   in
   Components.message_pill ~invert_colors (key_prefix ^ event_id) "reply2" count
     false
