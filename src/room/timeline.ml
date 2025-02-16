@@ -154,7 +154,7 @@ let new_event_scroll_cmd scrolled_position = function
 (*       events *)
 (*   | Some event -> *)
 (*       if *)
-(*         Matrix.client##supportsThreads () *)
+(*         Matrix.Client.client##supportsThreads () *)
 (*         && Js.Undefined.testAny timeline_window##timelineSet##thread *)
 (*       then [|event|] *)
 (*       else events *)
@@ -182,7 +182,7 @@ let filter_displayable events =
 (*       Event.build_tree events |> Event.filter_for event *)
 (*   | None -> *)
 (*       Js.log "b" ; *)
-(*       if Matrix.client##supportsThreads () then *)
+(*       if Matrix.Client.client##supportsThreads () then *)
 (*         Event.build_tree_from_thread_roots events *)
 (*       else Event.build_tree events *)
 
@@ -196,7 +196,7 @@ let filter_displayable events =
 let redact_cmd event =
   let room_id = event##getRoomId () in
   Tea_promise.result
-    (Matrix.client##redactEvent room_id (event##getId ()))
+    (Matrix.Client.client##redactEvent room_id (event##getId ()))
     sentMessage
 
 let send_root_message_cmd message room =
@@ -212,7 +212,7 @@ let send_root_message_cmd message room =
           ; ("formatted_body", html) ]
   in
   Tea_promise.result
-    (Matrix.client##sendMessage room##roomId content)
+    (Matrix.Client.client##sendMessage room##roomId content)
     sentMessage
 
 let maybe_add_post_title model message_body =
@@ -238,7 +238,7 @@ let send_threaded_message_cmd model room message =
     |. Belt.Option.getWithDefault model.id
   in
   let relates_to =
-    { Matrix.rel_type= "m.thread"
+    { Matrix_event.rel_type= "m.thread"
     ; event_id= model.id
     ; is_falling_back= true
     ; in_reply_to= {event_id= last_event_id} }
@@ -247,13 +247,14 @@ let send_threaded_message_cmd model room message =
   let content =
     match message with
     | Editor.Plain text ->
-        Matrix.thread_message_content ~relates_to ~msgtype ~body:text ()
+        Matrix_event.thread_message_content ~relates_to ~msgtype ~body:text ()
     | Html (text, html) ->
-        Matrix.thread_message_content ~relates_to ~msgtype ~body:text
+        Matrix_event.thread_message_content ~relates_to ~msgtype ~body:text
           ~format:"org.matrix.custom.html" ~formatted_body:html ()
   in
   Tea_promise.result
-    (Matrix.ThreadMessage.send_message Matrix.client room_id content)
+    (Matrix_event.ThreadMessage.send_message Matrix.Client.client room_id
+       content )
     sentMessage
 
 let send_message_cmd model room message_body =

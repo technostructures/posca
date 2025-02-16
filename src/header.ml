@@ -1,11 +1,11 @@
-type model = {sync_state: Matrix.Client.sync_state option}
+type model = {sync_state: Matrix.sync_state option}
 
 let init () = {sync_state= None}
 
 type msg =
   | GoTo of Router.route
   | ToggleMenu
-  | SetSync of Matrix.Client.sync_state option
+  | SetSync of Matrix.sync_state option
 [@@deriving accessors]
 
 let update model = function
@@ -74,14 +74,14 @@ let view model =
   in
   let profile_button =
     let username =
-      match Matrix.current_user_name Matrix.client with
+      match Matrix.current_user_name Matrix.Client.client with
       | Some name ->
           name
       | None ->
           "Not connected"
     in
     let icon, image =
-      let homeserver_url = Matrix.client##getHomeserverUrl () in
+      let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
       match
         Matrix.current_user ()
         |. Belt.Option.flatMap (function user ->

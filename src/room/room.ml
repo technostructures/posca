@@ -142,7 +142,7 @@ let fetch_event_cmd room event_id =
   | Some e ->
       Js.Promise.resolve e
   | None ->
-      Matrix.client##fetchRoomEvent room##roomId event_id
+      Matrix.Client.client##fetchRoomEvent room##roomId event_id
       |> Js.Promise.then_ (fun _t ->
              let e = [%raw {| matrixc.getEventMapper()(_t)|}] in
              Js.Promise.resolve e ) )
@@ -186,7 +186,7 @@ let init room maybe_event_id =
 let change_display_cmd display room =
   let content : string Js.Dict.t = Js.Dict.fromList [("display", display)] in
   Tea_promise.result
-    (Matrix.client##setRoomAccountData
+    (Matrix.Client.client##setRoomAccountData
        room##roomId "org.technostructures.posca.display" content )
     changedDisplay
 
@@ -211,7 +211,7 @@ let update (room : Matrix.room) model = function
   | InitializedRoom _ ->
       (* let () = Js.log "InitializedRoom" in *)
       let timeline_window =
-        Matrix_sdk.Timeline_window.create Matrix.client
+        Matrix_sdk.Timeline_window.create Matrix.Client.client
           (room##getUnfilteredTimelineSet ())
       in
       (model, load_timeline_window_live_cmd timeline_window)
@@ -228,7 +228,8 @@ let update (room : Matrix.room) model = function
               timeline_set_for_event model.display room event
             in
             let timeline_window =
-              Matrix_sdk.Timeline_window.create Matrix.client timeline_set
+              Matrix_sdk.Timeline_window.create Matrix.Client.client
+                timeline_set
             in
             load_timeline_window_event_cmd timeline_window event
       in

@@ -11,31 +11,40 @@ let message_body ?(should_remove_title = false) event =
       "text-dominant-dark/50 dark:text-dominant-light/50"
     else "text-dominant-dark dark:text-dominant-light"
   in
-  match Matrix.parse_message event with
-  | Text (Body body) ->
-      let body =
-        if should_remove_title then Matrix.remove_title body else body
-      in
-      div
-        [ class'
-            ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color) ]
-        [p [class' "whitespace-pre-wrap"] [text body]]
-  | Text (FormattedBody formatted_body) ->
-      let formatted_body =
-        if should_remove_title then Matrix.remove_title_formatted formatted_body
-        else formatted_body
-      in
-      div
-        [ class'
-            ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
-        ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
-        []
-  | Image image_params ->
-      Matrix.image_to_html image_params
-  | Video video_params ->
-      Matrix.video_to_html ~classes:"max-w-full" video_params
+  match Matrix_event.parse_message event with
+  | Text {body; formatted_body} -> (
+    match Js.Undefined.toOption formatted_body with
+    | None ->
+        let body =
+          if should_remove_title then Matrix.remove_title body else body
+        in
+        div
+          [ class'
+              ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
+          ]
+          [p [class' "whitespace-pre-wrap"] [text body]]
+    | Some formatted_body ->
+        let formatted_body =
+          if should_remove_title then
+            Matrix.remove_title_formatted formatted_body
+          else formatted_body
+        in
+        div
+          [ class'
+              ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
+          ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
+          [] )
+  | Image image_content ->
+      Media_components.image_to_html image_content
+  | Video video_content ->
+      Media_components.video_to_html
+        ~classes:"max-w-full overflow-hidden max-h-[calc(100vh-18rem)]"
+        ~media_classes:"max-w-full overflow-hidden " ~fit:"scale-down"
+        video_content
+  | Audio audio_content ->
+      Media_components.audio_to_html ~classes:"max-w-full" audio_content
 
-let replies_count_view ?(invert_colors = false) room event =
+let replies_count_view ?(invert_colors = false) ?msg room event =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let count =
@@ -47,9 +56,13 @@ let replies_count_view ?(invert_colors = false) room event =
         else Belt.Set.String.size state.children
   in
   let key_prefix, msg =
-    if state.reply_editor.state != Closed then
-      ("hide", eventMsg event HideReplyBox)
-    else ("close", eventMsg event ShowReplyBox)
+    match msg with
+    | Some msg ->
+        ("msg", msg)
+    | None ->
+        if state.reply_editor.state != Closed then
+          ("hide", eventMsg event HideReplyBox)
+        else ("close", eventMsg event ShowReplyBox)
   in
   Components.message_pill ~invert_colors (key_prefix ^ event_id) "reply2" count
     false
@@ -115,7 +128,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       let open Tea.Html in
       let open Tea.Html.Attributes in
       let avatar_view =
-        let homeserver_url = Matrix.client##getHomeserverUrl () in
+        let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
         let img =
           match
             sender##getAvatarUrl homeserver_url 100 100 "scale"
