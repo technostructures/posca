@@ -30,15 +30,15 @@ let send_space_events_cmd room_id = function
   | None ->
       Tea.Cmd.none
   | Some space_id -> (
-    match Matrix.client##getRoom space_id |> Js.Nullable.toOption with
+    match Matrix.Client.client##getRoom space_id |> Js.Nullable.toOption with
     | None ->
         Tea.Cmd.none
     | Some _space ->
-        let domain = Matrix.client##getDomain () in
-        [| Matrix.SpaceRelationState.send_state_event Matrix.client space_id
-             "m.space.child" [%mel.obj {via= [|domain|]}] room_id
-         ; Matrix.SpaceRelationState.send_state_event Matrix.client room_id
-             "m.space.parent" [%mel.obj {via= [|domain|]}] space_id |]
+        let domain = Matrix.Client.client##getDomain () in
+        [| Matrix_event.SpaceRelationState.send_state_event Matrix.Client.client
+             space_id "m.space.child" [%mel.obj {via= [|domain|]}] room_id
+         ; Matrix_event.SpaceRelationState.send_state_event Matrix.Client.client
+             room_id "m.space.parent" [%mel.obj {via= [|domain|]}] space_id |]
         |> Js.Promise.all
         |. Tea_promise.result sentSpaceEvents )
 

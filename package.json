@@ -37,10 +37,12 @@
     "@tiptap/pm": "^2.2.4",
     "@tiptap/starter-kit": "^2.2.4",
     "bytesize-icons": "^1.4.0",
+    "custom-media-element": "^1.4.2",
     "dompurify": "^3.1.0",
     "fuse.js": "^7.0.0",
     "javascript-time-ago": "^2.5.9",
     "matrix-js-sdk": "^36.0.0",
+    "media-chrome": "^4.4.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
     "tiptap-markdown": "^0.8.10"
   }

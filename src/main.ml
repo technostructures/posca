@@ -38,8 +38,8 @@ let subscribe_to_sw_token_request () =
         if
           event.data.messageType = "accesstoken" && event.origin = window_origin
         then
-          let accessToken = Matrix.client##getAccessToken () in
-          let homeserver = Matrix.client##getHomeserverUrl () in
+          let accessToken = Matrix.Client.client##getAccessToken () in
+          let homeserver = Matrix.Client.client##getHomeserverUrl () in
           let responseKey = event.data.responseKey in
           post_message event.source
             [%mel.obj {responseKey; accessToken; homeserver}] )

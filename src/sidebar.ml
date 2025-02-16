@@ -62,14 +62,14 @@ let init () =
 let get_parents room =
   let room_state = room##currentState in
   let parent_states =
-    Matrix.SpaceParentState.get_state_events room_state "m.space.parent"
+    Matrix_event.SpaceParentState.get_state_events room_state "m.space.parent"
   in
   Belt.Array.map parent_states (fun state -> state##getStateKey ())
 
 let get_children room =
   let room_state = room##currentState in
   let child_states =
-    Matrix.SpaceChildState.get_state_events room_state "m.space.child"
+    Matrix_event.SpaceChildState.get_state_events room_state "m.space.child"
   in
   Belt.Array.map child_states (fun state -> state##getStateKey ())
 
@@ -96,7 +96,7 @@ let build_tree rooms =
   in
   Belt.Array.map first_level (fun room -> make_tree room rest)
 
-let room_list () = Js.Dict.values Matrix.client##store##rooms
+let room_list () = Js.Dict.values Matrix.Client.client##store##rooms
 
 let get_rooms () = room_list () |> build_tree
 
@@ -164,7 +164,9 @@ let rec remove_spaces ?(acc = [||]) rooms =
           remove_spaces ~acc children )
 
 let is_direct room =
-  match Matrix.client##getAccountData "m.direct" |> Js.Undefined.toOption with
+  match
+    Matrix.Client.client##getAccountData "m.direct" |> Js.Undefined.toOption
+  with
   | None ->
       false
   | Some direct_data_event ->
@@ -298,12 +300,12 @@ external max : float array -> float = "max"
 (* inspired by https://github.com/element-hq/element-web/blob/9cc5564d500b3fe72752b5cf71ba0e43770e9e42/src/stores/room-list/algorithms/tag-sorting/RecentAlgorithm.ts *)
 
 let member_event_changes_membership event =
-  let content = Matrix.MemberEvent.get_content event in
-  let prev_content = Matrix.MemberEvent.get_prev_content event in
+  let content = Matrix_event.MemberEvent.get_content event in
+  let prev_content = Matrix_event.MemberEvent.get_prev_content event in
   content##membership <> prev_content##membership
 
 let event_bumps_room event =
-  if event##getSender () = Matrix.client##getSafeUserId () then
+  if event##getSender () = Matrix.Client.client##getSafeUserId () then
     event##getType () <> "m.room.member"
     || member_event_changes_membership event
   else Matrix.event_triggers_unread_count event
@@ -577,7 +579,7 @@ let avatar_view ?(on_hover_hide = false) room =
       , "-rotate-45" )
     else ("h-8 w-8 rounded-full", "", "")
   in
-  let homeserver_url = Matrix.client##getHomeserverUrl () in
+  let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
   match
     room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
   with
