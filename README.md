@@ -32,38 +32,55 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
     - [x] Threads
     - [x] Reply tree
     - [ ] Albums
-    - [ ] New messages with upload
 - [ ] Generic features
     - [x] Login
-        - [ ] OIDC login
+        - [x] Username and password
+        - [ ] OIDC
     - [x] Register
         - [x] Username and password
         - [x] With email confirmation
         - [x] With captcha
+        - [ ] OIDC
     - [x] Room list
+        - [x] Order by last message
+        - [x] Focus on a single space
         - [x] Filter by name
         - [x] Filter by space/room/direct/favourite
         - [ ] Filter by room type
-        - [ ] Order by last message
-        - [ ] Focus on a single space
+        - [ ] Filter invitations
         - [ ] Show unread messages
         - [ ] Show notifications
+    - [ ] Message types
+        - [x] Text
+        - [x] Image
+        - [x] Video
+        - [x] Audio
+        - [ ] File
+        - [ ] Emote
+        - [ ] Notice
+        - [ ] Location
+        - [ ] Voice
     - [x] WYSIWYG editor
     - [x] Likes
     - [x] Authenticated media
-    - [ ] Reactions
-    - [ ] Mentions
-    - [ ] Joins and leaves
-    - [ ] Invitations
-    - [ ] Knocks
+    - [ ] Uploading
+    - [ ] Editing
+    - [ ] Deleting
+    - [ ] Browsing room directories
+    - [ ] Joining rooms
+    - [ ] Leaving rooms
+    - [ ] Sending invites
+    - [ ] Accepting invites
     - [ ] E2EE
-    - [ ] Editions
-    - [ ] Deletions
+    - [ ] Sending reactions
+    - [ ] Showing reactions
+    - [ ] Sending mentions
+    - [ ] Showing mentions
+    - [ ] Knocks
     - [ ] Member list
     - [ ] Room settings
     - [ ] Profile settings
     - [ ] Notifications
-    - [ ] Room list filters
     - [ ] Search
     - [ ] Sliding sync
     - [ ] Read receipts
@@ -81,7 +98,7 @@ See also the [planning board](https://gitlab.com/technostructures/posca/posca/-/
 
 ## Try it
 
-- The `main` branch is deployed on [posca.pm](https://posca.pm) ([history](https://gitlab.com/technostructures/posca/posca/-/environments/17009951))
+- The `main` branch is deployed on [posca.pm](https://posca.pm) ([history](https://gitlab.com/technostructures/posca/posca/-/environments/17009951)). An Android TWA that simply opens it is available on the [Play Store](https://play.google.com/store/apps/details?id=org.technostructures.posca).
 - The `develop` branch is deployed on [dev.posca.pm/develop](https://dev.posca.pm/develop) ([history](https://gitlab.com/technostructures/posca/posca/-/environments/24787667))
 
 Until we find the means to host a proper infrastructure, those instances use the `matrix.org` homeserver by default. This means that guest accounts are created on `matrix.org`.
