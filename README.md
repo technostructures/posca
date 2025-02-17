@@ -1,7 +1,7 @@
 # Posca
 
 [![Latest Release](https://gitlab.com/technostructures/posca/posca/-/badges/release.svg)](https://gitlab.com/technostructures/posca/posca/-/releases)
-[![Matrix room](https://img.shields.io/matrix/posca:matrix.asso-fare.fr)](https://matrix.to/#/#posca:matrix.asso-fare.fr)
+[![Matrix room](https://img.shields.io/matrix/posca:technostructures.org)](https://matrix.to/#/#posca:technostructures.org)
 [![Gitlab pipeline status](https://img.shields.io/gitlab/pipeline-status/technostructures/posca/posca?branch=main)](https://gitlab.com/technostructures/posca/posca/-/pipelines)
 
 Posca is an experimental social network based on Matrix.
