@@ -235,7 +235,11 @@ let thread_view (model : Room.model) timeline room root_event root_title =
       [class' "mb-5 flex flex-row items-center"]
       [h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]; reply_link]
   ; div
-      [class' "grow overflow-y-auto px-5"]
+      [ id "message-list"
+      ; class' "grow overflow-y-auto px-5"
+      ; Scroll.on_scroll
+          ~key:(room##roomId ^ "scroll" ^ root_event##getId ())
+          scrolled ]
       [message_view ~model ~timeline ~room ~event:root_event ()]
   ; reply_root_box timeline room ]
 
