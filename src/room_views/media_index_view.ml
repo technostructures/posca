@@ -161,8 +161,8 @@ let view room events =
   in
   [ div
       ~unique:(room##roomId ^ "media")
-      [ id "message-grid"
+      [ id "message-list"
       ; class'
           "flex flex-wrap overflow-y-scroll snap-y snap-mandatory md:snap-none"
-      ; Scroll.on_scroll scrolled ]
+      ; Scroll.on_scroll ~key:(room##roomId ^ "scroll") scrolled ]
       (message_list @ [div [class' "grow-10"] []]) ]
