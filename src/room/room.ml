@@ -240,7 +240,7 @@ let update (room : Matrix.room) model = function
   | SetCurrent (Some event_id) ->
       (model, fetch_event_cmd room event_id)
   | InitializedRoom _ ->
-      (* let () = Js.log "InitializedRoom" in *)
+      let () = Js.log "InitializedRoom" in
       let timeline_window =
         Matrix_sdk.Timeline_window.create Matrix.Client.client
           (room##getUnfilteredTimelineSet ())
@@ -253,7 +253,8 @@ let update (room : Matrix.room) model = function
         match Js.Dict.get model.timelines timeline_id with
         | Some _timeline ->
             (* Js.log "existing timeline" ; *)
-            Tea.Cmd.none
+            Tea.Cmd.msg
+              (TimelineMsg (timeline_id, Timeline.SetCurrent (Some event)))
         | None ->
             (* Js.log "creating timeline" ; *)
             let timeline_set =
@@ -348,7 +349,8 @@ let update (room : Matrix.room) model = function
         timeline_id_of_event_option model.display current_event
       in
       let timeline_model, timeline_cmd =
-        Timeline.init timeline_index model.current_event timeline_window
+        Timeline.init model.display timeline_index model.current_event
+          timeline_window
       in
       (* timeline_window##getEvents () *)
       (* |. Belt.Array.keep (fun e -> e##getType () = "m.room.message") *)

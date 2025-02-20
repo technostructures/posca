@@ -133,7 +133,9 @@ let view timeline room (events : Matrix.matrix_event array) =
   in
   [ div
       ~unique:(room##roomId ^ "forum")
-      [class' "flex grow flex-wrap overflow-y-auto"; Scroll.on_scroll scrolled]
+      [ id "message-list"
+      ; class' "flex grow flex-wrap overflow-y-auto"
+      ; Scroll.on_scroll ~key:(room##roomId ^ "scroll") scrolled ]
       [ table
           [class' "mx-8 h-max w-full"]
           [ thead

@@ -12,9 +12,11 @@ let view model timeline room root_event current_event =
   in
   [ div
       ~unique:(room##roomId ^ "microblogging" ^ root_event##getId ())
-      [ id "message-list2"
+      [ id "message-list"
       ; class' "grow overflow-y-scroll gradient-fade-to-b"
-      ; Scroll.on_scroll scrolled ]
+      ; Scroll.on_scroll
+          ~key:(room##roomId ^ "scroll" ^ root_event##getId ())
+          scrolled ]
       [ div [class' "z-10 w-full h-4 absolute gradient-fade-to-b"] []
       ; div
           [class' ""]
