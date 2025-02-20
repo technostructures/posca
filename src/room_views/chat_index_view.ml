@@ -204,6 +204,6 @@ let view timeline room events =
       ; class'
           "gradient-fade-to-b grow overflow-x-hidden overflow-y-scroll pb-2 \
            pl-4"
-      ; Scroll.on_scroll scrolled ]
+      ; Scroll.on_scroll ~key:(room##roomId ^ "scroll") scrolled ]
       message_list
   ; input_area timeline room ]
