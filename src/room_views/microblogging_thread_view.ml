@@ -12,9 +12,11 @@ let view model timeline room root_event current_event =
   in
   [ div
       ~unique:(room##roomId ^ "microblogging" ^ root_event##getId ())
-      [ id "message-list2"
+      [ id "message-list"
       ; class' "grow overflow-y-scroll"
-      ; Scroll.on_scroll scrolled ]
+      ; Scroll.on_scroll
+          ~key:(room##roomId ^ "scroll" ^ root_event##getId ())
+          scrolled ]
       [ div
           [class' ""]
           [ Common_view.thread_buttons ~additional_classes:"md:flex!" room
