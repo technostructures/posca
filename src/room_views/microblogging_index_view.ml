@@ -44,5 +44,5 @@ let view timeline room events =
       ~unique:(room##roomId ^ "microblogging")
       [ id "message-list"
       ; class' "grow space-y-10 overflow-y-scroll pb-4 gradient-fade-to-b"
-      ; Scroll.on_scroll scrolled ]
+      ; Scroll.on_scroll ~key:(room##roomId ^ "scroll") scrolled ]
       message_list ]
