@@ -1,15 +1,12 @@
 @layer utilities {
-  #sidebar-list,
-  #message-list,
-  #welcome-page {
+  * {
     scrollbar-color: transparent transparent;
     scrollbar-width: thin;
     /* scroll-margin-left: 0.5em; */
-    scrollbar-gutter: stable;
+    scrollbar-gutter: auto;
 
     &::-webkit-scrollbar {
       background-color: transparent;
-      width: 2px;
       /* margin-left: 0.5em; */
 
       /* does not work: */

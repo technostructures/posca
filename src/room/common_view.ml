@@ -211,7 +211,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
     else noNode
   in
   div
-    [class' "relative group"]
+    [class' "relative"]
     [ div
         [ classList
             [ ("grow overflow-hidden p-5", true)
