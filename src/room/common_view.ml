@@ -211,30 +211,38 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
     else noNode
   in
   div
-    [ classList
-        [ ("grow overflow-hidden p-5", true)
-        ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
-          , not is_focused )
-        ; ( "cut-corners-borders dark:cut-corners-borders-dark \
-             bg-dominant-light dark:bg-dominant-dark"
-          , is_focused )
-        ; ("ml-4", (not is_indented) && left = noNode)
-        ; ("md:ml-5", (not is_indented) && left = noNode && large)
-        ; ("mr-4", (not is_indented) && right = noNode)
-        ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
-    (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
+    [class' "relative group"]
     [ div
-        [classList [("flex grow flex-col", true); ("md:flex-row", large)]]
+        [ classList
+            [ ("grow overflow-hidden p-5", true)
+            ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
+              , not is_focused )
+            ; ( "cut-corners-borders dark:cut-corners-borders-dark \
+                 bg-dominant-light dark:bg-dominant-dark"
+              , is_focused )
+            ; ("ml-4", (not is_indented) && left = noNode)
+            ; ("md:ml-5", (not is_indented) && left = noNode && large)
+            ; ("mr-4", (not is_indented) && right = noNode)
+            ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
+        (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
-            [classList [("grow", true); ("md:mr-10", large)]]
-            [ message_card_sender ~large room event
-            ; div [class' "mt-2"] [message_body_view] ]
-        ; div
-            [ classList
-                [("flex flex-row justify-around", true); ("md:flex-col", large)]
-            ]
-            [replies_count_view room event; likes_count_view room event] ]
-    ; reply_box ]
+            [classList [("flex grow flex-col", true); ("md:flex-row", large)]]
+            [ div
+                [classList [("grow", true); ("md:mr-10", large)]]
+                [ message_card_sender ~large room event
+                ; div [class' "mt-2"] [message_body_view] ]
+            ; div
+                [ classList
+                    [ ("flex flex-row justify-around", true)
+                    ; ("md:flex-col", large) ] ]
+                [replies_count_view room event; likes_count_view room event] ]
+        ; reply_box ]
+    ; div
+        [ classList
+            [ ("absolute -right-4 top-4", true)
+            ; ("invisible", not is_focused)
+            ; ("visible", is_focused) ] ]
+        [message_dropdown ""] ]
 
 let thread_buttons ?(additional_classes = "") room current_event =
   let open Tea.Html in
@@ -361,7 +369,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
           |> Belt.List.fromArray )
   in
   div
-    [class' "group flex"]
+    [class' "flex"]
     [ div
         ~unique:(event##getId ())
         [ classList
@@ -379,10 +387,9 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
             ; ("my-5 block", level != 0) ]
         ; id event_id ]
         [ div
-            [class' "flex flex-row items-stretch"]
+            [class' "items-stretch"]
             [ left
             ; message_card ~large ~room ~event ~is_indented ~left ~right
                 ~on_click ()
-            ; right ]
-        ; replies_view ]
-    ; message_dropdown "mr-4 mt-4 group-hover:visible" ]
+            ; right
+            ; replies_view ] ] ]
