@@ -84,9 +84,16 @@ let init_scroll_position display current_event =
     | Space ->
         Top )
 
-let scroll_to_bottom_cmd ?offset ?(time = 100) () =
+let scroll_to_bottom_offset_cmd ?offset ?(time = 100) () =
+  let () = offset |> ignore in
   Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.scroll_to_bottom_timeout ?offset ~time () in
+      let _ = Scroll.scroll_to_bottom_timeout ~time () in
+      () )
+
+let scroll_to_bottom_cmd ?offset ?(time = 100) () =
+  let () = offset |> ignore in
+  Tea_cmd.call (fun _enqueue ->
+      let _ = Scroll.scroll_to_bottom_timeout ~time () in
       () )
 
 let scroll_to_position_cmd ?(time = 100) position =
@@ -98,16 +105,6 @@ let scroll_to_event_cmd ?(time = 100) event_id =
   Tea_cmd.call (fun _enqueue ->
       let _ = Scroll.scroll_to_event_timeout ~time event_id in
       () )
-
-let init_scroll_cmd = function
-  | Scroll.Top ->
-      Tea.Cmd.none
-  | Bottom ->
-      scroll_to_bottom_cmd ()
-  | Free position ->
-      scroll_to_position_cmd ~time:500 position
-  | Event event_id ->
-      scroll_to_event_cmd event_id
 
 type model =
   { new_post_title: string
@@ -128,7 +125,7 @@ let init ?(events = [||]) display id current_event timeline_window =
     ; status= (if events = [||] then Loaded else Loaded)
     ; current_event }
   in
-  (model, Tea.Cmd.batch [Tea.Cmd.msg LoadEvents; init_scroll_cmd model.scroll])
+  (model, Tea.Cmd.msg LoadEvents)
 
 let paginate_backwards_cmd timeline_window scroll_height =
   (* Js.log "PAGINATE" ; *)
@@ -156,9 +153,9 @@ let paginate_if_needed_cmd display direction timeline_window =
 
 let paginated_scroll_cmd offset = function
   | Matrix.Chat ->
-      scroll_to_bottom_cmd ~offset ()
+      scroll_to_bottom_offset_cmd ~offset ()
   | Forum ->
-      scroll_to_bottom_cmd ~offset ()
+      scroll_to_bottom_offset_cmd ~offset ()
   | Microblogging ->
       Tea.Cmd.none
   | Media ->
@@ -314,7 +311,7 @@ let update room display model = function
       (model, Tea.Cmd.none)
   | SetCurrent current_event ->
       (* Js.log model.scroll ; *)
-      ({model with current_event}, init_scroll_cmd model.scroll)
+      ({model with current_event}, Tea.Cmd.none)
   (* | SetCurrent None -> *)
   (*     ({model with current_event=None}, Tea.Cmd.none) *)
   (* | SetCurrent ( Some current_event) -> *)

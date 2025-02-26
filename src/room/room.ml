@@ -248,7 +248,7 @@ let update (room : Matrix.room) model = function
   | SetCurrent (Some event_id) ->
       (model, fetch_event_cmd room event_id)
   | InitializedRoom _ ->
-      let () = Js.log "InitializedRoom" in
+      (* let () = Js.log "InitializedRoom" in *)
       let timeline_window =
         Matrix_sdk.Timeline_window.create Matrix.Client.client
           (room##getUnfilteredTimelineSet ())
