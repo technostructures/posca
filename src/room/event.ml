@@ -142,7 +142,7 @@ let rec send_reply_cmd message event as_thread =
       | Some t ->
           t##id
       | None ->
-          Js.Exn.raiseError "Message parent has no thread"
+          event##getId ()
     else ""
   in
   let parent_id = event##getId () in
