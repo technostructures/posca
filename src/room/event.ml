@@ -25,6 +25,7 @@ let init event_id =
 type as_thread = bool
 
 type msg =
+  | GoTo of Router.route
   (* | ShowChildIndex of int *)
   | ShowChild of Matrix.matrix_event
   | AddChild of Matrix.matrix_event
@@ -41,6 +42,38 @@ type msg =
   | SentReply of (< event_id: string > Js.t, string) result
   | EditorMsg of Editor.msg
 [@@deriving accessors]
+
+let msg_to_string = function
+  | GoTo _ ->
+      "GoTo"
+  | ShowChild _event ->
+      "ShowChild"
+  | AddChild _event ->
+      "AddChild"
+  | ChangeTraversal _traversal ->
+      "ChangeTraversal"
+  | ShowChildren ->
+      "ShowChildren"
+  | HideChildren ->
+      "HideChildren"
+  | CollapseOne ->
+      "CollapseOne"
+  | ShowReplyBox ->
+      "ShowReplyBox"
+  | HideReplyBox ->
+      "HideReplyBox"
+  | Focus ->
+      "Focus"
+  | Unfocus ->
+      "Unfocus"
+  | Like ->
+      "Like"
+  | SaveReply _reply ->
+      "SaveReply"
+  | SentReply _result ->
+      "SentReply"
+  | EditorMsg _msg ->
+      "EditorMsg"
 
 let get_parent event : string option =
   match event##getRelation () |> Js.Nullable.toOption with
@@ -203,6 +236,9 @@ and update_state event fn =
 and update room event state msg =
   (* Js.log msg ; *)
   match msg with
+  | GoTo _ ->
+      Js.log "this should be gated" ;
+      (state, Tea.Cmd.none)
   | Focus ->
       (* Js.log "FOCUS GOT" ; *)
       (* Js.log @@ event##getContent () ; *)

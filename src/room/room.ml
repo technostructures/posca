@@ -86,8 +86,8 @@ let msg_to_string = function
       "GotEvent 2"
   | FetchedEvent _ ->
       "FetchedEvent"
-  | EventMsg _ ->
-      "EventMsg"
+  | EventMsg (_event_id, msg) ->
+      Event.msg_to_string msg
   | TimelineMsg (_room_id, msg) ->
       Timeline.msg_to_string msg
 
@@ -323,6 +323,8 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd)
   | LoadedTimelineWindow (_maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
+  | EventMsg (_event, GoTo route) ->
+      (model, Tea.Cmd.msg (GoTo route))
   | EventMsg (event, event_msg) ->
       let event_cmd = Event.update_event room event event_msg in
       (model, Tea.Cmd.map (eventMsg event) event_cmd)

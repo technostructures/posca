@@ -44,8 +44,8 @@ let msg_to_string = function
       "Redact"
   | SentMessage _ ->
       "SentMessage"
-  | EventMsg _ ->
-      "EventMsg"
+  | EventMsg (_event_id, msg) ->
+      Event.msg_to_string msg
   | ShowSendBox ->
       "ShowSendBox"
   | HideSendBox ->
