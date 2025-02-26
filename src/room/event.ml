@@ -195,6 +195,7 @@ and add_in_tree room event =
             {state with children} ) )
 
 and init_state room event =
+  (* Js.log ("init " ^ event##getId ()) ; *)
   add_in_tree room event ;
   Belt.List.reduce
     (awaited_event_msgs @@ event##getId ())
@@ -313,15 +314,18 @@ and update room event state msg =
   | HideReplyBox ->
       let reply_editor, _cmd = Editor.update state.reply_editor Hide in
       ({state with reply_editor}, Tea.Cmd.none)
-  | SaveReply reply ->
-      ({state with new_reply= reply}, Tea.Cmd.none)
+  | SaveReply new_reply ->
+      ({state with new_reply}, Tea.Cmd.none)
   | SentReply (Ok res) ->
-      let () = Js.log res in
-      (* Tea.Cmd.none *)
-      (state, Tea.Cmd.none)
+      (* Js.log "sent reply" ; *)
+      (state, Tea.Cmd.msg (GoTo (Room (Id room##roomId, Some res##event_id))))
+      (* await_event *)
+      (*   (GoTo (Room (Id room##roomId, Some res##event_id))) *)
+      (*   res##event_id ; *)
+      (* (state, Tea.Cmd.none) *)
   | SentReply (Error err) ->
       let () = Js.log err in
-      (* Tea.Cmd.none *)
+      (* TODO: show an error message *)
       (state, Tea.Cmd.none)
   | ChangeTraversal Depth ->
       Belt.Set.String.forEach state.children (fun child_id ->

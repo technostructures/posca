@@ -103,24 +103,40 @@ let timeline_set_for_event display (room : Matrix.room) event =
         let thread = room##createThread (event##getId ()) event [||] false in
         thread##getUnfilteredTimelineSet () )
 
-let timeline_id_of_event event =
+let thread_id_of_event event =
   match event##threadRootId |> Js.Undefined.toOption with
   | Some thread_id ->
       thread_id
   | None ->
       ""
 
-let timeline_id_of_event_option maybe_event =
-  maybe_event
-  |. Belt.Option.map timeline_id_of_event
-  |. Belt.Option.getWithDefault ""
+let thread_id_of_event_option = function
+  | Some event ->
+      thread_id_of_event event
+  | None ->
+      ""
+
+let timeline_id_of_event display event =
+  match event##threadRootId |> Js.Undefined.toOption with
+  | Some thread_id ->
+      thread_id
+  | None ->
+      if display = Matrix.Chat then "" else event##getId ()
+
+let timeline_id_of_event_option display = function
+  | Some event ->
+      timeline_id_of_event display event
+  | None ->
+      ""
 
 let get_timeline model maybe_event =
   (* timeline_id_of_event_option maybe_event in *)
   let timeline_id =
-    maybe_event
-    |. Belt.Option.map timeline_id_of_event
-    |. Belt.Option.getWithDefault ""
+    match maybe_event with
+    | Some event ->
+        timeline_id_of_event model.display event
+    | None ->
+        ""
   in
   Js.Dict.get model.timelines timeline_id
 
@@ -216,14 +232,15 @@ let update (room : Matrix.room) model = function
       in
       (model, load_timeline_window_live_cmd timeline_window)
   | FetchedEvent (Ok event) ->
-      let timeline_id = timeline_id_of_event event in
+      let timeline_id = timeline_id_of_event model.display event in
       (* Js.log timeline_id ; *)
       let cmd1 =
-        (* TODO *)
         match Js.Dict.get model.timelines timeline_id with
         | Some _timeline ->
+            (* Js.log "existing timeline" ; *)
             Tea.Cmd.none
         | None ->
+            (* Js.log "creating timeline" ; *)
             let timeline_set =
               timeline_set_for_event model.display room event
             in
@@ -289,8 +306,8 @@ let update (room : Matrix.room) model = function
       (*   | Some thread -> *)
       (*       thread##id *)
       (* in *)
-      let event_timeline = timeline_id_of_event event in
-      let current_timeline = timeline_id_of_event_option model.current_event in
+      let event_timeline = thread_id_of_event event in
+      let current_timeline = thread_id_of_event_option model.current_event in
       (* Js.log event_timeline ; *)
       let is_current_timeline =
         is_current && event_timeline = current_timeline
@@ -312,7 +329,9 @@ let update (room : Matrix.room) model = function
       (* Js.log timeline_window ; *)
       (* Js.log (timeline_window##getEvents ()) ; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
-      let timeline_index = timeline_id_of_event_option current_event in
+      let timeline_index =
+        timeline_id_of_event_option model.display current_event
+      in
       let timeline_model, timeline_cmd =
         Timeline.init timeline_index model.current_event timeline_window
       in

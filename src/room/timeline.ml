@@ -284,13 +284,11 @@ let update room display model = function
   (*     Js.log "FOCUS SENT"; *)
   (*     ({model with current_event = Some current_event}, Tea.Cmd.msg (EventMsg (current_event, Event.Focus))) *)
   | GotEvent (_event, to_start_of_timeline, _removed, data, _is_current) ->
-      (* ( {model with events= Event.add_event model.events event} *)
-      (* , new_event_scroll_cmd model.scrolled_position display ) *)
-      (* TODO: use paginate *)
       (* Js.log @@ event##getContent () ; *)
-      (* Event.add_in_tree room event; *)
       (* Js.log to_start_of_timeline ; *)
       (* Js.log data ; *)
+      (* TODO: add scroll *)
+      (* , new_event_scroll_cmd model.scrolled_position display ) *)
       if
         (not (Js.Undefined.toOption to_start_of_timeline = Some true))
         && Js.Undefined.toOption data##liveEvent = Some true
