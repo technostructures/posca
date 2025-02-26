@@ -18,6 +18,8 @@ type msg =
   | FetchedEvent of (Matrix.matrix_event, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | TimelineMsg of string * Timeline.msg
+  | ShowLeaveRoomModal
+  | HideLeaveRoomModal
 [@@deriving accessors]
 
 type model =
@@ -90,6 +92,10 @@ let msg_to_string = function
       Event.msg_to_string msg
   | TimelineMsg (_room_id, msg) ->
       Timeline.msg_to_string msg
+  | ShowLeaveRoomModal ->
+      "ShowLeaveRoomModal"
+  | HideLeaveRoomModal ->
+      "HideLeaveRoomModal"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -349,3 +355,11 @@ let update (room : Matrix.room) model = function
         in
         let () = Js.Dict.set model.timelines timeline_id timeline_model in
         (model, Tea.Cmd.map (timelineMsg timeline_id) timeline_cmd) )
+  | ShowLeaveRoomModal ->
+      let modal = Html.get_element_by_id "leave_room_modal" in
+      let () = Html.show_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | HideLeaveRoomModal ->
+      let modal = Html.get_element_by_id "leave_room_modal" in
+      let () = Html.close_modal_unsafe modal in
+      (model, Tea.Cmd.none)

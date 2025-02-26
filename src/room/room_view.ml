@@ -60,6 +60,25 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
+let leave_room_modal =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id "leave_room_modal"
+    ; class'
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+         text-neutral-soft-dark dark:bg-dominant-soft-dark \
+         dark:text-neutral-soft-light" ]
+    [ div
+        [class' "flex justify-between border-b-2"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Leave Room"]
+        ; button
+            [ class' "float-right m-4"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick hideLeaveRoomModal ]
+            [Icons.icon "close"] ] ]
+
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
     timeline.Timeline.timeline_window##getEvents ()
@@ -235,7 +254,9 @@ let view model room =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
         [ Components.button_link ~msg:showDisplayModal ~icon:"eye"
-            "Change display" ]
+            "Change display"
+        ; Components.button_link ~msg:showLeaveRoomModal ~icon:"sign-out"
+            "Leave room" ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
