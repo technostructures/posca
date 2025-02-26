@@ -24,8 +24,11 @@ let comments_part_view model room timeline root_event =
   div [class' ""] message_list
 
 let sender_before_view room root_event =
-  Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden" room
-    root_event
+  div
+    [class' "flex w-full space-between md:hidden"]
+    [ Common_view.message_card_sender ~additional_classes:"flex p-4 " room
+        root_event
+    ; Common_view.message_dropdown "mt-6" ]
 
 let thread_view (model : Room.model) room timeline root_event current_event =
   match Matrix_event.parse_message root_event with
@@ -59,10 +62,13 @@ let thread_view (model : Room.model) room timeline root_event current_event =
             [class' ""]
             [ div
                 [class' "max-h-full overflow-y-auto md:w-[500px]"]
-                [ Common_view.message_card_sender
-                    ~additional_classes:
-                      "m-4 hidden md:block md:flex md:justify-between" room
-                    root_event
+                [ div
+                    [class' "flex"]
+                    [ Common_view.message_card_sender
+                        ~additional_classes:
+                          "m-4 hidden md:block md:flex md:justify-between" room
+                        root_event
+                    ; Common_view.message_dropdown "mt-6 hidden md:block" ]
                 ; pills_after_view room root_event
                 ; reply_box
                 ; Common_view.thread_buttons
@@ -90,10 +96,13 @@ let thread_view (model : Room.model) room timeline root_event current_event =
             [class' ""]
             [ div
                 [class' "max-h-full overflow-y-auto md:w-[500px]"]
-                [ Common_view.message_card_sender
-                    ~additional_classes:
-                      "m-4 hidden md:block md:flex md:justify-between" room
-                    root_event
+                [ div
+                    [class' "flex"]
+                    [ Common_view.message_card_sender
+                        ~additional_classes:
+                          "m-4 hidden md:block md:flex md:justify-between" room
+                        root_event
+                    ; Common_view.message_dropdown "mt-6 hidden md:block" ]
                 ; pills_after_view room root_event
                 ; Common_view.thread_buttons
                     ~additional_classes:
