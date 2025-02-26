@@ -151,7 +151,7 @@ let thread_preview room event =
             ; pills_over_view room event event_id ]
         ; pills_after_view room event event_id ]
 
-let view room events =
+let view timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let message_list =
@@ -161,8 +161,7 @@ let view room events =
   in
   [ div
       ~unique:(room##roomId ^ "media")
-      [ id "message-list"
-      ; class'
+      ( class'
           "flex flex-wrap overflow-y-scroll snap-y snap-mandatory md:snap-none"
-      ; Scroll.on_scroll ~key:(room##roomId ^ "scroll") scrolled ]
+      :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled )
       (message_list @ [div [class' "grow-10"] []]) ]
