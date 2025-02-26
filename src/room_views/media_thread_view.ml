@@ -61,7 +61,9 @@ let thread_view (model : Room.model) room timeline root_event current_event =
         ; div
             [class' ""]
             [ div
-                [class' "max-h-full overflow-y-auto md:w-[500px]"]
+                [ class'
+                    "max-h-full overflow-y-auto overflow-x-hidden md:w-[500px]"
+                ]
                 [ div
                     [class' "flex"]
                     [ Common_view.message_card_sender
@@ -95,7 +97,9 @@ let thread_view (model : Room.model) room timeline root_event current_event =
         ; div
             [class' ""]
             [ div
-                [class' "max-h-full overflow-y-auto md:w-[500px]"]
+                [ class'
+                    "max-h-full overflow-x-hidden overflow-y-auto md:w-[500px]"
+                ]
                 [ div
                     [class' "flex"]
                     [ Common_view.message_card_sender
