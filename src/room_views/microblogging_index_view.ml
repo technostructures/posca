@@ -48,9 +48,7 @@ let view timeline room events =
     |> Belt.List.fromArray
   in
   [ input_area timeline room
-  ; div
-      ~unique:(room##roomId ^ "microblogging")
-      [ id "message-list"
-      ; class' "gradient-fade-to-b grow space-y-10 overflow-y-scroll pb-4"
-      ; Scroll.on_scroll ~key:(room##roomId ^ "scroll") scrolled ]
+  ; div ~unique:room##roomId
+      ( class' "gradient-fade-to-b grow space-y-10 overflow-y-scroll pb-4"
+      :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled )
       message_list ]

@@ -194,8 +194,7 @@ let view timeline room events =
   let open Tea.Html.Attributes in
   [ div
       ~unique:(room##roomId ^ "chat")
-      [ id "message-list"
-      ; class' "gradient-fade-to-b grow overflow-y-scroll pl-4"
-      ; Scroll.on_scroll ~key:(room##roomId ^ "scroll") scrolled ]
+      ( class' "gradient-fade-to-b grow overflow-y-scroll pl-4"
+      :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled )
       message_list
   ; input_area timeline room ]
