@@ -69,7 +69,7 @@ let dispatch_display_index (model : Room.model) timeline room =
   | Matrix.Chat ->
       Chat_index_view.view timeline room events
   | Media ->
-      Media_index_view.view room events
+      Media_index_view.view timeline room events
   | Microblogging ->
       Microblogging_index_view.view timeline room events
   | Forum ->
