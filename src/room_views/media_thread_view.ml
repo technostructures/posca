@@ -1,3 +1,4 @@
+open Timeline
 open Tea.Html
 open Tea.Html.Attributes
 
@@ -15,7 +16,8 @@ let comments_part_view model room timeline root_event =
     |> Event.sort
     |. Belt.Array.map (fun event ->
            Common_view.tree_of_cards ~large:false ~timeline ~model ~room ~event
-             ~on_click:(fun _room event -> Timeline.eventMsg event Event.focus)
+             ~on_click:(fun room event ->
+               goTo @@ Room (Id room##roomId, Some (event##getId ())) )
              () )
     |> Belt.List.fromArray
   in
