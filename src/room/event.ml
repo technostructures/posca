@@ -342,9 +342,10 @@ and update room event state msg =
     match Editor.get_content state.reply_editor with
     | Plain "" | Html ("", _) ->
         (state, Tea.Cmd.none)
-    | _message_body ->
+    | message_body ->
+        let cmd = send_reply_cmd message_body event true in
         let reply_editor = Editor.after_send state.reply_editor in
-        ({state with reply_editor}, Tea.Cmd.none) )
+        ({state with reply_editor}, cmd) )
   | EditorMsg editor_msg ->
       let reply_editor, editor_cmd =
         Editor.update state.reply_editor editor_msg
