@@ -211,7 +211,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
     else noNode
   in
   div
-    [class' "relative"]
+    [class' "relative grow w-full"]
     [ div
         [ classList
             [ ("grow overflow-hidden p-5", true)
@@ -239,7 +239,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
         ; reply_box ]
     ; div
         [ classList
-            [ ("absolute -right-4 top-4", true)
+            [ ("absolute right-4 top-4", true)
             ; ("invisible", not is_focused)
             ; ("visible", is_focused) ] ]
         [message_dropdown ""] ]
@@ -368,12 +368,11 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                    ~is_indented:true ~on_click ~level:(level + 1) () )
           |> Belt.List.fromArray )
   in
-  div
-    [class' "flex"]
+  div []
     [ div
         ~unique:(event##getId ())
         [ classList
-            [ ("w-full mx-auto max-w-(--breakpoint-md)", true)
+            [ ("mx-auto max-w-(--breakpoint-md)", true)
             ; ("relative mb-8 block", level = 0)
             ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
                  before:border-l-2"
@@ -387,9 +386,9 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
             ; ("my-5 block", level != 0) ]
         ; id event_id ]
         [ div
-            [class' "items-stretch"]
+            [class' "flex flex-row items-stretch"]
             [ left
             ; message_card ~large ~room ~event ~is_indented ~left ~right
                 ~on_click ()
-            ; right
-            ; replies_view ] ] ]
+            ; right ]
+        ; replies_view ] ]
