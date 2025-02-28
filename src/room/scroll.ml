@@ -11,7 +11,8 @@ external get_element_by_id : string -> html_element Js.Nullable.t
   = "getElementById"
 [@@mel.scope "document"]
 
-type scroll_type = Top | Bottom | Free of int | Event of string
+(* Free: distance to top, distance to bottom *)
+type scroll_type = Top | Bottom | Free of int * int | Event of string
 
 let scrolled_position_in_element element =
   match element##scrollTop with
@@ -20,7 +21,7 @@ let scrolled_position_in_element element =
   | n when n = element##scrollHeight - element##clientHeight ->
       Bottom
   | n ->
-      Free n
+      Free (n, element##scrollHeight - n)
 
 let on_scroll ?(key = "") msg =
   Tea.Html.Events.onCB "scroll" ~key (fun event ->
@@ -28,9 +29,9 @@ let on_scroll ?(key = "") msg =
       match scrolled_position_in_element (Obj.magic target) with
       | Bottom ->
           Some (msg Bottom)
-      | Free n ->
+      | Free (n1, n2) ->
           (* Js.log n ; *)
-          Some (msg (Free n))
+          Some (msg (Free (n1, n2)))
       | Top ->
           Some (msg Top)
       | Event _ ->
@@ -64,6 +65,12 @@ let scroll_to_position_in_element position element =
   (* Js.log element##scrollTop ; *)
   (* Js.log position ; *)
   element##scrollTop#=position
+
+let scroll_to_position_from_bottom_in_element position_from_bottom element =
+  (* Js.log element ; *)
+  (* Js.log element##scrollTop ; *)
+  (* Js.log position ; *)
+  element ## scrollTop #= (element##scrollHeight - position_from_bottom)
 
 let scroll_to_id_in_element id element =
   match get_element_by_id id |> Js.Nullable.toOption with
@@ -101,6 +108,10 @@ let scroll_to_bottom_timeout ?(_offset = None) ?(time = 100) () =
   message_list_timeout_do ~time (fun element ->
       scroll_to_bottom_of_element element )
 
+let scroll_to_position_from_bottom_timeout ?(time = 100) position_from_bottom =
+  message_list_timeout_do ~time (fun element ->
+      scroll_to_position_from_bottom_in_element position_from_bottom element )
+
 let scroll_to_position_timeout ?(time = 100) position =
   message_list_timeout_do ~time (fun element ->
       scroll_to_position_in_element position element )
@@ -126,7 +137,7 @@ let scrolled_element_props key initial_scroll msg =
                 ()
             | Bottom ->
                 scroll_to_bottom_of_element element
-            | Free position ->
+            | Free (position, _) ->
                 scroll_to_position_in_element position element
             | Event event_id ->
                 scroll_to_id_in_element event_id element
