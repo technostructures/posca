@@ -84,10 +84,11 @@ let init_scroll_position display current_event =
     | Space ->
         Top )
 
-let scroll_to_bottom_offset_cmd ?offset ?(time = 100) () =
-  let () = offset |> ignore in
+let scroll_to_position_from_bottom_cmd ?(time = 0) position_from_bottom =
   Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.scroll_to_bottom_timeout ~time () in
+      let _ =
+        Scroll.scroll_to_position_from_bottom_timeout ~time position_from_bottom
+      in
       () )
 
 let scroll_to_bottom_cmd ?offset ?(time = 100) () =
@@ -151,11 +152,13 @@ let paginate_if_needed_cmd display direction timeline_window =
   | _ ->
       Tea.Cmd.none
 
-let paginated_scroll_cmd offset = function
+let paginated_scroll_cmd _offset = function
   | Matrix.Chat ->
-      scroll_to_bottom_offset_cmd ~offset ()
+      (* scroll_to_bottom_offset_cmd ~offset () *)
+      Tea.Cmd.none
   | Forum ->
-      scroll_to_bottom_offset_cmd ~offset ()
+      (* scroll_to_bottom_offset_cmd ~offset () *)
+      Tea.Cmd.none
   | Microblogging ->
       Tea.Cmd.none
   | Media ->
@@ -163,23 +166,17 @@ let paginated_scroll_cmd offset = function
   | Space ->
       Tea.Cmd.none
 
-let keep_scrolled_down scroll =
-  match scroll with
-  | Scroll.Bottom ->
+let new_event_scroll_cmd scroll current_event display =
+  match (display, current_event, scroll) with
+  | Matrix.Chat, _, Scroll.Bottom ->
       scroll_to_bottom_cmd ()
+  | Forum, Some _, Scroll.Bottom ->
+      scroll_to_bottom_cmd ()
+  | _, _, Free (_, position_from_bottom) ->
+      scroll_to_position_from_bottom_cmd position_from_bottom
+  | _, _, Event event_id ->
+      scroll_to_event_cmd event_id
   | _ ->
-      Tea.Cmd.none
-
-let new_event_scroll_cmd scroll = function
-  | Matrix.Chat ->
-      keep_scrolled_down scroll
-  | Forum ->
-      keep_scrolled_down scroll
-  | Microblogging ->
-      Tea.Cmd.none
-  | Media ->
-      Tea.Cmd.none
-  | Space ->
       Tea.Cmd.none
 
 (* let filter_context model timeline_window events = *)
@@ -321,12 +318,14 @@ let update room display model = function
       (* Js.log @@ event##getContent () ; *)
       (* Js.log to_start_of_timeline ; *)
       (* Js.log data ; *)
-      (* TODO: add scroll *)
-      (* , new_event_scroll_cmd model.scrolled_position display ) *)
       if
         (not (Js.Undefined.toOption to_start_of_timeline = Some true))
         && Js.Undefined.toOption data##liveEvent = Some true
-      then (model, paginate_forward_cmd model 1 false)
+      then
+        ( model
+        , Tea.Cmd.batch
+            [ paginate_forward_cmd model 1 false
+            ; new_event_scroll_cmd model.scroll model.current_event display ] )
       else (model, Tea.Cmd.none)
   | LoadEvents ->
       (* let events = *)
