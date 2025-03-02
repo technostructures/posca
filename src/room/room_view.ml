@@ -124,6 +124,7 @@ let dispatch_display_index (model : Room.model) timeline room =
     timeline.Timeline.timeline_window##getEvents ()
     |> Timeline.filter_displayable
   in
+  (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
   match model.display with
   | Matrix.Chat ->
       Chat_index_view.view timeline room events
