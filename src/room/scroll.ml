@@ -73,12 +73,16 @@ let scroll_to_position_from_bottom_in_element position_from_bottom element =
   element ## scrollTop #= (element##scrollHeight - position_from_bottom)
 
 let scroll_to_id_in_element id element =
-  match get_element_by_id id |> Js.Nullable.toOption with
-  | Some elm ->
-      let offset = elm##offsetTop in
-      element ## scrollTop #= offset
-  | None ->
-      ()
+  let scroll () =
+    match get_element_by_id id |> Js.Nullable.toOption with
+    | Some elm ->
+        let offset = elm##offsetTop in
+        element ## scrollTop #= (offset - 200)
+    | None ->
+        ()
+  in
+  scroll () ;
+  Js.Global.setTimeout ~f:(fun () -> scroll ()) 250 |> ignore
 
 (* let scroll_down_cmd = *)
 (*   Js.log "scrolling_down"; *)
