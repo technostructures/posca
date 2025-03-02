@@ -142,6 +142,9 @@ let get_timeline model maybe_event =
 
 let get_current_timeline model = get_timeline model model.current_event
 
+let log_timeline_window tw =
+  Js.log @@ Belt.Array.map (tw##getEvents ()) (fun e -> e##getContent ())
+
 let init_room_cmd room maybe_event_id =
   (* let () = Js.log "init_room_cmd" in *)
   (* let () = Js.log room in *)
@@ -166,8 +169,9 @@ let fetch_event_cmd room event_id =
 
 let load_timeline_window_live_cmd timeline_window =
   (* Js.log "load timeline window live" ; *)
+  (* Js.log timeline_window ; *)
   timeline_window##load Js.Undefined.empty
-  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 200 true)
+  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 20 true)
   |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
   (* |. Tea_promise.result (loadedTimelineWindow None) *)
   |. Tea_promise.result (fun result ->
@@ -323,25 +327,32 @@ let update (room : Matrix.room) model = function
                  , removed
                  , data
                  , is_current_timeline ) ) ) )
-  | LoadedTimelineWindow (current_event, Ok timeline_window) ->
+  | LoadedTimelineWindow (current_event, Ok timeline_window) -> (
       (* Js.log room; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
       (* Js.log current_event; *)
       (* Js.log timeline_window ; *)
+      (* Js.log @@ log_timeline_window timeline_window ; *)
       (* Js.log (timeline_window##getEvents ()) ; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
       let timeline_index =
         timeline_id_of_event_option model.display current_event
       in
-      let timeline_model, timeline_cmd =
-        Timeline.init model.display timeline_index model.current_event
-          timeline_window
-      in
-      (* timeline_window##getEvents () *)
-      (* |. Belt.Array.keep (fun e -> e##getType () = "m.room.message") *)
-      (* |. Belt.Array.forEach (fun e -> Event.get_state e |> ignore) ; *)
-      Js.Dict.set model.timelines timeline_index timeline_model ;
-      (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd)
+      (* Js.log timeline_index ; *)
+      match (current_event, Js.Dict.get model.timelines timeline_index) with
+      | None, Some _ ->
+          (* we get the automatic loading of the live timeline after we already set the relevant timeline window (from SetCurrent) *)
+          (model, Tea.Cmd.none)
+      | _ ->
+          let timeline_model, timeline_cmd =
+            Timeline.init model.display timeline_index model.current_event
+              timeline_window
+          in
+          (* timeline_window##getEvents () *)
+          (* |. Belt.Array.keep (fun e -> e##getType () = "m.room.message") *)
+          (* |. Belt.Array.forEach (fun e -> Event.get_state e |> ignore) ; *)
+          Js.Dict.set model.timelines timeline_index timeline_model ;
+          (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd) )
   | LoadedTimelineWindow (_maybe_event_id, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
   | EventMsg (_event, GoTo route) ->
