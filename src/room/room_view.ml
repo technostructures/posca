@@ -337,7 +337,7 @@ let view model room =
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
   div ~unique:"chat"
-    [class' "flex h-full flex-col"]
+    [class' "flex h-full flex-col relative"]
     ( [display_modal model room; leave_room_modal room; room_header]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )

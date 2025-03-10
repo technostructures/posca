@@ -16,6 +16,11 @@ let view model timeline room root_event current_event =
       ; class' "grow overflow-y-scroll"
       ; Scroll.on_scroll scrolled ]
       [ div
+          [ class'
+              "z-10 w-full h-4 absolute bg-linear-to-b from-neutral-light \
+               dark:from-dominant-dark to-transparent" ]
+          []
+      ; div
           [class' ""]
           [ Common_view.thread_buttons ~additional_classes:"md:flex!" room
               current_event

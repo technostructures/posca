@@ -17,9 +17,9 @@ let input_area timeline room =
         [class' "flex flex-col items-center p-4"]
         [ Components.button_link ~msg:ShowSendBox
             ~classes:
-              "mb-4 w-fit cursor-pointer rounded-lg border-2 \
-               bg-dominant-soft-light px-8 py-2 font-bold shadow \
-               hover:bg-dominant-light hover:shadow-md dark:bg-dominant-dark \
+              "w-fit cursor-pointer rounded-lg border-2 bg-dominant-soft-light \
+               px-8 py-2 font-bold shadow hover:bg-dominant-light \
+               hover:shadow-md dark:bg-dominant-dark \
                dark:hover:bg-dominant-soft-dark"
             "New status" ]
   else noNode
@@ -32,11 +32,19 @@ let view timeline room events =
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
            div
-             [class' "mx-auto max-w-(--breakpoint-md)"]
-             [ Common_view.message_card ~room ~event
-                 ~on_click:(fun room event ->
-                   goTo @@ Room (Id room##roomId, Some (event##getId ())) )
-                 () ] )
+             [class' ""]
+             [ div
+                 [ class'
+                     "z-10 w-full h-4 absolute bg-linear-to-b \
+                      from-neutral-light dark:from-dominant-dark \
+                      to-transparent" ]
+                 []
+             ; div
+                 [class' "mx-auto max-w-(--breakpoint-md) pt-4"]
+                 [ Common_view.message_card ~room ~event
+                     ~on_click:(fun room event ->
+                       goTo @@ Room (Id room##roomId, Some (event##getId ())) )
+                     () ] ] )
     |> Belt.List.fromArray
   in
   [ input_area timeline room
