@@ -18,6 +18,8 @@ type msg =
   | FetchedEvent of (Matrix.matrix_event, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | TimelineMsg of string * Timeline.msg
+  | LeaveRoom
+  | RoomLeft of string
   | ShowLeaveRoomModal
   | HideLeaveRoomModal
 [@@deriving accessors]
@@ -92,6 +94,10 @@ let msg_to_string = function
       Event.msg_to_string msg
   | TimelineMsg (_room_id, msg) ->
       Timeline.msg_to_string msg
+  | LeaveRoom ->
+      "LeaveRoom"
+  | RoomLeft _ ->
+      "RoomLeft"
   | ShowLeaveRoomModal ->
       "ShowLeaveRoomModal"
   | HideLeaveRoomModal ->
@@ -195,6 +201,15 @@ let change_display_cmd display room =
     (Matrix.Client.client##setRoomAccountData
        room##roomId "org.technostructures.posca.display" content )
     changedDisplay
+
+let leave_room_cmd room_id =
+  Matrix.Client.client##leave room_id
+  |. Tea_promise.result (function
+       | Ok _ ->
+           RoomLeft room_id
+       | Error err ->
+           Js.log ("Error leaving room: " ^ err) ;
+           RoomLeft room_id )
 
 let update (room : Matrix.room) model = function
   | GoTo _ ->
@@ -355,6 +370,11 @@ let update (room : Matrix.room) model = function
         in
         let () = Js.Dict.set model.timelines timeline_id timeline_model in
         (model, Tea.Cmd.map (timelineMsg timeline_id) timeline_cmd) )
+  | LeaveRoom ->
+      (model, leave_room_cmd room##roomId)
+  | RoomLeft _room ->
+      let cmd = goTo Index |> Tea.Cmd.msg in
+      (model, cmd)
   | ShowLeaveRoomModal ->
       let modal = Html.get_element_by_id "leave_room_modal" in
       let () = Html.show_modal_unsafe modal in

@@ -61,7 +61,6 @@ let display_modal model room =
     ; ul [class' ""] other_buttons ]
 
 let leave_room_modal room =
-  Js.log room ;
   let open Tea.Html in
   let open Tea.Html.Attributes in
   Vdom.fullnode "" "dialog" "" ""
@@ -91,7 +90,7 @@ let leave_room_modal room =
                dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
                py-2"
             "Cancel"
-        ; Components.button_link
+        ; Components.button_link ~msg:leaveRoom
             ~classes:
               "cursor-pointer rounded-lg border-2 font-bold shadow \
                bg-contrast-light text-dominant-light \

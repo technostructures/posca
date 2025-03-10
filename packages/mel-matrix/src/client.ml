@@ -116,6 +116,8 @@ type client =
         [@mel.meth]
   ; fetchRoomEvent: Common.room_id -> Common.event_id -> string Js.Promise.t
         [@mel.meth]
+  ; leave: Common.room_id -> unit Js.Promise.t
+        [@mel.meth]
         (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@mel.meth] *)
   ; getUserId: unit -> user_id Js.Nullable.t [@mel.meth]
   ; getSafeUserId: unit -> user_id [@mel.meth]
