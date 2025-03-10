@@ -15,6 +15,9 @@ let view model timeline room root_event current_event =
       [ id "message-list2"
       ; class' "grow overflow-y-scroll gradient-fade-to-b"
       ; Scroll.on_scroll scrolled ]
-      [ Common_view.thread_buttons ~additional_classes:"md:flex!" room
-          current_event
-      ; tree ] ]
+      [ div [class' "z-10 w-full h-4 absolute gradient-fade-to-b"] []
+      ; div
+          [class' ""]
+          [ Common_view.thread_buttons ~additional_classes:"md:flex!" room
+              current_event
+          ; tree ] ] ]
