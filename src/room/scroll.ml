@@ -69,8 +69,14 @@ let scroll_to_position_in_element position element =
 let scroll_to_position_from_bottom_in_element position_from_bottom element =
   (* Js.log element ; *)
   (* Js.log element##scrollTop ; *)
+  (* Js.log element##scrollHeight ; *)
+  (* Js.log position_from_bottom ; *)
   (* Js.log position ; *)
-  element ## scrollTop #= (element##scrollHeight - position_from_bottom)
+  let scroll () =
+    element ## scrollTop #= (element##scrollHeight - position_from_bottom)
+  in
+  scroll () ;
+  Js.Global.setTimeout ~f:(fun () -> scroll ()) 250 |> ignore
 
 let scroll_to_id_in_element id element =
   let scroll () =
@@ -82,7 +88,7 @@ let scroll_to_id_in_element id element =
         ()
   in
   scroll () ;
-  Js.Global.setTimeout ~f:(fun () -> scroll ()) 250 |> ignore
+  Js.Global.setTimeout ~f:(fun () -> scroll ()) 50 |> ignore
 
 (* let scroll_down_cmd = *)
 (*   Js.log "scrolling_down"; *)
@@ -92,6 +98,13 @@ let current_scroll_height () =
   match get_element_by_id "message-list" |> Js.Nullable.toOption with
   | Some elm ->
       Some elm##scrollHeight
+  | None ->
+      None
+
+let current_scroll_position_to_bottom () =
+  match get_element_by_id "message-list" |> Js.Nullable.toOption with
+  | Some elm ->
+      Some (elm##scrollHeight - elm##scrollTop)
   | None ->
       None
 
