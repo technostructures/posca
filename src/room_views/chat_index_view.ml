@@ -187,7 +187,7 @@ let view timeline room events =
   [ div
       ~unique:(room##roomId ^ "chat")
       [ id "message-list"
-      ; class' "grow overflow-y-scroll pl-4"
+      ; class' "grow overflow-y-scroll pl-4 gradient-fade-to-b"
       ; Scroll.on_scroll scrolled ]
       message_list
   ; input_area timeline room ]

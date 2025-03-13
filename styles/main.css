@@ -95,3 +95,22 @@
     margin: auto;
   }
 }
+
+@utility gradient-fade-to-b {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: fixed;
+    top: 60;
+    width: 100%;
+    height: 20px;
+    background: linear-gradient(to bottom, var(--color-neutral-light), transparent);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .dark &::before {
+    background: linear-gradient(to bottom, var(--color-dominant-dark), transparent);
+  }
+}

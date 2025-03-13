@@ -32,25 +32,17 @@ let view timeline room events =
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
            div
-             [class' ""]
-             [ div
-                 [ class'
-                     "z-10 w-full h-4 absolute bg-linear-to-b \
-                      from-neutral-light dark:from-dominant-dark \
-                      to-transparent" ]
-                 []
-             ; div
-                 [class' "mx-auto max-w-(--breakpoint-md) pt-4"]
-                 [ Common_view.message_card ~room ~event
-                     ~on_click:(fun room event ->
-                       goTo @@ Room (Id room##roomId, Some (event##getId ())) )
-                     () ] ] )
+             [class' "mx-auto max-w-(--breakpoint-md) pt-4"]
+             [ Common_view.message_card ~room ~event
+                 ~on_click:(fun room event ->
+                   goTo @@ Room (Id room##roomId, Some (event##getId ())) )
+                 () ] )
     |> Belt.List.fromArray
   in
   [ input_area timeline room
   ; div
       ~unique:(room##roomId ^ "microblogging")
       [ id "message-list"
-      ; class' "grow space-y-10 overflow-y-scroll pb-4"
+      ; class' "grow space-y-10 overflow-y-scroll pb-4 gradient-fade-to-b"
       ; Scroll.on_scroll scrolled ]
       message_list ]
