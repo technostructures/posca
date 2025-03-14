@@ -116,6 +116,9 @@ type client =
         [@mel.meth]
   ; fetchRoomEvent: Common.room_id -> Common.event_id -> string Js.Promise.t
         [@mel.meth]
+  ; leave: Common.room_id -> unit Js.Promise.t [@mel.meth]
+  ; forget: Common.room_id -> unit Js.Promise.t
+        [@mel.meth]
         (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@mel.meth] *)
   ; getUserId: unit -> user_id Js.Nullable.t [@mel.meth]
   ; getSafeUserId: unit -> user_id [@mel.meth]
@@ -226,7 +229,8 @@ external on :
       | `room_redaction of Models.matrix_event -> Models.room -> unit
         [@mel.as "Room.redaction"]
       | `sync of string -> string -> sync_data -> unit [@mel.as "sync"]
-      | `room of Models.room -> unit [@mel.as "Room"] ]
+      | `room of Models.room -> unit [@mel.as "Room"]
+      | `delete_room of string -> unit [@mel.as "deleteRoom"] ]
      [@mel.string] )
   -> event_emitter = "on"
 [@@mel.send]
