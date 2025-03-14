@@ -367,6 +367,7 @@ let update (room : Matrix.room) model = function
   | LeaveRoom ->
       (model, leave_room_cmd room##roomId)
   | RoomLeft (Ok ()) ->
+      let () = Matrix.Client.client##forget room##roomId |> ignore in
       let cmd = goTo Index |> Tea.Cmd.msg in
       (model, cmd)
   | RoomLeft (Error err) ->
