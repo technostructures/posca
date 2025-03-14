@@ -11,7 +11,13 @@ type error =
   | UnknownError
   | NoError
 
-type step = Credentials | InteractiveStart | Recaptcha | Terms | Email
+type step =
+  | HomeserverConfig
+  | Credentials
+  | InteractiveStart
+  | Recaptcha
+  | Terms
+  | Email
 
 type model =
   { homeserver: string
@@ -32,7 +38,7 @@ let init () =
   ; email= ""
   ; needs_email= false
   ; error= NoError
-  ; step= Credentials
+  ; step= HomeserverConfig
   ; iauth= None }
 
 type msg =
@@ -42,6 +48,7 @@ type msg =
   | SavePassword of string
   | SavePasswordConfirm of string
   | SaveEmail of string
+  | SubmitHomeserver
   | SubmitCredentials
   | AttemptedAuth of (Matrix.login_response, string) result
   | StateChanged of auth_type * stage_status
@@ -63,6 +70,8 @@ let msg_to_string = function
       "save password confirm"
   | SaveEmail _msg ->
       "save password"
+  | SubmitHomeserver ->
+      "SubmitHomeserver"
   | SubmitCredentials ->
       "SubmitCredentials"
   | GoTo _msg ->
@@ -107,8 +116,11 @@ let subscribe_to_iauth model created_tagger state_updated_tagger =
   Tea_sub.registration "Register.iauth" enableCall
 
 let subscriptions model =
-  if model.step = Credentials then Tea.Sub.none
-  else subscribe_to_iauth model createdIAuth stateChanged
+  match model.step with
+  | HomeserverConfig | Credentials ->
+      Tea.Sub.none
+  | _ ->
+      subscribe_to_iauth model createdIAuth stateChanged
 
 let find_server_config_cmd model =
   Matrix.find_server_config model.homeserver
@@ -149,12 +161,14 @@ let update model = function
       ({model with password_confirm}, Tea.Cmd.none)
   | SaveEmail email ->
       ({model with email}, Tea.Cmd.none)
+  | SubmitHomeserver ->
+      (model, find_server_config_cmd model)
   | SubmitCredentials ->
       if model.password = "" || model.password_confirm = "" then
         ({model with error= PasswordEmpty}, Tea.Cmd.none)
       else if model.password <> model.password_confirm then
         ({model with error= PasswordsDontMatch}, Tea.Cmd.none)
-      else (model, find_server_config_cmd model)
+      else ({model with step= InteractiveStart}, Tea.Cmd.none)
   | SavedSession (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
@@ -174,7 +188,7 @@ let update model = function
           in
           Matrix.Client.set_client
           @@ Matrix.Client.create_client_to_server base_url ;
-          ({model with step= InteractiveStart; error= NoError}, Tea.Cmd.none)
+          ({model with step= Credentials; error= NoError}, Tea.Cmd.none)
       | _ ->
           ({model with error= HomeserverError}, Tea.Cmd.none) )
   | GotClientConfig (Error err) ->
@@ -271,9 +285,9 @@ let view model =
         div [class' "my-4 font-bold"] [text "Unknown error"]
   in
   let step_view = function
-    | Credentials | InteractiveStart ->
-        Tea.Html.form
-          [onSubmit submitCredentials]
+    | HomeserverConfig ->
+        Tea.Html.form ~unique:"register-homeserver"
+          [onSubmit submitHomeserver]
           [ fieldset
               [class' "grid"]
               [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
@@ -287,7 +301,22 @@ let view model =
                   ; onInput saveHomeserver
                   ; value model.homeserver ]
                   []
-              ; label
+              ; div
+                  [class' "text-center"]
+                  [ button
+                      [ type' "submit"
+                      ; class'
+                          "mb-4 mt-8 rounded-lg border-2 \
+                           bg-dominant-soft-light px-8 py-2 \
+                           hover:bg-dominant-light dark:bg-dominant-soft-dark \
+                           dark:hover:bg-dominant-dark" ]
+                      [text (T.signup_submit ())] ] ] ]
+    | Credentials | InteractiveStart ->
+        Tea.Html.form ~unique:"register-credentials"
+          [onSubmit submitCredentials]
+          [ fieldset
+              [class' "grid"]
+              [ label
                   [for' "username-field"; class' "p-2"]
                   [text (T.signup_username_label ())]
               ; input'
