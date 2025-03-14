@@ -60,6 +60,46 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
+let leave_room_modal room =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id "leave_room_modal"
+    ; class'
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+         text-neutral-soft-dark dark:bg-dominant-soft-dark \
+         dark:text-neutral-soft-light" ]
+    [ div
+        [class' "flex justify-between"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Leave room"]
+        ; button
+            [ class' "float-right m-4"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick hideLeaveRoomModal ]
+            [Icons.icon "close"] ]
+    ; p
+        [class' "m-4"]
+        [text ("Are you sure you want to leave " ^ room##name ^ " ?")]
+    ; div
+        [class' "flex justify-around mb-4 gap-4"]
+        [ Components.button_link ~msg:hideLeaveRoomModal
+            ~classes:
+              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
+               shadow hover:bg-dominant-soft-light hover:shadow-md \
+               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
+               py-2"
+            "Cancel"
+        ; Components.button_link ~msg:leaveRoom
+            ~classes:
+              "cursor-pointer rounded-lg border-2 font-bold shadow \
+               bg-contrast-light text-dominant-light \
+               hover:bg-dominant-soft-light hover:text-contrast-light \
+               hover:shadow-md dark:bg-contrast-dark \
+               dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+               dark:hover:text-contrast-dark px-4 py-2"
+            "Leave" ] ]
+
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
     timeline.Timeline.timeline_window##getEvents ()
@@ -235,7 +275,9 @@ let view model room =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
         [ Components.button_link ~msg:showDisplayModal ~icon:"eye"
-            "Change display" ]
+            "Change display"
+        ; Components.button_link ~msg:showLeaveRoomModal ~icon:"sign-out"
+            "Leave room" ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -296,6 +338,6 @@ let view model room =
   (* Js.log model.timelines; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
-    ( [display_modal model room; room_header]
+    ( [display_modal model room; leave_room_modal room; room_header]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )
