@@ -229,7 +229,8 @@ external on :
       | `room_redaction of Models.matrix_event -> Models.room -> unit
         [@mel.as "Room.redaction"]
       | `sync of string -> string -> sync_data -> unit [@mel.as "sync"]
-      | `room of Models.room -> unit [@mel.as "Room"] ]
+      | `room of Models.room -> unit [@mel.as "Room"]
+      | `delete_room of string -> unit [@mel.as "deleteRoom"] ]
      [@mel.string] )
   -> event_emitter = "on"
 [@@mel.send]

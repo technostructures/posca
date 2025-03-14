@@ -64,7 +64,18 @@ let subscribe_on_room tagger =
     let _ = Matrix_sdk.Client.on Matrix_client.client args in
     fun () -> ()
   in
-  Tea_sub.registration "room" enableCall
+  Tea_sub.registration "Room" enableCall
+
+let subscribe_on_room_delete tagger =
+  let open Vdom in
+  let enableCall callbacks =
+    let args =
+      `delete_room (fun room_id -> callbacks.enqueue (tagger room_id))
+    in
+    let _ = Matrix_sdk.Client.on Matrix_client.client args in
+    fun () -> ()
+  in
+  Tea_sub.registration "deleteRoom" enableCall
 
 let subscribe_once_logged_out tagger =
   let open Vdom in

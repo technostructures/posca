@@ -34,6 +34,7 @@ type msg =
   | ResetFilterName
   | GoTo of Router.route
   | AddRoom of Matrix.room
+  | DeleteRoom of Matrix.room_id
   | GotEvent of
       Matrix.matrix_event
       * Matrix.room Js.Nullable.t
@@ -420,6 +421,9 @@ let update model = function
             model.show_menu
       in
       ({model with rooms; show_menu}, Tea.Cmd.none)
+  | DeleteRoom _ ->
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
   | GotEvent (event, _nullable_room, _to_start_of_timeline, _removed, _data) ->
       let rooms =
         if event_bumps_room event then get_rooms () |> apply_filters model

@@ -9,6 +9,7 @@ type msg =
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
+  | GotDeleteRoom of Matrix.room_id
   | GotEvent of
       Matrix.matrix_event
       * Matrix.room Js.Nullable.t
@@ -40,6 +41,8 @@ let msg_to_string (msg : msg) =
       "got Sync"
   | GotRoom _ ->
       "got Room"
+  | GotDeleteRoom _ ->
+      "got Delete Room"
   | GotEvent _ ->
       "got Event"
   | ResetUpdatedClient ->
@@ -170,6 +173,13 @@ let update model = function
       let content = {model.content with rooms} in
       ( {model with sidebar; content}
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
+  | GotDeleteRoom room_id ->
+      let sidebar, _sidebar_cmd =
+        Sidebar.update model.sidebar (DeleteRoom room_id)
+      in
+      (* let rooms, rooms_cmd = Rooms.update model.content.rooms (DeleteRoom room_id) in *)
+      (* let content = {model.content with rooms} in *)
+      ({model with sidebar}, Tea.Cmd.none)
   | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
       let sidebar, _sidebar_cmd =
         Sidebar.update model.sidebar
@@ -275,6 +285,7 @@ let subscriptions model =
       |> Tea.Sub.map (fun m -> contentMsg (Content.registerMsg m))
     ; Matrix_subscriptions.subscribe_on_sync gotSync
     ; Matrix_subscriptions.subscribe_on_room gotRoom
+    ; Matrix_subscriptions.subscribe_on_room_delete gotDeleteRoom
     ; Matrix_subscriptions.subscribe_to_timeline gotEvent
     ; Rooms.subscriptions ()
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
