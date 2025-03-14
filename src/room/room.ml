@@ -19,7 +19,7 @@ type msg =
   | EventMsg of Matrix.matrix_event * Event.msg
   | TimelineMsg of string * Timeline.msg
   | LeaveRoom
-  | RoomLeft of string
+  | RoomLeft of (unit, string) result
   | ShowLeaveRoomModal
   | HideLeaveRoomModal
 [@@deriving accessors]
@@ -203,13 +203,7 @@ let change_display_cmd display room =
     changedDisplay
 
 let leave_room_cmd room_id =
-  Matrix.Client.client##leave room_id
-  |. Tea_promise.result (function
-       | Ok _ ->
-           RoomLeft room_id
-       | Error err ->
-           Js.log ("Error leaving room: " ^ err) ;
-           RoomLeft room_id )
+  Matrix.Client.client##leave room_id |. Tea_promise.result roomLeft
 
 let update (room : Matrix.room) model = function
   | GoTo _ ->
@@ -372,9 +366,12 @@ let update (room : Matrix.room) model = function
         (model, Tea.Cmd.map (timelineMsg timeline_id) timeline_cmd) )
   | LeaveRoom ->
       (model, leave_room_cmd room##roomId)
-  | RoomLeft _room ->
+  | RoomLeft (Ok ()) ->
       let cmd = goTo Index |> Tea.Cmd.msg in
       (model, cmd)
+  | RoomLeft (Error err) ->
+      let () = Js.log err in
+      (model, Tea.Cmd.none)
   | ShowLeaveRoomModal ->
       let modal = Html.get_element_by_id "leave_room_modal" in
       let () = Html.show_modal_unsafe modal in
