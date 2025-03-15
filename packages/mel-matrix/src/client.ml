@@ -108,6 +108,7 @@ type client =
   ; logout: bool -> unit Js.Promise.t [@mel.meth]
   ; isLoggedIn: unit -> bool [@mel.meth]
   ; isGuest: unit -> bool [@mel.meth]
+  ; getAuthMetadata: unit -> Oidc.auth_metadata Js.Promise.t [@mel.meth]
   ; getAccountData: string -> Models.matrix_event Js.Undefined.t [@mel.meth]
   ; setRoomAccountData:
       Common.room_id -> string -> string Js.Dict.t -> bool Js.Promise.t

@@ -28,7 +28,8 @@ type model =
   ; needs_email: bool
   ; error: error
   ; step: step
-  ; iauth: Matrix.login_response interactive_auth option }
+  ; iauth: Matrix.login_response interactive_auth option
+  ; auth_metadata: Matrix_sdk.Oidc.auth_metadata option }
 
 let init () =
   { homeserver= Config.matrix_domain
@@ -39,7 +40,8 @@ let init () =
   ; needs_email= false
   ; error= NoError
   ; step= HomeserverConfig
-  ; iauth= None }
+  ; iauth= None
+  ; auth_metadata= None }
 
 type msg =
   | GoTo of Router.route
@@ -57,6 +59,8 @@ type msg =
   | CreatedIAuth of Matrix.login_response interactive_auth
   | SavedSession of (unit list, string) result
   | GotClientConfig of (Matrix.client_config, string) result
+  | GotAuthMetadata of (Matrix_sdk.Oidc.auth_metadata, string) result
+  | RegisteredOidcClient of (string, string) result
 [@@deriving accessors]
 
 let msg_to_string = function
@@ -80,6 +84,8 @@ let msg_to_string = function
       "saved session"
   | GotClientConfig _msg ->
       "got client config"
+  | GotAuthMetadata _msg ->
+      "got auth metadata"
   | StateChanged _ ->
       "state changed"
   | CreatedIAuth _ ->
@@ -90,6 +96,8 @@ let msg_to_string = function
       "got recaptcha response"
   | AcceptTerms ->
       "accept terms"
+  | RegisteredOidcClient _ ->
+      "registered OIDC client"
 
 let subscribe_to_iauth model created_tagger state_updated_tagger =
   let open Vdom in
@@ -130,16 +138,28 @@ let attempt_auth_cmd iauth =
   Js.log "attempting auth" ;
   iauth##attemptAuth () |. Tea_promise.result attemptedAuth
 
-(* TODO: confirm password *)
-(* TODO: errors when fields are empty *)
-
 let save_cmd login_response base_url =
   [ Tea.Ex.LocalStorage.setItem "access_token" login_response##access_token
-  ; Tea.Ex.LocalStorage.setItem "matrix_id" login_response##user_id
-  ; Tea.Ex.LocalStorage.setItem "home_server" base_url
+  ; Tea.Ex.LocalStorage.setItem "user_id" login_response##user_id
+  ; Tea.Ex.LocalStorage.setItem "base_url" base_url
   ; Tea.Ex.LocalStorage.setItem "is_guest" "false" ]
   |> Tea_task.sequence
   |> Tea_task.attempt savedSession
+
+let get_auth_metadata_cmd () =
+  Matrix.Client.client##getAuthMetadata () |. Tea_promise.result gotAuthMetadata
+
+let register_oidc_client_cmd auth_metadata =
+  let open Matrix_sdk.Oidc in
+  let client_metadata =
+    { clientName= "Posca"
+    ; clientUri= "https://posca-oidc.traefik.me"
+    ; redirectUris= [|"https://posca-oidc.traefik.me/"|]
+    ; logoUri= "https://posca-oidc.traefik.me/pwa-192x192.png"
+    ; applicationType= "web" }
+  in
+  register_client auth_metadata client_metadata
+  |. Tea_promise.result registeredOidcClient
 
 let needs_email maybe_flows =
   match Js.Undefined.toOption maybe_flows with
@@ -188,11 +208,42 @@ let update model = function
           in
           Matrix.Client.set_client
           @@ Matrix.Client.create_client_to_server base_url ;
-          ({model with step= Credentials; error= NoError}, Tea.Cmd.none)
+          ({model with error= NoError}, get_auth_metadata_cmd ())
       | _ ->
           ({model with error= HomeserverError}, Tea.Cmd.none) )
   | GotClientConfig (Error err) ->
       Js.log 1 ;
+      let () = Js.log err in
+      (model, Tea.Cmd.none)
+  | GotAuthMetadata (Ok auth_metadata) ->
+      ( {model with auth_metadata= Some auth_metadata}
+      , register_oidc_client_cmd auth_metadata )
+  | GotAuthMetadata (Error err) ->
+      let () = Js.log err in
+      ({model with step= Credentials}, Tea.Cmd.none)
+  | RegisteredOidcClient (Ok client_id) ->
+      let () = Js.log client_id in
+      let auth_metadata = Belt.Option.getUnsafe model.auth_metadata in
+      let nonce = "Plz don't let this line live" in
+      let authorization_url_params =
+        { Matrix_sdk.Oidc.metadata= auth_metadata
+        ; redirectUri= "https://posca-oidc.traefik.me/"
+        ; clientId= client_id
+        ; homeserverUrl= Matrix.Client.client##baseUrl
+        ; identityServerUrl= Js.Undefined.empty
+        ; nonce
+        ; prompt= Js.Undefined.return "create"
+        ; urlState= Js.Undefined.empty }
+      in
+      Matrix_sdk.Oidc.generate_authorization_url authorization_url_params
+      |> Js.Promise.then_ (fun authorization_url ->
+             Webapi.Dom.Window.location Webapi.Dom.window
+             |. Webapi.Dom.Location.setHref authorization_url ;
+             Js.Promise.resolve () )
+      |> Js.Promise.catch (fun err -> Js.log err ; Js.Promise.resolve ())
+      |> ignore ;
+      (model, Tea.Cmd.none)
+  | RegisteredOidcClient (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | StateChanged ("m.login.recaptcha", _) ->
