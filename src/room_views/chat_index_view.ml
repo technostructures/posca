@@ -166,7 +166,7 @@ let message_view room event =
     [class' "group mt-2 block flex flex-row"; id (event##getId ())]
     [ avatar_view
     ; message_view
-    ; Common_view.message_dropdown
+    ; Common_view.message_dropdown event
         "md:mr-8 mt-8 md:invisible group-hover:visible" ]
 
 let input_area timeline room =

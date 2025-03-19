@@ -120,12 +120,12 @@ let time_view room event link_classes time_classes =
         [class' time_classes; Vdom.prop "datetime" iso_date]
         [text (Time_ago.format date)] ]
 
-let message_dropdown dropdown_classes =
+let message_dropdown event dropdown_classes =
   Components.ClickDropdown.element
     ("mr-2 font-light " ^ dropdown_classes)
     ~items:
       [ Components.button_link ~icon:"edit" "Edit"
-      ; Components.button_link ~icon:"delete" "Delete" ]
+      ; Components.button_link ~icon:"delete" "Delete" ~msg:(redact event) ]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let message_card_sender ?(large = true) ?(additional_classes = "") room event =
@@ -242,7 +242,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             [ ("absolute right-4 top-4", true)
             ; ("invisible", not is_focused)
             ; ("visible", is_focused) ] ]
-        [message_dropdown ""] ]
+        [message_dropdown event ""] ]
 
 let thread_buttons ?(additional_classes = "") room current_event =
   let open Tea.Html in
