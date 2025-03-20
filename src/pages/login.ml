@@ -138,9 +138,9 @@ let view model =
     | NoError ->
         noNode
     | HomeserverError ->
-        div [class' "my-4 font-bold"] [text "Homeserver error"]
+        div [class' "my-4 font-bold"] [text (T.login_homeserver_error ())]
     | CredentialsError ->
-        div [class' "my-4 font-bold"] [text "Invalid username or password"]
+        div [class' "my-4 font-bold"] [text (T.login_invalid_credentials ())]
   in
   let step_view = function
     | HomeserverConfig ->
@@ -148,7 +148,9 @@ let view model =
           [onSubmit submitHomeserver]
           [ fieldset
               [class' "grid"]
-              [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
+              [ label
+                  [for' "homeserver-field"; class' "p-2"]
+                  [text (T.login_homeserver ())]
               ; input'
                   [ type' "text"
                   ; class'
@@ -169,7 +171,7 @@ let view model =
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
                       [ text
-                          ( if model.waiting then "Processing..."
+                          ( if model.waiting then T.login_processing ()
                             else T.login_submit () ) ] ] ]
           ; div
               [class' "flex justify-between"]
@@ -182,12 +184,12 @@ let view model =
         Tea.Html.form ~unique:"login-credentials"
           [onSubmit login]
           [ div []
-              [ text "Homeserver: "
+              [ text (T.login_homeserver_prefix ())
               ; text model.homeserver
               ; text " ("
               ; a
                   [onClick goBackToHomeserver; class' "cursor-pointer underline"]
-                  [text "change"]
+                  [text (T.login_change ())]
               ; text ")" ]
           ; fieldset
               [class' "grid"]
@@ -226,7 +228,7 @@ let view model =
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
                       [ text
-                          ( if model.waiting then "Processing..."
+                          ( if model.waiting then T.login_processing ()
                             else T.login_submit () ) ] ] ]
           ; div
               [class' "flex justify-between"]

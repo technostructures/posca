@@ -106,7 +106,7 @@ let view () =
       | Force Light ->
           T.header_light_mode ()
       | Automatic ->
-          "Automatic"
+          T.settings_automatic ()
     in
     let color_theme_name color_theme =
       match color_theme with
