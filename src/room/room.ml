@@ -18,10 +18,14 @@ type msg =
   | FetchedEvent of (Matrix.matrix_event, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | TimelineMsg of string * Timeline.msg
+  | JoinRoom
+  | RoomJoined of (< room_id: string > Js.t, string) result
   | LeaveRoom
   | RoomLeft of (unit, string) result
   | ShowLeaveRoomModal
   | HideLeaveRoomModal
+  | RejectInvite
+  | RejectedInvite of (< event_id: string > Js.t, string) result
 [@@deriving accessors]
 
 type model =
@@ -94,6 +98,10 @@ let msg_to_string = function
       Event.msg_to_string msg
   | TimelineMsg (_room_id, msg) ->
       Timeline.msg_to_string msg
+  | JoinRoom ->
+      "JoinRooms"
+  | RoomJoined _ ->
+      "RoomJoined"
   | LeaveRoom ->
       "LeaveRoom"
   | RoomLeft _ ->
@@ -102,6 +110,10 @@ let msg_to_string = function
       "ShowLeaveRoomModal"
   | HideLeaveRoomModal ->
       "HideLeaveRoomModal"
+  | RejectInvite ->
+      "RejectInvite"
+  | RejectedInvite _ ->
+      "RejectedInvite"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -229,6 +241,22 @@ let change_display_cmd display room =
 
 let leave_room_cmd room_id =
   Matrix.Client.client##leave room_id |. Tea_promise.result roomLeft
+
+let join_room_cmd room_id =
+  (* Matrix.Client.client##joinRoom room_id join_opts *)
+  let current_user_id = Matrix.Client.client##getUserId () in
+  let join_opts = [%mel.obj {reason= "Invited"; user_id= current_user_id}] in
+  Matrix.Client.client##joinRoom room_id join_opts
+  |. Tea_promise.result roomJoined
+
+let reject_invite_cmd room_id =
+  (* Users wishing to reject an invite would send m.room.member events with content.membership of leave . They must have been invited first. *)
+  let content : < membership: string > Js.t =
+    [%mel.obj {membership= "leave"}]
+  in
+  Matrix_event.MemberEvent.send_event Matrix.Client.client room_id
+    "m.room.member" content
+  |. Tea_promise.result rejectedInvite
 
 let update (room : Matrix.room) model = function
   | GoTo _ ->
@@ -392,6 +420,8 @@ let update (room : Matrix.room) model = function
         in
         let () = Js.Dict.set model.timelines timeline_id timeline_model in
         (model, Tea.Cmd.map (timelineMsg timeline_id) timeline_cmd) )
+  | JoinRoom ->
+      (model, join_room_cmd room##roomId)
   | LeaveRoom ->
       (model, leave_room_cmd room##roomId)
   | RoomLeft (Ok ()) ->
@@ -408,4 +438,10 @@ let update (room : Matrix.room) model = function
   | HideLeaveRoomModal ->
       let modal = Html.get_element_by_id "leave_room_modal" in
       let () = Html.close_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | RejectInvite ->
+      (model, reject_invite_cmd room##roomId)
+  | RejectedInvite _ ->
+      (model, Tea.Cmd.none)
+  | RoomJoined _ ->
       (model, Tea.Cmd.none)

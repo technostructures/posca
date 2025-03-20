@@ -344,11 +344,9 @@ let view model room =
       ; div
           [class' "flex gap-4"]
           [ button
-              [class' "" (* ; onClick (fun _ -> JoinRoom room##roomId) *)]
+              [class' ""; Tea.Html.Events.onClick JoinRoom]
               [text "Join Room"]
-          ; button
-              [class' "" (* ; onClick (fun _ -> RejectInvite room##roomId) *)]
-              [text "Decline"] ] ]
+          ; button [Tea.Html.Events.onClick RejectInvite] [text "Decline"] ] ]
   in
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
