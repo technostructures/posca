@@ -50,6 +50,13 @@ sidebar =
     .new-space = New space
     .outside-groups = Outside groups
     .create-group = Create group
+    .more = More
+    .filter-as-name = Filter as name
+    .room-filter-tooltips = Filter spaces, Sort by...
+    .focus-on-space = Focus on space
+    .more-on-space = More on space dropdown
+    .new-room = New room
+    .new-subspace = New subspace in space dropdown
 
 group =
     .links-title = Links
@@ -65,11 +72,13 @@ create-chat =
     .name-label = Name
     .topic-label = Topic
     .submit = Create
+    .room-type = Room type
 
 settings =
     .settings = Settings
     .interface-language = Interface language
     .color-scheme = Color scheme
+    .automatic = Automatic
     
 index =
     .title = A social network for communities
@@ -99,3 +108,11 @@ help =
 
 editor =
     .set-link = "Set a link URL"
+    .undo = Undo
+    .redo = Redo
+    .bold = Bold
+    .italic = Italic
+    .strikethrough = Strikethrough
+    .code = Code
+    .link = Link
+    .close = Close
