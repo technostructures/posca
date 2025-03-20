@@ -52,11 +52,14 @@ sidebar =
     .create-group = Create group
     .more = More
     .filter-as-name = Filter as name
-    .room-filter-tooltips = Filter spaces, Sort by...
     .focus-on-space = Focus on space
     .more-on-space = More on space dropdown
     .new-room = New room
     .new-subspace = New subspace in space dropdown
+    .filter-space = Filter spaces
+    .filter-room = Filter rooms
+    .filter-direct = Filter direct messages
+    .filter-favourite = Filter favorites
 
 group =
     .links-title = Links
@@ -79,7 +82,7 @@ settings =
     .interface-language = Interface language
     .color-scheme = Color scheme
     .automatic = Automatic
-    
+
 index =
     .title = A social network for communities
     .description-posca = Posca is a social network that offers a new communication approach.

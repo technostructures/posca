@@ -530,7 +530,8 @@ let space_dropdown space =
             ~icon:"plus" (T.sidebar_new_room ())
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, Some space##roomId))
-            ~icon:"plus" (T.sidebar_new_subspace ()) ]
+            ~icon:"plus"
+            (T.sidebar_new_subspace ()) ]
       ~button_icon:"ellipsis-vertical" ~button_label:(T.sidebar_more ())
   else Tea.Html.noNode
 
@@ -670,8 +671,8 @@ let rec room_view route = function
                 ; avatar_view ~on_hover_hide:true room
                 ; a
                     [ Tea.Html.Events.onClick (focusSpace (Some room))
-                    ; Icons.aria_label (T.focus_on_space ())
-                    ; title (T.focus_on_space ())
+                    ; Icons.aria_label (T.sidebar_focus_on_space ())
+                    ; title (T.sidebar_focus_on_space ())
                     ; class'
                         "room-name shrink cursor-pointer p-1 after:absolute \
                          after:inset-0 after:content-['']" ]
@@ -883,14 +884,19 @@ let view route model =
               [class' "relative flex flex-row justify-between pr-2 pl-1"]
               [ div
                   [class' "flex h-10 items-center"]
-                  [ filter_checkbox "Filter spaces" ~icon:"filter-space"
-                      model.filter_space toggleFilterSpace
-                  ; filter_checkbox "Filter rooms" ~icon:"filter-room"
-                      model.filter_room toggleFilterRoom
-                  ; filter_checkbox "Filter direct" ~icon:"filter-direct"
-                      model.filter_direct toggleFilterDirect
-                  ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
-                      model.filter_favorites toggleFilterFavorites
+                  [ filter_checkbox
+                      (T.sidebar_filter_space ())
+                      ~icon:"filter-space" model.filter_space toggleFilterSpace
+                  ; filter_checkbox (T.sidebar_filter_room ())
+                      ~icon:"filter-room" model.filter_room toggleFilterRoom
+                  ; filter_checkbox
+                      (T.sidebar_filter_direct ())
+                      ~icon:"filter-direct" model.filter_direct
+                      toggleFilterDirect
+                  ; filter_checkbox
+                      (T.sidebar_filter_favourite ())
+                      ~icon:"filter-favourite" model.filter_favorites
+                      toggleFilterFavorites
                     (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
                     (*     model.filter_chat *)
                     (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
@@ -898,7 +904,7 @@ let view route model =
                     (* ; filter_checkbox "Filter microblogging" ~classes:"bg-room-microblogging" *)
                     (*     model.filter_microblogging *)
                     (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
-                    (*     model.filter_media ] *)
+                    (*     model.filter_media  *)
                   ; reset_button ]
               ; sort_button () ]
           ; focused_space_bar () ] ]
