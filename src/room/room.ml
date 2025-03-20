@@ -24,8 +24,6 @@ type msg =
   | RoomLeft of (unit, string) result
   | ShowLeaveRoomModal
   | HideLeaveRoomModal
-  | RejectInvite
-  | RejectedInvite of (< event_id: string > Js.t, string) result
 [@@deriving accessors]
 
 type model =
@@ -110,10 +108,6 @@ let msg_to_string = function
       "ShowLeaveRoomModal"
   | HideLeaveRoomModal ->
       "HideLeaveRoomModal"
-  | RejectInvite ->
-      "RejectInvite"
-  | RejectedInvite _ ->
-      "RejectedInvite"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -248,15 +242,6 @@ let join_room_cmd room_id =
   let join_opts = [%mel.obj {reason= "Invited"; user_id= current_user_id}] in
   Matrix.Client.client##joinRoom room_id join_opts
   |. Tea_promise.result roomJoined
-
-let reject_invite_cmd room_id =
-  (* Users wishing to reject an invite would send m.room.member events with content.membership of leave . They must have been invited first. *)
-  let content : < membership: string > Js.t =
-    [%mel.obj {membership= "leave"}]
-  in
-  Matrix_event.MemberEvent.send_event Matrix.Client.client room_id
-    "m.room.member" content
-  |. Tea_promise.result rejectedInvite
 
 let update (room : Matrix.room) model = function
   | GoTo _ ->
@@ -438,10 +423,6 @@ let update (room : Matrix.room) model = function
   | HideLeaveRoomModal ->
       let modal = Html.get_element_by_id "leave_room_modal" in
       let () = Html.close_modal_unsafe modal in
-      (model, Tea.Cmd.none)
-  | RejectInvite ->
-      (model, reject_invite_cmd room##roomId)
-  | RejectedInvite _ ->
       (model, Tea.Cmd.none)
   | RoomJoined _ ->
       (model, Tea.Cmd.none)

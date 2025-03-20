@@ -346,7 +346,7 @@ let view model room =
           [ button
               [class' ""; Tea.Html.Events.onClick JoinRoom]
               [text "Join Room"]
-          ; button [Tea.Html.Events.onClick RejectInvite] [text "Decline"] ] ]
+          ; button [Tea.Html.Events.onClick LeaveRoom] [text "Decline"] ] ]
   in
   div ~unique:"chat"
     [class' "flex h-full flex-col"]
