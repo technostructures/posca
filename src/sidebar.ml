@@ -519,7 +519,7 @@ let header_dropdown () =
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, None))
             ~icon:"plus" (T.sidebar_new_space ()) ]
-      ~button_icon:"ellipsis-vertical" ~button_label:"More"
+      ~button_icon:"ellipsis-vertical" ~button_label:(T.sidebar_more ())
   else Tea.Html.noNode
 
 let space_dropdown space =
@@ -528,18 +528,18 @@ let space_dropdown space =
       ~items:
         [ Components.button_link
             ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId))
-            ~icon:"plus" "New room"
+            ~icon:"plus" (T.sidebar_new_room ())
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, Some space##roomId))
-            ~icon:"plus" "New subspace" ]
-      ~button_icon:"ellipsis-vertical" ~button_label:"More"
+            ~icon:"plus" (T.sidebar_new_subspace ()) ]
+      ~button_icon:"ellipsis-vertical" ~button_label:(T.sidebar_more ())
   else Tea.Html.noNode
 
 let chat_dropdown _chat =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
     Components.ClickDropdown.element
       "sidebar-item__dropdown mr-2 hidden group-hover:block" ~items:[]
-      ~button_icon:"ellipsis-vertical" ~button_label:"More"
+      ~button_icon:"ellipsis-vertical" ~button_label:(T.sidebar_more ())
   else Tea.Html.noNode
 
 let room_type_gradient_from room =
@@ -681,8 +681,8 @@ let rec room_view route = function
                 ; avatar_view ~on_hover_hide:true room
                 ; a
                     [ Tea.Html.Events.onClick (focusSpace (Some room))
-                    ; Icons.aria_label "Focus on space"
-                    ; title "Focus on space"
+                    ; Icons.aria_label (T.focus_on_space ())
+                    ; title (T.focus_on_space ())
                     ; class'
                         "room-name shrink cursor-pointer p-1 text-ellipsis \
                          after:absolute after:inset-0 after:content-['']" ]
