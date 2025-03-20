@@ -17,6 +17,8 @@ type msg =
   | EventMsg of Matrix.matrix_event * Event.msg
   | ShowSendBox
   | HideSendBox
+  | ShowDeleteMessageModal
+  | HideDeleteMessageModal
   | SavePostTitle of string
   | EditorMsg of Editor.msg
 [@@deriving accessors]
@@ -50,6 +52,10 @@ let msg_to_string = function
       "ShowSendBox"
   | HideSendBox ->
       "HideSendBox"
+  | ShowDeleteMessageModal ->
+      "ShowDeleteMessageModal"
+  | HideDeleteMessageModal ->
+      "HideDeleteMessageModal"
   | SavePostTitle _ ->
       "SavePostTitle"
   | EditorMsg _ ->
@@ -357,6 +363,14 @@ let update room display model = function
   | HideSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Hide in
       ({model with send_editor}, Tea.Cmd.none)
+  | ShowDeleteMessageModal ->
+      let modal = Html.get_element_by_id "delete_message_modal" in
+      let () = Html.show_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | HideDeleteMessageModal ->
+      let modal = Html.get_element_by_id "delete_message_modal" in
+      let () = Html.close_modal_unsafe modal in
+      (model, Tea.Cmd.none)
   | SavePostTitle title ->
       ({model with new_post_title= title}, Tea.Cmd.none)
   | EditorMsg Send -> (

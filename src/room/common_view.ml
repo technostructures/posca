@@ -120,12 +120,51 @@ let time_view room event link_classes time_classes =
         [class' time_classes; Vdom.prop "datetime" iso_date]
         [text (Time_ago.format date)] ]
 
-let message_dropdown event dropdown_classes =
+let delete_message_modal event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id "delete_message_modal"
+    ; class'
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+         text-neutral-soft-dark dark:bg-dominant-soft-dark \
+         dark:text-neutral-soft-light" ]
+    [ div
+        [class' "flex justify-between"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Delete message"]
+        ; button
+            [ class' "float-right m-4"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick hideDeleteMessageModal ]
+            [Icons.icon "close"] ]
+    ; p [class' "m-4"] [text "Are you sure you want to delete this message ?"]
+    ; div
+        [class' "flex justify-around mb-4 gap-4"]
+        [ Components.button_link ~msg:hideDeleteMessageModal
+            ~classes:
+              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
+               shadow hover:bg-dominant-soft-light hover:shadow-md \
+               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
+               py-2"
+            "Cancel"
+        ; Components.button_link ~msg:(redact event)
+            ~classes:
+              "cursor-pointer rounded-lg border-2 font-bold shadow \
+               bg-contrast-light text-dominant-light \
+               hover:bg-dominant-soft-light hover:text-contrast-light \
+               hover:shadow-md dark:bg-contrast-dark \
+               dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+               dark:hover:text-contrast-dark px-4 py-2"
+            "Delete" ] ]
+
+let message_dropdown dropdown_classes =
   Components.ClickDropdown.element
     ("mr-2 font-light " ^ dropdown_classes)
     ~items:
       [ Components.button_link ~icon:"edit" "Edit"
-      ; Components.button_link ~icon:"delete" "Delete" ~msg:(redact event) ]
+      ; Components.button_link ~icon:"delete" "Delete"
+          ~msg:showDeleteMessageModal ]
     ~button_icon:"ellipsis-vertical" ~button_label:"More"
 
 let message_card_sender ?(large = true) ?(additional_classes = "") room event =
@@ -242,7 +281,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             [ ("absolute right-4 top-4", true)
             ; ("invisible", not is_focused)
             ; ("visible", is_focused) ] ]
-        [message_dropdown event ""] ]
+        [message_dropdown ""] ]
 
 let thread_buttons ?(additional_classes = "") room current_event =
   let open Tea.Html in
@@ -391,4 +430,5 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
             ; message_card ~large ~room ~event ~is_indented ~left ~right
                 ~on_click ()
             ; right ]
-        ; replies_view ] ]
+        ; replies_view
+        ; delete_message_modal event ] ]

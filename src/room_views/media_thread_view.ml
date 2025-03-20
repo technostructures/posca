@@ -28,7 +28,7 @@ let sender_before_view room root_event =
     [class' "flex w-full space-between md:hidden"]
     [ Common_view.message_card_sender ~additional_classes:"flex p-4 " room
         root_event
-    ; Common_view.message_dropdown root_event "mt-6" ]
+    ; Common_view.message_dropdown "mt-6" ]
 
 let thread_view (model : Room.model) room timeline root_event current_event =
   match Matrix_event.parse_message root_event with
@@ -70,8 +70,8 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                         ~additional_classes:
                           "m-4 hidden md:block md:flex md:justify-between" room
                         root_event
-                    ; Common_view.message_dropdown current_event
-                        "mt-6 hidden md:block" ]
+                    ; Common_view.message_dropdown "mt-6 hidden md:block"
+                    ; Common_view.delete_message_modal current_event ]
                 ; pills_after_view room root_event
                 ; reply_box
                 ; Common_view.thread_buttons
@@ -107,8 +107,8 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                         ~additional_classes:
                           "m-4 hidden md:block md:flex md:justify-between" room
                         root_event
-                    ; Common_view.message_dropdown current_event
-                        "mt-6 hidden md:block" ]
+                    ; Common_view.message_dropdown "mt-6 hidden md:block"
+                    ; Common_view.delete_message_modal current_event ]
                 ; pills_after_view room root_event
                 ; Common_view.thread_buttons
                     ~additional_classes:
@@ -147,4 +147,5 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                 ; comments_part_view model room timeline root_event ] ] ]
 
 let view (model : Room.model) timeline room root_event current_event =
-  [thread_view model room timeline root_event current_event]
+  [ thread_view model room timeline root_event current_event
+  ; Common_view.delete_message_modal root_event ]

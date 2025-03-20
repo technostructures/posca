@@ -109,8 +109,9 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
                 [ Common_view.likes_count_view ~invert_colors:true room event
                 ; Common_view.replies_count_view ~invert_colors:true room event
                 ] ]
-        ; Common_view.message_dropdown event
+        ; Common_view.message_dropdown
             "md:mr-auto md:invisible group-hover:visible" ]
+    ; Common_view.delete_message_modal event
     ; reply_box ]
 
 let rec message_view ?(large = true) ~model ~timeline ~room ~event

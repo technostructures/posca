@@ -166,8 +166,9 @@ let message_view room event =
     [class' "group mt-2 block flex flex-row"; id (event##getId ())]
     [ avatar_view
     ; message_view
-    ; Common_view.message_dropdown event
-        "md:mr-8 mt-8 md:invisible group-hover:visible" ]
+    ; Common_view.message_dropdown
+        "md:mr-8 mt-8 md:invisible group-hover:visible"
+    ; Common_view.delete_message_modal event ]
 
 let input_area timeline room =
   let open Tea.Html in
