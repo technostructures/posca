@@ -51,6 +51,13 @@ sidebar =
     .new-space = Nouvel espace
     .outside-groups = En-dehors des groupes
     .create-group = Créer un groupe
+    .more = Plus
+    .filter-as-name = Filtrer par nom
+    .room-filter-tooltips = Filtrer les espaces, Trier par...
+    .focus-on-space = Se concentrer sur l'espace
+    .more-on-space = Plus dans le menu déroulant de l'espace
+    .new-room = Nouvelle salle
+    .new-subspace = Nouveau sous-espace dans le menu déroulant de l'espace
 
 group =
     .links-title = Liens
@@ -66,12 +73,14 @@ create-chat =
     .name-label = Nom
     .topic-label = Description
     .submit = Créer
+    .room-type = Type de salle
 
 settings =
     .settings = Paramètres
     .interface-language = Langue de l'interface
     .color-scheme = Thème de couleur
-
+    .automatic = Automatique
+    
 index =
     .title = Un réseau social pour les communautés
     .description-posca = Posca est un réseau social qui propose une nouvelle approche de la communication.
@@ -100,3 +109,11 @@ help =
 
 editor =
     .set-link = "Indiquer l'URL du lien"
+    .undo = Annuler
+    .redo = Rétablir
+    .bold = Gras
+    .italic = Italique
+    .strikethrough = Barré
+    .code = Code
+    .link = Lien
+    .close = Fermer
