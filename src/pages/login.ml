@@ -57,15 +57,7 @@ let get_auth_metadata_cmd () =
   Matrix.Client.client##getAuthMetadata () |. Tea_promise.result gotAuthMetadata
 
 let register_oidc_client_cmd auth_metadata =
-  let open Matrix_sdk.Oidc in
-  let client_metadata =
-    { clientName= "Posca"
-    ; clientUri= "https://posca-oidc.traefik.me"
-    ; redirectUris= [|"https://posca-oidc.traefik.me/"|]
-    ; logoUri= "https://posca-oidc.traefik.me/pwa-192x192.png"
-    ; applicationType= "web" }
-  in
-  register_client auth_metadata client_metadata
+  Auth.register_oidc_client auth_metadata
   |. Tea_promise.result registeredOidcClient
 
 let update model = function
@@ -122,24 +114,7 @@ let update model = function
   | RegisteredOidcClient (Ok client_id) ->
       let () = Js.log client_id in
       let auth_metadata = Belt.Option.getUnsafe model.auth_metadata in
-      let nonce = "Plz don't let this line live" in
-      let authorization_url_params =
-        { Matrix_sdk.Oidc.metadata= auth_metadata
-        ; redirectUri= "https://posca-oidc.traefik.me/"
-        ; clientId= client_id
-        ; homeserverUrl= Matrix.Client.client##baseUrl
-        ; identityServerUrl= Js.Undefined.empty
-        ; nonce (* ; prompt= Js.Undefined.return "some" *)
-        ; prompt= Js.Undefined.empty
-        ; urlState= Js.Undefined.empty }
-      in
-      Matrix_sdk.Oidc.generate_authorization_url authorization_url_params
-      |> Js.Promise.then_ (fun authorization_url ->
-             Webapi.Dom.Window.location Webapi.Dom.window
-             |. Webapi.Dom.Location.setHref authorization_url ;
-             Js.Promise.resolve () )
-      |> Js.Promise.catch (fun err -> Js.log err ; Js.Promise.resolve ())
-      |> ignore ;
+      Auth.navigate_to_authorization_url client_id auth_metadata false ;
       (model, Tea.Cmd.none)
   | RegisteredOidcClient (Error err) ->
       let () = Js.log err in
