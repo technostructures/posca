@@ -51,6 +51,7 @@ type msg =
   | SavePasswordConfirm of string
   | SaveEmail of string
   | SubmitHomeserver
+  | GoBackToHomeserver
   | SubmitCredentials
   | AttemptedAuth of (Matrix.login_response, string) result
   | StateChanged of auth_type * stage_status
@@ -76,6 +77,8 @@ let msg_to_string = function
       "save password"
   | SubmitHomeserver ->
       "SubmitHomeserver"
+  | GoBackToHomeserver ->
+      "GoBackToHomeserver"
   | SubmitCredentials ->
       "SubmitCredentials"
   | GoTo _msg ->
@@ -175,6 +178,8 @@ let update model = function
       ({model with email}, Tea.Cmd.none)
   | SubmitHomeserver ->
       (model, find_server_config_cmd model)
+  | GoBackToHomeserver ->
+      ({model with step= HomeserverConfig}, Tea.Cmd.none)
   | SubmitCredentials ->
       if model.password = "" || model.password_confirm = "" then
         ({model with error= PasswordEmpty}, Tea.Cmd.none)
@@ -340,7 +345,15 @@ let view model =
     | Credentials | InteractiveStart ->
         Tea.Html.form ~unique:"register-credentials"
           [onSubmit submitCredentials]
-          [ fieldset
+          [ div []
+              [ text "Homeserver: "
+              ; text model.homeserver
+              ; text " ("
+              ; a
+                  [onClick goBackToHomeserver; class' "cursor-pointer underline"]
+                  [text "change"]
+              ; text ")" ]
+          ; fieldset
               [class' "grid"]
               [ label
                   [for' "username-field"; class' "p-2"]
