@@ -79,3 +79,6 @@ external function_bind : 'a -> 'b -> 'a = "bind" [@@mel.send]
 
 let token_refresh_function token_refresher =
   function_bind (do_refresh_access_token token_refresher) token_refresher
+
+external secure_random_string : int -> string = "secureRandomString"
+[@@mel.module "matrix-js-sdk/src/randomstring"]
