@@ -26,6 +26,7 @@ type msg =
   | SaveUserName of string
   | SavePassword of string
   | SubmitHomeserver
+  | GoBackToHomeserver
   | Login
   | LoggedIn of (Matrix.login_response, string) result
   | SavedSession of (unit list, string) result
@@ -69,6 +70,8 @@ let update model = function
       ({model with password}, Tea.Cmd.none)
   | SubmitHomeserver ->
       (model, find_server_config_cmd model)
+  | GoBackToHomeserver ->
+      ({model with step= HomeserverConfig}, Tea.Cmd.none)
   | Login ->
       let cmd = login_to_remote_server_cmd model in
       ({model with waiting= true}, cmd)
@@ -174,7 +177,15 @@ let view model =
     | Credentials ->
         Tea.Html.form ~unique:"login-credentials"
           [onSubmit login]
-          [ fieldset
+          [ div []
+              [ text "Homeserver: "
+              ; text model.homeserver
+              ; text " ("
+              ; a
+                  [onClick goBackToHomeserver; class' "cursor-pointer underline"]
+                  [text "change"]
+              ; text ")" ]
+          ; fieldset
               [class' "grid"]
               [ label
                   [for' "username-field"; class' "p-2"]
