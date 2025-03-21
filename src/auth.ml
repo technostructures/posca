@@ -130,6 +130,54 @@ let is_guest () = Matrix.Client.client##isGuest ()
 
 let user_id () = Matrix.Client.client##credentials##userId
 
+let client_name = "Posca"
+
+let client_base_url () =
+  let location = Webapi.Dom.Window.location Webapi.Dom.window in
+  let href = Webapi.Dom.Location.href location in
+  let url = Webapi.Url.make href in
+  Webapi.Url.setSearch url "" ;
+  Webapi.Url.setHash url "" ;
+  Webapi.Url.href url
+
+let client_url path =
+  let url = Webapi.Url.makeWith path ~base:(client_base_url ()) in
+  Webapi.Url.href url
+
+let register_oidc_client auth_metadata =
+  let open Matrix_sdk.Oidc in
+  let client_metadata =
+    { clientName= client_name
+    ; clientUri= client_base_url ()
+    ; redirectUris= [|client_url ""|]
+    ; logoUri= client_url "pwa-192x192.png"
+    ; applicationType= "web" }
+  in
+  register_client auth_metadata client_metadata
+
+let navigate_to_authorization_url client_id auth_metadata is_register =
+  let prompt =
+    if is_register then Js.Undefined.return "create" else Js.Undefined.empty
+  in
+  let nonce = Matrix_sdk.Oidc.secure_random_string 10 in
+  let authorization_url_params =
+    { Matrix_sdk.Oidc.metadata= auth_metadata
+    ; redirectUri= client_url ""
+    ; clientId= client_id
+    ; homeserverUrl= Matrix.Client.client##baseUrl
+    ; identityServerUrl= Js.Undefined.empty
+    ; nonce
+    ; prompt
+    ; urlState= Js.Undefined.empty }
+  in
+  Matrix_sdk.Oidc.generate_authorization_url authorization_url_params
+  |> Js.Promise.then_ (fun authorization_url ->
+         Webapi.Dom.Window.location Webapi.Dom.window
+         |. Webapi.Dom.Location.setHref authorization_url ;
+         Js.Promise.resolve () )
+  |> Js.Promise.catch (fun err -> Js.log err ; Js.Promise.resolve ())
+  |> ignore
+
 let complete_oidc_login_cmd state code =
   Matrix_sdk.Oidc.complete_authorization_code_grant code state
   |. Tea_promise.result gotOidcCredentials
@@ -182,7 +230,7 @@ let save_credentials ~access_token ~refresh_token ~user_id ~base_url ~is_guest
 
 let create_oidc_client ~issuer ~client_id ~device_id ~id_token_claims ~base_url
     ~user_id ~refresh_token ~access_token ~is_guest =
-  let redirect_uri = "https://posca-oidc.traefik.me" in
+  let redirect_uri = client_url "" in
   let token_refresher =
     new_token_refresher ~issuer ~client_id ~redirect_uri ~device_id
       id_token_claims
