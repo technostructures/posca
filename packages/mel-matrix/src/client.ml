@@ -80,6 +80,9 @@ type request_token_response = {sid: string}
 
 type auth_dict
 
+type whoami_response =
+  {device_id: string; is_guest: string Js.Undefined.t; user_id: string}
+
 type client =
   < credentials: < userId: user_id > Js.t
   ; baseUrl: string
@@ -108,6 +111,7 @@ type client =
   ; logout: bool -> unit Js.Promise.t [@mel.meth]
   ; isLoggedIn: unit -> bool [@mel.meth]
   ; isGuest: unit -> bool [@mel.meth]
+  ; getAuthMetadata: unit -> Oidc.auth_metadata Js.Promise.t [@mel.meth]
   ; getAccountData: string -> Models.matrix_event Js.Undefined.t [@mel.meth]
   ; setRoomAccountData:
       Common.room_id -> string -> string Js.Dict.t -> bool Js.Promise.t
@@ -159,7 +163,8 @@ type client =
   ; supportsThreads: unit -> bool [@mel.meth]
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
-        [@mel.meth] >
+        [@mel.meth]
+  ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth] >
   Js.t
 
 (* external matrixcs : client = "matrixcs"   *)
@@ -281,7 +286,9 @@ external get_http_uri_for_mxc :
 
 external create_client_params :
      < baseUrl: string
-     ; userId: string
+     ; userId: string Js.Undefined.t
+     ; refreshToken: string Js.Undefined.t
+     ; tokenRefreshFunction: Oidc.token_refresh_function Js.Undefined.t
      ; accessToken: string
      ; timelineSupport: bool
      ; store: store >

@@ -1,0 +1,4 @@
+https://posca.traefik.me {
+	tls cert.pem privkey.pem
+	reverse_proxy localhost:5173
+}
