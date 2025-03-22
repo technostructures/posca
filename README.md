@@ -158,6 +158,8 @@ caddy start
 npm run devs
 ```
 
+Then, open [https://posca.traefik.me](https://posca.traefik.me).
+
 ## Thanks
 
 Posca leverages the following open-source dependencies – thanks to them!
