@@ -13,6 +13,7 @@
     "bundle": "vite build",
     "serve": "vite preview",
     "dev": "vite",
+    "devs": "env __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=posca.traefik.me vite --host posca.traefik.me",
     "sort_tailwind_classes": "node sort_tailwind_classes.cjs"
   },
   "devDependencies": {

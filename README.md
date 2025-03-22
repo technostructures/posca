@@ -144,6 +144,20 @@ JavaScript dependencies
 - `make format`: format
 - `npm run sort_tailwind_classes`: sort Tailwind classes inside views (you should format afterwards)
 
+### HTTPS
+
+It can be useful to have an HTTPS setup, for instance to use OIDC authentication.
+It's easy using [Caddy](https://caddyserver.com/docs/install) and [traefik.me](https://traefik.me/) with the provided Caddyfile.
+
+You will have to allow Caddy to listen on port 443, for instance using capabilities (see [here](https://caddyserver.com/docs/quick-starts/reverse-proxy#https-from-client-to-proxy)).
+
+```bash
+wget https://traefik.me/cert.pem
+wget https://traefik.me/privkey.pem
+caddy start
+npm run devs
+```
+
 ## Thanks
 
 Posca leverages the following open-source dependencies – thanks to them!
