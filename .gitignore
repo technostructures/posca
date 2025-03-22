@@ -29,3 +29,6 @@ _opam
 .bsb.lock
 .merlin
 .melange.eobjs
+
+cert.pem
+privkey.pem

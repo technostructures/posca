@@ -51,15 +51,17 @@ let create_client_to_server server =
   in
   Js.log s ; s
 
-let create_client_with_token ?(base_url = default_server) user_id access_token
-    is_guest =
+let create_client_with_token ?(base_url = default_server) ?user_id
+    ?refresh_token ?token_refresh_function access_token is_guest =
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
   let login_map =
     [%mel.obj
       { baseUrl= base_url
       ; accessToken= access_token
-      ; userId= user_id
+      ; userId= Js.Undefined.fromOption user_id
+      ; refreshToken= Js.Undefined.fromOption refresh_token
+      ; tokenRefreshFunction= Js.Undefined.fromOption token_refresh_function
       ; timelineSupport= true
       ; store }]
   in

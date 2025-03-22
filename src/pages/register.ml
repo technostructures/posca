@@ -11,7 +11,13 @@ type error =
   | UnknownError
   | NoError
 
-type step = Credentials | InteractiveStart | Recaptcha | Terms | Email
+type step =
+  | HomeserverConfig
+  | Credentials
+  | InteractiveStart
+  | Recaptcha
+  | Terms
+  | Email
 
 type model =
   { homeserver: string
@@ -22,7 +28,8 @@ type model =
   ; needs_email: bool
   ; error: error
   ; step: step
-  ; iauth: Matrix.login_response interactive_auth option }
+  ; iauth: Matrix.login_response interactive_auth option
+  ; auth_metadata: Matrix_sdk.Oidc.auth_metadata option }
 
 let init () =
   { homeserver= Config.matrix_domain
@@ -32,8 +39,9 @@ let init () =
   ; email= ""
   ; needs_email= false
   ; error= NoError
-  ; step= Credentials
-  ; iauth= None }
+  ; step= HomeserverConfig
+  ; iauth= None
+  ; auth_metadata= None }
 
 type msg =
   | GoTo of Router.route
@@ -42,6 +50,8 @@ type msg =
   | SavePassword of string
   | SavePasswordConfirm of string
   | SaveEmail of string
+  | SubmitHomeserver
+  | GoBackToHomeserver
   | SubmitCredentials
   | AttemptedAuth of (Matrix.login_response, string) result
   | StateChanged of auth_type * stage_status
@@ -50,6 +60,8 @@ type msg =
   | CreatedIAuth of Matrix.login_response interactive_auth
   | SavedSession of (unit list, string) result
   | GotClientConfig of (Matrix.client_config, string) result
+  | GotAuthMetadata of (Matrix_sdk.Oidc.auth_metadata, string) result
+  | RegisteredOidcClient of (string, string) result
 [@@deriving accessors]
 
 let msg_to_string = function
@@ -63,6 +75,10 @@ let msg_to_string = function
       "save password confirm"
   | SaveEmail _msg ->
       "save password"
+  | SubmitHomeserver ->
+      "SubmitHomeserver"
+  | GoBackToHomeserver ->
+      "GoBackToHomeserver"
   | SubmitCredentials ->
       "SubmitCredentials"
   | GoTo _msg ->
@@ -71,6 +87,8 @@ let msg_to_string = function
       "saved session"
   | GotClientConfig _msg ->
       "got client config"
+  | GotAuthMetadata _msg ->
+      "got auth metadata"
   | StateChanged _ ->
       "state changed"
   | CreatedIAuth _ ->
@@ -81,6 +99,8 @@ let msg_to_string = function
       "got recaptcha response"
   | AcceptTerms ->
       "accept terms"
+  | RegisteredOidcClient _ ->
+      "registered OIDC client"
 
 let subscribe_to_iauth model created_tagger state_updated_tagger =
   let open Vdom in
@@ -107,8 +127,11 @@ let subscribe_to_iauth model created_tagger state_updated_tagger =
   Tea_sub.registration "Register.iauth" enableCall
 
 let subscriptions model =
-  if model.step = Credentials then Tea.Sub.none
-  else subscribe_to_iauth model createdIAuth stateChanged
+  match model.step with
+  | HomeserverConfig | Credentials ->
+      Tea.Sub.none
+  | _ ->
+      subscribe_to_iauth model createdIAuth stateChanged
 
 let find_server_config_cmd model =
   Matrix.find_server_config model.homeserver
@@ -118,16 +141,20 @@ let attempt_auth_cmd iauth =
   Js.log "attempting auth" ;
   iauth##attemptAuth () |. Tea_promise.result attemptedAuth
 
-(* TODO: confirm password *)
-(* TODO: errors when fields are empty *)
-
 let save_cmd login_response base_url =
   [ Tea.Ex.LocalStorage.setItem "access_token" login_response##access_token
-  ; Tea.Ex.LocalStorage.setItem "matrix_id" login_response##user_id
-  ; Tea.Ex.LocalStorage.setItem "home_server" base_url
+  ; Tea.Ex.LocalStorage.setItem "user_id" login_response##user_id
+  ; Tea.Ex.LocalStorage.setItem "base_url" base_url
   ; Tea.Ex.LocalStorage.setItem "is_guest" "false" ]
   |> Tea_task.sequence
   |> Tea_task.attempt savedSession
+
+let get_auth_metadata_cmd () =
+  Matrix.Client.client##getAuthMetadata () |. Tea_promise.result gotAuthMetadata
+
+let register_oidc_client_cmd auth_metadata =
+  Auth.register_oidc_client auth_metadata
+  |. Tea_promise.result registeredOidcClient
 
 let needs_email maybe_flows =
   match Js.Undefined.toOption maybe_flows with
@@ -149,12 +176,16 @@ let update model = function
       ({model with password_confirm}, Tea.Cmd.none)
   | SaveEmail email ->
       ({model with email}, Tea.Cmd.none)
+  | SubmitHomeserver ->
+      (model, find_server_config_cmd model)
+  | GoBackToHomeserver ->
+      ({model with step= HomeserverConfig}, Tea.Cmd.none)
   | SubmitCredentials ->
       if model.password = "" || model.password_confirm = "" then
         ({model with error= PasswordEmpty}, Tea.Cmd.none)
       else if model.password <> model.password_confirm then
         ({model with error= PasswordsDontMatch}, Tea.Cmd.none)
-      else (model, find_server_config_cmd model)
+      else ({model with step= InteractiveStart}, Tea.Cmd.none)
   | SavedSession (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
@@ -174,11 +205,25 @@ let update model = function
           in
           Matrix.Client.set_client
           @@ Matrix.Client.create_client_to_server base_url ;
-          ({model with step= InteractiveStart; error= NoError}, Tea.Cmd.none)
+          ({model with error= NoError}, get_auth_metadata_cmd ())
       | _ ->
           ({model with error= HomeserverError}, Tea.Cmd.none) )
   | GotClientConfig (Error err) ->
       Js.log 1 ;
+      let () = Js.log err in
+      (model, Tea.Cmd.none)
+  | GotAuthMetadata (Ok auth_metadata) ->
+      ( {model with auth_metadata= Some auth_metadata}
+      , register_oidc_client_cmd auth_metadata )
+  | GotAuthMetadata (Error err) ->
+      let () = Js.log err in
+      ({model with step= Credentials}, Tea.Cmd.none)
+  | RegisteredOidcClient (Ok client_id) ->
+      let () = Js.log client_id in
+      let auth_metadata = Belt.Option.getUnsafe model.auth_metadata in
+      Auth.navigate_to_authorization_url client_id auth_metadata true ;
+      (model, Tea.Cmd.none)
+  | RegisteredOidcClient (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | StateChanged ("m.login.recaptcha", _) ->
@@ -213,7 +258,7 @@ let update model = function
       let () = Js.log res in
       let base_url = Matrix.Client.client##baseUrl in
       Matrix.Client.set_client
-      @@ Matrix.Client.create_client_with_token ~base_url res##user_id
+      @@ Matrix.Client.create_client_with_token ~base_url ~user_id:res##user_id
            res##access_token false ;
       Matrix.Client.trigger_client_start () ;
       (model, Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res base_url])
@@ -271,9 +316,9 @@ let view model =
         div [class' "my-4 font-bold"] [text "Unknown error"]
   in
   let step_view = function
-    | Credentials | InteractiveStart ->
-        Tea.Html.form
-          [onSubmit submitCredentials]
+    | HomeserverConfig ->
+        Tea.Html.form ~unique:"register-homeserver"
+          [onSubmit submitHomeserver]
           [ fieldset
               [class' "grid"]
               [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
@@ -287,7 +332,30 @@ let view model =
                   ; onInput saveHomeserver
                   ; value model.homeserver ]
                   []
-              ; label
+              ; div
+                  [class' "text-center"]
+                  [ button
+                      [ type' "submit"
+                      ; class'
+                          "mb-4 mt-8 rounded-lg border-2 \
+                           bg-dominant-soft-light px-8 py-2 \
+                           hover:bg-dominant-light dark:bg-dominant-soft-dark \
+                           dark:hover:bg-dominant-dark" ]
+                      [text (T.signup_submit ())] ] ] ]
+    | Credentials | InteractiveStart ->
+        Tea.Html.form ~unique:"register-credentials"
+          [onSubmit submitCredentials]
+          [ div []
+              [ text "Homeserver: "
+              ; text model.homeserver
+              ; text " ("
+              ; a
+                  [onClick goBackToHomeserver; class' "cursor-pointer underline"]
+                  [text "change"]
+              ; text ")" ]
+          ; fieldset
+              [class' "grid"]
+              [ label
                   [for' "username-field"; class' "p-2"]
                   [text (T.signup_username_label ())]
               ; input'
