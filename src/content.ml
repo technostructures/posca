@@ -76,7 +76,7 @@ let view (route : Router.route) model =
   let open Tea.Html.Attributes in
   div
     [ id "content"
-    ; class' "grow overflow-hidden bg-neutral-light dark:bg-dominant-dark" ]
+    ; class' "grow overflow-hidden bg-dominant-light dark:bg-dominant-dark" ]
     [ ( match route with
       | Index ->
           Index_view.view model

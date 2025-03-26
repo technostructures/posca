@@ -17,8 +17,8 @@ let input_area timeline room =
         [class' "flex flex-col items-center p-4"]
         [ Components.button_link ~msg:ShowSendBox
             ~classes:
-              "w-fit cursor-pointer rounded-lg border-2 bg-dominant-soft-light \
-               px-8 py-2 font-bold shadow hover:bg-dominant-light \
+              "w-fit cursor-pointer rounded-lg border-2 bg-dominant-light px-8 \
+               py-2 font-bold shadow hover:bg-dominant-soft-light \
                hover:shadow-md dark:bg-dominant-dark \
                dark:hover:bg-dominant-soft-dark"
             "New status" ]

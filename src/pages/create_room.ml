@@ -109,27 +109,36 @@ let update model = function
 
 let display_border = function
   | Matrix.Space ->
-      "border-room-space hover:bg-room-space"
+      "border-room-space-light dark:border-room-space-dark \
+       hover:bg-room-space-light dark:hover:border-room-space-dark"
   | Chat ->
-      "border-room-chat hover:bg-room-chat/20"
+      "border-room-chat-light hover:bg-room-chat-light/20 \
+       dark:border-room-chat-dark dark:hover:bg-room-chat-dark/20"
   | Microblogging ->
-      "border-room-microblogging hover:bg-room-microblogging/20"
+      "border-room-microblogging-light hover:bg-room-microblogging-light/20 \
+       dark:border-room-microblogging-dark \
+       dark:hover:bg-room-microblogging-dark/20"
   | Forum ->
-      "border-room-forum hover:bg-room-forum/20"
+      "border-room-forum-light hover:bg-room-forum-light/20 \
+       dark:border-room-forum-dark dark:hover:bg-room-forum-dark/20"
   | Media ->
-      "border-room-media hover:bg-room-media/20"
+      "border-room-media-light hover:bg-room-media-light/20 \
+       dark:border-room-media-dark dark:hover:bg-room-media-dark/20 "
 
 let display_bg = function
   | Matrix.Space ->
-      "has-checked:bg-room-space"
+      "has-checked:bg-room-space-light dark:has-checked:bg-room-space-dark"
   | Chat ->
-      "has-checked:bg-room-chat/40"
+      "has-checked:bg-room-chat-light/40 dark:has-checked:bg-room-chat-dark/40"
   | Microblogging ->
-      "has-checked:bg-room-microblogging/40"
+      "has-checked:bg-room-microblogging-light/40 \
+       dark:has-checked:bg-room-microblogging-dark/40"
   | Forum ->
-      "has-checked:bg-room-forum/40"
+      "has-checked:bg-room-forum-light/40 \
+       dark:has-checked:bg-room-forum-dark/40"
   | Media ->
-      "has-checked:bg-room-media/40"
+      "has-checked:bg-room-media-light/40 \
+       dark:has-checked:bg-room-media-dark/40"
 
 let display_selector model =
   let open Tea.Html in
@@ -179,10 +188,12 @@ let form_view model maybe_space_id =
     ~unique:(Belt.Option.getWithDefault maybe_space_id "")
     [ onSubmit (createRoom maybe_space_id)
     ; class'
-        "cut-corners-borders mx-auto bg-dominant-light p-10 \
-         dark:bg-dominant-soft-dark" ]
+        "cut-corners-borders dark:cut-corners-borders-dark mx-auto \
+         bg-dominant-soft-light p-10 dark:bg-dominant-soft-dark" ]
     [ h1
-        [class' "mb-5 text-center text-2xl font-bold"]
+        [ class'
+            "mb-5 text-center text-2xl font-bold text-contrast-light \
+             dark:text-contrast-dark" ]
         [text @@ title' model.display]
     ; fieldset
         [class' "grid"]
@@ -193,7 +204,7 @@ let form_view model maybe_space_id =
         ; input'
             [ type' "text"
             ; class'
-                "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
+                "rounded-lg bg-dominant-light p-1 outline-hidden \
                  dark:bg-dominant-dark"
             ; id "name-field"
             ; onInput saveName ]
@@ -204,7 +215,7 @@ let form_view model maybe_space_id =
         ; input'
             [ type' "text"
             ; class'
-                "rounded-lg bg-dominant-soft-light  p-1 outline-hidden \
+                "rounded-lg bg-dominant-light p-1 outline-hidden \
                  dark:bg-dominant-dark"
             ; id "topic-field"
             ; onInput saveTopic ]
@@ -213,8 +224,9 @@ let form_view model maybe_space_id =
             [class' "text-center"]
             [ button
                 [ class'
-                    "mb-4 mt-8 rounded-lg border-2 bg-dominant-light px-8 py-2 \
-                     hover:bg-dominant-soft-light dark:bg-dominant-soft-dark \
+                    "mb-4 mt-8 rounded-lg border-2 border-contrast-light \
+                     dark:border-contrast-dark bg-dominant-soft-light px-8 \
+                     py-2 hover:bg-dominant-light dark:bg-dominant-soft-dark \
                      dark:hover:bg-dominant-dark"
                 ; type' "submit" ]
                 [text (T.create_chat_submit ())] ] ] ]

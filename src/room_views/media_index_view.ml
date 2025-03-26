@@ -29,7 +29,7 @@ let pills_over_view room event event_id =
 let pills_after_view room event event_id =
   div
     [ class'
-        "flex justify-around p-2 mx-4 border-b-2 border-dominant-light \
+        "flex justify-around p-2 mx-4 border-b-2 border-dominant-soft-light \
          dark:border-dominant-soft-dark md:hidden" ]
     [ Common_view.replies_count_view ~invert_colors:true
         ~msg:(goTo (Room (Id room##roomId, Some event_id)))

@@ -47,8 +47,8 @@ let display_modal model room =
     [ id "display_modal"
     ; class'
         "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-neutral-soft-dark dark:bg-dominant-soft-dark \
-         dark:text-neutral-soft-light" ]
+         text-contrast-light dark:bg-dominant-soft-dark \
+         dark:text-contrast-dark" ]
     [ div
         [class' "flex justify-between border-b-2"]
         [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Change display"]
@@ -67,8 +67,8 @@ let leave_room_modal room =
     [ id "leave_room_modal"
     ; class'
         "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-neutral-soft-dark dark:bg-dominant-soft-dark \
-         dark:text-neutral-soft-light" ]
+         text-contrast-light dark:bg-dominant-soft-dark \
+         dark:text-contrast-dark" ]
     [ div
         [class' "flex justify-between"]
         [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Leave room"]
@@ -85,16 +85,16 @@ let leave_room_modal room =
         [class' "flex justify-around mb-4 gap-4"]
         [ Components.button_link ~msg:hideLeaveRoomModal
             ~classes:
-              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
-               shadow hover:bg-dominant-soft-light hover:shadow-md \
+              "cursor-pointer rounded-lg border-2 bg-dominant-soft-light \
+               font-bold shadow hover:bg-dominant-light hover:shadow-md \
                dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
                py-2"
             "Cancel"
         ; Components.button_link ~msg:leaveRoom
             ~classes:
               "cursor-pointer rounded-lg border-2 font-bold shadow \
-               bg-contrast-light text-dominant-light \
-               hover:bg-dominant-soft-light hover:text-contrast-light \
+               bg-contrast-light text-dominant-soft-light \
+               hover:bg-dominant-light hover:text-contrast-light \
                hover:shadow-md dark:bg-contrast-dark \
                dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
                dark:hover:text-contrast-dark px-4 py-2"
@@ -263,7 +263,7 @@ let view model room =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
             let classes =
-              "italic text-neutral-soft-dark/50 dark:text-neutral-soft-light/50"
+              "italic text-contrast-light/50 dark:text-contrast-dark/50"
             in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
@@ -316,7 +316,9 @@ let view model room =
         ; div
             [class' "w-full"]
             [ h3
-                [class' "mr-4 inline-block text-2xl font-bold"]
+                [ class'
+                    "mr-4 inline-block text-2xl font-bold text-contrast-light \
+                     dark:text-contrast-dark" ]
                 [text room##name] ]
         ; room_dropdown ]
     else
@@ -329,7 +331,9 @@ let view model room =
         ; div
             [class' "w-full"]
             [ h3
-                [class' "mr-4 inline-block text-4xl font-bold"]
+                [ class'
+                    "mr-4 inline-block text-4xl font-bold text-contrast-light \
+                     dark:text-contrast-dark" ]
                 [text room##name]
             ; topic_view ]
         ; room_dropdown ]

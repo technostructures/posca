@@ -216,8 +216,8 @@ let prompt_view question buttons =
   let open Tea.Html.Attributes in
   div
     [ class'
-        "left-8 top-8 bg-dominant-light text-neutral-soft-dark \
-         dark:bg-dominant-dark dark:text-neutral-soft-light" ]
+        "left-8 top-8 bg-dominant-light text-contrast-light \
+         dark:bg-dominant-dark dark:text-contrast-dark" ]
     [ div
         [class' "mx-auto w-fit"]
         [ p []
