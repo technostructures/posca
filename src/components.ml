@@ -72,7 +72,7 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
   let open Tea.Html.Attributes in
   let bg_class =
     if invert_colors then
-      "bg-linear-to-r from-dominant-light to-dominant-light/20 \
+      "bg-linear-to-r from-dominant-light to-dominant-soft-light \
        dark:from-dominant-dark dark:to-dominant-soft-dark"
     else
       "bg-linear-to-r from-dominant-light/20 to-dominant-soft-light \

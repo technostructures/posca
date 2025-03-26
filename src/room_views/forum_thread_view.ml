@@ -34,8 +34,8 @@ let message_view_sender ?(additional_classes = "") room event =
       let user_id_view =
         div
           [ class'
-              "mr-2 flex-auto text-xs italic text-neutral-soft-dark/50 \
-               dark:text-neutral-soft-light/50" ]
+              "mr-2 flex-auto text-xs italic text-contrast-light/50 \
+               dark:text-contrast-dark/50" ]
           [text sender##userId]
       in
       div
@@ -69,17 +69,21 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
   in
   div
     [ classList
-        [ ( "border-t-4 border-dominant-light dark:border-dominant-soft-dark"
+        [ ( "border-t-4 border-dominant-soft-light \
+             dark:border-dominant-soft-dark"
           , level = 1 )
-        ; ( "border-t-2 border-dominant-light dark:border-dominant-soft-dark"
+        ; ( "border-t-2 border-dominant-soft-light \
+             dark:border-dominant-soft-dark"
           , level > 1 && not is_indented )
         ; ("grow overflow-hidden p-5", true)
         ; ( "relative before:absolute before:bottom-0 before:left-0 \
-             before:top-0 before:border-l-4 before:border-l-contrast-light \
+             before:top-0 before:border-l-4 \
+             before:border-l-dominant-soft-light \
              dark:before:border-l-dominant-soft-dark"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
-        ; ( "cut-corners-borders border-contrast-light bg-dominant-light \
+        ; ( "cut-corners-borders dark:cut-corners-borders-dark \
+             border-dominant-soft-light bg-dominant-soft-light \
              dark:border-dominant-soft-dark dark:bg-dominant-soft-dark"
           , is_focused )
         ; ("dark:bg-dominant-dark", not is_focused)
@@ -139,7 +143,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
               [ ("ml-5 mr-5", level > 0)
               ; ("md:ml-5", level > 0 && large)
               ; ( "relative before:absolute before:-top-5 before:bottom-0 \
-                   before:border-l-4 before:border-l-dominant-soft-dark"
+                   before:border-l-4 before:border-l-dominant-soft-light \
+                   dark:before:border-l-dominant-soft-dark"
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
           ( Belt.Set.String.toArray state.children
@@ -176,7 +181,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
     [ classList
         [ ( "before:absolute before:left-[4px] before:mt-8 before:h-0 \
              before:w-0 before:border-y-[8px] before:border-l-[8px] \
-             before:border-y-[transparent] before:border-l-dominant-soft-dark"
+             before:border-y-[transparent] before:border-l-dominant-soft-light \
+             dark:before:border-l-dominant-soft-dark"
           , is_indented )
           (* ; ("relative block", event.level <= 1) *)
         ; ("block", level > 1) ]
@@ -208,10 +214,9 @@ let thread_view (model : Room.model) timeline room root_event root_title =
       (* TODO: use key_prefix for unique *)
       Components.button_link ~msg
         ~classes:
-          "mr-20 w-fit cursor-pointer rounded-lg border-2 \
-           bg-dominant-soft-light bg-dominant-soft-light px-8 py-2 font-bold \
-           hover:bg-dominant-light dark:bg-dominant-dark \
-           dark:hover:bg-dominant-soft-dark"
+          "mr-20 w-fit cursor-pointer rounded-lg border-2 bg-dominant-light \
+           px-8 py-2 font-bold hover:bg-dominant-soft-light \
+           dark:bg-dominant-dark dark:hover:bg-dominant-soft-dark"
         "Reply"
     else noNode
   in

@@ -544,28 +544,28 @@ let chat_dropdown _chat =
 let room_type_gradient_from room =
   match Matrix.room_type room with
   | Space ->
-      "from-room-space/50 dark:from-room-space"
+      "from-room-space-light dark:from-room-space-dark"
   | Chat ->
-      "from-room-chat/35 dark:from-room-chat"
+      "from-room-chat-light dark:from-room-chat-dark"
   | Microblogging ->
-      "from-room-microblogging/50 dark:from-room-microblogging"
+      "from-room-microblogging-light dark:from-room-microblogging-dark"
   | Forum ->
-      "from-room-forum/50 dark:from-room-forum"
+      "from-room-forum-light dark:from-room-forum-dark"
   | Media ->
-      "from-room-media/50 dark:from-room-media"
+      "from-room-media-light dark:from-room-media-dark"
 
 let room_type_border_left room =
   match Matrix.room_type room with
   | Space ->
-      "border-l-room-space"
+      "border-l-room-space-light dark:border-l-room-space-dark"
   | Chat ->
-      "border-l-room-chat"
+      "border-l-room-chat-light dark:border-l-room-chat-dark"
   | Microblogging ->
-      "border-l-room-microblogging"
+      "border-l-room-microblogging-light dark:border-l-room-microblogging-dark"
   | Forum ->
-      "border-l-room-forum"
+      "border-l-room-forum-light dark:border-l-room-forum-dark"
   | Media ->
-      "border-l-room-media"
+      "border-l-room-media-light dark:border-l-room-media-dark"
 
 let avatar_view ?(on_hover_hide = false) room =
   let open Tea.Html in
@@ -601,7 +601,7 @@ let avatar_view ?(on_hover_hide = false) room =
       div
         [ class'
             ( "mr-2 flex shrink-0 items-center justify-center border-[1px] \
-               border-neutral-soft-dark bg-dominant-soft-light uppercase \
+               border-neutral-soft-dark/50 bg-dominant-soft-light uppercase \
                dark:border-neutral-soft-light/50 dark:bg-dominant-soft-dark \
                select-none " ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
@@ -660,7 +660,7 @@ let rec room_view route = function
                     [ class'
                         "mr-2 hidden h-8 w-8 shrink-0 items-center \
                          justify-center rounded-sm border-[1px] \
-                         border-neutral-soft-dark bg-dominant-soft-light \
+                         border-neutral-soft-dark/50 bg-dominant-soft-light \
                          group-hover:flex dark:border-neutral-soft-light/50 \
                          dark:bg-dominant-soft-dark " ]
                     [Icons.icon ~class':"h-5 w-5" "arrow-right"]
@@ -713,7 +713,7 @@ let room_list_view route model =
     [ id "sidebar-list"
     ; class'
         ( "sidebar-list sidebar-group-list min-h-full overflow-auto \
-           border-r-[10px] border-neutral-light transition-[padding-top] \
+           border-r-[10px] border-dominant-light transition-[padding-top] \
            duration-300 ease-in-out dark:border-dominant-dark " ^ padding_top )
     ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
@@ -733,11 +733,11 @@ let view route model =
             [ type' "text"
             ; class'
                 "text-color-main-text inline h-8 w-full rounded-full \
-                 bg-dominant-soft-light pl-8 text-neutral-soft-dark \
+                 bg-dominant-soft-light pl-8 text-contrast-light \
                  outline-hidden hover:border-contrast-light/50 \
                  focus:border-contrast-light/50 \
                  focus-visible:border-contrast-light/50 \
-                 dark:bg-dominant-soft-dark dark:text-neutral-soft-light \
+                 dark:bg-dominant-soft-dark dark:text-contrast-dark \
                  dark:hover:border-contrast-dark/50  \
                  dark:focus:border-contrast-dark/50 \
                  dark:focus-visible:border-contrast-dark/50 md:w-48"
@@ -801,9 +801,9 @@ let view route model =
                             [ class'
                                 "mr-2 hidden h-8 w-8 shrink-0 items-center \
                                  justify-center rounded-sm border-[1px]  \
-                                 border-neutral-soft-dark \
+                                 border-contrast-light/50 \
                                  bg-dominant-soft-light group-hover:flex \
-                                 dark:border-neutral-soft-light/50 \
+                                 dark:border-contrast-dark/50 \
                                  dark:bg-dominant-soft-dark " ]
                             [Icons.icon ~class':"h-5 w-5" "arrow-left"]
                         ; avatar_view ~on_hover_hide:true room ]
@@ -921,6 +921,6 @@ let view route model =
         [ div
             [ class'
                 "absolute inset-0 left-[-10px] cursor-pointer \
-                 bg-dominant-soft-light dark:bg-dominant-dark"
+                 bg-dominant-light dark:bg-dominant-dark"
             ; Tea.Html.Events.onClick toggleMenu ]
             [] ] ]

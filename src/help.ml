@@ -39,7 +39,7 @@ let filters_section () =
     [ h1 [class' "text-3xl font-semibold"] [text "Sidebar filters"]
     ; ul
         [ class'
-            "my-3 border-t-2 border-dominant-light px-2 py-1 \
+            "my-3 border-t-2 border-dominant-soft-light px-2 py-1 \
              dark:border-dominant-soft-dark md:px-0" ]
         (List.map filter_item sidebar_filters)
     ; p [class' "px-2 md:px-0"] [text "Focus on a space by clicking on it."] ]
@@ -58,6 +58,6 @@ let room_type_section () =
     [ h1 [class' "text-3xl font-semibold"] [text "Room types"]
     ; ul
         [ class'
-            "my-3 border-t-2 border-dominant-light px-2 py-1 \
+            "my-3 border-t-2 border-dominant-soft-light px-2 py-1 \
              dark:border-dominant-soft-dark md:px-0" ]
         (List.map room_type room_types) ]

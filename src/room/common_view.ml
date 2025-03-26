@@ -8,8 +8,8 @@ let message_body ?(should_remove_title = false) event =
   let open Tea.Html.Attributes in
   let text_color =
     if event##isSending () then
-      "text-dominant-dark/50 dark:text-dominant-light/50"
-    else "text-dominant-dark dark:text-dominant-light"
+      "text-contrast-light/50 dark:text-contrast-dark/50"
+    else "text-contrast-light dark:text-contrast-dark"
   in
   match Matrix_event.parse_message event with
   | Text {body; formatted_body} -> (
@@ -154,8 +154,8 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
           [class' "flex w-full flex-wrap items-center justify-between"]
           [ div
               [ class'
-                  "mr-2 flex-auto text-base italic text-neutral-soft-dark/50 \
-                   dark:text-neutral-soft-light/50" ]
+                  "mr-2 flex-auto text-base italic text-contrast-light/50 \
+                   dark:text-contrast-dark/50" ]
               [text sender##userId] ]
       in
       div
@@ -205,7 +205,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
   div
     [ classList
         [ ("grow overflow-hidden p-5", true)
-        ; ( "cut-corners bg-dominant-light dark:bg-dominant-soft-dark"
+        ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
           , not is_focused )
         ; ( "cut-corners-borders dark:cut-corners-borders-dark \
              bg-dominant-light dark:bg-dominant-dark"

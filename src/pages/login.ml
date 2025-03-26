@@ -148,8 +148,8 @@ let view model =
               ; input'
                   [ type' "text"
                   ; class'
-                      "mb-4 rounded-lg bg-dominant-soft-light p-1 \
-                       outline-hidden dark:bg-dominant-dark"
+                      "mb-4 rounded-lg bg-dominant-light p-1 outline-hidden \
+                       dark:bg-dominant-dark"
                   ; id "homeserver-field"
                   ; onInput saveHomeserver
                   ; value model.homeserver ]
@@ -236,8 +236,9 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
-            "cut-corners-borders mx-auto border-contrast-light \
-             bg-dominant-light p-10 dark:bg-dominant-soft-dark" ]
+            "cut-corners-borders dark:cut-corners-borders-dark mx-auto \
+             border-contrast-light bg-dominant-soft-light p-10 \
+             dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
         ; error_view model.error
         ; step_view model.step ] ]

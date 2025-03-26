@@ -10,7 +10,7 @@ let description_view () =
   section []
     [ p
         [ class'
-            "border-t-2 border-dominant-light px-2 py-4 \
+            "border-t-2 border-dominant-soft-light px-2 py-4 \
              dark:border-dominant-soft-dark" ]
         [ text
             "Posca is a social network that offers a new communication \
@@ -34,7 +34,7 @@ let links_view () =
   section
     [ class'
         "flex flex-col md:flex-row justify-between items-center mt-4 pb-4 \
-         gap-4 border-t-2 pt-4 border-dominant-light \
+         gap-4 border-t-2 pt-4 border-dominant-soft-light \
          dark:border-dominant-soft-dark" ]
     [ p
         [ class'

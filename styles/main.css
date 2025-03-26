@@ -40,24 +40,29 @@
   --color-white: #fff;
   --color-black: #000;
 
-  --color-dominant-dark: #122149;
-  --color-dominant-light: #e2eafb;
-  --color-dominant-soft-dark: #1d2f56;
-  --color-dominant-soft-light: #f8f8f7;
-
-  --color-contrast-dark: #ffffff;
-  --color-contrast-light: #16163c;
-
-  --color-neutral-dark: #232629;
+  --color-dominant-light: #fffaf0;
+  --color-dominant-soft-light: #f4eee6;
+  --color-contrast-light: #665840;
   --color-neutral-light: #fcfcfc;
-  --color-neutral-soft-dark: #31363b;
   --color-neutral-soft-light: #eff0f1;
 
-  --color-room-space: #efa437;
-  --color-room-microblogging: #4e8384;
-  --color-room-chat: #0f5932;
-  --color-room-forum: #f4cd51;
-  --color-room-media: #ce6a42;
+  --color-dominant-dark: #122149;
+  --color-dominant-soft-dark: #1d2f56;
+  --color-contrast-dark: #ffffff;
+  --color-neutral-dark: #232323;
+  --color-neutral-soft-dark: #383635;
+
+  --color-room-space-dark: #efa437;
+  --color-room-microblogging-dark: #4e8384;
+  --color-room-chat-dark: #0f5932;
+  --color-room-forum-dark: #f4cd51;
+  --color-room-media-dark: #ce6a42;
+
+  --color-room-space-light: #efa437;
+  --color-room-microblogging-light: #90d3d3;
+  --color-room-chat-light: #5da57e;
+  --color-room-forum-light: #ffde83;
+  --color-room-media-light: #f49676;
 
   --color-username-1: #efa437;
   --color-username-2: #7c4d59;
