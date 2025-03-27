@@ -337,7 +337,7 @@ let view model =
                   [ button
                       [ type' "submit"
                       ; class'
-                          "mb-4 mt-8 rounded-lg border-2 \
+                          "cursor-pointer mb-4 mt-8 rounded-lg border-2 \
                            bg-dominant-soft-light px-8 py-2 \
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
@@ -361,7 +361,7 @@ let view model =
               ; input'
                   [ type' "text"
                   ; class'
-                      "rounded-lg bg-dominant-light p-1 outline-hidden \
+                      "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                        dark:bg-dominant-dark"
                   ; id "username-field"
                   ; onInput saveUserName
@@ -373,7 +373,7 @@ let view model =
               ; input'
                   [ type' "password"
                   ; class'
-                      "rounded-lg bg-dominant-light p-1 outline-hidden \
+                      "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                        dark:bg-dominant-dark"
                   ; id "password-field"
                   ; onInput savePassword
@@ -385,7 +385,7 @@ let view model =
               ; input'
                   [ type' "password"
                   ; class'
-                      "rounded-lg bg-dominant-light p-1 outline-hidden \
+                      "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
                        dark:bg-dominant-dark"
                   ; id "password-confirm-field"
                   ; onInput savePasswordConfirm
@@ -398,8 +398,8 @@ let view model =
                       ; input'
                           [ type' "text"
                           ; class'
-                              "rounded-lg bg-dominant-light p-1 outline-hidden \
-                               dark:bg-dominant-dark"
+                              "rounded-lg bg-dominant-soft-light p-1 \
+                               outline-hidden dark:bg-dominant-dark"
                           ; id "email-field"
                           ; onInput saveEmail
                           ; value model.email ]
@@ -410,7 +410,7 @@ let view model =
                   [ button
                       [ type' "submit"
                       ; class'
-                          "mb-4 mt-8 rounded-lg border-2 \
+                          "cursor-pointer mb-4 mt-8 rounded-lg border-2 \
                            bg-dominant-soft-light px-8 py-2 \
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
@@ -458,8 +458,9 @@ let view model =
               [ button ~key:"accept_terms"
                   [ onClick acceptTerms
                   ; class'
-                      "mb-4 mt-8 rounded-lg border px-8 py-2 \
-                       hover:bg-dominant-light dark:hover:bg-dominant-dark" ]
+                      "cursor-pointer mb-4 mt-8 rounded-lg border-2 px-8 py-2 \
+                       bg-dominant-soft-light hover:bg-dominant-light \
+                       dark:hover:bg-dominant-dark" ]
                   [text "Accept"] ] ]
     | Email ->
         div [] [text "Waiting for email confirmation"]
