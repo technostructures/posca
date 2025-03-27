@@ -255,15 +255,14 @@ let view model =
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex min-h-0 grow flex-row bg-dominant-light \
-             text-neutral-soft-dark dark:bg-dominant-dark \
-             dark:text-neutral-soft-light" ]
+            "flex min-h-0 grow flex-row bg-dominant-light text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark" ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'
-            "hidden shrink-0 bg-dominant-light p-4 text-neutral-soft-dark \
-             dark:bg-dominant-dark dark:text-neutral-soft-light" ]
+            "hidden shrink-0 bg-dominant-light p-4 text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark" ]
         [text "Posca 2023"] ]
 
 let immediate_msg_sub name tagger =

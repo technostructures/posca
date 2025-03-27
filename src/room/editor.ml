@@ -285,7 +285,7 @@ let dropdown outer_button inside_buttons =
         [ class'
             "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
              border-x-2 border-t-0 border-dominant-light \
-             bg-dominant-soft-light text-neutral-soft-dark hover:flex \
+             bg-dominant-soft-light text-contrast-light hover:flex \
              group-focus-within:flex group-hover:flex \
              dark:border-dominant-dark dark:bg-dominant-soft-dark \
              dark:text-contrast-dark " ]
@@ -333,10 +333,10 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ classList
           [ ( "flex w-8 shrink-0 cursor-default cursor-pointer justify-center \
                border-dominant-light py-1 text-contrast-light \
-               hover:text-contrast-light/50 disabled:text-neutral-soft-dark/20 \
+               hover:text-contrast-light/50 disabled:text-contrast-light/20 \
                dark:border-dominant-dark dark:text-contrast-dark/50 \
-               dark:hover:text-neutral-soft-light \
-               dark:disabled:text-neutral-soft-light/20"
+               dark:hover:text-contrast-dark \
+               dark:disabled:text-contrast-dark/20"
             , true )
           ; ("!dark:text-contrast-dark text-contrast-light!", active)
           ; ("border-r", br)
@@ -360,8 +360,8 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
                 border-contrast-light py-1 text-contrast-light \
                 hover:text-contrast-light disabled:cursor-default \
                 disabled:text-contrast-light/20 dark:border-dominant-dark \
-                dark:text-contrast-dark/50 dark:hover:text-neutral-soft-light \
-                dark:disabled:text-neutral-soft-light/20"
+                dark:text-contrast-dark/50 dark:hover:text-contrast-dark \
+                dark:disabled:text-contrast-dark/20"
            ; title "Heading" ]
            [Icons.icon "heading"] )
         [ btn
