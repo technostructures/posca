@@ -757,11 +757,11 @@ let view route model =
     let filter_checkbox label' ~icon checked' msg =
       let icon_classes =
         if checked' then
-          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-neutral-soft-dark \
-           dark:fill-neutral-soft-light "
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer fill-contrast-light \
+           dark:fill-contrast-dark "
         else
           "mx-1 inline-block !h-8 !w-8 cursor-pointer !fill-none  \
-           stroke-neutral-soft-dark dark:stroke-neutral-soft-light "
+           stroke-contrast-light dark:stroke-contrast-dark "
       in
       label
         [title label']
