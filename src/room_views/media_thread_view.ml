@@ -32,6 +32,12 @@ let sender_before_view room root_event =
 
 let thread_view (model : Room.model) room timeline root_event current_event =
   match Matrix_event.parse_message root_event with
+  | Redacted ->
+      div
+        [ class'
+            "flex flex-row items-center text-dominant-dark/50 \
+             dark:text-dominant-light/50" ]
+        [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
   | Text _ ->
       div []
         [ text

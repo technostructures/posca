@@ -38,6 +38,8 @@ let pills_after_view room event event_id =
 
 let thread_preview room event =
   match Matrix_event.parse_message event with
+  | Redacted ->
+      noNode
   | Text _ ->
       noNode
   | Image image_params ->
