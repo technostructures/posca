@@ -46,6 +46,7 @@ type matrix_event =
   ; getAge: unit -> int [@mel.meth]
   ; getLocalAge: unit -> int [@mel.meth]
   ; getStateKey: unit -> string Js.Undefined.t [@mel.meth]
+  ; isRedacted: unit -> bool [@mel.meth]
   ; isState: unit -> bool [@mel.meth]
   ; threadRootId: string Js.Undefined.t >
   Js.t

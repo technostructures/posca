@@ -46,6 +46,7 @@ end)
 
 (* TODO: uncomment and implement all message types *)
 type message =
+  | Redacted
   | Text of text_content
   | Image of image_content
   | Video of video_content
@@ -56,25 +57,27 @@ type message =
 (* | Location of ... *)
 
 let parse_message event =
-  let content = event##getContent () in
-  match Js.Dict.get content "msgtype" with
-  | None ->
-      Text (TextMessage.get_content event)
-  | Some "m.text" ->
-      Text (TextMessage.get_content event)
-  | Some "m.image" ->
-      Image (ImageMessage.get_content event)
-  | Some "m.video" ->
-      Video (VideoMessage.get_content event)
-  | Some "m.audio" ->
-      Audio (AudioMessage.get_content event)
-  (* | Some "m.emote" -> *)
-  (* | Some "m.notice" -> *)
-  (* | Some "m.file" -> *)
-  (* | Some "m.audio" -> *)
-  (* | Some "m.location" -> *)
-  | Some _ ->
-      Text (TextMessage.get_content event)
+  if event##isRedacted () then Redacted
+  else
+    let content = event##getContent () in
+    match Js.Dict.get content "msgtype" with
+    | None ->
+        Text (TextMessage.get_content event)
+    | Some "m.text" ->
+        Text (TextMessage.get_content event)
+    | Some "m.image" ->
+        Image (ImageMessage.get_content event)
+    | Some "m.video" ->
+        Video (VideoMessage.get_content event)
+    | Some "m.audio" ->
+        Audio (AudioMessage.get_content event)
+    (* | Some "m.emote" -> *)
+    (* | Some "m.notice" -> *)
+    (* | Some "m.file" -> *)
+    (* | Some "m.audio" -> *)
+    (* | Some "m.location" -> *)
+    | Some _ ->
+        Text (TextMessage.get_content event)
 
 module TypeState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t

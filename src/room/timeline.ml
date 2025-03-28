@@ -170,12 +170,11 @@ let filter_displayable events =
   Belt.Array.keep events (fun event ->
       match
         ( event##isRedaction ()
-        , event##getContent () = [%raw {|{}|}]
         , event##isRelation (Js.Undefined.return "m.room.redaction") ()
         , event##isRelation (Js.Undefined.return "m.replace") ()
         , event##getType () )
       with
-      | false, false, false, false, "m.room.message" ->
+      | false, false, false, "m.room.message" ->
           true
       | _ ->
           false )
