@@ -226,8 +226,8 @@ module ClickDropdown = struct
       [ button
           [ class'
               ( "click-dropdown__button button_round flex items-center \
-                 justify-center self-center bg-[transparent] p-1 text-center \
-                 duration-300 hover:border-contrast-light/50 \
+                 cursor-pointer justify-center self-center bg-[transparent] \
+                 p-1 text-center duration-300 hover:border-contrast-light/50 \
                  hover:text-contrast-light/50 focus:border-contrast-light/50 \
                  dark:hover:border-contrast-dark/50 \
                  dark:hover:text-contrast-dark/50 \
