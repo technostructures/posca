@@ -602,8 +602,8 @@ let avatar_view ?(on_hover_hide = false) room =
         [ class'
             ( "mr-2 flex shrink-0 items-center justify-center border-[1px] \
                border-neutral-soft-dark bg-dominant-soft-light uppercase \
-               dark:border-neutral-soft-light/50 dark:bg-dominant-soft-dark "
-            ^ shape_outer ) ]
+               dark:border-neutral-soft-light/50 dark:bg-dominant-soft-dark \
+               select-none " ^ shape_outer ) ]
         [div [class' shape_inner] [text avatar_letter]]
 
 (* TODO: avatar for direct rooms *)

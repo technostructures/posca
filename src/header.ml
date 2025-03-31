@@ -46,7 +46,10 @@ let view model =
     li
       [class' "relative mt-1 flex grow flex-col justify-center"]
       [ Router.link goTo Index
-          ~props:[class' "flex flex-row justify-center p-0 md:justify-start"]
+          ~props:
+            [ class'
+                "flex flex-row justify-center p-0 md:justify-start select-none "
+            ]
           [ img
               [ class' "m-0 hidden h-10 dark:block"
               ; src "logo_posca.svg"
@@ -100,7 +103,7 @@ let view model =
               (img
                  [ class'
                      "mr-2 inline-block h-6 w-6 rounded-full border-2 \
-                      border-contrast-light text-right \
+                      border-contrast-light select-none text-right \
                       dark:border-contrast-dark"
                  ; src url ]
                  [] ) )
@@ -136,7 +139,7 @@ let view model =
               li [class' "clear-both m-0 hidden md:flex"] [item] ) )
     |. Belt.List.concat
          [ li
-             [class' "flex content-center items-center justify-center"]
+             [class' "flex content-center items-center justify-center "]
              [overflow_button right_buttons] ]
   in
   header

@@ -137,8 +137,8 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
           | Some url ->
               img
                 [ class'
-                    "h-10 w-10 rounded-full border-2 border-contrast-light \
-                     dark:border-contrast-dark"
+                    "h-10 w-10 rounded-full border-2 select-none \
+                     border-contrast-light dark:border-contrast-dark"
                 ; src url ]
                 []
           | None ->
