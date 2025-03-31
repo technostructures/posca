@@ -249,7 +249,8 @@ let view model =
     ; classList
         [ ("dark", !Settings.color_theme == Dark)
         ; ("light", !Settings.color_theme == Light)
-        ; ( "flex h-screen flex-col bg-dominant-light dark:bg-dominant-dark"
+        ; ( "flex h-screen flex-col bg-dominant-light text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark"
           , true ) ] ]
     [ prompt_view ()
     ; Header.view model.header |> Vdom.map headerMsg
