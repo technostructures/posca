@@ -25,7 +25,7 @@ let comments_part_view model room timeline root_event =
 
 let sender_before_view room root_event =
   div
-    [class' "flex w-full space-between md:hidden"]
+    [class' "flex w-full md:hidden"]
     [ Common_view.message_card_sender ~additional_classes:"flex p-4 " room
         root_event
       (* ; Common_view.message_dropdown "mt-6"  *) ]
