@@ -213,7 +213,8 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       in
       div
         [ classList
-            [ ( "flex items-center justify-between gap-4 " ^ additional_classes
+            [ ( "flex w-full items-center justify-between gap-4 "
+                ^ additional_classes
               , true )
             ; ("md:min-w-[400px]", large) ] ]
         [ div [] [avatar_view; div [] [user_name_view; user_id_view]]
@@ -273,17 +274,20 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
         (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
-            [classList [("flex grow flex-col", true); ("", large)]]
+            [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
+            [message_card_sender ~large room event]
+        ; div
+            [classList [("flex flex-col gap-2", true); ("md:flex-row", large)]]
             [ div
                 [classList [("grow", true); ("", large)]]
-                [ message_card_sender ~large room event
-                ; div [class' "mt-2 md:mr-10"] [message_body_view] ]
+                [div [class' "flex md:mr-10"] [message_body_view]]
             ; div
                 [ classList
-                    [ ("flex flex-row justify-end gap-8 pt-4 mx-2", true)
-                    ; ("md:gap-16 md:mx-4", large) ] ]
+                    [ ("4 flex flex-row justify-end gap-8", true)
+                    ; ("md:gap-2 md:flex-col md:justify-start", large) ] ]
                 [replies_count_view room event; likes_count_view room event] ]
-        ; reply_box ] ]
+        ]
+    ; reply_box ]
 
 let thread_buttons ?(additional_classes = "") room current_event =
   let open Tea.Html in
