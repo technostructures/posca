@@ -161,6 +161,9 @@ let rec find_ancestor room timeline event =
 
 let dispatch_display_thread (model : Room.model) event timeline room =
   let ancestor = find_ancestor room timeline.Timeline.timeline_window event in
+  (* we may want to always use thread root as ancestor? *)
+  (* let thread = timeline.Timeline.timeline_window##timelineSet##thread |> Js.Undefined.getUnsafe in *)
+  (* let ancestor = thread##rootEvent |> Js.Undefined.getUnsafe in *)
   (* Js.log @@ timeline.Timeline.timeline_window ; *)
   (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
   match model.display with

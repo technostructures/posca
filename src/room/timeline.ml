@@ -12,8 +12,11 @@ type msg =
   | PaginatedBackwards of int option * (bool, string) result
   | PaginatedForwards of (bool, string) result
   (* | Focus of Matrix.event_id * Matrix.event_id option *)
-  | Redact of Matrix.matrix_event
+  | RedactMessage of Matrix.matrix_event
+  | RedactReaction of Matrix.matrix_event
   | SentMessage of (< event_id: string > Js.t, string) result
+  | RedactedMessage of (< event_id: string > Js.t, string) result
+  | RedactedReaction of (< event_id: string > Js.t, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | ShowSendBox
   | HideSendBox
@@ -42,10 +45,16 @@ let msg_to_string = function
       "PaginatedForwards"
   (* | Focus _ -> *)
   (*     "Focus" *)
-  | Redact _ ->
-      "Redact"
+  | RedactMessage _ ->
+      "RedactMessage"
+  | RedactReaction _ ->
+      "RedactReaction"
   | SentMessage _ ->
       "SentMessage"
+  | RedactedMessage _ ->
+      "RedactedMessage"
+  | RedactedReaction _ ->
+      "RedactedReaction"
   | EventMsg (_event_id, msg) ->
       Event.msg_to_string msg
   | ShowSendBox ->
@@ -198,11 +207,11 @@ let filter_displayable events =
 (*   |> filter_displayable model *)
 (*   |> build_event_tree model *)
 
-let redact_cmd event =
+let redact_cmd event msg =
   let room_id = event##getRoomId () in
   Tea_promise.result
     (Matrix.Client.client##redactEvent room_id (event##getId ()))
-    sentMessage
+    msg
 
 let send_root_message_cmd message room =
   let content =
@@ -335,13 +344,29 @@ let update room display model = function
   (*     (* let events = Event.focus_list model.events event_id parent_id in *) *)
   (*     (* ({model with events}, Tea.Cmd.none) *) *)
   (*     (model, Tea.Cmd.none) *)
-  | Redact event ->
-      (model, redact_cmd event)
-  | SentMessage (Ok res) ->
-      let () = Js.log res in
+  | RedactMessage event ->
+      (model, redact_cmd event redactedMessage)
+  | RedactReaction event ->
+      (model, redact_cmd event redactedReaction)
+  | SentMessage (Ok _res) ->
+      (* let () = Js.log res in *)
       (model, Tea.Cmd.none)
   | SentMessage (Error err) ->
       let () = Js.log err in
+      (model, Tea.Cmd.none)
+  | RedactedMessage (Ok _res) ->
+      (* let () = Js.log res in *)
+      (model, Tea.Cmd.none)
+  | RedactedMessage (Error err) ->
+      let () = Js.log err in
+      (* TODO: show an error message *)
+      (model, Tea.Cmd.none)
+  | RedactedReaction (Ok _res) ->
+      (* let () = Js.log res in *)
+      (model, Tea.Cmd.none)
+  | RedactedReaction (Error err) ->
+      let () = Js.log err in
+      (* TODO: show an error message *)
       (model, Tea.Cmd.none)
   | EventMsg (_event, _event_msg) ->
       failwith "gated"
