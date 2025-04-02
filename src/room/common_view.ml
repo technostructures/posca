@@ -104,7 +104,7 @@ let likes_count_view ?(invert_colors = false) room event =
   let key_prefix, msg =
     match personal_like with
     | Some reaction ->
-        ("unlike", redact reaction)
+        ("unlike", redactReaction reaction)
     | None ->
         ("like", eventMsg event Like)
   in
@@ -154,7 +154,7 @@ let delete_message_modal event =
                dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
                py-2"
             "Cancel"
-        ; Components.button_link ~msg:(redact event)
+        ; Components.button_link ~msg:(redactMessage event)
             ~classes:
               "cursor-pointer rounded-lg border-2 font-bold shadow \
                bg-contrast-light text-dominant-light \
