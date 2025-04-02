@@ -228,9 +228,9 @@ let markdown_editor ~send_on_enter ?(thin = false) ?(border = true)
   textarea
     [ ( class'
       @@ "w-full flex-1 rounded-[18px] border-2 border-contrast-light \
-          bg-dominant-soft-light p-2 text-neutral-soft-dark shadow-none \
+          bg-dominant-soft-light p-2 text-contrast-light shadow-none \
           outline-hidden dark:border-dominant-dark dark:bg-dominant-soft-dark \
-          dark:text-neutral-soft-light " ^ height_class ^ " "
+          dark:text-contrast-dark " ^ height_class ^ " "
       ^ if border then "border-2 " else "" ^ textarea_classes )
     ; value model.md (* ; on_send send_msg *)
     ; send_property send_on_enter
@@ -285,10 +285,10 @@ let dropdown outer_button inside_buttons =
         [ class'
             "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
              border-x-2 border-t-0 border-dominant-light \
-             bg-dominant-soft-light text-neutral-soft-dark hover:flex \
+             bg-dominant-soft-light text-contrast-light hover:flex \
              group-focus-within:flex group-hover:flex \
              dark:border-dominant-dark dark:bg-dominant-soft-dark \
-             dark:text-neutral-soft-light " ]
+             dark:text-contrast-dark " ]
         inside_buttons ]
 
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
@@ -300,8 +300,8 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ id "link_modal"
       ; class'
           "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-           text-neutral-soft-dark dark:bg-dominant-soft-dark \
-           dark:text-neutral-soft-light" ]
+           text-contrast-light dark:bg-dominant-soft-dark \
+           dark:text-contrast-dark" ]
       [ div
           [class' "flex justify-between border-b-2"]
           [ h3
@@ -333,13 +333,12 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ classList
           [ ( "flex w-8 shrink-0 cursor-default cursor-pointer justify-center \
                border-dominant-light py-1 text-contrast-light \
-               hover:text-contrast-light/50 \
-               disabled:text-neutral-soft-dark/20  dark:border-dominant-dark \
-               dark:text-neutral-soft-light/50 \
+               hover:text-contrast-light/50 disabled:text-neutral-soft-dark/20 \
+               dark:border-dominant-dark dark:text-contrast-dark/50 \
                dark:hover:text-neutral-soft-light \
                dark:disabled:text-neutral-soft-light/20"
             , true )
-          ; ("!dark:text-neutral-soft-light text-neutral-soft-dark!", active)
+          ; ("!dark:text-contrast-dark text-contrast-light!", active)
           ; ("border-r", br)
           ; ("border-l", bl) ]
       ; Attributes.disabled disabled
@@ -359,11 +358,10 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
            [ class'
                "flex w-8 cursor-pointer justify-center border-l border-r \
                 border-contrast-light py-1 text-contrast-light \
-                hover:text-neutral-soft-dark disabled:cursor-default \
-                disabled:text-neutral-soft-dark/20 dark:border-dominant-dark \
-                dark:text-neutral-soft-light/50 \
-                dark:hover:text-neutral-soft-light \
-                dark:disabled:text-neutral-soft-light/20"
+                hover:text-contrast-light disabled:cursor-default \
+                disabled:text-contrast-light/20 dark:border-dominant-dark \
+                dark:text-contrast-dark/50 dark:hover:text-contrast-dark \
+                dark:disabled:text-contrast-dark/20"
            ; title "Heading" ]
            [Icons.icon "heading"] )
         [ btn

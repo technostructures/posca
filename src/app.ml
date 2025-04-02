@@ -216,8 +216,8 @@ let prompt_view question buttons =
   let open Tea.Html.Attributes in
   div
     [ class'
-        "left-8 top-8 bg-dominant-light text-neutral-soft-dark \
-         dark:bg-dominant-dark dark:text-neutral-soft-light" ]
+        "left-8 top-8 bg-dominant-light text-contrast-light \
+         dark:bg-dominant-dark dark:text-contrast-dark" ]
     [ div
         [class' "mx-auto w-fit"]
         [ p []
@@ -249,21 +249,21 @@ let view model =
     ; classList
         [ ("dark", !Settings.color_theme == Dark)
         ; ("light", !Settings.color_theme == Light)
-        ; ( "flex h-screen flex-col bg-dominant-light dark:bg-dominant-dark"
+        ; ( "flex h-screen flex-col bg-dominant-light text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark"
           , true ) ] ]
     [ prompt_view ()
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex min-h-0 grow flex-row bg-dominant-light \
-             text-neutral-soft-dark dark:bg-dominant-dark \
-             dark:text-neutral-soft-light" ]
+            "flex min-h-0 grow flex-row bg-dominant-light text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark" ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'
-            "hidden shrink-0 bg-dominant-light p-4 text-neutral-soft-dark \
-             dark:bg-dominant-dark dark:text-neutral-soft-light" ]
+            "hidden shrink-0 bg-dominant-light p-4 text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark" ]
         [text "Posca 2023"] ]
 
 let immediate_msg_sub name tagger =

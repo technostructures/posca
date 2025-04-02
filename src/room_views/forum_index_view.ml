@@ -43,18 +43,18 @@ let send_box timeline room =
       ; div
           [ class'
               "h-46 flex flex-1 flex-col overflow-hidden rounded-[18px] \
-               text-neutral-soft-dark shadow-none outline-hidden \
+               text-contrast-light shadow-none outline-hidden \
                hover:border-contrast-light/50 focus:border-contrast-light/50 \
-               focus-visible:border-contrast-light/50 \
-               dark:text-neutral-soft-light dark:hover:border-contrast-dark/50 \
+               focus-visible:border-contrast-light/50 dark:text-contrast-dark \
+               dark:hover:border-contrast-dark/50 \
                dark:focus:border-contrast-dark/50 \
                dark:focus-visible:border-contrast-dark/50" ]
           [ textarea
               [ class'
                   "mb-2 h-12 w-full resize-none rounded-[18px] \
-                   bg-dominant-light px-4 py-2 text-xl font-semibold \
-                   text-neutral-soft-dark shadow-none outline-hidden \
-                   dark:bg-dominant-soft-dark dark:text-neutral-soft-light "
+                   bg-dominant-soft-light px-4 py-2 text-xl font-semibold \
+                   text-contrast-light shadow-none outline-hidden \
+                   dark:bg-dominant-soft-dark dark:text-contrast-dark "
               ; value timeline.new_post_title
               ; Html.on_ctrl_enter (editorMsg Send)
               ; onInput ~key:room##roomId savePostTitle ]
@@ -117,8 +117,8 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
     ; td
         [ class'
             "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
-             text-neutral-soft-dark/50 dark:text-neutral-soft-light/50 \
-             md:table-cell md:pb-0" ]
+             text-contrast-light/50 dark:text-contrast-dark/50 md:table-cell \
+             md:pb-0" ]
         [Common_view.time_view room (get_latest_reply event) "" "italic"] ]
 
 let view timeline room (events : Matrix.matrix_event array) =
@@ -144,10 +144,12 @@ let view timeline room (events : Matrix.matrix_event array) =
                       [ Components.button_link ~msg:ShowSendBox
                           ~classes:
                             "mb-4 mt-8 w-fit cursor-pointer rounded-lg border \
-                             border-2 bg-dominant-soft-light px-8 py-2 shadow \
-                             hover:bg-dominant-light hover:shadow-md \
+                             border-2 bg-dominant-light px-8 py-2 shadow \
+                             hover:bg-dominant-soft-light hover:shadow-md \
                              dark:bg-dominant-dark \
-                             dark:hover:bg-dominant-soft-dark"
+                             dark:hover:bg-dominant-soft-dark \
+                             border-contrast-light dark:border-contrast-dark \
+                             text-contrast-light dark:text-contrast-dark"
                           "New thread" ]
                   ; th [class' "whitespace-nowrap"] []
                   ; th [class' "whitespace-nowrap"] []

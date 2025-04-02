@@ -148,8 +148,8 @@ let view model =
               ; input'
                   [ type' "text"
                   ; class'
-                      "mb-4 rounded-lg bg-dominant-soft-light p-1 \
-                       outline-hidden dark:bg-dominant-dark"
+                      "mb-4 rounded-lg bg-dominant-light p-1 outline-hidden \
+                       dark:bg-dominant-dark"
                   ; id "homeserver-field"
                   ; onInput saveHomeserver
                   ; value model.homeserver ]
@@ -193,7 +193,7 @@ let view model =
               ; input'
                   [ type' "text"
                   ; class'
-                      "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
+                      "rounded-lg bg-dominant-light p-1 outline-hidden \
                        dark:bg-dominant-dark"
                   ; id "username-field"
                   ; onInput saveUserName
@@ -206,7 +206,7 @@ let view model =
                   [ type' "password"
                   ; id "password-field"
                   ; class'
-                      "rounded-lg bg-dominant-soft-light p-1 outline-hidden \
+                      "rounded-lg bg-dominant-light p-1 outline-hidden \
                        dark:bg-dominant-dark"
                   ; onInput savePassword
                   ; value model.password ]
@@ -217,7 +217,7 @@ let view model =
                       [ type' "submit"
                       ; disabled model.waiting
                       ; class'
-                          "mb-4 mt-8 rounded-lg border-2 \
+                          "cursor-pointer mb-4 mt-8 rounded-lg border-2 \
                            bg-dominant-soft-light px-8 py-2 \
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
@@ -236,8 +236,9 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
-            "cut-corners-borders mx-auto border-contrast-light \
-             bg-dominant-light p-10 dark:bg-dominant-soft-dark" ]
+            "cut-corners-borders dark:cut-corners-borders-dark mx-auto \
+             border-contrast-light bg-dominant-soft-light p-10 \
+             dark:bg-dominant-soft-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
         ; error_view model.error
         ; step_view model.step ] ]
