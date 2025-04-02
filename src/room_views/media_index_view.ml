@@ -118,16 +118,25 @@ let thread_preview room event =
           (* top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 \ *)
           [ class'
               "absolute bottom-2 left-2 size-fit opacity-100 invert \
-               dark:invert-0 mix-blend-exclusion transition-opacity \
-               duration-300 group-hover:opacity-0" ]
-          [Icons.icon ~class':"!size-[7vh]" "play-video"]
+               mix-blend-exclusion dark:invert-0 dark:mix-blend-normal  \
+               transition-opacity duration-300 group-hover:opacity-0" ]
+          [Icons.icon ~class':"!size-[5vh]" "play-video"]
+      in
+      let audio_placeholder =
+        div
+          [ class'
+              "h-full flex bg-dominant-soft-light dark:bg-dominant-soft-dark \
+               justify-center items-center" ]
+          [ Icons.icon ~class':"hidden dark:block ml-4 !size-[20vh]" "sound"
+          ; Icons.icon ~class':"block dark:hidden ml-4 !size-[20vh]"
+              "sound-cafe" ]
       in
       let audio_tag =
         if Html.is_mobile () then audio_content
         else
           Router.link ~key:event_id goTo
             (Room (Id room##roomId, Some event_id))
-            [audio_content; play_icon]
+            [audio_placeholder; (* audio_content;  *) play_icon]
       in
       div ~unique:event_id
         [class' "flex grow flex-col snap-center snap-always"]
