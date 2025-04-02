@@ -35,8 +35,8 @@ let thread_view (model : Room.model) room timeline root_event current_event =
   | Redacted ->
       div
         [ class'
-            "flex flex-row items-center text-dominant-dark/50 \
-             dark:text-dominant-light/50" ]
+            "flex flex-row items-center text-contrast-light/50 \
+             dark:text-contrast-dark/50" ]
         [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
   | Text _ ->
       div []

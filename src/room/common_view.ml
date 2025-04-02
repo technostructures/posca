@@ -15,8 +15,8 @@ let message_body ?(should_remove_title = false) event =
   | Redacted ->
       div
         [ class'
-            "flex flex-row items-center text-dominant-dark/50 \
-             dark:text-dominant-light/50" ]
+            "flex flex-row items-center text-contrast-light/50 \
+             dark:text-contrast-dark/50" ]
         [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
   | Text {body; formatted_body} -> (
     match Js.Undefined.toOption formatted_body with
