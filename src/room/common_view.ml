@@ -166,14 +166,15 @@ let delete_message_modal event =
 
 let message_dropdown dropdown_classes =
   Components.ClickDropdown.element
-    ("mr-2 font-light " ^ dropdown_classes)
+    ("font-light " ^ dropdown_classes)
     ~items:
       [ Components.button_link ~icon:"edit" "Edit"
       ; Components.button_link ~icon:"delete" "Delete"
           ~msg:showDeleteMessageModal ]
     ~button_icon:"room-menu" ~button_label:"More"
 
-let message_card_sender ?(large = true) ?(additional_classes = "") room event =
+let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
+    event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
       Tea.Html.noNode
@@ -204,24 +205,70 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       in
       let user_id_view =
         div
-          [class' "flex w-full flex-wrap items-center justify-between"]
+          [ class'
+              "flex w-full flex-wrap items-center justify-between \
+               md:@max-[250px]:hidden" ]
           [ div
               [ class'
                   "mr-2 flex-auto text-base italic text-contrast-light/50 \
                    dark:text-contrast-dark/50" ]
               [text sender##userId] ]
       in
-      div
-        [ classList
-            [ ( "flex w-full items-center justify-between gap-4 "
-                ^ additional_classes
-              , true )
-            ; ("md:min-w-[400px]", large) ] ]
-        [ div [] [avatar_view; div [] [user_name_view; user_id_view]]
-        ; time_view room event ""
-            "whitespace-nowrap text-sm italic text-contrast-light/70 \
-             dark:text-contrast-dark/70"
-        ; message_dropdown "" ]
+      layout room event ~avatar_view ~user_name_view ~user_id_view ~large
+        ~additional_classes
+
+let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
+    ~large ~additional_classes =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [ classList
+        [ ( "@container flex w-full md:items-start justify-between gap-4 "
+            ^ additional_classes
+          , true )
+        ; ("md:min-w-[400px]", large) ] ]
+    [ div
+        [class' "flex max-w-2/3 items-center"]
+        [avatar_view; div [] [user_name_view; user_id_view]]
+    ; div
+        [ class'
+            "flex flex-wrap w-1/3 md:justify-between justify-end \
+             md:items-center" ]
+        [ time_view room event ""
+            "md:@max-[350px]:hidden whitespace-nowrap text-sm italic \
+             text-contrast-light/70 dark:text-contrast-dark/70"
+        ; message_dropdown "" ] ]
+
+let sender_media_layout room event ~avatar_view ~user_name_view ~user_id_view
+    ~large ~additional_classes =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let message_dropdown dropdown_classes =
+    Components.ClickDropdown.element
+      ("mr-2 font-light " ^ dropdown_classes)
+      ~items:
+        [ Components.button_link ~icon:"edit" "Edit"
+        ; Components.button_link ~icon:"delete" "Delete"
+            ~msg:showDeleteMessageModal ]
+      ~button_icon:"room-menu" ~button_label:"More"
+  in
+  div
+    [ classList
+        [ ( "@container z-50 flex w-full md:items-start justify-between gap-2 \
+             md:gap-4 " ^ additional_classes
+          , true )
+        ; ("md:min-w-[400px]", large) ] ]
+    [ div
+        [class' "flex max-w-2/3 items-center"]
+        [avatar_view; div [] [user_name_view; user_id_view]]
+    ; div
+        [ class'
+            "flex flex-wrap w-1/3 justify-between md:justify-end \
+             md:items-center" ]
+        [ time_view room event ""
+            "md:@max-[350px]:hidden whitespace-nowrap text-sm italic \
+             text-contrast-light/70 dark:text-contrast-dark/70" ]
+    ; message_dropdown "" ]
 
 let message_card_reply_box event state =
   let open Tea.Html in
@@ -275,7 +322,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
         (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
             [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
-            [message_card_sender ~large room event]
+            [message_card_sender ~large room event ~layout:sender_default_layout]
         ; div
             [classList [("flex flex-col gap-2", true); ("md:flex-row", large)]]
             [ div
@@ -283,7 +330,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
                 [div [class' "flex md:mr-10"] [message_body_view]]
             ; div
                 [ classList
-                    [ ("4 flex flex-row justify-end gap-8", true)
+                    [ ("flex flex-row justify-end gap-8", true)
                     ; ("md:gap-2 md:flex-col md:justify-start", large) ] ]
                 [replies_count_view room event; likes_count_view room event] ]
         ]
