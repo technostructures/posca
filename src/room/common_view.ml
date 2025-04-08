@@ -164,18 +164,34 @@ let delete_message_modal event =
                dark:hover:text-contrast-dark px-4 py-2"
             "Delete" ] ]
 
-let message_dropdown dropdown_classes event =
+let message_dropdown_content dropdown_classes event =
+  match event##sender |> Js.Nullable.toOption with
+  | None ->
+      Tea.Html.noNode
+  | Some sender ->
+      let is_self = Auth.is_logged_in () && sender##userId = Auth.user_id () in
+      if is_self then
+        Components.ClickDropdown.element
+          ("font-light " ^ dropdown_classes)
+          ~items:
+            [ Components.button_link ~icon:"edit" "Edit"
+            ; Components.button_link ~icon:"delete" "Delete"
+                ~msg:showDeleteMessageModal ]
+          ~button_icon:"room-menu" ~button_label:"More"
+      else
+        Components.ClickDropdown.element
+          ("font-light " ^ dropdown_classes)
+          ~items:
+            [ Components.button_link ~icon:"edit" "Report"
+            ; Components.button_link ~icon:"delete" "Share" ]
+          ~button_icon:"room-menu" ~button_label:"More"
+
+let show_message_dropdown dropdown_classes event =
   match Matrix_event.parse_message event with
   | Redacted ->
       Tea.Html.noNode
   | Text _ | Image _ | Video _ | Audio _ ->
-      Components.ClickDropdown.element
-        ("font-light " ^ dropdown_classes)
-        ~items:
-          [ Components.button_link ~icon:"edit" "Edit"
-          ; Components.button_link ~icon:"delete" "Delete"
-              ~msg:showDeleteMessageModal ]
-        ~button_icon:"room-menu" ~button_label:"More"
+      message_dropdown_content dropdown_classes event
 
 let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
     event =
@@ -238,7 +254,7 @@ let card_sender_layout ~container_class ~right_container_class room event
         [avatar_view; div [] [user_name_view; user_id_view]]
     ; div
         [class' right_container_class]
-        [time_view room event "" time_class; message_dropdown "" event] ]
+        [time_view room event "" time_class; show_message_dropdown "" event] ]
 
 let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
     ~large ~additional_classes =
