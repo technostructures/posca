@@ -166,7 +166,7 @@ let message_view room event =
     [class' "group mt-2 block flex flex-row"; id (event##getId ())]
     [ avatar_view
     ; message_view
-    ; Common_view.message_dropdown
+    ; Common_view.show_message_dropdown
         "md:mr-8 mt-8 md:invisible group-hover:visible" event
     ; Common_view.delete_message_modal event ]
 
