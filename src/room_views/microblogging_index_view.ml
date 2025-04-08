@@ -36,7 +36,7 @@ let view timeline room events =
              [ div
                  [ class'
                      "z-10 w-full h-4 absolute bg-linear-to-b \
-                      from-neutral-light dark:from-dominant-dark \
+                      from-dominant-light dark:from-dominant-dark \
                       to-transparent" ]
                  []
              ; div
