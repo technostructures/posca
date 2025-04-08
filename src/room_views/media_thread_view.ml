@@ -26,32 +26,12 @@ let comments_part_view model room timeline root_event =
 let sender_before_view room root_event =
   let sender_before_custom_layout room event ~avatar_view ~user_name_view
       ~user_id_view ~large ~additional_classes =
-    let open Tea.Html in
-    let open Tea.Html.Attributes in
-    let message_dropdown dropdown_classes =
-      Components.ClickDropdown.element
-        ("font-light " ^ dropdown_classes)
-        ~items:
-          [ Components.button_link ~icon:"edit" "Edit"
-          ; Components.button_link ~icon:"delete" "Delete"
-              ~msg:showDeleteMessageModal ]
-        ~button_icon:"room-menu" ~button_label:"More"
-    in
-    div
-      [ classList
-          [ ( "@container z-40 flex w-full md:items-start justify-between \
-               md:gap-4 " ^ additional_classes
-            , true )
-          ; ("md:min-w-[400px]", large) ] ]
-      [ div
-          [class' "flex max-w-2/3 items-center"]
-          [avatar_view; div [] [user_name_view; user_id_view]]
-      ; div
-          [class' "flex flex-wrap w-1/3 justify-end "]
-          [ Common_view.time_view room event ""
-              "md:@max-[350px]:hidden whitespace-nowrap text-sm italic \
-               text-contrast-light/70 dark:text-contrast-dark/70"
-          ; message_dropdown "" ] ]
+    Common_view.card_sender_layout
+      ~container_class:
+        "@container z-40 flex w-full md:items-start justify-between md:gap-4"
+      ~right_container_class:
+        "flex flex-wrap w-1/3 justify-end @min-[350px]:gap-2" room event
+      ~avatar_view ~user_name_view ~user_id_view ~large ~additional_classes
   in
   div
     [class' "flex p-4 w-full md:hidden "]

@@ -217,58 +217,47 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
       layout room event ~avatar_view ~user_name_view ~user_id_view ~large
         ~additional_classes
 
-let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
-    ~large ~additional_classes =
+let card_sender_layout ~container_class ~right_container_class room event
+    ~avatar_view ~user_name_view ~user_id_view ~large ~additional_classes =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  div
-    [ classList
-        [ ( "@container flex w-full md:items-start justify-between gap-4 "
-            ^ additional_classes
-          , true )
-        ; ("md:min-w-[400px]", large) ] ]
-    [ div
-        [class' "flex max-w-2/3 items-center"]
-        [avatar_view; div [] [user_name_view; user_id_view]]
-    ; div
-        [ class'
-            "flex flex-wrap w-1/3 md:justify-between justify-end \
-             md:items-center" ]
-        [ time_view room event ""
-            "md:@max-[350px]:hidden whitespace-nowrap text-sm italic \
-             text-contrast-light/70 dark:text-contrast-dark/70"
-        ; message_dropdown "" ] ]
-
-let sender_media_layout room event ~avatar_view ~user_name_view ~user_id_view
-    ~large ~additional_classes =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  let message_dropdown dropdown_classes =
-    Components.ClickDropdown.element
-      ("mr-2 font-light " ^ dropdown_classes)
-      ~items:
-        [ Components.button_link ~icon:"edit" "Edit"
-        ; Components.button_link ~icon:"delete" "Delete"
-            ~msg:showDeleteMessageModal ]
-      ~button_icon:"room-menu" ~button_label:"More"
+  let time_class =
+    "md:@max-[350px]:hidden whitespace-nowrap text-sm italic \
+     text-contrast-light/70 dark:text-contrast-dark/70"
   in
   div
     [ classList
-        [ ( "@container z-50 flex w-full md:items-start justify-between gap-2 \
-             md:gap-4 " ^ additional_classes
-          , true )
+        [ (container_class ^ " " ^ additional_classes, true)
         ; ("md:min-w-[400px]", large) ] ]
     [ div
         [class' "flex max-w-2/3 items-center"]
         [avatar_view; div [] [user_name_view; user_id_view]]
     ; div
-        [ class'
-            "flex flex-wrap w-1/3 justify-between md:justify-end \
-             md:items-center" ]
-        [ time_view room event ""
-            "md:@max-[350px]:hidden whitespace-nowrap text-sm italic \
-             text-contrast-light/70 dark:text-contrast-dark/70" ]
-    ; message_dropdown "" ]
+        [class' right_container_class]
+        [time_view room event "" time_class; message_dropdown ""] ]
+
+let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
+    ~large ~additional_classes =
+  card_sender_layout
+    ~container_class:
+      "@container flex w-full md:items-start justify-between gap-4"
+    ~right_container_class:
+      "default flex flex-wrap w-1/3 md:justify-between justify-end \
+       md:items-center @min-[350px]:gap-2"
+    room event ~avatar_view ~user_name_view ~user_id_view ~large
+    ~additional_classes
+
+let sender_media_layout room event ~avatar_view ~user_name_view ~user_id_view
+    ~large ~additional_classes =
+  card_sender_layout
+    ~container_class:
+      "@container z-50 flex w-full md:items-start justify-between gap-2 \
+       md:gap-4"
+    ~right_container_class:
+      "flex flex-wrap w-1/3 justify-end md:justify-between md:items-center \
+       @min-[350px]:gap-2"
+    room event ~avatar_view ~user_name_view ~user_id_view ~large
+    ~additional_classes
 
 let message_card_reply_box event state =
   let open Tea.Html in
