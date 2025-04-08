@@ -164,14 +164,18 @@ let delete_message_modal event =
                dark:hover:text-contrast-dark px-4 py-2"
             "Delete" ] ]
 
-let message_dropdown dropdown_classes =
-  Components.ClickDropdown.element
-    ("font-light " ^ dropdown_classes)
-    ~items:
-      [ Components.button_link ~icon:"edit" "Edit"
-      ; Components.button_link ~icon:"delete" "Delete"
-          ~msg:showDeleteMessageModal ]
-    ~button_icon:"room-menu" ~button_label:"More"
+let message_dropdown dropdown_classes event =
+  match Matrix_event.parse_message event with
+  | Redacted ->
+      Tea.Html.noNode
+  | Text _ | Image _ | Video _ | Audio _ ->
+      Components.ClickDropdown.element
+        ("font-light " ^ dropdown_classes)
+        ~items:
+          [ Components.button_link ~icon:"edit" "Edit"
+          ; Components.button_link ~icon:"delete" "Delete"
+              ~msg:showDeleteMessageModal ]
+        ~button_icon:"room-menu" ~button_label:"More"
 
 let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
     event =
@@ -234,7 +238,7 @@ let card_sender_layout ~container_class ~right_container_class room event
         [avatar_view; div [] [user_name_view; user_id_view]]
     ; div
         [class' right_container_class]
-        [time_view room event "" time_class; message_dropdown ""] ]
+        [time_view room event "" time_class; message_dropdown "" event] ]
 
 let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
     ~large ~additional_classes =

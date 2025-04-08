@@ -110,7 +110,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
                 ; Common_view.replies_count_view ~invert_colors:true room event
                 ] ]
         ; Common_view.message_dropdown
-            "md:mr-auto md:invisible group-hover:visible" ]
+            "md:mr-auto md:invisible group-hover:visible" event ]
     ; Common_view.delete_message_modal event
     ; reply_box ]
 

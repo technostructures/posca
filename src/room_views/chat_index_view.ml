@@ -167,7 +167,7 @@ let message_view room event =
     [ avatar_view
     ; message_view
     ; Common_view.message_dropdown
-        "md:mr-8 mt-8 md:invisible group-hover:visible"
+        "md:mr-8 mt-8 md:invisible group-hover:visible" event
     ; Common_view.delete_message_modal event ]
 
 let input_area timeline room =
