@@ -22,6 +22,8 @@ type msg =
   | HideSendBox
   | ShowDeleteMessageModal
   | HideDeleteMessageModal
+  | ShowComingSoonModal
+  | HideComingSoonModal
   | SavePostTitle of string
   | EditorMsg of Editor.msg
 [@@deriving accessors]
@@ -65,6 +67,10 @@ let msg_to_string = function
       "ShowDeleteMessageModal"
   | HideDeleteMessageModal ->
       "HideDeleteMessageModal"
+  | ShowComingSoonModal ->
+      "ShowComingSoonModal"
+  | HideComingSoonModal ->
+      "HideComingSoonModal"
   | SavePostTitle _ ->
       "SavePostTitle"
   | EditorMsg _ ->
@@ -393,6 +399,14 @@ let update room display model = function
       (model, Tea.Cmd.none)
   | HideDeleteMessageModal ->
       let modal = Html.get_element_by_id "delete_message_modal" in
+      let () = Html.close_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | ShowComingSoonModal ->
+      let modal = Html.get_element_by_id "coming_soon_modal" in
+      let () = Html.show_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | HideComingSoonModal ->
+      let modal = Html.get_element_by_id "coming_soon_modal" in
       let () = Html.close_modal_unsafe modal in
       (model, Tea.Cmd.none)
   | SavePostTitle title ->

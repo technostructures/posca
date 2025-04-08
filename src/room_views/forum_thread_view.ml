@@ -112,6 +112,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
         ; Common_view.show_message_dropdown
             "md:mr-auto md:invisible group-hover:visible" event ]
     ; Common_view.delete_message_modal event
+    ; Common_view.coming_soon_modal
     ; reply_box ]
 
 let rec message_view ?(large = true) ~model ~timeline ~room ~event

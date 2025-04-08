@@ -86,7 +86,8 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                           "m-4 hidden md:block md:flex md:justify-between" room
                         root_event
                       (* ; Common_view.message_dropdown "mt-6 hidden md:block" *)
-                    ; Common_view.delete_message_modal current_event ]
+                    ; Common_view.delete_message_modal current_event
+                    ; Common_view.coming_soon_modal ]
                 ; pills_after_view room root_event
                 ; reply_box
                 ; Common_view.thread_buttons
@@ -124,7 +125,8 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                           "m-4 hidden md:block md:flex md:justify-between" room
                         root_event
                       (* ; Common_view.message_dropdown "mt-6 hidden md:block" *)
-                    ; Common_view.delete_message_modal current_event ]
+                    ; Common_view.delete_message_modal current_event
+                    ; Common_view.coming_soon_modal ]
                 ; pills_after_view room root_event
                 ; Common_view.thread_buttons
                     ~additional_classes:
@@ -165,4 +167,5 @@ let thread_view (model : Room.model) room timeline root_event current_event =
 
 let view (model : Room.model) timeline room root_event current_event =
   [ thread_view model room timeline root_event current_event
-  ; Common_view.delete_message_modal root_event ]
+  ; Common_view.delete_message_modal root_event
+  ; Common_view.coming_soon_modal ]
