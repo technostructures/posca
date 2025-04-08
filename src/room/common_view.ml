@@ -182,8 +182,8 @@ let message_dropdown_content dropdown_classes event =
         Components.ClickDropdown.element
           ("font-light " ^ dropdown_classes)
           ~items:
-            [ Components.button_link ~icon:"edit" "Report"
-            ; Components.button_link ~icon:"delete" "Share" ]
+            [ Components.button_link ~icon:"report" "Report"
+            ; Components.button_link ~icon:"share" "Share" ]
           ~button_icon:"room-menu" ~button_label:"More"
 
 let show_message_dropdown dropdown_classes event =
