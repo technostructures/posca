@@ -132,14 +132,14 @@ let delete_message_modal event =
   Vdom.fullnode "" "dialog" "" ""
     [ id "delete_message_modal"
     ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-neutral-soft-dark dark:bg-dominant-soft-dark \
-         dark:text-neutral-soft-light" ]
+        "overflow-hidden rounded-xl border-2 border-contrast-light \
+         text-contrast-light bg-dominant-soft-light dark:bg-dominant-soft-dark \
+         dark:text-contrast-dark dark:border-contrast-dark" ]
     [ div
         [class' "flex justify-between"]
         [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Delete message"]
         ; button
-            [ class' "float-right m-4"
+            [ class' "float-right m-4 cursor-pointer"
             ; Icons.aria_label "Close"
             ; title "Close"
             ; Tea.Html.Events.onClick hideDeleteMessageModal ]
@@ -164,6 +164,28 @@ let delete_message_modal event =
                dark:hover:text-contrast-dark px-4 py-2"
             "Delete" ] ]
 
+let coming_soon_modal =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id "coming_soon_modal"
+    ; class'
+        "overflow-hidden rounded-xl border-2 border-contrast-light \
+         text-contrast-light bg-dominant-soft-light dark:bg-dominant-soft-dark \
+         dark:text-contrast-dark dark:border-contrast-dark" ]
+    [ div
+        [class' "flex justify-between"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Coming soon"]
+        ; button
+            [ class' "float-right m-4 cursor-pointer"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick hideComingSoonModal ]
+            [Icons.icon "close"] ]
+    ; p
+        [class' "m-4"]
+        [text "This feature is not implemented yet, try again later !"] ]
+
 let message_dropdown_content dropdown_classes event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
@@ -174,7 +196,7 @@ let message_dropdown_content dropdown_classes event =
         Components.ClickDropdown.element
           ("font-light " ^ dropdown_classes)
           ~items:
-            [ Components.button_link ~icon:"edit" "Edit"
+            [ Components.button_link ~icon:"edit" "Edit" ~msg:showComingSoonModal
             ; Components.button_link ~icon:"delete" "Delete"
                 ~msg:showDeleteMessageModal ]
           ~button_icon:"room-menu" ~button_label:"More"
@@ -183,7 +205,9 @@ let message_dropdown_content dropdown_classes event =
           ("font-light " ^ dropdown_classes)
           ~items:
             [ Components.button_link ~icon:"report" "Report"
-            ; Components.button_link ~icon:"share" "Share" ]
+                ~msg:showComingSoonModal
+            ; Components.button_link ~icon:"share" "Share"
+                ~msg:showComingSoonModal ]
           ~button_icon:"room-menu" ~button_label:"More"
 
 let show_message_dropdown dropdown_classes event =
@@ -493,4 +517,5 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                 ~on_click ()
             ; right ]
         ; replies_view
-        ; delete_message_modal event ] ]
+        ; delete_message_modal event
+        ; coming_soon_modal ] ]
