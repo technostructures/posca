@@ -123,7 +123,7 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
     ; td
         [class' ""]
         [ Common_view.message_dropdown
-            "md:mr-auto md:invisible group-hover:visible" ]
+            "md:mr-auto md:invisible group-hover:visible" event ]
     ; Common_view.delete_message_modal event ]
 
 let view timeline room (events : Matrix.matrix_event array) =
