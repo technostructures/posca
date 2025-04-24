@@ -674,7 +674,7 @@ let rec room_view route = function
                          after:inset-0 after:content-['']" ]
                     [text room##name] ]
             ; div
-                [class' "hidden flex-row group-hover:flex"]
+                [class' "md:hidden flex-row group-hover:flex"]
                 [space_dropdown room] ]
           (* Old design *)
           (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)
