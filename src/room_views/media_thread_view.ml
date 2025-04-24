@@ -4,7 +4,7 @@ open Tea.Html.Attributes
 
 let pills_after_view room root_event =
   div
-    [class' "hidden justify-end gap-8 px-5 md:flex"]
+    [class' "md:mt-4 hidden justify-end gap-8 px-5 md:flex"]
     [ Common_view.replies_count_view ~invert_colors:true room root_event
     ; Common_view.likes_count_view ~invert_colors:true room root_event ]
 
@@ -34,7 +34,7 @@ let sender_before_view room root_event =
       ~avatar_view ~user_name_view ~user_id_view ~large ~additional_classes
   in
   div
-    [class' "flex p-4 w-full md:hidden "]
+    [class' "flex p-4 w-full lg:hidden "]
     [ Common_view.message_card_sender room root_event
         ~layout:sender_before_custom_layout ]
 
@@ -47,22 +47,24 @@ let media_thread_view model room timeline root_event current_event media_tag =
   in
   div
     ~unique:(root_event##getId ())
-    [class' "flex grow flex-col overflow-auto md:flex-row"]
+    [class' "flex grow flex-col overflow-x-hidden overflow-y-auto lg:flex-row"]
     [ sender_before_view room root_event
     ; div
-        [ class' "md:m-4 flex grow items-center justify-center relative"
+        [ class'
+            "min-w-2/5 md:m-4 md:max-h-full flex grow items-center \
+             justify-center relative"
         ; id (root_event##getId ()) ]
         [media_tag]
     ; div
         [class' ""]
         [ div
-            [class' "max-h-full overflow-y-auto overflow-x-hidden md:w-[500px]"]
+            [class' "max-h-full overflow-y-auto overflow-x-hidden xl:w-[500px]"]
             [ div
                 [class' "flex"]
                 [ Common_view.message_card_sender
                     ~layout:Common_view.sender_media_layout
                     ~additional_classes:
-                      "m-4 hidden md:block md:flex md:justify-between" room
+                      "m-4 hidden lg:block lg:flex lg:justify-between" room
                     root_event
                   (* ; Common_view.message_dropdown "mt-6 hidden md:block" *) ]
             ; pills_after_view room root_event
@@ -90,7 +92,7 @@ let thread_view (model : Room.model) room timeline root_event current_event =
                it." ]
     | Image image_params ->
         Media_components.image_to_html
-          ~classes:"max-h-full max-w-full shadow-lg" ~width:None ~height:None
+          ~classes:"max-h-full max-w-full shadow-md" ~width:None ~height:None
           ~resize_method:None image_params
     | Video video_params ->
         Media_components.video_to_html
