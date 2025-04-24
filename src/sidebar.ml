@@ -793,10 +793,14 @@ let view route model =
               | Some room ->
                   div
                     [ class'
-                        "row mx-auto flex h-14 items-center p-3 transition-all \
-                         duration-300 ease-in-out" ]
-                    [ div
-                        [class' "shrink-0"]
+                        "grid grid-cols-6 gap-2 h-14 items-center p-3 \
+                         transition-all duration-300 ease-in-out" ]
+                    [ a
+                        [ Tea.Html.Events.onClick (focusSpace None)
+                        ; class' "mr-8 md:hidden" ]
+                        [Icons.icon ~class':"h-5 w-5" "arrow-left"]
+                    ; div
+                        [class' "shrink-0 flex flex-row col-span-4"]
                         [ div
                             [ class'
                                 "mr-2 hidden h-8 w-8 shrink-0 items-center \
@@ -806,17 +810,17 @@ let view route model =
                                  dark:border-contrast-dark/50 \
                                  dark:bg-dominant-soft-dark " ]
                             [Icons.icon ~class':"h-5 w-5" "arrow-left"]
-                        ; avatar_view ~on_hover_hide:true room ]
-                    ; a
-                        [ Tea.Html.Events.onClick (focusSpace None)
-                        ; Icons.aria_label "Unfocus on space"
-                        ; title "Unfocus on space"
-                        ; class'
-                            "shrink cursor-pointer after:absolute \
-                             after:inset-0 after:content-[''] \
-                             hover:text-contrast-light \
-                             dark:hover:text-contrast-dark/50" ]
-                        [text room##name] ] ) ] ]
+                        ; avatar_view ~on_hover_hide:true room
+                        ; a
+                            [ Tea.Html.Events.onClick (focusSpace None)
+                            ; Icons.aria_label "Unfocus on space"
+                            ; title "Unfocus on space"
+                            ; class'
+                                "mt-1 shrink cursor-pointer after:absolute \
+                                 after:inset-0 after:content-[''] \
+                                 hover:text-contrast-light \
+                                 dark:hover:text-contrast-dark/50" ]
+                            [text room##name] ] ] ) ] ]
     in
     let sort_button () =
       let tooltip, icon =
