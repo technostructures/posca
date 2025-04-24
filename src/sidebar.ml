@@ -651,8 +651,11 @@ let rec room_view route = function
         [class' "sidebar-item m-0 border-l-2 border-[transparent] px-0"]
         [ div
             [ class'
-                "align-stretch group relative m-1 ml-1 flex w-full \
-                 justify-between rounded p-1 font-bold text-contrast-light \
+                "align-stretch group relative md:p-0 p-2 m-1 mx-2 flex w-13/14 \
+                 justify-between rounded p-1 font-bold inset-shadow-sm \
+                 md:inset-shadow-none bg-dominant-soft-light \
+                 md:bg-dominant-light dark:bg-dominant-soft-dark/80 \
+                 dark:md:bg-dominant-dark text-contrast-light \
                  dark:text-contrast-dark" ]
             [ div
                 [class' "flex shrink flex-row overflow-hidden"]
@@ -661,7 +664,7 @@ let rec room_view route = function
                         "mr-2 hidden h-8 w-8 shrink-0 items-center \
                          justify-center rounded-sm border-[1px] \
                          border-neutral-soft-dark/50 bg-dominant-soft-light \
-                         group-hover:flex dark:border-neutral-soft-light/50 \
+                         group-hover:flex dark:border-neutral-soft-light \
                          dark:bg-dominant-soft-dark " ]
                     [Icons.icon ~class':"h-5 w-5" "arrow-right"]
                 ; avatar_view ~on_hover_hide:true room
