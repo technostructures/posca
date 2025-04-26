@@ -422,5 +422,16 @@ let find_or_fetch_event room timeline_window event_id =
   | None ->
       Js.log "! doing weird hack for disappearing event" ;
       (* Js.log event_id ; *)
-      timeline_window##load (Js.Undefined.return event_id) |> ignore ;
+      Matrix.Client.client##getEventTimeline
+        (room##getUnfilteredTimelineSet ())
+        event_id
+      |> Js.Promise.then_ (fun maybe_timeline ->
+             match Js.Undefined.toOption maybe_timeline with
+             | Some _timeline ->
+                 Js.Promise.resolve maybe_timeline
+             | None ->
+                 Matrix.Client.client##getEventTimeline
+                   timeline_window##timelineSet
+                   event_id )
+      |> ignore ;
       None
