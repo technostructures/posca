@@ -1,7 +1,6 @@
-external show_modal_unsafe : Dom.element option -> unit = "showModal"
-[@@mel.send]
+external show_modal_dom : Dom.element -> unit = "showModal" [@@mel.send]
 
-external close_modal_unsafe : Dom.element option -> unit = "close" [@@mel.send]
+external close_modal_dom : Dom.element -> unit = "close" [@@mel.send]
 
 external focus : Dom.element option -> unit = "focus" [@@mel.send]
 
@@ -108,6 +107,20 @@ let is_mobile () = window_width < 768
 let get_element_by_id id =
   let document = Webapi.Dom.document in
   Webapi.Dom.Document.getElementById id document
+
+let show_modal id =
+  match get_element_by_id id with
+  | Some modal ->
+      show_modal_dom modal
+  | None ->
+      ()
+
+let close_modal id =
+  match get_element_by_id id with
+  | Some modal ->
+      close_modal_dom modal
+  | None ->
+      ()
 
 external window_set : Webapi.Dom.Window.t -> string -> ('a -> 'b) -> unit = ""
 [@@mel.set_index]
