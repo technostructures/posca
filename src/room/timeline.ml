@@ -20,7 +20,7 @@ type msg =
   | EventMsg of Matrix.matrix_event * Event.msg
   | ShowSendBox
   | HideSendBox
-  | ShowDeleteMessageModal
+  | ShowDeleteMessageModal of Matrix.matrix_event
   | HideDeleteMessageModal
   | ShowComingSoonModal
   | HideComingSoonModal
@@ -63,7 +63,7 @@ let msg_to_string = function
       "ShowSendBox"
   | HideSendBox ->
       "HideSendBox"
-  | ShowDeleteMessageModal ->
+  | ShowDeleteMessageModal _ ->
       "ShowDeleteMessageModal"
   | HideDeleteMessageModal ->
       "HideDeleteMessageModal"
@@ -83,7 +83,8 @@ type model =
   ; timeline_window: Matrix.timeline_window
   ; scrolled_position: Scroll.scroll_position
   ; status: status
-  ; current_event: Matrix.matrix_event option }
+  ; current_event: Matrix.matrix_event option
+  ; current_event_delete_prompt: Matrix.matrix_event option }
 
 let init ?(events = [||]) id current_event timeline_window =
   let model =
@@ -93,7 +94,8 @@ let init ?(events = [||]) id current_event timeline_window =
     ; timeline_window
     ; scrolled_position= Down
     ; status= (if events = [||] then Loaded else Loaded)
-    ; current_event }
+    ; current_event
+    ; current_event_delete_prompt= None }
   in
   (model, Tea.Cmd.msg LoadEvents)
 
@@ -393,14 +395,14 @@ let update room display model = function
   | HideSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Hide in
       ({model with send_editor}, Tea.Cmd.none)
-  | ShowDeleteMessageModal ->
+  | ShowDeleteMessageModal event ->
       let modal = Html.get_element_by_id "delete_message_modal" in
       let () = Html.show_modal_unsafe modal in
-      (model, Tea.Cmd.none)
+      ({model with current_event_delete_prompt= Some event}, Tea.Cmd.none)
   | HideDeleteMessageModal ->
       let modal = Html.get_element_by_id "delete_message_modal" in
       let () = Html.close_modal_unsafe modal in
-      (model, Tea.Cmd.none)
+      ({model with current_event_delete_prompt= None}, Tea.Cmd.none)
   | ShowComingSoonModal ->
       let modal = Html.get_element_by_id "coming_soon_modal" in
       let () = Html.show_modal_unsafe modal in
