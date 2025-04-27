@@ -346,5 +346,6 @@ let view model room =
   div ~unique:"chat"
     [class' "flex h-full flex-col relative"]
     ( [display_modal model room; leave_room_modal room; room_header]
-    @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
-    )
+    @ display_if_loaded (fun timeline ->
+          [Common_view.delete_message_modal timeline]
+          @ dispatch_display model timeline room ) )

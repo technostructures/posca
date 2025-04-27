@@ -126,9 +126,16 @@ let time_view room event link_classes time_classes =
         [class' time_classes; Vdom.prop "datetime" iso_date]
         [text (Time_ago.format date)] ]
 
-let delete_message_modal event =
+let delete_message_modal timeline =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  let msg =
+    match timeline.current_event_delete_prompt with
+    | None ->
+        None
+    | Some event ->
+        Some (redactMessage event)
+  in
   Vdom.fullnode "" "dialog" "" ""
     [ id "delete_message_modal"
     ; class'
@@ -154,7 +161,7 @@ let delete_message_modal event =
                dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
                py-2"
             "Cancel"
-        ; Components.button_link ~msg:(redactMessage event)
+        ; Components.button_link ?msg
             ~classes:
               "cursor-pointer rounded-lg border-2 font-bold shadow \
                bg-contrast-light text-dominant-light \
@@ -198,7 +205,7 @@ let message_dropdown_content dropdown_classes event =
           ~items:
             [ Components.button_link ~icon:"edit" "Edit" ~msg:showComingSoonModal
             ; Components.button_link ~icon:"delete" "Delete"
-                ~msg:showDeleteMessageModal ]
+                ~msg:(showDeleteMessageModal event) ]
           ~button_icon:"room-menu" ~button_label:"More"
       else
         Components.ClickDropdown.element
@@ -517,5 +524,4 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                 ~on_click ()
             ; right ]
         ; replies_view
-        ; delete_message_modal event
         ; coming_soon_modal ] ]
