@@ -353,7 +353,10 @@ let update room display model = function
   (*     (* ({model with events}, Tea.Cmd.none) *) *)
   (*     (model, Tea.Cmd.none) *)
   | RedactMessage event ->
-      (model, redact_cmd event redactedMessage)
+      ( model
+      , Tea.Cmd.batch
+          [redact_cmd event redactedMessage; Tea.Cmd.msg HideDeleteMessageModal]
+      )
   | RedactReaction event ->
       (model, redact_cmd event redactedReaction)
   | SentMessage (Ok _res) ->
