@@ -399,20 +399,16 @@ let update room display model = function
       let send_editor, _cmd = Editor.update model.send_editor Hide in
       ({model with send_editor}, Tea.Cmd.none)
   | ShowDeleteMessageModal event ->
-      let modal = Html.get_element_by_id "delete_message_modal" in
-      let () = Html.show_modal_unsafe modal in
+      let () = Html.show_modal "delete_message_modal" in
       ({model with current_event_delete_prompt= Some event}, Tea.Cmd.none)
   | HideDeleteMessageModal ->
-      let modal = Html.get_element_by_id "delete_message_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "delete_message_modal" in
       ({model with current_event_delete_prompt= None}, Tea.Cmd.none)
   | ShowComingSoonModal ->
-      let modal = Html.get_element_by_id "coming_soon_modal" in
-      let () = Html.show_modal_unsafe modal in
+      let () = Html.show_modal "coming_soon_modal" in
       (model, Tea.Cmd.none)
   | HideComingSoonModal ->
-      let modal = Html.get_element_by_id "coming_soon_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "coming_soon_modal" in
       (model, Tea.Cmd.none)
   | SavePostTitle title ->
       ({model with new_post_title= title}, Tea.Cmd.none)

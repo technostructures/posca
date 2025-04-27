@@ -283,17 +283,14 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.none)
   | ChangeDisplay display ->
       (* Js.log display ; *)
-      let modal = Html.get_element_by_id "display_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "display_modal" in
       let cmd = change_display_cmd display room in
       ({model with display= string_to_display display}, cmd)
   | ShowDisplayModal ->
-      let modal = Html.get_element_by_id "display_modal" in
-      let () = Html.show_modal_unsafe modal in
+      let () = Html.show_modal "display_modal" in
       (model, Tea.Cmd.none)
   | HideDisplayModal ->
-      let modal = Html.get_element_by_id "display_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "display_modal" in
       (model, Tea.Cmd.none)
   | ChangedDisplay (Ok res) ->
       let () = Js.log res in
@@ -393,10 +390,8 @@ let update (room : Matrix.room) model = function
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | ShowLeaveRoomModal ->
-      let modal = Html.get_element_by_id "leave_room_modal" in
-      let () = Html.show_modal_unsafe modal in
+      let () = Html.show_modal "leave_room_modal" in
       (model, Tea.Cmd.none)
   | HideLeaveRoomModal ->
-      let modal = Html.get_element_by_id "leave_room_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "leave_room_modal" in
       (model, Tea.Cmd.none)
