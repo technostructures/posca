@@ -227,7 +227,7 @@ module ClickDropdown = struct
           [ class'
               ( "click-dropdown__button button_round cursor-pointer flex \
                  items-center justify-center self-center bg-[transparent] p-1 \
-                 text-center duration-300 hover:border-contrast-light/50 \
+                 text-center hover:border-contrast-light/50 \
                  hover:text-contrast-light/50 focus:border-contrast-light/50 \
                  dark:hover:border-contrast-dark/50 \
                  dark:hover:text-contrast-dark/50 \
@@ -247,8 +247,8 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu absolute right-2 -top-2 z-50 mr-6 \
-               -translate-y-1/3 hidden w-auto overflow-hidden rounded-xl \
-               border-2 bg-dominant-soft-light dark:bg-dominant-soft-dark" ]
+              "click-dropdown__menu absolute right-2 top-0 z-50 mr-6 hidden \
+               w-auto overflow-hidden rounded-xl border-2 \
+               bg-dominant-soft-light dark:bg-dominant-soft-dark" ]
           (Belt.List.map items item_view) ]
 end

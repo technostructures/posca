@@ -146,29 +146,33 @@ let message_view room event =
   let content_view =
     div
       [ class'
-          "rounded-lg p-2 group-hover:bg-dominant-soft-light \
+          "w-full rounded-lg p-2 group-hover:bg-dominant-soft-light \
            dark:group-hover:bg-dominant-soft-dark" ]
       [message_content room event]
   in
-  let message_view =
+  let user_time_view =
     div
-      [class' "w-full"]
-      [ div
-          [class' "flex items-center justify-between"]
-          [ username_view
-          ; Common_view.time_view room event "ml-auto"
-              "md:invisible p-1 font-light max-md:text-xs italic \
-               group-hover:visible" ]
-      ; content_view ]
+      [class' "flex items-center justify-between"]
+      [ username_view
+      ; Common_view.time_view room event "ml-auto"
+          "md:invisible p-1 font-light max-md:text-xs italic \
+           group-hover:visible" ]
+  in
+  let dropdown_view =
+    div []
+      [ Common_view.show_message_dropdown
+          "mt-2 md:invisible group-hover:visible" event
+      ; Common_view.coming_soon_modal ]
   in
   div
     ~unique:(event##getId ())
-    [class' "group mt-2 block flex flex-row"; id (event##getId ())]
+    [class' "group mt-2 mr-2 md:mr-4 block flex flex-row"; id (event##getId ())]
     [ avatar_view
-    ; message_view
-    ; Common_view.show_message_dropdown
-        "md:mr-8 mt-8 md:invisible group-hover:visible" event
-    ; Common_view.coming_soon_modal ]
+    ; div
+        [class' "w-full"]
+        [ user_time_view
+        ; div [class' "flex flex-row mt-2 gap-2"] [content_view; dropdown_view]
+        ] ]
 
 let input_area timeline room =
   let open Tea.Html in
