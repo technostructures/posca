@@ -40,12 +40,18 @@ let message_view_sender ?(additional_classes = "") room event =
       in
       div
         [ class'
-            ( "flex items-center md:flex-col md:items-start "
+            ( "flex items-center justify-between md:flex-col md:items-start "
             ^ additional_classes ) ]
-        [ avatar_view
-        ; div [] [user_name_view; user_id_view]
-        ; Common_view.time_view room event "my-2 ml-auto md:ml-0"
-            "mr-2 text-sm italic text-alternate-gray" ]
+        [ div
+            [class' "flex flex-row gap-2"]
+            [avatar_view; div [] [user_name_view; user_id_view]]
+        ; div
+            [class' "flex flex-col items-end"]
+            [ Common_view.time_view room event
+                "min-w-[60px] text-right my-2 ml-auto md:ml-0"
+                "md:mr-2 text-sm italic text-alternate-gray"
+            ; Common_view.show_message_dropdown "md:mr-auto md:hidden" event ]
+        ]
 
 let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
     ~level () =
@@ -75,7 +81,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
         ; ( "border-t-2 border-dominant-soft-light \
              dark:border-dominant-soft-dark"
           , level > 1 && not is_indented )
-        ; ("grow overflow-hidden p-5", true)
+        ; ("grow overflow-hidden md:p-5", true)
         ; ( "relative before:absolute before:bottom-0 before:left-0 \
              before:top-0 before:border-l-4 \
              before:border-l-dominant-soft-light \
@@ -95,7 +101,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
     [ div
         [class' "group flex grow flex-col md:flex-row"]
         [ div
-            [class' "pr-5"] (* flex flex-col justify-between *)
+            [class' "md:pr-5"] (* flex flex-col justify-between *)
             [ message_view_sender room event
             ; div
                 [class' "hidden md:block"]
@@ -110,7 +116,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
                 ; Common_view.replies_count_view ~invert_colors:true room event
                 ] ]
         ; Common_view.show_message_dropdown
-            "md:mr-auto md:invisible group-hover:visible" event ]
+            "md:mr-auto invisible group-hover:visible" event ]
     ; Common_view.coming_soon_modal
     ; reply_box ]
 
