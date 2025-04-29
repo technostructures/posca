@@ -83,9 +83,9 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
           , level > 1 && not is_indented )
         ; ("grow overflow-hidden md:p-5", true)
         ; ( "relative before:absolute before:bottom-0 before:left-0 \
-             before:top-0 before:border-l-4 \
-             before:border-l-dominant-soft-light \
-             dark:before:border-l-dominant-soft-dark"
+             before:top-0 before:border-l-2 \
+             before:border-l-dominant-contrast-light \
+             dark:before:border-l-dominant-contrast-dark"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
         ; ( "cut-corners-borders dark:cut-corners-borders-dark \
@@ -151,8 +151,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
               [ ("ml-5 mr-5", level > 0)
               ; ("md:ml-5", level > 0 && large)
               ; ( "relative before:absolute before:-top-5 before:bottom-0 \
-                   before:border-l-4 before:border-l-dominant-soft-light \
-                   dark:before:border-l-dominant-soft-dark"
+                   before:border-l-2 before:border-l-dominant-contrast-light \
+                   dark:before:border-l-dominant-contrast-dark"
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
           ( Belt.Set.String.toArray state.children
@@ -189,8 +189,9 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
     [ classList
         [ ( "before:absolute before:left-[4px] before:mt-8 before:h-0 \
              before:w-0 before:border-y-[8px] before:border-l-[8px] \
-             before:border-y-[transparent] before:border-l-dominant-soft-light \
-             dark:before:border-l-dominant-soft-dark"
+             before:border-y-[transparent] \
+             before:border-l-dominant-contrast-light \
+             dark:before:border-l-dominant-contrast-dark"
           , is_indented )
           (* ; ("relative block", event.level <= 1) *)
         ; ("block", level > 1) ]
