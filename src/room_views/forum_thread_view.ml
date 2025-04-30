@@ -75,8 +75,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
   in
   div
     [ classList
-        [ ( "border-t-4 border-dominant-soft-light \
-             dark:border-dominant-soft-dark"
+        [ ( "border-dominant-soft-light dark:border-dominant-soft-dark"
           , level = 1 )
         ; ( "border-t-2 border-dominant-soft-light \
              dark:border-dominant-soft-dark"
