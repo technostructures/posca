@@ -111,55 +111,41 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
         content
 
 module ClickDropdown = struct
-  (* type dom_rect = *)
-  (*   < height: int *)
-  (*   ; width: int *)
-  (*   ; top: int *)
-  (*   ; right: int *)
-  (*   ; bottom: int *)
-  (*   ; left: int > *)
-  (*   Js.t *)
-  (**)
-  (* let get_rect _elem = [%raw {|_elem.getBoundingClientRect()|}] *)
-  (**)
-  (* let position dropdown btn = *)
-  (*   let btn_rect : dom_rect = get_rect btn in *)
-  (*   let dropdown_rect : dom_rect = get_rect dropdown in *)
-  (*   let ideal_left_pos = btn_rect##right + 10 in *)
-  (*   let ideal_top_pos = btn_rect##top - 10 in *)
-  (*   let () = *)
-  (*     if *)
-  (*       ideal_left_pos + [%raw {|dropdown.offsetWidth|}] *)
-  (*       < [%raw {|document.documentElement.clientWidth|}] *)
-  (*     then *)
-  (*       let _ = *)
-  (*         Web.Node.setStyleProperty dropdown "left" *)
-  (*           (Js.Null.return @@ string_of_int ideal_left_pos ^ "px") *)
-  (*       in *)
-  (*       Web.Node.setStyleProperty dropdown "right" (Js.Null.return "unset") *)
-  (*     else *)
-  (*       let _ = *)
-  (*         Web.Node.setStyleProperty dropdown "right" (Js.Null.return "0") *)
-  (*       in *)
-  (*       Web.Node.setStyleProperty dropdown "left" (Js.Null.return "unset") *)
-  (*   in *)
-  (*   let () = *)
-  (*     if *)
-  (*       ideal_top_pos + dropdown_rect##height *)
-  (*       < [%raw {|document.documentElement.clientHeight|}] *)
-  (*     then *)
-  (*       let _ = *)
-  (*         Web.Node.setStyleProperty dropdown "top" *)
-  (*           (Js.Null.return @@ string_of_int ideal_top_pos ^ "px") *)
-  (*       in *)
-  (*       Web.Node.setStyleProperty dropdown "bottom" (Js.Null.return "unset") *)
-  (*     else *)
-  (*       let _ = *)
-  (*         Web.Node.setStyleProperty dropdown "bottom" (Js.Null.return "0") *)
-  (*       in *)
-  (*       Web.Node.setStyleProperty dropdown "top" (Js.Null.return "unset") *)
-  (*   in *)
-  (*   () *)
+  let dropdown_items_list dropdown =
+    Webapi.Dom.Element.asNode dropdown
+    |> Webapi.Dom.Node.lastChild |> Belt.Option.getUnsafe
+    |> Webapi.Dom.Element.ofNode |> Belt.Option.getUnsafe
+
+  let set_position dropdown =
+    let is_below_scrollable_ancestor items_list =
+      let items_list_bottom =
+        Webapi.Dom.Element.getBoundingClientRect items_list
+        |> Webapi.Dom.DomRect.bottom
+      in
+      let scrollable_ancestor_bottom =
+        Webapi.Dom.Element.closest ".overflow-y-scroll" items_list
+        |. Belt.Option.getWithDefault
+             (Webapi.Dom.Document.documentElement Webapi.Dom.document)
+        |> Webapi.Dom.Element.getBoundingClientRect |> Webapi.Dom.DomRect.bottom
+      in
+      items_list_bottom > scrollable_ancestor_bottom
+    in
+    let set_position_downwards items_list =
+      Webapi.Dom.Element.classList items_list
+      |> Webapi.Dom.DomTokenList.remove "bottom-0" ;
+      Webapi.Dom.Element.classList items_list
+      |> Webapi.Dom.DomTokenList.add "top-0"
+    in
+    let set_position_upwards items_list =
+      Webapi.Dom.Element.classList items_list
+      |> Webapi.Dom.DomTokenList.remove "top-0" ;
+      Webapi.Dom.Element.classList items_list
+      |> Webapi.Dom.DomTokenList.add "bottom-0"
+    in
+    let items_list = dropdown_items_list dropdown in
+    set_position_downwards items_list ;
+    if is_below_scrollable_ancestor items_list then
+      set_position_upwards items_list
 
   let currently_open : Dom.element option ref = ref None
 
@@ -171,14 +157,10 @@ module ClickDropdown = struct
     |> Webapi.Dom.DomTokenList.remove "block!"
 
   let open_dropdown dropdown =
-    Webapi.Dom.Element.asNode dropdown
-    |> Webapi.Dom.Node.lastChild |> Belt.Option.getUnsafe
-    |> Webapi.Dom.Element.ofNode |> Belt.Option.getUnsafe |> show
+    dropdown_items_list dropdown |> show ;
+    set_position dropdown
 
-  let close_dropdown dropdown =
-    Webapi.Dom.Element.asNode dropdown
-    |> Webapi.Dom.Node.lastChild |> Belt.Option.getUnsafe
-    |> Webapi.Dom.Element.ofNode |> Belt.Option.getUnsafe |> hide
+  let close_dropdown dropdown = dropdown_items_list dropdown |> hide
 
   let toggle_clicked_dropdown clicked_dropdown =
     match !currently_open with
@@ -254,8 +236,8 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu absolute right-2 top-0 z-50 mr-6 hidden \
-               w-auto overflow-hidden rounded-xl border-2 \
-               bg-dominant-soft-light dark:bg-dominant-soft-dark" ]
+              "click-dropdown__menu absolute right-2 z-50 mr-6 hidden w-auto \
+               overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+               dark:bg-dominant-soft-dark" ]
           (Belt.List.map items item_view) ]
 end
