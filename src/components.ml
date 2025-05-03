@@ -15,14 +15,6 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
            dark:focus:border-contrast-dark/50 " ^ button_other_class ) ]
     [Icons.icon ~class':"h-5 w-5" icon; span [] [button_text]]
 
-let rpill_link msg route icon label' =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  Router.link
-    ~props:[Icons.aria_label label'; class' "button icon rpill"; title label']
-    msg route
-    [Icons.icon ~class':"h-5 w-5" icon; span [] [text label']]
-
 let button_link ?msg ?route ?icon ?image ?(icon_only = false)
     ?(mobile_icon_only = false) ?(classes = "") label' =
   let open Tea.Html in
