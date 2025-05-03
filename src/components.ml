@@ -111,21 +111,17 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
         content
 
 module ClickDropdown = struct
-  type dom_rect =
-    < height: int
-    ; width: int
-    ; top: int
-    ; right: int
-    ; bottom: int
-    ; left: int >
-    Js.t
-
-  let opened : Dom.node option ref = ref None
-
-  let toggle_visibility _elem = [%raw {|_elem.classList.toggle('block!')|}]
-
-  let get_rect _elem = [%raw {|_elem.getBoundingClientRect()|}]
-
+  (* type dom_rect = *)
+  (*   < height: int *)
+  (*   ; width: int *)
+  (*   ; top: int *)
+  (*   ; right: int *)
+  (*   ; bottom: int *)
+  (*   ; left: int > *)
+  (*   Js.t *)
+  (**)
+  (* let get_rect _elem = [%raw {|_elem.getBoundingClientRect()|}] *)
+  (**)
   (* let position dropdown btn = *)
   (*   let btn_rect : dom_rect = get_rect btn in *)
   (*   let dropdown_rect : dom_rect = get_rect dropdown in *)
@@ -165,47 +161,58 @@ module ClickDropdown = struct
   (*   in *)
   (*   () *)
 
-  let handle_dropdown elem =
-    let node = Webapi.Dom.Element.asNode elem in
-    let dropdown = Webapi.Dom.Node.lastChild node in
-    (* |> Belt.Option.getUnsafe *)
-    (* let dropdown = [%raw {|elem.lastChild|}] in *)
-    let () = toggle_visibility dropdown in
-    opened :=
-      match !opened with
-      | None ->
-          (* let () = position dropdown elem in *)
-          dropdown
-      | c when c = dropdown ->
-          None
-      | Some c ->
-          let () = toggle_visibility c in
-          dropdown
+  let currently_open : Dom.element option ref = ref None
+
+  let show element =
+    Webapi.Dom.Element.classList element |> Webapi.Dom.DomTokenList.add "block!"
+
+  let hide element =
+    Webapi.Dom.Element.classList element
+    |> Webapi.Dom.DomTokenList.remove "block!"
+
+  let open_dropdown dropdown =
+    Webapi.Dom.Element.asNode dropdown
+    |> Webapi.Dom.Node.lastChild |> Belt.Option.getUnsafe
+    |> Webapi.Dom.Element.ofNode |> Belt.Option.getUnsafe |> show
+
+  let close_dropdown dropdown =
+    Webapi.Dom.Element.asNode dropdown
+    |> Webapi.Dom.Node.lastChild |> Belt.Option.getUnsafe
+    |> Webapi.Dom.Element.ofNode |> Belt.Option.getUnsafe |> hide
+
+  let toggle_clicked_dropdown clicked_dropdown =
+    match !currently_open with
+    | None ->
+        open_dropdown clicked_dropdown ;
+        currently_open := Some clicked_dropdown
+    | Some opened_dropdown ->
+        close_dropdown opened_dropdown ;
+        currently_open := None
+
+  let close_opened_dropdown () =
+    match !currently_open with
+    | None ->
+        ()
+    | Some opened_dropdown ->
+        close_dropdown opened_dropdown ;
+        currently_open := None
 
   let handle_click : Dom.event -> unit =
    fun [@bs] event ->
-    let target =
-      Webapi.Dom.Event.target event |> Webapi.Dom.EventTarget.unsafeAsElement
+    let clicked_dropdown =
+      Webapi.Dom.Event.target event
+      |> Webapi.Dom.EventTarget.unsafeAsElement
+      |> Webapi.Dom.Element.closest ".click-dropdown"
     in
-    let nearest_button = Webapi.Dom.Element.closest ".click-dropdown" target in
-    (* let nearest_button : Web.Node.t Js.Nullable.t = *)
-    (*   [%raw {|_event.target.closest('.click-dropdown')|}] *)
-    (* in *)
-    match
-      (* (Js.Nullable.toOption nearest_button, Js.Nullable.toOption !opened) *)
-      (nearest_button, !opened)
-    with
-    | Some e, _ ->
-        handle_dropdown e
-    | _, Some c ->
-        let () = toggle_visibility c in
-        opened := None
-    | _, _ ->
-        ()
+    match clicked_dropdown with
+    | None ->
+        close_opened_dropdown ()
+    | Some dropdown ->
+        toggle_clicked_dropdown dropdown
 
   let _ =
-    let document = Webapi.Dom.document |> Webapi.Dom.Document.asEventTarget in
-    Webapi.Dom.EventTarget.addEventListener "click" handle_click document
+    Webapi.Dom.document |> Webapi.Dom.Document.asEventTarget
+    |> Webapi.Dom.EventTarget.addEventListener "click" handle_click
 
   let element ?button_text ?button_icon classes ~button_label ~items =
     let open Tea.Html in
