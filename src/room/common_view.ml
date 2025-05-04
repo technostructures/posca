@@ -126,51 +126,6 @@ let time_view room event link_classes time_classes =
         [class' time_classes; Vdom.prop "datetime" iso_date]
         [text (Time_ago.format date)] ]
 
-let delete_message_modal timeline =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  let msg =
-    match timeline.current_event_delete_prompt with
-    | None ->
-        None
-    | Some event ->
-        Some (redactMessage event)
-  in
-  Vdom.fullnode "" "dialog" "" ""
-    [ id "delete_message_modal"
-    ; class'
-        "overflow-hidden rounded-xl border-2 border-contrast-light \
-         text-contrast-light bg-dominant-soft-light dark:bg-dominant-soft-dark \
-         dark:text-contrast-dark dark:border-contrast-dark" ]
-    [ div
-        [class' "flex justify-between"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Delete message"]
-        ; button
-            [ class' "float-right m-4 cursor-pointer"
-            ; Icons.aria_label "Close"
-            ; title "Close"
-            ; Tea.Html.Events.onClick hideDeleteMessageModal ]
-            [Icons.icon "close"] ]
-    ; p [class' "m-4"] [text "Are you sure you want to delete this message ?"]
-    ; div
-        [class' "flex justify-around mb-4 gap-4"]
-        [ Components.button_link ~msg:hideDeleteMessageModal
-            ~classes:
-              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
-               shadow hover:bg-dominant-soft-light hover:shadow-md \
-               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
-               py-2"
-            "Cancel"
-        ; Components.button_link ?msg
-            ~classes:
-              "cursor-pointer rounded-lg border-2 font-bold shadow \
-               bg-contrast-light text-dominant-light \
-               hover:bg-dominant-soft-light hover:text-contrast-light \
-               hover:shadow-md dark:bg-contrast-dark \
-               dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
-               dark:hover:text-contrast-dark px-4 py-2"
-            "Delete" ] ]
-
 let message_dropdown_content dropdown_classes event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
