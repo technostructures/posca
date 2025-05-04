@@ -60,37 +60,36 @@ let display_modal model room =
             [Icons.icon "close"] ]
     ; ul [class' ""] other_buttons ]
 
-let leave_room_modal room =
+let confirm_modal ~id' ~title' ~body' ~cancel_msg ~confirm_msg ~confirm_text ()
+    =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   Vdom.fullnode "" "dialog" "" ""
-    [ id "leave_room_modal"
+    [ id id'
     ; class'
         "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-contrast-light dark:bg-dominant-soft-dark \
-         dark:text-contrast-dark" ]
+         border-contrast-light dark:border-contrast-dark text-contrast-light \
+         dark:bg-dominant-soft-dark dark:text-contrast-dark" ]
     [ div
         [class' "flex justify-between"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Leave room"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text title']
         ; button
-            [ class' "float-right m-4"
+            [ class' "float-right m-4 cursor-pointer"
             ; Icons.aria_label "Close"
             ; title "Close"
-            ; Tea.Html.Events.onClick hideLeaveRoomModal ]
+            ; Tea.Html.Events.onClick cancel_msg ]
             [Icons.icon "close"] ]
-    ; p
-        [class' "m-4"]
-        [text ("Are you sure you want to leave " ^ room##name ^ " ?")]
+    ; p [class' "m-4"] [text body']
     ; div
         [class' "flex justify-around mb-4 gap-4"]
-        [ Components.button_link ~msg:hideLeaveRoomModal
+        [ Components.button_link ~msg:cancel_msg
             ~classes:
-              "cursor-pointer rounded-lg border-2 bg-dominant-soft-light \
-               font-bold shadow hover:bg-dominant-light hover:shadow-md \
+              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
+               shadow hover:bg-dominant-soft-light hover:shadow-md \
                dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
                py-2"
             "Cancel"
-        ; Components.button_link ~msg:leaveRoom
+        ; Components.button_link ~msg:confirm_msg
             ~classes:
               "cursor-pointer rounded-lg border-2 font-bold shadow \
                bg-contrast-light text-dominant-soft-light \
@@ -98,7 +97,24 @@ let leave_room_modal room =
                hover:shadow-md dark:bg-contrast-dark \
                dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
                dark:hover:text-contrast-dark px-4 py-2"
-            "Leave" ] ]
+            confirm_text ] ]
+
+let leave_room_modal room =
+  confirm_modal ~id':"leave_room_modal" ~title':"Leave room"
+    ~body':("Are you sure you want to leave " ^ room##name ^ " ?")
+    ~cancel_msg:hideLeaveRoomModal ~confirm_msg:leaveRoom ~confirm_text:"Leave"
+    ()
+
+let delete_message_modal timeline =
+  let msg =
+    timeline.Timeline.current_event_delete_prompt
+    |. Belt.Option.map Timeline.redactMessage
+    |. Belt.Option.getUnsafe
+  in
+  confirm_modal ~id':"delete_message_modal" ~title':"Delete message"
+    ~body':"Are you sure you want to delete this message ?"
+    ~cancel_msg:Timeline.hideDeleteMessageModal ~confirm_msg:msg
+    ~confirm_text:"Delete" ()
 
 let coming_soon_modal =
   let open Tea.Html in
@@ -369,5 +385,5 @@ let view model room =
     [class' "flex h-full flex-col relative"]
     ( [display_modal model room; leave_room_modal room; room_header]
     @ display_if_loaded (fun timeline ->
-          [Common_view.delete_message_modal timeline; coming_soon_modal]
+          [delete_message_modal timeline; coming_soon_modal]
           @ dispatch_display model timeline room ) )
