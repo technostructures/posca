@@ -15,6 +15,26 @@ let display_to_icon = function
       "video"
 (* "upload" *)
 
+let modal ~id' ~title' ~cancel_msg content' =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id id'
+    ; class'
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+         border-contrast-light dark:border-contrast-dark text-contrast-light \
+         dark:bg-dominant-soft-dark dark:text-contrast-dark" ]
+    ( div
+        [class' "flex justify-between"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text title']
+        ; button
+            [ class' "float-right m-4 cursor-pointer"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick cancel_msg ]
+            [Icons.icon "close"] ]
+    :: content' )
+
 let display_modal model room =
   let current_display = model.display in
   let default_display = Matrix.room_default_type room in
@@ -43,43 +63,27 @@ let display_modal model room =
           [ Components.button_link ~classes:"justify-center" ~msg
               ~icon:(display_to_icon display) text ] )
   in
-  Vdom.fullnode "" "dialog" "" ""
-    [ id "display_modal"
-    ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-contrast-light dark:bg-dominant-soft-dark \
-         dark:text-contrast-dark" ]
-    [ div
-        [class' "flex justify-between border-b-2"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Change display"]
-        ; button
-            [ class' "float-right m-4"
-            ; Icons.aria_label "Close"
-            ; title "Close"
-            ; Tea.Html.Events.onClick hideDisplayModal ]
-            [Icons.icon "close"] ]
-    ; ul [class' ""] other_buttons ]
+  let content' = [ul [class' ""] other_buttons] in
+  modal ~id':"display_modal" ~title':"Change display"
+    ~cancel_msg:hideDisplayModal content'
 
-let confirm_modal ~id' ~title' ~body' ~cancel_msg ~confirm_msg ~confirm_text ()
+let coming_soon_modal =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let content' =
+    [ p
+        [class' "m-4"]
+        [text "This feature is not implemented yet, try again later!"] ]
+  in
+  modal ~id':"coming_soon_modal" ~title':"Coming soon"
+    ~cancel_msg:Timeline.hideComingSoonModal content'
+
+let confirm_modal ~id' ~title' ~cancel_msg ~body' ~confirm_msg ~confirm_text ()
     =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  Vdom.fullnode "" "dialog" "" ""
-    [ id id'
-    ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         border-contrast-light dark:border-contrast-dark text-contrast-light \
-         dark:bg-dominant-soft-dark dark:text-contrast-dark" ]
-    [ div
-        [class' "flex justify-between"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text title']
-        ; button
-            [ class' "float-right m-4 cursor-pointer"
-            ; Icons.aria_label "Close"
-            ; title "Close"
-            ; Tea.Html.Events.onClick cancel_msg ]
-            [Icons.icon "close"] ]
-    ; p [class' "m-4"] [text body']
+  let content' =
+    [ p [class' "m-4"] [text body']
     ; div
         [class' "flex justify-around mb-4 gap-4"]
         [ Components.button_link ~msg:cancel_msg
@@ -98,6 +102,8 @@ let confirm_modal ~id' ~title' ~body' ~cancel_msg ~confirm_msg ~confirm_text ()
                dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
                dark:hover:text-contrast-dark px-4 py-2"
             confirm_text ] ]
+  in
+  modal ~id' ~title' ~cancel_msg content'
 
 let leave_room_modal room =
   confirm_modal ~id':"leave_room_modal" ~title':"Leave room"
@@ -115,28 +121,6 @@ let delete_message_modal timeline =
     ~body':"Are you sure you want to delete this message ?"
     ~cancel_msg:Timeline.hideDeleteMessageModal ~confirm_msg:msg
     ~confirm_text:"Delete" ()
-
-let coming_soon_modal =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  Vdom.fullnode "" "dialog" "" ""
-    [ id "coming_soon_modal"
-    ; class'
-        "overflow-hidden rounded-xl border-2 border-contrast-light \
-         text-contrast-light bg-dominant-soft-light dark:bg-dominant-soft-dark \
-         dark:text-contrast-dark dark:border-contrast-dark" ]
-    [ div
-        [class' "flex justify-between"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Coming soon"]
-        ; button
-            [ class' "float-right m-4 cursor-pointer"
-            ; Icons.aria_label "Close"
-            ; title "Close"
-            ; Tea.Html.Events.onClick Timeline.hideComingSoonModal ]
-            [Icons.icon "close"] ]
-    ; p
-        [class' "m-4"]
-        [text "This feature is not implemented yet, try again later!"] ]
 
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
