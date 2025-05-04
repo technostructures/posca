@@ -100,6 +100,28 @@ let leave_room_modal room =
                dark:hover:text-contrast-dark px-4 py-2"
             "Leave" ] ]
 
+let coming_soon_modal =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id "coming_soon_modal"
+    ; class'
+        "overflow-hidden rounded-xl border-2 border-contrast-light \
+         text-contrast-light bg-dominant-soft-light dark:bg-dominant-soft-dark \
+         dark:text-contrast-dark dark:border-contrast-dark" ]
+    [ div
+        [class' "flex justify-between"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Coming soon"]
+        ; button
+            [ class' "float-right m-4 cursor-pointer"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick Timeline.hideComingSoonModal ]
+            [Icons.icon "close"] ]
+    ; p
+        [class' "m-4"]
+        [text "This feature is not implemented yet, try again later!"] ]
+
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
     timeline.Timeline.timeline_window##getEvents ()
@@ -347,5 +369,5 @@ let view model room =
     [class' "flex h-full flex-col relative"]
     ( [display_modal model room; leave_room_modal room; room_header]
     @ display_if_loaded (fun timeline ->
-          [Common_view.delete_message_modal timeline]
+          [Common_view.delete_message_modal timeline; coming_soon_modal]
           @ dispatch_display model timeline room ) )

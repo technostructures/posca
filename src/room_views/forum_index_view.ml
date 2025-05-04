@@ -123,8 +123,7 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
     ; td
         [class' ""]
         [ Common_view.show_message_dropdown
-            "md:mr-auto md:invisible group-hover:visible" event ]
-    ; Common_view.coming_soon_modal ]
+            "md:mr-auto md:invisible group-hover:visible" event ] ]
 
 let view timeline room (events : Matrix.matrix_event array) =
   let open Tea.Html in
