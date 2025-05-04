@@ -171,28 +171,6 @@ let delete_message_modal timeline =
                dark:hover:text-contrast-dark px-4 py-2"
             "Delete" ] ]
 
-let coming_soon_modal =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  Vdom.fullnode "" "dialog" "" ""
-    [ id "coming_soon_modal"
-    ; class'
-        "overflow-hidden rounded-xl border-2 border-contrast-light \
-         text-contrast-light bg-dominant-soft-light dark:bg-dominant-soft-dark \
-         dark:text-contrast-dark dark:border-contrast-dark" ]
-    [ div
-        [class' "flex justify-between"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Coming soon"]
-        ; button
-            [ class' "float-right m-4 cursor-pointer"
-            ; Icons.aria_label "Close"
-            ; title "Close"
-            ; Tea.Html.Events.onClick hideComingSoonModal ]
-            [Icons.icon "close"] ]
-    ; p
-        [class' "m-4"]
-        [text "This feature is not implemented yet, try again later !"] ]
-
 let message_dropdown_content dropdown_classes event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
@@ -523,5 +501,4 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
             ; message_card ~large ~room ~event ~is_indented ~left ~right
                 ~on_click ()
             ; right ]
-        ; replies_view
-        ; coming_soon_modal ] ]
+        ; replies_view ] ]

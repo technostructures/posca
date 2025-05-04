@@ -161,8 +161,7 @@ let message_view room event =
   let dropdown_view =
     div []
       [ Common_view.show_message_dropdown
-          "mt-2 md:invisible group-hover:visible" event
-      ; Common_view.coming_soon_modal ]
+          "mt-2 md:invisible group-hover:visible" event ]
   in
   div
     ~unique:(event##getId ())
