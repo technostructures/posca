@@ -4,7 +4,7 @@ open Tea.Html.Attributes
 
 let pills_after_view room root_event =
   div
-    [class' "hidden justify-around md:flex"]
+    [class' "hidden justify-end gap-8 px-5 md:flex"]
     [ Common_view.replies_count_view ~invert_colors:true room root_event
     ; Common_view.likes_count_view ~invert_colors:true room root_event ]
 
@@ -24,11 +24,28 @@ let comments_part_view model room timeline root_event =
   div [class' ""] message_list
 
 let sender_before_view room root_event =
-  Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden" room
-    root_event
+  let sender_before_custom_layout room event ~avatar_view ~user_name_view
+      ~user_id_view ~large ~additional_classes =
+    Common_view.card_sender_layout
+      ~container_class:
+        "@container z-40 flex w-full md:items-start justify-between md:gap-4"
+      ~right_container_class:
+        "flex flex-wrap w-1/3 justify-end @min-[350px]:gap-2" room event
+      ~avatar_view ~user_name_view ~user_id_view ~large ~additional_classes
+  in
+  div
+    [class' "flex p-4 w-full md:hidden "]
+    [ Common_view.message_card_sender room root_event
+        ~layout:sender_before_custom_layout ]
 
 let thread_view (model : Room.model) room timeline root_event current_event =
   match Matrix_event.parse_message root_event with
+  | Redacted ->
+      div
+        [ class'
+            "flex flex-row items-center text-contrast-light/50 \
+             dark:text-contrast-dark/50" ]
+        [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
   | Text _ ->
       div []
         [ text
@@ -58,11 +75,18 @@ let thread_view (model : Room.model) room timeline root_event current_event =
         ; div
             [class' ""]
             [ div
-                [class' "max-h-full overflow-y-auto md:w-[500px]"]
-                [ Common_view.message_card_sender
-                    ~additional_classes:
-                      "m-4 hidden md:block md:flex md:justify-between" room
-                    root_event
+                [ class'
+                    "max-h-full overflow-y-auto overflow-x-hidden md:w-[500px]"
+                ]
+                [ div
+                    [class' "flex"]
+                    [ Common_view.message_card_sender
+                        ~layout:Common_view.sender_media_layout
+                        ~additional_classes:
+                          "m-4 hidden md:block md:flex md:justify-between" room
+                        root_event
+                      (* ; Common_view.message_dropdown "mt-6 hidden md:block" *)
+                    ]
                 ; pills_after_view room root_event
                 ; reply_box
                 ; Common_view.thread_buttons
@@ -89,11 +113,18 @@ let thread_view (model : Room.model) room timeline root_event current_event =
         ; div
             [class' ""]
             [ div
-                [class' "max-h-full overflow-y-auto md:w-[500px]"]
-                [ Common_view.message_card_sender
-                    ~additional_classes:
-                      "m-4 hidden md:block md:flex md:justify-between" room
-                    root_event
+                [ class'
+                    "max-h-full overflow-x-hidden overflow-y-auto md:w-[500px]"
+                ]
+                [ div
+                    [class' "flex"]
+                    [ Common_view.message_card_sender
+                        ~layout:Common_view.sender_media_layout
+                        ~additional_classes:
+                          "m-4 hidden md:block md:flex md:justify-between" room
+                        root_event
+                      (* ; Common_view.message_dropdown "mt-6 hidden md:block" *)
+                    ]
                 ; pills_after_view room root_event
                 ; Common_view.thread_buttons
                     ~additional_classes:
@@ -120,8 +151,9 @@ let thread_view (model : Room.model) room timeline root_event current_event =
             [ div
                 [class' "max-h-full overflow-y-auto md:w-[500px]"]
                 [ Common_view.message_card_sender
+                    ~layout:Common_view.sender_media_layout
                     ~additional_classes:
-                      "m-4 hidden md:block md:flex md:justify-between" room
+                      "p-4 hidden md:block md:flex md:justify-between" room
                     root_event
                 ; pills_after_view room root_event
                 ; Common_view.thread_buttons

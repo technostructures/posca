@@ -96,7 +96,7 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
   (* Js.log event; *)
   tr
     [ class'
-        "border-b-4 border-dominant-light last:border-b-0 \
+        "group border-b-4 border-dominant-light last:border-b-0 \
          dark:border-dominant-soft-dark" ]
     [ td
         [class' "w-full max-w-0 truncate py-4 text-2xl font-bold"]
@@ -119,7 +119,11 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
             "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
              text-contrast-light/50 dark:text-contrast-dark/50 md:table-cell \
              md:pb-0" ]
-        [Common_view.time_view room (get_latest_reply event) "" "italic"] ]
+        [Common_view.time_view room (get_latest_reply event) "" "italic"]
+    ; td
+        [class' ""]
+        [ Common_view.message_actions_dropdown room event
+            "md:mr-auto md:invisible group-hover:visible" ] ]
 
 let view timeline room (events : Matrix.matrix_event array) =
   let open Tea.Html in
@@ -151,6 +155,7 @@ let view timeline room (events : Matrix.matrix_event array) =
                              border-contrast-light dark:border-contrast-dark \
                              text-contrast-light dark:text-contrast-dark"
                           "New thread" ]
+                  ; th [class' "whitespace-nowrap"] []
                   ; th [class' "whitespace-nowrap"] []
                   ; th [class' "whitespace-nowrap"] []
                   ; th [class' "whitespace-nowrap"] [] ] ]

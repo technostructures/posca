@@ -12,11 +12,15 @@ type msg =
   | PaginatedBackwards of int option * (bool, string) result
   | PaginatedForwards of (bool, string) result
   (* | Focus of Matrix.event_id * Matrix.event_id option *)
-  | Redact of Matrix.matrix_event
+  | RedactReaction of Matrix.matrix_event
   | SentMessage of (< event_id: string > Js.t, string) result
+  | RedactedReaction of (< event_id: string > Js.t, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | ShowSendBox
   | HideSendBox
+  | SelectForRedaction of Matrix.matrix_event
+  | ShowModal of Room_modals.modal
+  | CloseModal of Room_modals.modal
   | SavePostTitle of string
   | EditorMsg of Editor.msg
 [@@deriving accessors]
@@ -40,20 +44,28 @@ let msg_to_string = function
       "PaginatedForwards"
   (* | Focus _ -> *)
   (*     "Focus" *)
-  | Redact _ ->
-      "Redact"
+  | RedactReaction _ ->
+      "RedactReaction"
   | SentMessage _ ->
       "SentMessage"
+  | RedactedReaction _ ->
+      "RedactedReaction"
   | EventMsg (_event_id, msg) ->
       Event.msg_to_string msg
   | ShowSendBox ->
       "ShowSendBox"
   | HideSendBox ->
       "HideSendBox"
+  | ShowModal _ ->
+      "ShowModal"
+  | CloseModal _ ->
+      "CloseModal"
   | SavePostTitle _ ->
       "SavePostTitle"
   | EditorMsg _ ->
       "EditorMsg"
+  | SelectForRedaction _ ->
+      "SelectForRedaction"
 
 type model =
   { new_post_title: string
@@ -164,12 +176,11 @@ let filter_displayable events =
   Belt.Array.keep events (fun event ->
       match
         ( event##isRedaction ()
-        , event##getContent () = [%raw {|{}|}]
         , event##isRelation (Js.Undefined.return "m.room.redaction") ()
         , event##isRelation (Js.Undefined.return "m.replace") ()
         , event##getType () )
       with
-      | false, false, false, false, "m.room.message" ->
+      | false, false, false, "m.room.message" ->
           true
       | _ ->
           false )
@@ -193,11 +204,11 @@ let filter_displayable events =
 (*   |> filter_displayable model *)
 (*   |> build_event_tree model *)
 
-let redact_cmd event =
+let redact_cmd event msg =
   let room_id = event##getRoomId () in
   Tea_promise.result
     (Matrix.Client.client##redactEvent room_id (event##getId ()))
-    sentMessage
+    msg
 
 let send_root_message_cmd message room =
   let content =
@@ -330,13 +341,20 @@ let update room display model = function
   (*     (* let events = Event.focus_list model.events event_id parent_id in *) *)
   (*     (* ({model with events}, Tea.Cmd.none) *) *)
   (*     (model, Tea.Cmd.none) *)
-  | Redact event ->
-      (model, redact_cmd event)
-  | SentMessage (Ok res) ->
-      let () = Js.log res in
+  | RedactReaction event ->
+      (model, redact_cmd event redactedReaction)
+  | SentMessage (Ok _res) ->
+      (* let () = Js.log res in *)
       (model, Tea.Cmd.none)
   | SentMessage (Error err) ->
       let () = Js.log err in
+      (model, Tea.Cmd.none)
+  | RedactedReaction (Ok _res) ->
+      (* let () = Js.log res in *)
+      (model, Tea.Cmd.none)
+  | RedactedReaction (Error err) ->
+      let () = Js.log err in
+      (* TODO: show an error message *)
       (model, Tea.Cmd.none)
   | EventMsg (_event, _event_msg) ->
       failwith "gated"
@@ -357,6 +375,12 @@ let update room display model = function
   | HideSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Hide in
       ({model with send_editor}, Tea.Cmd.none)
+  | SelectForRedaction _ ->
+      failwith "gated"
+  | ShowModal _modal ->
+      failwith "gated"
+  | CloseModal _modal ->
+      failwith "gated"
   | SavePostTitle title ->
       ({model with new_post_title= title}, Tea.Cmd.none)
   | EditorMsg Send -> (

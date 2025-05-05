@@ -12,6 +12,12 @@ let message_body ?(should_remove_title = false) event =
     else "text-contrast-light dark:text-contrast-dark"
   in
   match Matrix_event.parse_message event with
+  | Redacted ->
+      div
+        [ class'
+            "flex flex-row items-center text-contrast-light/50 \
+             dark:text-contrast-dark/50" ]
+        [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
   | Text {body; formatted_body} -> (
     match Js.Undefined.toOption formatted_body with
     | None ->
@@ -98,7 +104,7 @@ let likes_count_view ?(invert_colors = false) room event =
   let key_prefix, msg =
     match personal_like with
     | Some reaction ->
-        ("unlike", redact reaction)
+        ("unlike", redactReaction reaction)
     | None ->
         ("like", eventMsg event Like)
   in
@@ -120,7 +126,44 @@ let time_view room event link_classes time_classes =
         [class' time_classes; Vdom.prop "datetime" iso_date]
         [text (Time_ago.format date)] ]
 
-let message_card_sender ?(large = true) ?(additional_classes = "") room event =
+let message_actions_dropdown_content room event classes =
+  let open Tea.Html in
+  match event##sender |> Js.Nullable.toOption with
+  | None ->
+      noNode
+  | Some sender ->
+      let is_self = Auth.is_logged_in () && sender##userId = Auth.user_id () in
+      let may_redact =
+        Auth.is_logged_in ()
+        && room##currentState##maySendRedactionForEvent event (Auth.user_id ())
+      in
+      Components.ClickDropdown.element ("font-light " ^ classes)
+        ~items:
+          [ ( if is_self then
+                Components.button_link ~icon:"edit" "Edit"
+                  ~msg:(ShowModal ComingSoon)
+              else noNode )
+          ; Components.button_link ~icon:"share" "Share"
+              ~msg:(ShowModal ComingSoon)
+          ; ( if may_redact then
+                Components.button_link ~icon:"delete" "Delete"
+                  ~msg:(selectForRedaction event)
+              else noNode )
+          ; ( if not is_self then
+                Components.button_link ~icon:"report" "Report"
+                  ~msg:(ShowModal ComingSoon)
+              else noNode ) ]
+        ~button_icon:"room-menu" ~button_label:"More"
+
+let message_actions_dropdown room event classes =
+  match Matrix_event.parse_message event with
+  | Redacted ->
+      Tea.Html.noNode
+  | Text _ | Image _ | Video _ | Audio _ ->
+      message_actions_dropdown_content room event classes
+
+let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
+    event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
       Tea.Html.noNode
@@ -151,21 +194,60 @@ let message_card_sender ?(large = true) ?(additional_classes = "") room event =
       in
       let user_id_view =
         div
-          [class' "flex w-full flex-wrap items-center justify-between"]
+          [ class'
+              "flex w-full flex-wrap items-center justify-between \
+               md:@max-[250px]:hidden" ]
           [ div
               [ class'
                   "mr-2 flex-auto text-base italic text-contrast-light/50 \
                    dark:text-contrast-dark/50" ]
               [text sender##userId] ]
       in
-      div
-        [ classList
-            [ ("flex items-center " ^ additional_classes, true)
-            ; ("md:min-w-[430px]", large) ] ]
-        [ avatar_view
-        ; div [] [user_name_view; user_id_view]
-        ; time_view room event "ml-auto"
-            "whitespace-nowrap text-sm italic dark:text-alternate-gray" ]
+      layout room event ~avatar_view ~user_name_view ~user_id_view ~large
+        ~additional_classes
+
+let card_sender_layout ~container_class ~right_container_class room event
+    ~avatar_view ~user_name_view ~user_id_view ~large ~additional_classes =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let time_class =
+    "md:@max-[350px]:hidden whitespace-nowrap text-sm italic \
+     text-contrast-light/70 dark:text-contrast-dark/70"
+  in
+  div
+    [ classList
+        [ (container_class ^ " " ^ additional_classes, true)
+        ; ("md:min-w-[400px]", large) ] ]
+    [ div
+        [class' "flex max-w-2/3 items-center"]
+        [avatar_view; div [] [user_name_view; user_id_view]]
+    ; div
+        [class' right_container_class]
+        [ time_view room event "" time_class
+        ; message_actions_dropdown room event "" ] ]
+
+let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
+    ~large ~additional_classes =
+  card_sender_layout
+    ~container_class:
+      "@container flex w-full md:items-start justify-between gap-4"
+    ~right_container_class:
+      "default flex flex-wrap w-1/3 md:justify-between justify-end \
+       md:items-center @min-[350px]:gap-2"
+    room event ~avatar_view ~user_name_view ~user_id_view ~large
+    ~additional_classes
+
+let sender_media_layout room event ~avatar_view ~user_name_view ~user_id_view
+    ~large ~additional_classes =
+  card_sender_layout
+    ~container_class:
+      "@container z-50 flex w-full md:items-start justify-between gap-2 \
+       md:gap-4"
+    ~right_container_class:
+      "flex flex-wrap w-1/3 justify-end md:justify-between md:items-center \
+       @min-[350px]:gap-2"
+    room event ~avatar_view ~user_name_view ~user_id_view ~large
+    ~additional_classes
 
 let message_card_reply_box event state =
   let open Tea.Html in
@@ -203,29 +285,34 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
     else noNode
   in
   div
-    [ classList
-        [ ("grow overflow-hidden p-5", true)
-        ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
-          , not is_focused )
-        ; ( "cut-corners-borders dark:cut-corners-borders-dark \
-             bg-dominant-light dark:bg-dominant-dark"
-          , is_focused )
-        ; ("ml-4", (not is_indented) && left = noNode)
-        ; ("md:ml-5", (not is_indented) && left = noNode && large)
-        ; ("mr-4", (not is_indented) && right = noNode)
-        ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
-    (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
+    [class' "relative grow w-full"]
     [ div
-        [classList [("flex grow flex-col", true); ("md:flex-row", large)]]
+        [ classList
+            [ ("grow overflow-hidden p-5", true)
+            ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
+              , not is_focused )
+            ; ( "cut-corners-borders dark:cut-corners-borders-dark \
+                 bg-dominant-light dark:bg-dominant-dark"
+              , is_focused )
+            ; ("ml-4", (not is_indented) && left = noNode)
+            ; ("md:ml-5", (not is_indented) && left = noNode && large)
+            ; ("mr-4", (not is_indented) && right = noNode)
+            ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
+        (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
-            [classList [("grow", true); ("md:mr-10", large)]]
-            [ message_card_sender ~large room event
-            ; div [class' "mt-2"] [message_body_view] ]
+            [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
+            [message_card_sender ~large room event ~layout:sender_default_layout]
         ; div
-            [ classList
-                [("flex flex-row justify-around", true); ("md:flex-col", large)]
-            ]
-            [replies_count_view room event; likes_count_view room event] ]
+            [classList [("flex flex-col gap-2", true); ("md:flex-row", large)]]
+            [ div
+                [classList [("grow", true); ("", large)]]
+                [div [class' "flex md:mr-10"] [message_body_view]]
+            ; div
+                [ classList
+                    [ ("flex flex-row justify-end gap-8", true)
+                    ; ("md:gap-2 md:flex-col md:justify-start", large) ] ]
+                [replies_count_view room event; likes_count_view room event] ]
+        ]
     ; reply_box ]
 
 let thread_buttons ?(additional_classes = "") room current_event =

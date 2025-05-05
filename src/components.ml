@@ -15,14 +15,6 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
            dark:focus:border-contrast-dark/50 " ^ button_other_class ) ]
     [Icons.icon ~class':"h-5 w-5" icon; span [] [button_text]]
 
-let rpill_link msg route icon label' =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  Router.link
-    ~props:[Icons.aria_label label'; class' "button icon rpill"; title label']
-    msg route
-    [Icons.icon ~class':"h-5 w-5" icon; span [] [text label']]
-
 let button_link ?msg ?route ?icon ?image ?(icon_only = false)
     ?(mobile_icon_only = false) ?(classes = "") label' =
   let open Tea.Html in
@@ -111,101 +103,90 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
         content
 
 module ClickDropdown = struct
-  type dom_rect =
-    < height: int
-    ; width: int
-    ; top: int
-    ; right: int
-    ; bottom: int
-    ; left: int >
-    Js.t
+  let dropdown_items_list dropdown =
+    Webapi.Dom.Element.asNode dropdown
+    |> Webapi.Dom.Node.lastChild |> Belt.Option.getUnsafe
+    |> Webapi.Dom.Element.ofNode |> Belt.Option.getUnsafe
 
-  let opened : Dom.node option ref = ref None
+  let set_position dropdown =
+    let is_below_scrollable_ancestor items_list =
+      let items_list_bottom =
+        Webapi.Dom.Element.getBoundingClientRect items_list
+        |> Webapi.Dom.DomRect.bottom
+      in
+      let scrollable_ancestor_bottom =
+        Webapi.Dom.Element.closest ".overflow-y-scroll" items_list
+        |. Belt.Option.getWithDefault
+             (Webapi.Dom.Document.documentElement Webapi.Dom.document)
+        |> Webapi.Dom.Element.getBoundingClientRect |> Webapi.Dom.DomRect.bottom
+      in
+      items_list_bottom > scrollable_ancestor_bottom
+    in
+    let set_position_downwards items_list =
+      Webapi.Dom.Element.classList items_list
+      |> Webapi.Dom.DomTokenList.remove "bottom-0" ;
+      Webapi.Dom.Element.classList items_list
+      |> Webapi.Dom.DomTokenList.add "top-0"
+    in
+    let set_position_upwards items_list =
+      Webapi.Dom.Element.classList items_list
+      |> Webapi.Dom.DomTokenList.remove "top-0" ;
+      Webapi.Dom.Element.classList items_list
+      |> Webapi.Dom.DomTokenList.add "bottom-0"
+    in
+    let items_list = dropdown_items_list dropdown in
+    set_position_downwards items_list ;
+    if is_below_scrollable_ancestor items_list then
+      set_position_upwards items_list
 
-  let toggle_visibility _elem = [%raw {|_elem.classList.toggle('block!')|}]
+  let currently_open : Dom.element option ref = ref None
 
-  let get_rect _elem = [%raw {|_elem.getBoundingClientRect()|}]
+  let show element =
+    Webapi.Dom.Element.classList element |> Webapi.Dom.DomTokenList.add "block!"
 
-  (* let position dropdown btn = *)
-  (*   let btn_rect : dom_rect = get_rect btn in *)
-  (*   let dropdown_rect : dom_rect = get_rect dropdown in *)
-  (*   let ideal_left_pos = btn_rect##right + 10 in *)
-  (*   let ideal_top_pos = btn_rect##top - 10 in *)
-  (*   let () = *)
-  (*     if *)
-  (*       ideal_left_pos + [%raw {|dropdown.offsetWidth|}] *)
-  (*       < [%raw {|document.documentElement.clientWidth|}] *)
-  (*     then *)
-  (*       let _ = *)
-  (*         Web.Node.setStyleProperty dropdown "left" *)
-  (*           (Js.Null.return @@ string_of_int ideal_left_pos ^ "px") *)
-  (*       in *)
-  (*       Web.Node.setStyleProperty dropdown "right" (Js.Null.return "unset") *)
-  (*     else *)
-  (*       let _ = *)
-  (*         Web.Node.setStyleProperty dropdown "right" (Js.Null.return "0") *)
-  (*       in *)
-  (*       Web.Node.setStyleProperty dropdown "left" (Js.Null.return "unset") *)
-  (*   in *)
-  (*   let () = *)
-  (*     if *)
-  (*       ideal_top_pos + dropdown_rect##height *)
-  (*       < [%raw {|document.documentElement.clientHeight|}] *)
-  (*     then *)
-  (*       let _ = *)
-  (*         Web.Node.setStyleProperty dropdown "top" *)
-  (*           (Js.Null.return @@ string_of_int ideal_top_pos ^ "px") *)
-  (*       in *)
-  (*       Web.Node.setStyleProperty dropdown "bottom" (Js.Null.return "unset") *)
-  (*     else *)
-  (*       let _ = *)
-  (*         Web.Node.setStyleProperty dropdown "bottom" (Js.Null.return "0") *)
-  (*       in *)
-  (*       Web.Node.setStyleProperty dropdown "top" (Js.Null.return "unset") *)
-  (*   in *)
-  (*   () *)
+  let hide element =
+    Webapi.Dom.Element.classList element
+    |> Webapi.Dom.DomTokenList.remove "block!"
 
-  let handle_dropdown elem =
-    let node = Webapi.Dom.Element.asNode elem in
-    let dropdown = Webapi.Dom.Node.lastChild node in
-    (* |> Belt.Option.getUnsafe *)
-    (* let dropdown = [%raw {|elem.lastChild|}] in *)
-    let () = toggle_visibility dropdown in
-    opened :=
-      match !opened with
-      | None ->
-          (* let () = position dropdown elem in *)
-          dropdown
-      | c when c = dropdown ->
-          None
-      | Some c ->
-          let () = toggle_visibility c in
-          dropdown
+  let open_dropdown dropdown =
+    dropdown_items_list dropdown |> show ;
+    set_position dropdown
+
+  let close_dropdown dropdown = dropdown_items_list dropdown |> hide
+
+  let toggle_clicked_dropdown clicked_dropdown =
+    match !currently_open with
+    | None ->
+        open_dropdown clicked_dropdown ;
+        currently_open := Some clicked_dropdown
+    | Some opened_dropdown ->
+        close_dropdown opened_dropdown ;
+        currently_open := None
+
+  let close_opened_dropdown () =
+    match !currently_open with
+    | None ->
+        ()
+    | Some opened_dropdown ->
+        close_dropdown opened_dropdown ;
+        currently_open := None
 
   let handle_click : Dom.event -> unit =
    fun [@bs] event ->
-    let target =
-      Webapi.Dom.Event.target event |> Webapi.Dom.EventTarget.unsafeAsElement
+    let clicked_dropdown =
+      Webapi.Dom.Event.target event
+      |> Webapi.Dom.EventTarget.unsafeAsElement
+      |> Webapi.Dom.Element.closest ".click-dropdown"
     in
-    let nearest_button = Webapi.Dom.Element.closest ".click-dropdown" target in
-    (* let nearest_button : Web.Node.t Js.Nullable.t = *)
-    (*   [%raw {|_event.target.closest('.click-dropdown')|}] *)
-    (* in *)
-    match
-      (* (Js.Nullable.toOption nearest_button, Js.Nullable.toOption !opened) *)
-      (nearest_button, !opened)
-    with
-    | Some e, _ ->
-        handle_dropdown e
-    | _, Some c ->
-        let () = toggle_visibility c in
-        opened := None
-    | _, _ ->
-        ()
+    match clicked_dropdown with
+    | None ->
+        close_opened_dropdown ()
+    | Some dropdown ->
+        toggle_clicked_dropdown dropdown
 
   let _ =
-    let document = Webapi.Dom.document |> Webapi.Dom.Document.asEventTarget in
-    Webapi.Dom.EventTarget.addEventListener "click" handle_click document
+    Webapi.Dom.document |> Webapi.Dom.Document.asEventTarget
+    |> Webapi.Dom.EventTarget.addEventListener "click" handle_click
 
   let element ?button_text ?button_icon classes ~button_label ~items =
     let open Tea.Html in
@@ -225,9 +206,9 @@ module ClickDropdown = struct
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
-              ( "click-dropdown__button button_round flex items-center \
-                 cursor-pointer justify-center self-center bg-[transparent] \
-                 p-1 text-center duration-300 hover:border-contrast-light/50 \
+              ( "click-dropdown__button button_round cursor-pointer flex \
+                 items-center justify-center self-center bg-[transparent] p-1 \
+                 text-center hover:border-contrast-light/50 \
                  hover:text-contrast-light/50 focus:border-contrast-light/50 \
                  dark:hover:border-contrast-dark/50 \
                  dark:hover:text-contrast-dark/50 \
@@ -247,8 +228,8 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu absolute right-2 top-6 z-50 mt-3 hidden \
-               w-auto overflow-hidden rounded-xl border-2 \
-               bg-dominant-soft-light dark:bg-dominant-soft-dark" ]
+              "click-dropdown__menu absolute right-2 z-50 mr-6 hidden w-auto \
+               overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+               dark:bg-dominant-soft-dark" ]
           (Belt.List.map items item_view) ]
 end

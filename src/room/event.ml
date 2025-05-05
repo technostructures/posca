@@ -40,6 +40,7 @@ type msg =
   | Like
   | SaveReply of string
   | SentReply of (< event_id: string > Js.t, string) result
+  | Liked of (< event_id: string > Js.t, string) result
   | EditorMsg of Editor.msg
 [@@deriving accessors]
 
@@ -72,6 +73,8 @@ let msg_to_string = function
       "SaveReply"
   | SentReply _result ->
       "SentReply"
+  | Liked _result ->
+      "Liked"
   | EditorMsg _msg ->
       "EditorMsg"
 
@@ -124,7 +127,7 @@ let like_cmd event =
   Tea_promise.result
     (Matrix_event.ReactionMessage.send_event Matrix.Client.client room_id
        "m.reaction" content )
-    sentReply
+    liked
 
 let eq e1 e2 = e1##getId () = e2##getId ()
 
@@ -318,12 +321,26 @@ and update room event state msg =
       ({state with new_reply}, Tea.Cmd.none)
   | SentReply (Ok res) ->
       (* Js.log "sent reply" ; *)
-      (state, Tea.Cmd.msg (GoTo (Room (Id room##roomId, Some res##event_id))))
-      (* await_event *)
-      (*   (GoTo (Room (Id room##roomId, Some res##event_id))) *)
-      (*   res##event_id ; *)
-      (* (state, Tea.Cmd.none) *)
+      (* Js.log res ; *)
+      (* let cmd = *)
+      (*   room##findEventById res##event_id *)
+      (*   |> Js.Undefined.toOption *)
+      (*   |. Belt.Option.mapWithDefault Tea.Cmd.none (fun event -> *)
+      (*          if event##getType () = "m.room.message" then *)
+      (*            Tea.Cmd.msg (GoTo (Room (Id room##roomId, Some res##event_id))) *)
+      (*          else Tea.Cmd.none ) *)
+      (* in *)
+      let cmd =
+        Tea.Cmd.msg (GoTo (Room (Id room##roomId, Some res##event_id)))
+      in
+      (state, cmd)
   | SentReply (Error err) ->
+      let () = Js.log err in
+      (* TODO: show an error message *)
+      (state, Tea.Cmd.none)
+  | Liked (Ok _res) ->
+      (state, Tea.Cmd.none)
+  | Liked (Error err) ->
       let () = Js.log err in
       (* TODO: show an error message *)
       (state, Tea.Cmd.none)
@@ -404,5 +421,17 @@ let find_or_fetch_event room timeline_window event_id =
       Some child
   | None ->
       Js.log "! doing weird hack for disappearing event" ;
-      timeline_window##load (Js.Undefined.return event_id) |> ignore ;
+      (* Js.log event_id ; *)
+      Matrix.Client.client##getEventTimeline
+        (room##getUnfilteredTimelineSet ())
+        event_id
+      |> Js.Promise.then_ (fun maybe_timeline ->
+             match Js.Undefined.toOption maybe_timeline with
+             | Some _timeline ->
+                 Js.Promise.resolve maybe_timeline
+             | None ->
+                 Matrix.Client.client##getEventTimeline
+                   timeline_window##timelineSet
+                   event_id )
+      |> ignore ;
       None

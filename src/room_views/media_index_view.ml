@@ -3,15 +3,15 @@ open Tea.Html
 open Tea.Html.Attributes
 
 let sender_before_view room event =
-  Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden" room
-    event
+  Common_view.message_card_sender ~layout:Common_view.sender_media_layout
+    ~additional_classes:"flex p-2 md:hidden" room event
 
 let sender_over_view room event =
-  Common_view.message_card_sender
+  Common_view.message_card_sender ~layout:Common_view.sender_media_layout
     ~additional_classes:
-      "message-sender absolute left-0 top-0 hidden w-full flex-wrap \
-       bg-dominant-light/85 p-2 opacity-0 transition-opacity duration-300 \
-       group-hover:opacity-100 dark:bg-dominant-dark/70 md:flex"
+      "message-sender absolute left-0 top-0 hidden w-full bg-dominant-light/85 \
+       p-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 \
+       dark:bg-dominant-dark/70 md:flex"
     ~large:false room event
 
 let pills_over_view room event event_id =
@@ -38,6 +38,8 @@ let pills_after_view room event event_id =
 
 let thread_preview room event =
   match Matrix_event.parse_message event with
+  | Redacted ->
+      noNode
   | Text _ ->
       noNode
   | Image image_params ->
@@ -55,7 +57,7 @@ let thread_preview room event =
         [class' "flex grow flex-col snap-center snap-always"]
         [ sender_before_view room event
         ; div
-            [ class' "group relative min-w-[20vh] grow md:m-2 md:h-[30vh]"
+            [ class' "group md:relative min-w-[20vh] grow md:m-2 md:h-[30vh]"
             ; id (event##getId ()) ]
             [ img_tag
             ; sender_over_view room event
@@ -133,7 +135,8 @@ let thread_preview room event =
         [class' "flex grow flex-col snap-center snap-always"]
         [ sender_before_view room event
         ; div
-            [class' "group relative grow md:m-2 md:h-[30vh]"; id event_id]
+            [ class' "group relative min-w-[20vh] grow md:m-2 md:h-[30vh]"
+            ; id event_id ]
             [ audio_tag
             ; sender_over_view room event
             ; pills_over_view room event event_id ]

@@ -176,7 +176,8 @@ let update model = function
       (* let () = Js.log @@ event##getType () in *)
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
-        | Some event_room, "m.room.message" ->
+        | Some event_room, "m.room.message"
+        | Some event_room, "m.room.redaction" ->
             let is_current = model.current_room = Room event_room in
             Tea.Cmd.msg
               (RoomMsg
