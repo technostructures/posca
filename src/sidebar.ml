@@ -523,7 +523,7 @@ let header_dropdown () =
 
 let space_dropdown space =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
-    Components.ClickDropdown.element "sidebar-item__dropdown -right-3"
+    Components.ClickDropdown.element "sidebar-item__dropdown"
       ~items:
         [ Components.button_link
             ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId))
