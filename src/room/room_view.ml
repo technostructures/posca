@@ -15,11 +15,11 @@ let display_to_icon = function
       "video"
 (* "upload" *)
 
-let modal ~id' ~title' ~cancel_msg content' =
+let modal ~room_modal ~title' content' =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   Vdom.fullnode "" "dialog" "" ""
-    [ id id'
+    [ id (Room_modals.modal_to_id room_modal)
     ; class'
         "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
          border-contrast-light dark:border-contrast-dark text-contrast-light \
@@ -31,9 +31,35 @@ let modal ~id' ~title' ~cancel_msg content' =
             [ class' "float-right m-4 cursor-pointer"
             ; Icons.aria_label "Close"
             ; title "Close"
-            ; Tea.Html.Events.onClick cancel_msg ]
+            ; Tea.Html.Events.onClick (closeModal room_modal) ]
             [Icons.icon "close"] ]
     :: content' )
+
+let confirm_modal ~room_modal ~title' ~body' ?confirm_msg ~confirm_text () =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let content' =
+    [ p [class' "m-4"] [text body']
+    ; div
+        [class' "flex justify-around mb-4 gap-4"]
+        [ Components.button_link ~msg:(closeModal room_modal)
+            ~classes:
+              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
+               shadow hover:bg-dominant-soft-light hover:shadow-md \
+               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
+               py-2"
+            "Cancel"
+        ; Components.button_link ?msg:confirm_msg
+            ~classes:
+              "cursor-pointer rounded-lg border-2 font-bold shadow \
+               bg-contrast-light text-dominant-soft-light \
+               hover:bg-dominant-light hover:text-contrast-light \
+               hover:shadow-md dark:bg-contrast-dark \
+               dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+               dark:hover:text-contrast-dark px-4 py-2"
+            confirm_text ] ]
+  in
+  modal ~room_modal ~title' content'
 
 let display_modal model room =
   let current_display = model.display in
@@ -64,9 +90,7 @@ let display_modal model room =
               ~icon:(display_to_icon display) text ] )
   in
   let content' = [ul [class' ""] other_buttons] in
-  modal ~id':"display_modal" ~title':"Change display"
-    ~cancel_msg:(closeModal SelectNewDisplay)
-    content'
+  modal ~room_modal:SelectNewDisplay ~title':"Change display" content'
 
 let coming_soon_modal =
   let open Tea.Html in
@@ -76,40 +100,11 @@ let coming_soon_modal =
         [class' "m-4"]
         [text "This feature is not implemented yet, try again later!"] ]
   in
-  modal ~id':"coming_soon_modal" ~title':"Coming soon"
-    ~cancel_msg:(closeModal ComingSoon) content'
-
-let confirm_modal ~id' ~title' ~cancel_msg ~body' ?confirm_msg ~confirm_text ()
-    =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  let content' =
-    [ p [class' "m-4"] [text body']
-    ; div
-        [class' "flex justify-around mb-4 gap-4"]
-        [ Components.button_link ~msg:cancel_msg
-            ~classes:
-              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
-               shadow hover:bg-dominant-soft-light hover:shadow-md \
-               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
-               py-2"
-            "Cancel"
-        ; Components.button_link ?msg:confirm_msg
-            ~classes:
-              "cursor-pointer rounded-lg border-2 font-bold shadow \
-               bg-contrast-light text-dominant-soft-light \
-               hover:bg-dominant-light hover:text-contrast-light \
-               hover:shadow-md dark:bg-contrast-dark \
-               dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
-               dark:hover:text-contrast-dark px-4 py-2"
-            confirm_text ] ]
-  in
-  modal ~id' ~title' ~cancel_msg content'
+  modal ~room_modal:ComingSoon ~title':"Coming soon" content'
 
 let leave_room_modal room =
-  confirm_modal ~id':"leave_room_modal" ~title':"Leave room"
+  confirm_modal ~room_modal:ConfirmLeaveRoom ~title':"Leave room"
     ~body':("Are you sure you want to leave " ^ room##name ^ " ?")
-    ~cancel_msg:(closeModal ConfirmLeaveRoom)
     ~confirm_msg:leaveRoom ~confirm_text:"Leave" ()
 
 let delete_message_modal confirm_delete_message =
@@ -120,10 +115,9 @@ let delete_message_modal confirm_delete_message =
     | Some event ->
         Some (redactMessage event)
   in
-  confirm_modal ~id':"delete_message_modal" ~title':"Delete message"
-    ~body':"Are you sure you want to delete this message ?"
-    ~cancel_msg:(closeModal ConfirmDeleteMessage)
-    ?confirm_msg:msg ~confirm_text:"Delete" ()
+  confirm_modal ~room_modal:ConfirmDeleteMessage ~title':"Delete message"
+    ~body':"Are you sure you want to delete this message ?" ?confirm_msg:msg
+    ~confirm_text:"Delete" ()
 
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
