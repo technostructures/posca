@@ -132,4 +132,6 @@ and relations_container =
   Js.t
 
 and room_state =
-  < getStateEvents: string -> matrix_event array [@mel.meth] > Js.t
+  < getStateEvents: string -> matrix_event array [@mel.meth]
+  ; maySendRedactionForEvent: matrix_event -> string -> bool [@mel.meth] >
+  Js.t
