@@ -5,8 +5,6 @@ type msg =
   | LoadedTimelineWindow of
       Matrix.matrix_event option * (Matrix.timeline_window, string) result
   | ChangeDisplay of string
-  | ShowDisplayModal
-  | HideDisplayModal
   | SentMessage of (< event_id: string > Js.t, string) result
   | ChangedDisplay of (bool, string) result
   | GotEvent of
@@ -20,8 +18,10 @@ type msg =
   | TimelineMsg of string * Timeline.msg
   | LeaveRoom
   | RoomLeft of (unit, string) result
-  | ShowLeaveRoomModal
-  | HideLeaveRoomModal
+  | ShowModal of Room_modals.modal
+  | CloseModal of Room_modals.modal
+  | RedactMessage of Matrix.matrix_event
+  | RedactedMessage of (< event_id: string > Js.t, string) result
 [@@deriving accessors]
 
 type model =
@@ -29,7 +29,8 @@ type model =
   ; room: Matrix.room
   ; timelines: Timeline.model Js.Dict.t
   ; current_thread: string option (* TODO: current_event may be enough *)
-  ; current_event: Matrix.matrix_event option }
+  ; current_event: Matrix.matrix_event option
+  ; confirm_delete_message: Matrix.matrix_event option }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -78,10 +79,6 @@ let msg_to_string = function
       "LoadedTimelineWindow"
   | ChangeDisplay _ ->
       "ChangeDisplay"
-  | ShowDisplayModal ->
-      "ShowDisplayModal"
-  | HideDisplayModal ->
-      "HideDisplayModal"
   | SentMessage _ ->
       "SentMessage"
   | ChangedDisplay _ ->
@@ -98,10 +95,14 @@ let msg_to_string = function
       "LeaveRoom"
   | RoomLeft _ ->
       "RoomLeft"
-  | ShowLeaveRoomModal ->
-      "ShowLeaveRoomModal"
-  | HideLeaveRoomModal ->
-      "HideLeaveRoomModal"
+  | ShowModal _ ->
+      "ShowModal"
+  | CloseModal _ ->
+      "CloseModal"
+  | RedactMessage _ ->
+      "RedactMessage"
+  | RedactedMessage _ ->
+      "RedactedMessage"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -208,7 +209,8 @@ let init room maybe_event_id =
     ; timelines= Js.Dict.empty ()
     ; room
     ; current_thread= None
-    ; current_event= None }
+    ; current_event= None
+    ; confirm_delete_message= None }
   , init_room_cmd room maybe_event_id )
 
 let change_display_cmd display room =
@@ -220,6 +222,12 @@ let change_display_cmd display room =
 
 let leave_room_cmd room_id =
   Matrix.Client.client##leave room_id |. Tea_promise.result roomLeft
+
+let redact_cmd event msg =
+  let room_id = event##getRoomId () in
+  Tea_promise.result
+    (Matrix.Client.client##redactEvent room_id (event##getId ()))
+    msg
 
 let update (room : Matrix.room) model = function
   | GoTo _ ->
@@ -286,12 +294,6 @@ let update (room : Matrix.room) model = function
       let () = Html.close_modal "display_modal" in
       let cmd = change_display_cmd display room in
       ({model with display= string_to_display display}, cmd)
-  | ShowDisplayModal ->
-      let () = Html.show_modal "display_modal" in
-      (model, Tea.Cmd.none)
-  | HideDisplayModal ->
-      let () = Html.close_modal "display_modal" in
-      (model, Tea.Cmd.none)
   | ChangedDisplay (Ok res) ->
       let () = Js.log res in
       (model, Tea.Cmd.none)
@@ -361,6 +363,13 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.map (eventMsg event) event_cmd)
   | TimelineMsg (_timeline_id, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
+  | TimelineMsg (_timeline_id, SelectForRedaction event) ->
+      ( {model with confirm_delete_message= Some event}
+      , Tea.Cmd.msg (showModal ConfirmDeleteMessage) )
+  | TimelineMsg (_timeline_id, ShowModal modal) ->
+      (model, Tea.Cmd.msg (ShowModal modal))
+  | TimelineMsg (_timeline_id, CloseModal modal) ->
+      (model, Tea.Cmd.msg (CloseModal modal))
   | TimelineMsg (_timeline_id, EventMsg (event, event_msg)) ->
       let event_cmd = Event.update_event room event event_msg in
       (model, Tea.Cmd.map (eventMsg event) event_cmd)
@@ -389,9 +398,21 @@ let update (room : Matrix.room) model = function
   | RoomLeft (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | ShowLeaveRoomModal ->
-      let () = Html.show_modal "leave_room_modal" in
+  | ShowModal modal ->
+      let () = Room_modals.show modal in
       (model, Tea.Cmd.none)
-  | HideLeaveRoomModal ->
-      let () = Html.close_modal "leave_room_modal" in
+  | CloseModal modal ->
+      let () = Room_modals.close modal in
+      (model, Tea.Cmd.none)
+  | RedactMessage event ->
+      ( {model with confirm_delete_message= None}
+      , Tea.Cmd.batch
+          [ redact_cmd event redactedMessage
+          ; Tea.Cmd.msg (CloseModal ConfirmDeleteMessage) ] )
+  | RedactedMessage (Ok _res) ->
+      (* let () = Js.log res in *)
+      (model, Tea.Cmd.none)
+  | RedactedMessage (Error err) ->
+      let () = Js.log err in
+      (* TODO: show an error message *)
       (model, Tea.Cmd.none)

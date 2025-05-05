@@ -65,7 +65,8 @@ let display_modal model room =
   in
   let content' = [ul [class' ""] other_buttons] in
   modal ~id':"display_modal" ~title':"Change display"
-    ~cancel_msg:hideDisplayModal content'
+    ~cancel_msg:(closeModal SelectNewDisplay)
+    content'
 
 let coming_soon_modal =
   let open Tea.Html in
@@ -76,9 +77,9 @@ let coming_soon_modal =
         [text "This feature is not implemented yet, try again later!"] ]
   in
   modal ~id':"coming_soon_modal" ~title':"Coming soon"
-    ~cancel_msg:Timeline.hideComingSoonModal content'
+    ~cancel_msg:(closeModal ComingSoon) content'
 
-let confirm_modal ~id' ~title' ~cancel_msg ~body' ~confirm_msg ~confirm_text ()
+let confirm_modal ~id' ~title' ~cancel_msg ~body' ?confirm_msg ~confirm_text ()
     =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -93,7 +94,7 @@ let confirm_modal ~id' ~title' ~cancel_msg ~body' ~confirm_msg ~confirm_text ()
                dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
                py-2"
             "Cancel"
-        ; Components.button_link ~msg:confirm_msg
+        ; Components.button_link ?msg:confirm_msg
             ~classes:
               "cursor-pointer rounded-lg border-2 font-bold shadow \
                bg-contrast-light text-dominant-soft-light \
@@ -108,19 +109,21 @@ let confirm_modal ~id' ~title' ~cancel_msg ~body' ~confirm_msg ~confirm_text ()
 let leave_room_modal room =
   confirm_modal ~id':"leave_room_modal" ~title':"Leave room"
     ~body':("Are you sure you want to leave " ^ room##name ^ " ?")
-    ~cancel_msg:hideLeaveRoomModal ~confirm_msg:leaveRoom ~confirm_text:"Leave"
-    ()
+    ~cancel_msg:(closeModal ConfirmLeaveRoom)
+    ~confirm_msg:leaveRoom ~confirm_text:"Leave" ()
 
-let delete_message_modal timeline =
+let delete_message_modal confirm_delete_message =
   let msg =
-    timeline.Timeline.current_event_delete_prompt
-    |. Belt.Option.map Timeline.redactMessage
-    |. Belt.Option.getUnsafe
+    match confirm_delete_message with
+    | None ->
+        None
+    | Some event ->
+        Some (redactMessage event)
   in
   confirm_modal ~id':"delete_message_modal" ~title':"Delete message"
     ~body':"Are you sure you want to delete this message ?"
-    ~cancel_msg:Timeline.hideDeleteMessageModal ~confirm_msg:msg
-    ~confirm_text:"Delete" ()
+    ~cancel_msg:(closeModal ConfirmDeleteMessage)
+    ?confirm_msg:msg ~confirm_text:"Delete" ()
 
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
@@ -299,10 +302,12 @@ let view model room =
   let room_dropdown =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
-        [ Components.button_link ~msg:showDisplayModal ~icon:"eye"
-            "Change display"
-        ; Components.button_link ~msg:showLeaveRoomModal ~icon:"sign-out"
-            "Leave room" ]
+        [ Components.button_link
+            ~msg:(showModal SelectNewDisplay)
+            ~icon:"eye" "Change display"
+        ; Components.button_link
+            ~msg:(showModal ConfirmLeaveRoom)
+            ~icon:"sign-out" "Leave room" ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -367,7 +372,10 @@ let view model room =
   (* Js.log model.timelines; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col relative"]
-    ( [display_modal model room; leave_room_modal room; room_header]
-    @ display_if_loaded (fun timeline ->
-          [delete_message_modal timeline; coming_soon_modal]
-          @ dispatch_display model timeline room ) )
+    ( [ display_modal model room
+      ; leave_room_modal room
+      ; delete_message_modal model.confirm_delete_message
+      ; coming_soon_modal
+      ; room_header ]
+    @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
+    )
