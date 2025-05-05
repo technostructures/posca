@@ -73,7 +73,7 @@ let reply_view event =
               img
                 [ class'
                     "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
-                     border-dominant-soft-light select-none text-right \
+                     border-dominant-soft-light text-right select-none \
                      dark:border-dominant-soft-dark"
                 ; src url ]
                 []
@@ -123,8 +123,8 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "mr-2 inline-block rounded-full select-none border-[0.1em] \
-                 border-dominant-soft-light text-right \
+                "mr-2 inline-block rounded-full border-[0.1em] \
+                 border-dominant-soft-light text-right select-none \
                  dark:border-dominant-soft-dark"
             ; src url ]
             []
@@ -155,22 +155,22 @@ let message_view room event =
       [class' "flex items-center justify-between"]
       [ username_view
       ; Common_view.time_view room event "ml-auto"
-          "md:invisible p-1 font-light max-md:text-xs italic \
-           group-hover:visible" ]
+          "p-1 font-light italic group-hover:visible max-md:text-xs \
+           md:invisible" ]
   in
   let dropdown_view =
     div []
       [ Common_view.message_actions_dropdown room event
-          "mt-2 md:invisible group-hover:visible" ]
+          "mt-2 group-hover:visible md:invisible" ]
   in
   div
     ~unique:(event##getId ())
-    [class' "group mt-2 mr-2 md:mr-4 block flex flex-row"; id (event##getId ())]
+    [class' "group mt-2 mr-2 block flex flex-row md:mr-4"; id (event##getId ())]
     [ avatar_view
     ; div
         [class' "w-full"]
         [ user_time_view
-        ; div [class' "flex flex-row mt-2 gap-2"] [content_view; dropdown_view]
+        ; div [class' "mt-2 flex flex-row gap-2"] [content_view; dropdown_view]
         ] ]
 
 let input_area timeline room =
@@ -195,7 +195,7 @@ let view timeline room events =
   [ div
       ~unique:(room##roomId ^ "chat")
       [ id "message-list"
-      ; class' "grow overflow-y-scroll pl-4 gradient-fade-to-b"
+      ; class' "gradient-fade-to-b grow overflow-y-scroll pl-4"
       ; Scroll.on_scroll scrolled ]
       message_list
   ; input_area timeline room ]

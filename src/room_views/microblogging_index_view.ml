@@ -35,9 +35,9 @@ let view timeline room events =
              [class' ""]
              [ div
                  [ class'
-                     "z-10 w-full h-4 absolute bg-linear-to-b \
-                      from-dominant-light dark:from-dominant-dark \
-                      to-transparent" ]
+                     "absolute z-10 h-4 w-full bg-linear-to-b \
+                      from-dominant-light to-transparent \
+                      dark:from-dominant-dark" ]
                  []
              ; div
                  [class' "mx-auto max-w-(--breakpoint-md) pt-4"]
@@ -51,6 +51,6 @@ let view timeline room events =
   ; div
       ~unique:(room##roomId ^ "microblogging")
       [ id "message-list"
-      ; class' "grow space-y-10 overflow-y-scroll pb-4 gradient-fade-to-b"
+      ; class' "gradient-fade-to-b grow space-y-10 overflow-y-scroll pb-4"
       ; Scroll.on_scroll scrolled ]
       message_list ]

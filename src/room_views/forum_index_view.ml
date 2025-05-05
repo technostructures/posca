@@ -34,16 +34,16 @@ let send_box timeline room =
   if room##maySendMessage () && timeline.send_editor.state != Closed then
     div ~unique:room##roomId
       [ id "input-area"
-      ; class' "max-h-3/4 m-t-2 bottom-0 relative flex shrink-0 p-4" ]
+      ; class' "m-t-2 relative bottom-0 flex max-h-3/4 shrink-0 p-4" ]
       [ button
-          [ class' "absolute right-3 top-3"
+          [ class' "absolute top-3 right-3"
           ; Icons.aria_label "Close"
           ; title "Close"
           ; onClick hideSendBox ]
           [Icons.icon "close"]
       ; div
           [ class'
-              "grow flex flex-1 flex-col overflow-auto rounded-[18px] \
+              "flex flex-1 grow flex-col overflow-auto rounded-[18px] \
                text-contrast-light shadow-none outline-hidden \
                hover:border-contrast-light/50 focus:border-contrast-light/50 \
                focus-visible:border-contrast-light/50 dark:text-contrast-dark \
@@ -107,24 +107,24 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
             [text post_title] ]
     ; td
         [ class'
-            "flex justify-center whitespace-nowrap px-4 pt-4 md:table-cell \
+            "flex justify-center px-4 pt-4 whitespace-nowrap md:table-cell \
              md:pt-0" ]
         [Common_view.likes_count_view ~invert_colors:true room event]
     ; td
         [ class'
-            "flex justify-center whitespace-nowrap px-4 py-2 md:table-cell \
+            "flex justify-center px-4 py-2 whitespace-nowrap md:table-cell \
              md:py-0" ]
         [Common_view.all_replies_count_view_thread ~invert_colors:true event]
     ; td
         [ class'
-            "flex justify-center whitespace-nowrap px-4 pb-4 text-center \
-             text-contrast-light/50 dark:text-contrast-dark/50 md:table-cell \
-             md:pb-0" ]
+            "flex justify-center px-4 pb-4 text-center whitespace-nowrap \
+             text-contrast-light/50 md:table-cell md:pb-0 \
+             dark:text-contrast-dark/50" ]
         [Common_view.time_view room (get_latest_reply event) "" "italic"]
     ; td
         [class' ""]
         [ Common_view.message_actions_dropdown room event
-            "md:mr-auto md:invisible group-hover:visible" ] ]
+            "group-hover:visible md:invisible md:mr-auto" ] ]
 
 let view timeline room (events : Matrix.matrix_event array) =
   let open Tea.Html in
@@ -142,19 +142,19 @@ let view timeline room (events : Matrix.matrix_event array) =
       [ table
           [class' "mx-8 h-max w-full"]
           [ thead
-              [class' "sticky left-0 top-0"]
+              [class' "sticky top-0 left-0"]
               [ tr []
                   [ th
                       [class' "w-full"]
                       [ Components.button_link ~msg:ShowSendBox
                           ~classes:
-                            "mb-4 mt-8 w-fit cursor-pointer rounded-lg border \
-                             border-2 bg-dominant-light px-8 py-2 shadow \
+                            "mt-8 mb-4 w-fit cursor-pointer rounded-lg border \
+                             border-2 border-contrast-light bg-dominant-light \
+                             px-8 py-2 text-contrast-light shadow \
                              hover:bg-dominant-soft-light hover:shadow-md \
-                             dark:bg-dominant-dark \
-                             dark:hover:bg-dominant-soft-dark \
-                             border-contrast-light dark:border-contrast-dark \
-                             text-contrast-light dark:text-contrast-dark"
+                             dark:border-contrast-dark dark:bg-dominant-dark \
+                             dark:text-contrast-dark \
+                             dark:hover:bg-dominant-soft-dark"
                           "New thread" ]
                   ; th [class' "whitespace-nowrap"] []
                   ; th [class' "whitespace-nowrap"] []

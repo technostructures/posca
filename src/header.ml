@@ -48,7 +48,7 @@ let view model =
       [ Router.link goTo Index
           ~props:
             [ class'
-                "flex flex-row justify-center p-0 md:justify-start select-none "
+                "flex flex-row justify-center p-0 select-none md:justify-start "
             ]
           [ img
               [ class' "m-0 hidden h-10 dark:block"
@@ -103,7 +103,7 @@ let view model =
               (img
                  [ class'
                      "mr-2 inline-block h-6 w-6 rounded-full border-2 \
-                      border-contrast-light select-none text-right \
+                      border-contrast-light text-right select-none \
                       dark:border-contrast-dark"
                  ; src url ]
                  [] ) )
@@ -145,9 +145,9 @@ let view model =
   header
     [ class'
         "h-14 shrink-0 items-center border-b-[3px] border-contrast-light \
-         bg-dominant-light px-4 text-lg text-contrast-light dark:border-b-4 \
-         dark:border-contrast-dark dark:bg-dominant-dark \
-         dark:text-contrast-dark md:mx-0 md:h-16" ]
+         bg-dominant-light px-4 text-lg text-contrast-light md:mx-0 md:h-16 \
+         dark:border-b-4 dark:border-contrast-dark dark:bg-dominant-dark \
+         dark:text-contrast-dark" ]
     [ nav
         [class' "h-full"]
         [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] all_buttons]

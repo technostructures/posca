@@ -109,8 +109,8 @@ let update model = function
 
 let display_border = function
   | Matrix.Space ->
-      "border-room-space-light dark:border-room-space-dark \
-       hover:bg-room-space-light dark:hover:border-room-space-dark"
+      "border-room-space-light hover:bg-room-space-light \
+       dark:border-room-space-dark dark:hover:border-room-space-dark"
   | Chat ->
       "border-room-chat-light hover:bg-room-chat-light/20 \
        dark:border-room-chat-dark dark:hover:bg-room-chat-dark/20"
@@ -188,8 +188,8 @@ let form_view model maybe_space_id =
     ~unique:(Belt.Option.getWithDefault maybe_space_id "")
     [ onSubmit (createRoom maybe_space_id)
     ; class'
-        "cut-corners-borders dark:cut-corners-borders-dark mx-auto \
-         bg-dominant-soft-light p-10 dark:bg-dominant-soft-dark" ]
+        "cut-corners-borders mx-auto bg-dominant-soft-light p-10 \
+         dark:bg-dominant-soft-dark dark:cut-corners-borders-dark" ]
     [ h1
         [ class'
             "mb-5 text-center text-2xl font-bold text-contrast-light \
@@ -224,9 +224,9 @@ let form_view model maybe_space_id =
             [class' "text-center"]
             [ button
                 [ class'
-                    "mb-4 mt-8 rounded-lg border-2 border-contrast-light \
-                     dark:border-contrast-dark bg-dominant-soft-light px-8 \
-                     py-2 hover:bg-dominant-light dark:bg-dominant-soft-dark \
+                    "mt-8 mb-4 rounded-lg border-2 border-contrast-light \
+                     bg-dominant-soft-light px-8 py-2 hover:bg-dominant-light \
+                     dark:border-contrast-dark dark:bg-dominant-soft-dark \
                      dark:hover:bg-dominant-dark"
                 ; type' "submit" ]
                 [text (T.create_chat_submit ())] ] ] ]
