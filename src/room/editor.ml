@@ -332,10 +332,10 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
                border-dominant-light py-1 text-contrast-light \
                hover:text-contrast-light/50 disabled:text-neutral-soft-dark/20 \
                dark:border-dominant-dark dark:text-contrast-dark/50 \
-               dark:hover:text-neutral-soft-light \
-               dark:disabled:text-neutral-soft-light/20"
+               dark:hover:text-contrast-dark \
+               dark:disabled:text-contrast-dark/20"
             , true )
-          ; ("!dark:text-contrast-dark text-contrast-light!", active)
+          ; ("!dark:text-contrast-dark text-contrast-light", active)
           ; ("border-r", br)
           ; ("border-l", bl) ]
       ; Attributes.disabled disabled
