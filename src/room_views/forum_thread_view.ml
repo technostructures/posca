@@ -50,8 +50,8 @@ let message_view_sender ?(additional_classes = "") room event =
             [ Common_view.time_view room event
                 "min-w-[60px] text-right my-2 ml-auto md:ml-0"
                 "md:mr-2 text-sm italic text-alternate-gray"
-            ; Common_view.show_message_dropdown "md:mr-auto md:hidden" event ]
-        ]
+            ; Common_view.message_actions_dropdown "md:mr-auto md:hidden" event
+            ] ]
 
 let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
     ~level () =
@@ -115,7 +115,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
                 [ Common_view.likes_count_view ~invert_colors:true room event
                 ; Common_view.replies_count_view ~invert_colors:true room event
                 ] ]
-        ; Common_view.show_message_dropdown
+        ; Common_view.message_actions_dropdown
             "md:mr-auto invisible group-hover:visible" event ]
     ; reply_box ]
 

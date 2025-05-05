@@ -126,7 +126,7 @@ let time_view room event link_classes time_classes =
         [class' time_classes; Vdom.prop "datetime" iso_date]
         [text (Time_ago.format date)] ]
 
-let message_dropdown_content dropdown_classes event =
+let message_actions_dropdown_content dropdown_classes event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
       Tea.Html.noNode
@@ -151,12 +151,12 @@ let message_dropdown_content dropdown_classes event =
                 ~msg:(ShowModal ComingSoon) ]
           ~button_icon:"room-menu" ~button_label:"More"
 
-let show_message_dropdown dropdown_classes event =
+let message_actions_dropdown dropdown_classes event =
   match Matrix_event.parse_message event with
   | Redacted ->
       Tea.Html.noNode
   | Text _ | Image _ | Video _ | Audio _ ->
-      message_dropdown_content dropdown_classes event
+      message_actions_dropdown_content dropdown_classes event
 
 let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
     event =
@@ -219,7 +219,8 @@ let card_sender_layout ~container_class ~right_container_class room event
         [avatar_view; div [] [user_name_view; user_id_view]]
     ; div
         [class' right_container_class]
-        [time_view room event "" time_class; show_message_dropdown "" event] ]
+        [time_view room event "" time_class; message_actions_dropdown "" event]
+    ]
 
 let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
     ~large ~additional_classes =
