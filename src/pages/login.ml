@@ -160,7 +160,7 @@ let view model =
                       [ type' "submit"
                       ; disabled model.waiting
                       ; class'
-                          "mb-4 mt-8 rounded-lg border-2 \
+                          "mt-8 mb-4 rounded-lg border-2 \
                            bg-dominant-soft-light px-8 py-2 \
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
@@ -217,7 +217,7 @@ let view model =
                       [ type' "submit"
                       ; disabled model.waiting
                       ; class'
-                          "cursor-pointer mb-4 mt-8 rounded-lg border-2 \
+                          "mt-8 mb-4 cursor-pointer rounded-lg border-2 \
                            bg-dominant-soft-light px-8 py-2 \
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
@@ -236,9 +236,9 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
-            "cut-corners-borders dark:cut-corners-borders-dark mx-auto \
-             border-contrast-light bg-dominant-soft-light p-10 \
-             dark:bg-dominant-soft-dark" ]
+            "cut-corners-borders mx-auto border-contrast-light \
+             bg-dominant-soft-light p-10 dark:bg-dominant-soft-dark \
+             dark:cut-corners-borders-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Login"]
         ; error_view model.error
         ; step_view model.step ] ]

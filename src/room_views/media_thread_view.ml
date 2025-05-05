@@ -4,7 +4,7 @@ open Tea.Html.Attributes
 
 let pills_after_view room root_event =
   div
-    [class' "md:mt-4 hidden justify-end gap-8 px-5 md:flex"]
+    [class' "hidden justify-end gap-8 px-5 md:mt-4 md:flex"]
     [ Common_view.replies_count_view ~invert_colors:true room root_event
     ; Common_view.likes_count_view ~invert_colors:true room root_event ]
 
@@ -28,13 +28,13 @@ let sender_before_view room root_event =
       ~user_id_view ~large ~additional_classes =
     Common_view.card_sender_layout
       ~container_class:
-        "@container z-40 flex w-full md:items-start justify-between md:gap-4"
+        "@container z-40 flex w-full justify-between md:items-start md:gap-4"
       ~right_container_class:
-        "flex flex-wrap w-1/3 justify-end @min-[350px]:gap-2" room event
+        "flex w-1/3 flex-wrap justify-end @min-[350px]:gap-2" room event
       ~avatar_view ~user_name_view ~user_id_view ~large ~additional_classes
   in
   div
-    [class' "flex p-4 w-full lg:hidden "]
+    [class' "flex w-full p-4 lg:hidden "]
     [ Common_view.message_card_sender room root_event
         ~layout:sender_before_custom_layout ]
 
@@ -51,14 +51,14 @@ let media_thread_view model room timeline root_event current_event media_tag =
     [ sender_before_view room root_event
     ; div
         [ class'
-            "min-w-2/5 md:m-4 md:max-h-full flex grow items-center \
-             justify-center relative"
+            "relative flex min-w-2/5 grow items-center justify-center md:m-4 \
+             md:max-h-full"
         ; id (root_event##getId ()) ]
         [media_tag]
     ; div
         [class' ""]
         [ div
-            [class' "max-h-full overflow-y-auto overflow-x-hidden xl:w-[500px]"]
+            [class' "max-h-full overflow-x-hidden overflow-y-auto xl:w-[500px]"]
             [ div
                 [class' "flex"]
                 [ Common_view.message_card_sender
@@ -71,8 +71,8 @@ let media_thread_view model room timeline root_event current_event media_tag =
             ; reply_box
             ; Common_view.thread_buttons
                 ~additional_classes:
-                  "bg-transparent !left-8 !top-0 z-50 !float-none \
-                   justify-center py-2 "
+                  "!top-0 !left-8 z-50 !float-none justify-center \
+                   bg-transparent py-2 "
                 room current_event
             ; comments_part_view model room timeline root_event ] ] ]
 
@@ -96,7 +96,7 @@ let thread_view (model : Room.model) room timeline root_event current_event =
           ~resize_method:None image_params
     | Video video_params ->
         Media_components.video_to_html
-          ~classes:"md:absolute top-0 left-0 w-full h-full max-h-[80vh]"
+          ~classes:"top-0 left-0 h-full max-h-[80vh] w-full md:absolute"
           ~autoplay_enabled:true ~controls_enabled:true video_params
     | Audio audio_params ->
         Media_components.audio_to_html ~classes:"w-full " ~autoplay_enabled:true

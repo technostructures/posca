@@ -44,7 +44,7 @@ let message_body ?(should_remove_title = false) event =
       Media_components.image_to_html image_content
   | Video video_content ->
       Media_components.video_to_html
-        ~classes:"max-w-full overflow-hidden max-h-[calc(100vh-18rem)]"
+        ~classes:"max-h-[calc(100vh-18rem)] max-w-full overflow-hidden"
         ~media_classes:"max-w-full overflow-hidden " ~fit:"scale-down"
         video_content
   | Audio audio_content ->
@@ -180,8 +180,8 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
           | Some url ->
               img
                 [ class'
-                    "h-10 w-10 rounded-full border-2 select-none \
-                     border-contrast-light dark:border-contrast-dark"
+                    "h-10 w-10 rounded-full border-2 border-contrast-light \
+                     select-none dark:border-contrast-dark"
                 ; src url ]
                 []
           | None ->
@@ -199,7 +199,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
                md:@max-[250px]:hidden" ]
           [ div
               [ class'
-                  "mr-2 flex-auto text-base italic text-contrast-light/50 \
+                  "mr-2 flex-auto text-base text-contrast-light/50 italic \
                    dark:text-contrast-dark/50" ]
               [text sender##userId] ]
       in
@@ -211,8 +211,8 @@ let card_sender_layout ~container_class ~right_container_class room event
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let time_class =
-    "md:@max-[350px]:hidden whitespace-nowrap text-sm italic \
-     text-contrast-light/70 dark:text-contrast-dark/70"
+    "text-sm whitespace-nowrap text-contrast-light/70 italic \
+     md:@max-[350px]:hidden dark:text-contrast-dark/70"
   in
   div
     [ classList
@@ -230,10 +230,10 @@ let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
     ~large ~additional_classes =
   card_sender_layout
     ~container_class:
-      "@container flex w-full md:items-start justify-between gap-4"
+      "@container flex w-full justify-between gap-4 md:items-start"
     ~right_container_class:
-      "default flex flex-wrap w-1/3 md:justify-between justify-end \
-       md:items-center @min-[350px]:gap-2"
+      "default flex w-1/3 flex-wrap justify-end md:items-center \
+       md:justify-between @min-[350px]:gap-2"
     room event ~avatar_view ~user_name_view ~user_id_view ~large
     ~additional_classes
 
@@ -241,11 +241,11 @@ let sender_media_layout room event ~avatar_view ~user_name_view ~user_id_view
     ~large ~additional_classes =
   card_sender_layout
     ~container_class:
-      "@container z-50 flex w-full md:items-start justify-between gap-2 \
+      "@container z-50 flex w-full justify-between gap-2 md:items-start \
        md:gap-4"
     ~right_container_class:
-      "flex flex-wrap w-1/3 justify-end md:justify-between md:items-center \
-       @min-[350px]:gap-2"
+      "flex w-1/3 flex-wrap justify-end min-[350px]:gap-2 md:items-center \
+       md:justify-between"
     room event ~avatar_view ~user_name_view ~user_id_view ~large
     ~additional_classes
 
@@ -256,8 +256,7 @@ let message_card_reply_box event state =
     [class' "p-2"]
     [ Editor.view
         ~container_classes:
-          "border-t-2 border-dominant-soft-light  \
-           dark:border-dominant-soft-dark"
+          "border-t-2 border-dominant-soft-light dark:border-dominant-soft-dark"
         ~textarea_classes:"h-24 bg-dominant-light! dark:bg-dominant-dark!"
         ~close_button:false state.Event.reply_editor
       |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
@@ -285,14 +284,14 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
     else noNode
   in
   div
-    [class' "relative grow w-full"]
+    [class' "relative w-full grow"]
     [ div
         [ classList
             [ ("grow overflow-hidden p-5", true)
-            ; ( "cut-corners bg-dominant-soft-light dark:bg-dominant-soft-dark"
+            ; ( "bg-dominant-soft-light cut-corners dark:bg-dominant-soft-dark"
               , not is_focused )
-            ; ( "cut-corners-borders dark:cut-corners-borders-dark \
-                 bg-dominant-light dark:bg-dominant-dark"
+            ; ( "cut-corners-borders bg-dominant-light dark:bg-dominant-dark \
+                 dark:cut-corners-borders-dark"
               , is_focused )
             ; ("ml-4", (not is_indented) && left = noNode)
             ; ("md:ml-5", (not is_indented) && left = noNode && large)
@@ -310,7 +309,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             ; div
                 [ classList
                     [ ("flex flex-row justify-end gap-8", true)
-                    ; ("md:gap-2 md:flex-col md:justify-start", large) ] ]
+                    ; ("md:flex-col md:justify-start md:gap-2", large) ] ]
                 [replies_count_view room event; likes_count_view room event] ]
         ]
     ; reply_box ]
@@ -428,7 +427,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     | All ->
         (* Js.log "all" ; *)
         div
-          [classList [("ml-10 mr-5", true); ("md:ml-14", large)]]
+          [classList [("mr-5 ml-10", true); ("md:ml-14", large)]]
           ( Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap
                (Event.find_or_fetch_event room timeline.timeline_window)
@@ -445,7 +444,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         [ classList
             [ ("mx-auto max-w-(--breakpoint-md)", true)
             ; ("relative mb-8 block", level = 0)
-            ; ( "before:absolute before:bottom-0 before:left-6 before:top-5 \
+            ; ( "before:absolute before:top-5 before:bottom-0 before:left-6 \
                  before:border-l-2"
               , level = 0 && shows_children
                 && Belt.Set.String.size state.children != 0 )

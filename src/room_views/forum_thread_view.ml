@@ -18,7 +18,7 @@ let message_view_sender ?(additional_classes = "") room event =
               img
                 [ class'
                     "h-10 w-10 rounded-full border-2 border-contrast-light \
-                     dark:border-contrast-dark md:h-16 md:w-16"
+                     md:h-16 md:w-16 dark:border-contrast-dark"
                 ; src url ]
                 []
           | None ->
@@ -34,7 +34,7 @@ let message_view_sender ?(additional_classes = "") room event =
       let user_id_view =
         div
           [ class'
-              "mr-2 flex-auto text-xs italic text-contrast-light/50 \
+              "mr-2 flex-auto text-xs text-contrast-light/50 italic \
                dark:text-contrast-dark/50" ]
           [text sender##userId]
       in
@@ -48,8 +48,8 @@ let message_view_sender ?(additional_classes = "") room event =
         ; div
             [class' "flex flex-col items-end"]
             [ Common_view.time_view room event
-                "min-w-[60px] text-right my-2 ml-auto md:ml-0"
-                "md:mr-2 text-sm italic text-alternate-gray"
+                "my-2 ml-auto min-w-[60px] text-right md:ml-0"
+                "text-sm text-alternate-gray italic md:mr-2"
             ; Common_view.message_actions_dropdown room event
                 "md:mr-auto md:hidden" ] ]
 
@@ -81,15 +81,15 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
              dark:border-dominant-soft-dark"
           , level > 1 && not is_indented )
         ; ("grow overflow-hidden md:p-5", true)
-        ; ( "relative before:absolute before:bottom-0 before:left-0 \
-             before:top-0 before:border-l-2 \
-             before:border-l-dominant-contrast-light \
-             dark:before:border-l-dominant-contrast-dark"
+        ; ( "before:border-l-dominant-contrast-light \
+             dark:before:border-l-dominant-contrast-dark relative \
+             before:absolute before:top-0 before:bottom-0 before:left-0 \
+             before:border-l-2"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
-        ; ( "cut-corners-borders dark:cut-corners-borders-dark \
-             border-dominant-soft-light bg-dominant-soft-light \
-             dark:border-dominant-soft-dark dark:bg-dominant-soft-dark"
+        ; ( "cut-corners-borders border-dominant-soft-light \
+             bg-dominant-soft-light dark:border-dominant-soft-dark \
+             dark:bg-dominant-soft-dark dark:cut-corners-borders-dark"
           , is_focused )
         ; ("dark:bg-dominant-dark", not is_focused)
         ; ("ml-4", (not is_indented) && left = noNode)
@@ -115,7 +115,7 @@ let message_view_inner ?(large = true) ~room ~event ~is_indented ~left ~right
                 ; Common_view.replies_count_view ~invert_colors:true room event
                 ] ]
         ; Common_view.message_actions_dropdown room event
-            "md:mr-auto invisible group-hover:visible" ]
+            "invisible group-hover:visible md:mr-auto" ]
     ; reply_box ]
 
 let rec message_view ?(large = true) ~model ~timeline ~room ~event
@@ -147,11 +147,12 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
         (* Js.log room; *)
         div
           [ classList
-              [ ("ml-5 mr-5", level > 0)
+              [ ("mr-5 ml-5", level > 0)
               ; ("md:ml-5", level > 0 && large)
-              ; ( "relative before:absolute before:-top-5 before:bottom-0 \
-                   before:border-l-2 before:border-l-dominant-contrast-light \
-                   dark:before:border-l-dominant-contrast-dark"
+              ; ( "before:border-l-dominant-contrast-light \
+                   dark:before:border-l-dominant-contrast-dark relative \
+                   before:absolute before:-top-5 before:bottom-0 \
+                   before:border-l-2"
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
           ( Belt.Set.String.toArray state.children
@@ -186,11 +187,11 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
   div
     ~unique:(event##getId ())
     [ classList
-        [ ( "before:absolute before:left-[4px] before:mt-8 before:h-0 \
-             before:w-0 before:border-y-[8px] before:border-l-[8px] \
-             before:border-y-[transparent] \
-             before:border-l-dominant-contrast-light \
-             dark:before:border-l-dominant-contrast-dark"
+        [ ( "before:border-l-dominant-contrast-light \
+             dark:before:border-l-dominant-contrast-dark before:absolute \
+             before:left-[4px] before:mt-8 before:h-0 before:w-0 \
+             before:border-y-[8px] before:border-l-[8px] \
+             before:border-y-[transparent]"
           , is_indented )
           (* ; ("relative block", event.level <= 1) *)
         ; ("block", level > 1) ]

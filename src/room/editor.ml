@@ -282,8 +282,8 @@ let dropdown outer_button inside_buttons =
         [ class'
             "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
              border-x-2 border-t-0 border-dominant-light \
-             bg-dominant-soft-light text-contrast-light hover:flex \
-             group-focus-within:flex group-hover:flex \
+             bg-dominant-soft-light text-contrast-light \
+             group-focus-within:flex group-hover:flex hover:flex \
              dark:border-dominant-dark dark:bg-dominant-soft-dark \
              dark:text-contrast-dark " ]
         inside_buttons ]
@@ -353,7 +353,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     ; dropdown
         (button
            [ class'
-               "flex w-8 cursor-pointer justify-center border-l border-r \
+               "flex w-8 cursor-pointer justify-center border-r border-l \
                 border-contrast-light py-1 text-contrast-light \
                 hover:text-contrast-light disabled:cursor-default \
                 disabled:text-contrast-light/20 dark:border-dominant-dark \
@@ -429,9 +429,8 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ div
           [ ( class'
             @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
-                border-contrast-light bg-dominant-light \
-                dark:border-dominant-dark dark:bg-dominant-soft-dark \
-                md:justify-center "
+                border-contrast-light bg-dominant-light md:justify-center \
+                dark:border-dominant-dark dark:bg-dominant-soft-dark "
             ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
           [div [class' "flex flex-row"] buttons] ]
   in
@@ -491,8 +490,8 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true)
             [ input'
                 [ type' "checkbox"
                 ; class'
-                    "bg-current toggle toggle-xs mr-2 rounded-full \
-                     border-contrast-dark/50 bg-contrast-dark/50 \
+                    "mr-2 toggle toggle-xs rounded-full \
+                     border-contrast-dark/50 bg-contrast-dark/50 bg-current \
                      text-neutral-soft-light checked:bg-neutral-soft-light \
                      focus-visible:border-contrast-dark/50 "
                 ; name "editor-type"
@@ -510,7 +509,7 @@ let view ?(container_classes = "") ?(textarea_classes = "")
   let hide_button =
     if close_button then
       button
-        [ class' "absolute right-0 top-3"
+        [ class' "absolute top-3 right-0"
         ; Icons.aria_label "Close"
         ; title "Close"
         ; onClick hide ]

@@ -21,8 +21,8 @@ let modal ~room_modal ~title' content' =
   Vdom.fullnode "" "dialog" "" ""
     [ id (Room_modals.modal_to_id room_modal)
     ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         border-contrast-light dark:border-contrast-dark text-contrast-light \
+        "overflow-hidden rounded-xl border-2 border-contrast-light \
+         bg-dominant-soft-light text-contrast-light dark:border-contrast-dark \
          dark:bg-dominant-soft-dark dark:text-contrast-dark" ]
     ( div
         [class' "flex justify-between"]
@@ -41,22 +41,21 @@ let confirm_modal ~room_modal ~title' ~body' ?confirm_msg ~confirm_text () =
   let content' =
     [ p [class' "m-4"] [text body']
     ; div
-        [class' "flex justify-around mb-4 gap-4"]
+        [class' "mb-4 flex justify-around gap-4"]
         [ Components.button_link ~msg:(closeModal room_modal)
             ~classes:
-              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
-               shadow hover:bg-dominant-soft-light hover:shadow-md \
-               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
-               py-2"
+              "cursor-pointer rounded-lg border-2 bg-dominant-light px-4 py-2 \
+               font-bold shadow hover:bg-dominant-soft-light hover:shadow-md \
+               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark"
             "Cancel"
         ; Components.button_link ?msg:confirm_msg
             ~classes:
-              "cursor-pointer rounded-lg border-2 font-bold shadow \
-               bg-contrast-light text-dominant-soft-light \
+              "cursor-pointer rounded-lg border-2 bg-contrast-light px-4 py-2 \
+               font-bold text-dominant-soft-light shadow \
                hover:bg-dominant-light hover:text-contrast-light \
                hover:shadow-md dark:bg-contrast-dark \
                dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
-               dark:hover:text-contrast-dark px-4 py-2"
+               dark:hover:text-contrast-dark"
             confirm_text ] ]
   in
   modal ~room_modal ~title' content'
@@ -260,7 +259,7 @@ let view model room =
     | Some url ->
         img
           [ class'
-              ( "mr-2 inline-block rounded-full border-2  \
+              ( "mr-2 inline-block rounded-full border-2 \
                  border-dominant-soft-light dark:border-dominant-soft-dark "
               ^ classes )
           ; src url ]
@@ -285,7 +284,7 @@ let view model room =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
             let classes =
-              "italic text-contrast-light/50 dark:text-contrast-dark/50"
+              "text-contrast-light/50 italic dark:text-contrast-dark/50"
             in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
@@ -332,7 +331,7 @@ let view model room =
       div
         [ class'
             "mx-4 flex items-center justify-between border-dominant-soft-light \
-             pb-2 pt-4 dark:border-dominant-soft-dark" ]
+             pt-4 pb-2 dark:border-dominant-soft-dark" ]
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
             "arrow-left" "Back to room"
@@ -348,9 +347,9 @@ let view model room =
     else
       div
         [ class'
-            "from-inherit to-transparent mx-4 flex items-center \
-             justify-between border-dominant-soft-light bg-linear-to-b pb-2 \
-             pt-4 dark:border-dominant-soft-dark" ]
+            "mx-4 flex items-center justify-between border-dominant-soft-light \
+             bg-linear-to-b from-inherit to-transparent pt-4 pb-2 \
+             dark:border-dominant-soft-dark" ]
         [ avatar_view "h-10 w-10"
         ; div
             [class' "w-full"]
@@ -365,7 +364,7 @@ let view model room =
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
   div ~unique:"chat"
-    [class' "flex h-full flex-col relative"]
+    [class' "relative flex h-full flex-col"]
     ( [ display_modal model room
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message

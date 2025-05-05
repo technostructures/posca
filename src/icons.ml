@@ -11,7 +11,7 @@ let icon ?(path = "") ?(prefix = "") ?(class' = "") name =
   let open Vdom in
   fullnode "http://www.w3.org/2000/svg" "svg" "" ""
     [ attribute "" "class"
-        ( "h-5 w-5 fill-contrast-light dark:fill-contrast-dark select-none "
+        ( "h-5 w-5 fill-contrast-light select-none dark:fill-contrast-dark "
         ^ class' )
     ; attribute "" "aria-hidden" "true"
     ; attribute "" "focusable" "false" ]

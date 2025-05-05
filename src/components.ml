@@ -81,7 +81,7 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
           ( "l-0 w8 h-8 w-8 rounded-full border-2 bg-dominant-soft-light p-1 \
              dark:bg-dominant-soft-dark " ^ border_class )
         icon
-    ; span [class' "py-1 pl-2 pr-5"] [text (string_of_int amount)] ]
+    ; span [class' "py-1 pr-5 pl-2"] [text (string_of_int amount)] ]
   in
   let additional_classes =
     if is_on then
@@ -206,7 +206,7 @@ module ClickDropdown = struct
       (* ; Tea.Html2.Attributes.tabindex 0 ] *)
       [ button
           [ class'
-              ( "click-dropdown__button button_round cursor-pointer flex \
+              ( "click-dropdown__button button_round flex cursor-pointer \
                  items-center justify-center self-center bg-[transparent] p-1 \
                  text-center hover:border-contrast-light/50 \
                  hover:text-contrast-light/50 focus:border-contrast-light/50 \
