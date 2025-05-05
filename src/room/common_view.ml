@@ -126,37 +126,41 @@ let time_view room event link_classes time_classes =
         [class' time_classes; Vdom.prop "datetime" iso_date]
         [text (Time_ago.format date)] ]
 
-let message_actions_dropdown_content dropdown_classes event =
+let message_actions_dropdown_content room event classes =
+  let open Tea.Html in
   match event##sender |> Js.Nullable.toOption with
   | None ->
-      Tea.Html.noNode
+      noNode
   | Some sender ->
       let is_self = Auth.is_logged_in () && sender##userId = Auth.user_id () in
-      if is_self then
-        Components.ClickDropdown.element
-          ("font-light " ^ dropdown_classes)
-          ~items:
-            [ Components.button_link ~icon:"edit" "Edit"
-                ~msg:(ShowModal ComingSoon)
-            ; Components.button_link ~icon:"delete" "Delete"
-                ~msg:(selectForRedaction event) ]
-          ~button_icon:"room-menu" ~button_label:"More"
-      else
-        Components.ClickDropdown.element
-          ("font-light " ^ dropdown_classes)
-          ~items:
-            [ Components.button_link ~icon:"report" "Report"
-                ~msg:(ShowModal ComingSoon)
-            ; Components.button_link ~icon:"share" "Share"
-                ~msg:(ShowModal ComingSoon) ]
-          ~button_icon:"room-menu" ~button_label:"More"
+      let may_redact =
+        Auth.is_logged_in ()
+        && room##currentState##maySendRedactionForEvent event (Auth.user_id ())
+      in
+      Components.ClickDropdown.element ("font-light " ^ classes)
+        ~items:
+          [ ( if is_self then
+                Components.button_link ~icon:"edit" "Edit"
+                  ~msg:(ShowModal ComingSoon)
+              else noNode )
+          ; Components.button_link ~icon:"share" "Share"
+              ~msg:(ShowModal ComingSoon)
+          ; ( if may_redact then
+                Components.button_link ~icon:"delete" "Delete"
+                  ~msg:(selectForRedaction event)
+              else noNode )
+          ; ( if not is_self then
+                Components.button_link ~icon:"report" "Report"
+                  ~msg:(ShowModal ComingSoon)
+              else noNode ) ]
+        ~button_icon:"room-menu" ~button_label:"More"
 
-let message_actions_dropdown dropdown_classes event =
+let message_actions_dropdown room event classes =
   match Matrix_event.parse_message event with
   | Redacted ->
       Tea.Html.noNode
   | Text _ | Image _ | Video _ | Audio _ ->
-      message_actions_dropdown_content dropdown_classes event
+      message_actions_dropdown_content room event classes
 
 let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
     event =
@@ -219,8 +223,8 @@ let card_sender_layout ~container_class ~right_container_class room event
         [avatar_view; div [] [user_name_view; user_id_view]]
     ; div
         [class' right_container_class]
-        [time_view room event "" time_class; message_actions_dropdown "" event]
-    ]
+        [ time_view room event "" time_class
+        ; message_actions_dropdown room event "" ] ]
 
 let sender_default_layout room event ~avatar_view ~user_name_view ~user_id_view
     ~large ~additional_classes =
