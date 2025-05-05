@@ -482,7 +482,7 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true)
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "grow overflow-hidden"]
+    [class' "grow overflow-auto"]
     [ editor_view ~send_on_enter ~thin ~border ~textarea_classes model
     ; div
         [class' "m-1"]
