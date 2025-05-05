@@ -38,7 +38,7 @@ RUN npm run bundle
 
 
 
-FROM nginx:1.27-alpine
+FROM nginx:1.28-alpine
 
 COPY --link nginx-app-config.sh /docker-entrypoint.d/
 
