@@ -145,14 +145,12 @@ let update model = function
           | Some link ->
               link )
       in
-      let modal = Html.get_element_by_id "link_modal" in
-      let () = Html.show_modal_unsafe modal in
+      let () = Html.show_modal "link_modal" in
       let input = Html.get_element_by_id "link_input" in
       let () = Html.focus input in
       ({model with current_link}, Tea.Cmd.none)
   | CancelLink ->
-      let modal = Html.get_element_by_id "link_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "link_modal" in
       ({model with current_link= ""}, Tea.Cmd.none)
   | SaveLink current_link ->
       ({model with current_link}, Tea.Cmd.none)
@@ -171,8 +169,7 @@ let update model = function
               )
             model.tiptap
       in
-      let modal = Html.get_element_by_id "link_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "link_modal" in
       ({model with current_link= ""}, Tea.Cmd.none)
   | SinkListItem ->
       let () =

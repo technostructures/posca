@@ -15,6 +15,52 @@ let display_to_icon = function
       "video"
 (* "upload" *)
 
+let modal ~room_modal ~title' content' =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id (Room_modals.modal_to_id room_modal)
+    ; class'
+        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
+         border-contrast-light dark:border-contrast-dark text-contrast-light \
+         dark:bg-dominant-soft-dark dark:text-contrast-dark" ]
+    ( div
+        [class' "flex justify-between"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text title']
+        ; button
+            [ class' "float-right m-4 cursor-pointer"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick (closeModal room_modal) ]
+            [Icons.icon "close"] ]
+    :: content' )
+
+let confirm_modal ~room_modal ~title' ~body' ?confirm_msg ~confirm_text () =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let content' =
+    [ p [class' "m-4"] [text body']
+    ; div
+        [class' "flex justify-around mb-4 gap-4"]
+        [ Components.button_link ~msg:(closeModal room_modal)
+            ~classes:
+              "cursor-pointer rounded-lg border-2 bg-dominant-light font-bold \
+               shadow hover:bg-dominant-soft-light hover:shadow-md \
+               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
+               py-2"
+            "Cancel"
+        ; Components.button_link ?msg:confirm_msg
+            ~classes:
+              "cursor-pointer rounded-lg border-2 font-bold shadow \
+               bg-contrast-light text-dominant-soft-light \
+               hover:bg-dominant-light hover:text-contrast-light \
+               hover:shadow-md dark:bg-contrast-dark \
+               dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+               dark:hover:text-contrast-dark px-4 py-2"
+            confirm_text ] ]
+  in
+  modal ~room_modal ~title' content'
+
 let display_modal model room =
   let current_display = model.display in
   let default_display = Matrix.room_default_type room in
@@ -43,62 +89,35 @@ let display_modal model room =
           [ Components.button_link ~classes:"justify-center" ~msg
               ~icon:(display_to_icon display) text ] )
   in
-  Vdom.fullnode "" "dialog" "" ""
-    [ id "display_modal"
-    ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-contrast-light dark:bg-dominant-soft-dark \
-         dark:text-contrast-dark" ]
-    [ div
-        [class' "flex justify-between border-b-2"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Change display"]
-        ; button
-            [ class' "float-right m-4"
-            ; Icons.aria_label "Close"
-            ; title "Close"
-            ; Tea.Html.Events.onClick hideDisplayModal ]
-            [Icons.icon "close"] ]
-    ; ul [class' ""] other_buttons ]
+  let content' = [ul [class' ""] other_buttons] in
+  modal ~room_modal:SelectNewDisplay ~title':"Change display" content'
 
-let leave_room_modal room =
+let coming_soon_modal =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  Vdom.fullnode "" "dialog" "" ""
-    [ id "leave_room_modal"
-    ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-contrast-light dark:bg-dominant-soft-dark \
-         dark:text-contrast-dark" ]
-    [ div
-        [class' "flex justify-between"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Leave room"]
-        ; button
-            [ class' "float-right m-4"
-            ; Icons.aria_label "Close"
-            ; title "Close"
-            ; Tea.Html.Events.onClick hideLeaveRoomModal ]
-            [Icons.icon "close"] ]
-    ; p
+  let content' =
+    [ p
         [class' "m-4"]
-        [text ("Are you sure you want to leave " ^ room##name ^ " ?")]
-    ; div
-        [class' "flex justify-around mb-4 gap-4"]
-        [ Components.button_link ~msg:hideLeaveRoomModal
-            ~classes:
-              "cursor-pointer rounded-lg border-2 bg-dominant-soft-light \
-               font-bold shadow hover:bg-dominant-light hover:shadow-md \
-               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark px-4 \
-               py-2"
-            "Cancel"
-        ; Components.button_link ~msg:leaveRoom
-            ~classes:
-              "cursor-pointer rounded-lg border-2 font-bold shadow \
-               bg-contrast-light text-dominant-soft-light \
-               hover:bg-dominant-light hover:text-contrast-light \
-               hover:shadow-md dark:bg-contrast-dark \
-               dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
-               dark:hover:text-contrast-dark px-4 py-2"
-            "Leave" ] ]
+        [text "This feature is not implemented yet, try again later!"] ]
+  in
+  modal ~room_modal:ComingSoon ~title':"Coming soon" content'
+
+let leave_room_modal room =
+  confirm_modal ~room_modal:ConfirmLeaveRoom ~title':"Leave room"
+    ~body':("Are you sure you want to leave " ^ room##name ^ " ?")
+    ~confirm_msg:leaveRoom ~confirm_text:"Leave" ()
+
+let delete_message_modal confirm_delete_message =
+  let msg =
+    match confirm_delete_message with
+    | None ->
+        None
+    | Some event ->
+        Some (redactMessage event)
+  in
+  confirm_modal ~room_modal:ConfirmDeleteMessage ~title':"Delete message"
+    ~body':"Are you sure you want to delete this message ?" ?confirm_msg:msg
+    ~confirm_text:"Delete" ()
 
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
@@ -161,6 +180,9 @@ let rec find_ancestor room timeline event =
 
 let dispatch_display_thread (model : Room.model) event timeline room =
   let ancestor = find_ancestor room timeline.Timeline.timeline_window event in
+  (* we may want to always use thread root as ancestor? *)
+  (* let thread = timeline.Timeline.timeline_window##timelineSet##thread |> Js.Undefined.getUnsafe in *)
+  (* let ancestor = thread##rootEvent |> Js.Undefined.getUnsafe in *)
   (* Js.log @@ timeline.Timeline.timeline_window ; *)
   (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
   match model.display with
@@ -274,10 +296,12 @@ let view model room =
   let room_dropdown =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
-        [ Components.button_link ~msg:showDisplayModal ~icon:"eye"
-            "Change display"
-        ; Components.button_link ~msg:showLeaveRoomModal ~icon:"sign-out"
-            "Leave room" ]
+        [ Components.button_link
+            ~msg:(showModal SelectNewDisplay)
+            ~icon:"eye" "Change display"
+        ; Components.button_link
+            ~msg:(showModal ConfirmLeaveRoom)
+            ~icon:"sign-out" "Leave room" ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -342,6 +366,10 @@ let view model room =
   (* Js.log model.timelines; *)
   div ~unique:"chat"
     [class' "flex h-full flex-col relative"]
-    ( [display_modal model room; leave_room_modal room; room_header]
+    ( [ display_modal model room
+      ; leave_room_modal room
+      ; delete_message_modal model.confirm_delete_message
+      ; coming_soon_modal
+      ; room_header ]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )

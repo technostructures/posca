@@ -139,7 +139,7 @@ type client =
   ; getEventTimeline:
          Models.event_timeline_set
       -> Common.event_id
-      -> Models.event_timeline Js.Promise.t
+      -> Models.event_timeline Js.Undefined.t Js.Promise.t
         [@mel.meth]
         (* ; getEventTimeline : Event_timeline_set.t -> Common.event_id -> (Event_timeline.t Js.Undefined.t) Js.Promise.t [@mel.meth] *)
   ; redactEvent:
