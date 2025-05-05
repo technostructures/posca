@@ -12,18 +12,15 @@ type msg =
   | PaginatedBackwards of int option * (bool, string) result
   | PaginatedForwards of (bool, string) result
   (* | Focus of Matrix.event_id * Matrix.event_id option *)
-  | RedactMessage of Matrix.matrix_event
   | RedactReaction of Matrix.matrix_event
   | SentMessage of (< event_id: string > Js.t, string) result
-  | RedactedMessage of (< event_id: string > Js.t, string) result
   | RedactedReaction of (< event_id: string > Js.t, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | ShowSendBox
   | HideSendBox
-  | ShowDeleteMessageModal of Matrix.matrix_event
-  | HideDeleteMessageModal
-  | ShowComingSoonModal
-  | HideComingSoonModal
+  | SelectForRedaction of Matrix.matrix_event
+  | ShowModal of Room_modals.modal
+  | CloseModal of Room_modals.modal
   | SavePostTitle of string
   | EditorMsg of Editor.msg
 [@@deriving accessors]
@@ -47,14 +44,10 @@ let msg_to_string = function
       "PaginatedForwards"
   (* | Focus _ -> *)
   (*     "Focus" *)
-  | RedactMessage _ ->
-      "RedactMessage"
   | RedactReaction _ ->
       "RedactReaction"
   | SentMessage _ ->
       "SentMessage"
-  | RedactedMessage _ ->
-      "RedactedMessage"
   | RedactedReaction _ ->
       "RedactedReaction"
   | EventMsg (_event_id, msg) ->
@@ -63,18 +56,16 @@ let msg_to_string = function
       "ShowSendBox"
   | HideSendBox ->
       "HideSendBox"
-  | ShowDeleteMessageModal _ ->
-      "ShowDeleteMessageModal"
-  | HideDeleteMessageModal ->
-      "HideDeleteMessageModal"
-  | ShowComingSoonModal ->
-      "ShowComingSoonModal"
-  | HideComingSoonModal ->
-      "HideComingSoonModal"
+  | ShowModal _ ->
+      "ShowModal"
+  | CloseModal _ ->
+      "CloseModal"
   | SavePostTitle _ ->
       "SavePostTitle"
   | EditorMsg _ ->
       "EditorMsg"
+  | SelectForRedaction _ ->
+      "SelectForRedaction"
 
 type model =
   { new_post_title: string
@@ -83,8 +74,7 @@ type model =
   ; timeline_window: Matrix.timeline_window
   ; scrolled_position: Scroll.scroll_position
   ; status: status
-  ; current_event: Matrix.matrix_event option
-  ; current_event_delete_prompt: Matrix.matrix_event option }
+  ; current_event: Matrix.matrix_event option }
 
 let init ?(events = [||]) id current_event timeline_window =
   let model =
@@ -94,8 +84,7 @@ let init ?(events = [||]) id current_event timeline_window =
     ; timeline_window
     ; scrolled_position= Down
     ; status= (if events = [||] then Loaded else Loaded)
-    ; current_event
-    ; current_event_delete_prompt= None }
+    ; current_event }
   in
   (model, Tea.Cmd.msg LoadEvents)
 
@@ -352,11 +341,6 @@ let update room display model = function
   (*     (* let events = Event.focus_list model.events event_id parent_id in *) *)
   (*     (* ({model with events}, Tea.Cmd.none) *) *)
   (*     (model, Tea.Cmd.none) *)
-  | RedactMessage event ->
-      ( model
-      , Tea.Cmd.batch
-          [redact_cmd event redactedMessage; Tea.Cmd.msg HideDeleteMessageModal]
-      )
   | RedactReaction event ->
       (model, redact_cmd event redactedReaction)
   | SentMessage (Ok _res) ->
@@ -364,13 +348,6 @@ let update room display model = function
       (model, Tea.Cmd.none)
   | SentMessage (Error err) ->
       let () = Js.log err in
-      (model, Tea.Cmd.none)
-  | RedactedMessage (Ok _res) ->
-      (* let () = Js.log res in *)
-      (model, Tea.Cmd.none)
-  | RedactedMessage (Error err) ->
-      let () = Js.log err in
-      (* TODO: show an error message *)
       (model, Tea.Cmd.none)
   | RedactedReaction (Ok _res) ->
       (* let () = Js.log res in *)
@@ -398,18 +375,12 @@ let update room display model = function
   | HideSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Hide in
       ({model with send_editor}, Tea.Cmd.none)
-  | ShowDeleteMessageModal event ->
-      let () = Html.show_modal "delete_message_modal" in
-      ({model with current_event_delete_prompt= Some event}, Tea.Cmd.none)
-  | HideDeleteMessageModal ->
-      let () = Html.close_modal "delete_message_modal" in
-      ({model with current_event_delete_prompt= None}, Tea.Cmd.none)
-  | ShowComingSoonModal ->
-      let () = Html.show_modal "coming_soon_modal" in
-      (model, Tea.Cmd.none)
-  | HideComingSoonModal ->
-      let () = Html.close_modal "coming_soon_modal" in
-      (model, Tea.Cmd.none)
+  | SelectForRedaction _ ->
+      failwith "gated"
+  | ShowModal _modal ->
+      failwith "gated"
+  | CloseModal _modal ->
+      failwith "gated"
   | SavePostTitle title ->
       ({model with new_post_title= title}, Tea.Cmd.none)
   | EditorMsg Send -> (

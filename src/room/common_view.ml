@@ -136,18 +136,19 @@ let message_dropdown_content dropdown_classes event =
         Components.ClickDropdown.element
           ("font-light " ^ dropdown_classes)
           ~items:
-            [ Components.button_link ~icon:"edit" "Edit" ~msg:showComingSoonModal
+            [ Components.button_link ~icon:"edit" "Edit"
+                ~msg:(ShowModal ComingSoon)
             ; Components.button_link ~icon:"delete" "Delete"
-                ~msg:(showDeleteMessageModal event) ]
+                ~msg:(selectForRedaction event) ]
           ~button_icon:"room-menu" ~button_label:"More"
       else
         Components.ClickDropdown.element
           ("font-light " ^ dropdown_classes)
           ~items:
             [ Components.button_link ~icon:"report" "Report"
-                ~msg:showComingSoonModal
+                ~msg:(ShowModal ComingSoon)
             ; Components.button_link ~icon:"share" "Share"
-                ~msg:showComingSoonModal ]
+                ~msg:(ShowModal ComingSoon) ]
           ~button_icon:"room-menu" ~button_label:"More"
 
 let show_message_dropdown dropdown_classes event =
