@@ -523,7 +523,7 @@ let header_dropdown () =
 
 let space_dropdown space =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
-    Components.ClickDropdown.element "sidebar-item__dropdown mr-2"
+    Components.ClickDropdown.element "sidebar-item__dropdown -right-3"
       ~items:
         [ Components.button_link
             ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId))
@@ -651,9 +651,12 @@ let rec room_view route = function
         [class' "sidebar-item m-0 border-l-2 border-[transparent] px-0"]
         [ div
             [ class'
-                "align-stretch group relative m-1 ml-1 flex w-full \
-                 justify-between rounded p-1 font-bold text-contrast-light \
-                 dark:text-contrast-dark" ]
+                "align-stretch group relative md:p-0 p-2 m-1 mr-3 md:mr-0 \
+                 md:ml-2 flex justify-between rounded p-1 \
+                 bg-dominant-soft-light md:bg-dominant-light \
+                 dark:bg-dominant-soft-dark/80 dark:md:bg-dominant-dark \
+                 text-contrast-light dark:text-contrast-dark font-bold \
+                 inset-shadow-sm md:inset-shadow-none" ]
             [ div
                 [class' "flex shrink flex-row overflow-hidden"]
                 [ div
@@ -661,7 +664,7 @@ let rec room_view route = function
                         "mr-2 hidden h-8 w-8 shrink-0 items-center \
                          justify-center rounded-sm border-[1px] \
                          border-neutral-soft-dark/50 bg-dominant-soft-light \
-                         group-hover:flex dark:border-neutral-soft-light/50 \
+                         group-hover:flex dark:border-neutral-soft-light \
                          dark:bg-dominant-soft-dark " ]
                     [Icons.icon ~class':"h-5 w-5" "arrow-right"]
                 ; avatar_view ~on_hover_hide:true room
@@ -674,7 +677,7 @@ let rec room_view route = function
                          after:inset-0 after:content-['']" ]
                     [text room##name] ]
             ; div
-                [class' "hidden flex-row group-hover:flex"]
+                [class' "md:hidden flex-row group-hover:flex"]
                 [space_dropdown room] ]
           (* Old design *)
           (* [class' "bg-bleu-metal sidebar-item align-stretch m-0 justify-between rounded-lg px-0"] *)
@@ -793,10 +796,14 @@ let view route model =
               | Some room ->
                   div
                     [ class'
-                        "row mx-auto flex h-14 items-center p-3 transition-all \
-                         duration-300 ease-in-out" ]
-                    [ div
-                        [class' "shrink-0"]
+                        "grid grid-cols-6 gap-2 h-14 items-center p-3 \
+                         transition-all duration-300 ease-in-out" ]
+                    [ a
+                        [ Tea.Html.Events.onClick (focusSpace None)
+                        ; class' "mr-8 md:hidden" ]
+                        [Icons.icon ~class':"h-5 w-5" "arrow-left"]
+                    ; div
+                        [class' "shrink-0 flex flex-row col-span-4"]
                         [ div
                             [ class'
                                 "mr-2 hidden h-8 w-8 shrink-0 items-center \
@@ -806,17 +813,17 @@ let view route model =
                                  dark:border-contrast-dark/50 \
                                  dark:bg-dominant-soft-dark " ]
                             [Icons.icon ~class':"h-5 w-5" "arrow-left"]
-                        ; avatar_view ~on_hover_hide:true room ]
-                    ; a
-                        [ Tea.Html.Events.onClick (focusSpace None)
-                        ; Icons.aria_label "Unfocus on space"
-                        ; title "Unfocus on space"
-                        ; class'
-                            "shrink cursor-pointer after:absolute \
-                             after:inset-0 after:content-[''] \
-                             hover:text-contrast-light \
-                             dark:hover:text-contrast-dark/50" ]
-                        [text room##name] ] ) ] ]
+                        ; avatar_view ~on_hover_hide:true room
+                        ; a
+                            [ Tea.Html.Events.onClick (focusSpace None)
+                            ; Icons.aria_label "Unfocus on space"
+                            ; title "Unfocus on space"
+                            ; class'
+                                "mt-1 shrink cursor-pointer after:absolute \
+                                 after:inset-0 after:content-[''] \
+                                 hover:text-contrast-light \
+                                 dark:hover:text-contrast-dark/50" ]
+                            [text room##name] ] ] ) ] ]
     in
     let sort_button () =
       let tooltip, icon =
