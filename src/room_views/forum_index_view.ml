@@ -33,7 +33,8 @@ let send_box timeline room =
   (* in *)
   if room##maySendMessage () && timeline.send_editor.state != Closed then
     div ~unique:room##roomId
-      [id "input-area"; class' "m-t-2 relative flex shrink-0 p-4"]
+      [ id "input-area"
+      ; class' "max-h-3/4 m-t-2 bottom-0 relative flex shrink-0 p-4" ]
       [ button
           [ class' "absolute right-3 top-3"
           ; Icons.aria_label "Close"
@@ -42,7 +43,7 @@ let send_box timeline room =
           [Icons.icon "close"]
       ; div
           [ class'
-              "h-46 flex flex-1 flex-col overflow-hidden rounded-[18px] \
+              "grow flex flex-1 flex-col overflow-auto rounded-[18px] \
                text-contrast-light shadow-none outline-hidden \
                hover:border-contrast-light/50 focus:border-contrast-light/50 \
                focus-visible:border-contrast-light/50 dark:text-contrast-dark \
@@ -51,7 +52,7 @@ let send_box timeline room =
                dark:focus-visible:border-contrast-dark/50" ]
           [ textarea
               [ class'
-                  "mb-2 h-12 w-full resize-none rounded-[18px] \
+                  "mb-2 h-12 min-h-12 w-full resize-none rounded-[18px] \
                    bg-dominant-soft-light px-4 py-2 text-xl font-semibold \
                    text-contrast-light shadow-none outline-hidden \
                    dark:bg-dominant-soft-dark dark:text-contrast-dark "
