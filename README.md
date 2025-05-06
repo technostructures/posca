@@ -35,12 +35,12 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
 - [ ] Generic features
     - [x] Login
         - [x] Username and password
-        - [ ] OIDC
+        - [x] OIDC
     - [x] Register
         - [x] Username and password
         - [x] With email confirmation
         - [x] With captcha
-        - [ ] OIDC
+        - [x] OIDC
     - [x] Room list
         - [x] Order by last message
         - [x] Focus on a single space
@@ -63,12 +63,12 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
     - [x] WYSIWYG editor
     - [x] Likes
     - [x] Authenticated media
+    - [x] Deleting messages
+    - [x] Leaving rooms
     - [ ] Uploading
-    - [ ] Editing
-    - [ ] Deleting
+    - [ ] Editing messages
     - [ ] Browsing room directories
     - [ ] Joining rooms
-    - [ ] Leaving rooms
     - [ ] Sending invites
     - [ ] Accepting invites
     - [ ] E2EE
