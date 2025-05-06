@@ -350,16 +350,17 @@ let view model room =
             "mx-4 flex items-center justify-between border-dominant-soft-light \
              bg-linear-to-b from-inherit to-transparent pt-4 pb-2 \
              dark:border-dominant-soft-dark" ]
-        [ avatar_view "h-10 w-10"
-        ; div
+        [ div
             [class' "w-full"]
-            [ h3
+            [ div
                 [ class'
-                    "mr-4 inline-block text-4xl font-bold text-contrast-light \
+                    "mb-2 flex flex-row justify-between text-contrast-light \
                      dark:text-contrast-dark" ]
-                [text room##name]
-            ; topic_view ]
-        ; room_dropdown ]
+                [ div
+                    [class' "inline-block text-4xl font-bold "]
+                    [avatar_view "h-10 w-10"; text room##name]
+                ; room_dropdown ]
+            ; topic_view ] ]
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
