@@ -4,7 +4,7 @@ open Tea.Html.Attributes
 
 let pills_after_view room root_event =
   div
-    [class' "hidden justify-end gap-8 px-5 md:mt-4 md:flex"]
+    [class' "mt-4 flex justify-around gap-8 px-5 md:justify-end"]
     [ Common_view.replies_count_view ~invert_colors:true room root_event
     ; Common_view.likes_count_view ~invert_colors:true room root_event ]
 
