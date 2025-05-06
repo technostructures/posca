@@ -71,7 +71,7 @@ let media_thread_view model room timeline root_event current_event media_tag =
             ; reply_box
             ; Common_view.thread_buttons
                 ~additional_classes:
-                  "!top-0 !left-8 z-50 !float-none justify-center \
+                  "top-0! left-8! z-50 float-none! justify-center \
                    bg-transparent py-2 "
                 room current_event
             ; comments_part_view model room timeline root_event ] ] ]
