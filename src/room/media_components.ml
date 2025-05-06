@@ -64,8 +64,8 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
   in
   Vdom.fullnode "" "media-controller" "" ""
     [ class'
-        ( "[--media-control-background:--alpha(var(--color-neutral-dark)_/_70%)] \
-           [--media-control-hover-background:--alpha(var(--color-neutral-dark)_/_70%)] "
+        ( "[--media-control-background:--alpha(var(--color-neutral-dark)/70%)] \
+           [--media-control-hover-background:--alpha(var(--color-neutral-dark)/70%)] "
         ^ classes )
       (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
     ; Vdom.attribute "" "gesturesdisabled" "true" ]

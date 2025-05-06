@@ -84,7 +84,7 @@ let thread_preview room event =
               "absolute bottom-2 left-2 size-fit opacity-100 \
                mix-blend-exclusion invert transition-opacity duration-300 \
                group-hover:opacity-0 dark:invert-0" ]
-          [Icons.icon ~class':"!size-[7vh]" "play-video"]
+          [Icons.icon ~class':"size-[7vh]!" "play-video"]
       in
       let video_tag =
         if Html.is_mobile () then video_content
@@ -122,15 +122,15 @@ let thread_preview room event =
               "absolute bottom-2 left-2 size-fit opacity-100 \
                mix-blend-exclusion invert transition-opacity duration-300 \
                group-hover:opacity-0 dark:mix-blend-normal dark:invert-0" ]
-          [Icons.icon ~class':"!size-[5vh]" "play-video"]
+          [Icons.icon ~class':"size-[5vh]!" "play-video"]
       in
       let audio_placeholder =
         div
           [ class'
               "flex h-full items-center justify-center bg-dominant-soft-light \
                dark:bg-dominant-soft-dark" ]
-          [ Icons.icon ~class':"ml-4 hidden !size-[20vh] dark:block" "sound"
-          ; Icons.icon ~class':"ml-4 block !size-[20vh] dark:hidden"
+          [ Icons.icon ~class':"ml-4 hidden size-[20vh]! dark:block" "sound"
+          ; Icons.icon ~class':"ml-4 block size-[20vh]! dark:hidden"
               "sound-cafe" ]
       in
       let audio_tag =
