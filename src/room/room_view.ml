@@ -360,7 +360,16 @@ let view model room =
                     [class' "inline-block text-4xl font-bold "]
                     [avatar_view "h-10 w-10"; text room##name]
                 ; room_dropdown ]
-            ; topic_view ] ]
+            ; label
+                [class' "relative"]
+                [ input' [type' "checkbox"; class' "peer hidden"] []
+                ; div
+                    [ class'
+                        "max-h-6 cursor-pointer truncate overflow-hidden \
+                         transition-all duration-500 ease-in-out \
+                         peer-checked:max-h-96 peer-checked:whitespace-normal"
+                    ]
+                    [topic_view] ] ] ]
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
