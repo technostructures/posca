@@ -310,8 +310,8 @@ let view model room =
           [ id "room-loading-spinner"
           ; class'
               "h-32 w-32 animate-spin rounded-full border-8 \
-               border-neutral-dark border-b-beware-orange \
-               dark:border-neutral-light" ]
+               border-contrast-light !border-b-beware-orange \
+               dark:border-contrast-dark" ]
           [] ]
   in
   (* Js.log model.current_event; *)
