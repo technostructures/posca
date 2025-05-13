@@ -178,7 +178,7 @@ let input_area timeline room =
   let open Tea.Html.Attributes in
   if room##maySendMessage () then
     div
-      [class' "mx-2"]
+      [class' "gradient-fade-to-t mx-2"]
       [ Editor.view ~close_button:false ~send_on_enter:true ~thin:true
           timeline.send_editor
         |> Vdom.map editorMsg ]

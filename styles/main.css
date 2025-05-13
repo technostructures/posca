@@ -119,3 +119,21 @@
     background: linear-gradient(to bottom, var(--color-dominant-dark), transparent);
   }
 }
+
+@utility gradient-fade-to-t {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: -18px;
+    width: 100%;
+    height: 20px;
+    background: linear-gradient(to top, var(--color-dominant-light), transparent);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .dark &::before {
+    background: linear-gradient(to top, var(--color-dominant-dark), transparent);
+  }
+}
