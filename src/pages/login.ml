@@ -102,7 +102,12 @@ let update model = function
           in
           Matrix.Client.set_client
           @@ Matrix.Client.create_client_to_server base_url ;
-          ({model with error= NoError}, get_auth_metadata_cmd ())
+          let step, cmd =
+            if Config.is_dev && not Config.enable_oidc then
+              (Credentials, Tea.Cmd.none)
+            else (model.step, get_auth_metadata_cmd ())
+          in
+          ({model with step; error= NoError}, cmd)
       | _ ->
           ({model with error= HomeserverError}, Tea.Cmd.none) )
   | GotClientConfig (Error err) ->

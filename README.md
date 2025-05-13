@@ -149,11 +149,9 @@ JavaScript dependencies
 It can be useful to have an HTTPS setup, for instance to use OIDC authentication.
 It's easy using [Caddy](https://caddyserver.com/docs/install) and [traefik.me](https://traefik.me/) with the provided Caddyfile.
 
-You will have to allow Caddy to listen on port 443, for instance using capabilities (see [here](https://caddyserver.com/docs/quick-starts/reverse-proxy#https-from-client-to-proxy)).
+You will have to allow Caddy to listen on port 443, for instance using capabilities (see [here](https://caddyserver.com/docs/quick-starts/reverse-proxy#https-from-client-to-proxy)). You may have to run `caddy trust` to install Caddy root certificate.
 
 ```bash
-wget https://traefik.me/cert.pem
-wget https://traefik.me/privkey.pem
 caddy start
 npm run devs
 ```
