@@ -428,7 +428,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [class' "relative"]
       [ div
           [ ( class'
-            @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
+            @@ "flex w-full flex-row px-2 overflow-x-auto overflow-y-hidden \
                 border-contrast-light bg-dominant-light md:justify-center \
                 dark:border-dominant-dark dark:bg-dominant-soft-dark "
             ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
