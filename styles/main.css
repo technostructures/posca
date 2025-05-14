@@ -1,9 +1,9 @@
-@import 'tailwindcss';
-@import './base.css' layer(base);
-@import './toggle.css';
-@import './tiptap.css';
-@import './cut-corners.css';
-@import './scrollbars.css' layer(utilities);
+@import "tailwindcss";
+@import "./base.css" layer(base);
+@import "./toggle.css";
+@import "./tiptap.css";
+@import "./cut-corners.css";
+@import "./scrollbars.css" layer(utilities);
 
 @plugin '@tailwindcss/typography';
 @plugin '@igorkowalczyk/is-browser';
@@ -110,13 +110,21 @@
     top: 60;
     width: 100%;
     height: 20px;
-    background: linear-gradient(to bottom, var(--color-dominant-light), transparent);
+    background: linear-gradient(
+      to bottom,
+      var(--color-dominant-light),
+      transparent
+    );
     z-index: 1;
     pointer-events: none;
   }
 
   .dark &::before {
-    background: linear-gradient(to bottom, var(--color-dominant-dark), transparent);
+    background: linear-gradient(
+      to bottom,
+      var(--color-dominant-dark),
+      transparent
+    );
   }
 }
 
@@ -128,12 +136,40 @@
     top: -20px;
     width: 100%;
     height: 20px;
-    background: linear-gradient(to top, var(--color-dominant-light), transparent);
+    background: linear-gradient(
+      to top,
+      var(--color-dominant-light),
+      transparent
+    );
     z-index: 1;
     pointer-events: none;
   }
 
   .dark &::before {
-    background: linear-gradient(to top, var(--color-dominant-dark), transparent);
+    background: linear-gradient(
+      to top,
+      var(--color-dominant-dark),
+      transparent
+    );
+  }
+}
+
+@utility visible-scrollbar {   
+  scrollbar-color:  #665840c2 transparent;
+  scrollbar-width: thin;
+  &::-webkit-scrollbar {
+    background-color: transparent;
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 100%;
+    background-color:  #665840c2;
+  }
+  
+  .dark & {
+    scrollbar-color: #ffffff80 transparent;
+    &::-webkit-scrollbar-thumb {
+      background-color: #ffffff80;
+    }
   }
 }
