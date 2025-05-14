@@ -41,10 +41,11 @@ let message_body ?(should_remove_title = false) event =
           ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
           [] )
   | Image image_content ->
-      Media_components.image_to_html image_content
+      Media_components.image_to_html image_content ~classes:"shadow-md"
   | Video video_content ->
       Media_components.video_to_html
-        ~classes:"max-h-[calc(100vh-18rem)] max-w-full overflow-hidden"
+        ~classes:
+          "max-h-[calc(100vh-18rem)] max-w-full overflow-hidden shadow-md"
         ~media_classes:"max-w-full overflow-hidden " ~fit:"scale-down"
         video_content
   | Audio audio_content ->
@@ -305,7 +306,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             [classList [("flex flex-col gap-2", true); ("md:flex-row", large)]]
             [ div
                 [classList [("grow", true); ("", large)]]
-                [div [class' "flex md:mr-10"] [message_body_view]]
+                [div [class' "flex md:mr-10 m-2"] [message_body_view]]
             ; div
                 [ classList
                     [ ("flex flex-row justify-end gap-8", true)
