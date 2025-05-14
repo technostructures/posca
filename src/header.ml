@@ -68,11 +68,12 @@ let view model =
       (T.header_toggle_menu ())
   in
   let login_button =
-    Components.button_link ~route:(goTo, Login) ~icon:"sign-in"
-      (T.header_login ())
+    Components.button_link ~unique:"login-button" ~route:(goTo, Login)
+      ~icon:"sign-in" (T.header_login ())
   in
   let register_button =
-    Components.button_link ~route:(goTo, Register) ~icon:"home"
+    Components.button_link ~unique:"register-button" ~route:(goTo, Register)
+      ~icon:"home"
       (T.login_register_button ())
   in
   let profile_button =
@@ -110,15 +111,17 @@ let view model =
       | None ->
           (Some "user", None)
     in
-    Components.button_link ~route:(goTo, Index) ?icon ?image username
+    Components.button_link
+      ~unique:("profile-button" ^ username)
+      ~route:(goTo, Index) ?icon ?image username
   in
   let settings_button =
-    Components.button_link ~route:(goTo, Settings) ~icon:"settings"
-      (T.header_settings ())
+    Components.button_link ~unique:"settings-button" ~route:(goTo, Settings)
+      ~icon:"settings" (T.header_settings ())
   in
   let logout_button =
-    Components.button_link ~msg:(GoTo Logout) ~icon:"sign-out"
-      (T.header_logout ())
+    Components.button_link ~unique:"logout-button" ~msg:(GoTo Logout)
+      ~icon:"sign-out" (T.header_logout ())
   in
   let overflow_button items =
     Components.ClickDropdown.element "md:py-2.5mr-2 p-0! pl-3 md:hidden md:px-5"
