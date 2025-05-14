@@ -41,11 +41,13 @@ let message_body ?(should_remove_title = false) event =
           ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
           [] )
   | Image image_content ->
-      Media_components.image_to_html image_content ~classes:"shadow-md"
+      Media_components.image_to_html image_content
+        ~classes:"shadow-md justify-self-center"
   | Video video_content ->
       Media_components.video_to_html
         ~classes:
-          "max-h-[calc(100vh-18rem)] max-w-full overflow-hidden shadow-md"
+          "max-h-[calc(100vh-18rem)] max-w-full overflow-hidden shadow-md \
+           justify-self-center"
         ~media_classes:"max-w-full overflow-hidden " ~fit:"scale-down"
         video_content
   | Audio audio_content ->
@@ -273,9 +275,10 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
   let is_focused = match state.show_children with All -> true | _ -> false in
   (* Js.log is_focused ; *)
   let message_body_view =
-    div []
+    div
+      [class' "w-full"]
       [ a ~key:event_id
-          [ class' "cursor-pointer"
+          [ class' "cursor-pointer grid"
           ; Tea.Html.Events.onClick @@ on_click room event ]
           [message_body event] ]
   in
@@ -306,7 +309,9 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             [classList [("flex flex-col gap-2", true); ("md:flex-row", large)]]
             [ div
                 [classList [("grow", true); ("", large)]]
-                [div [class' "flex md:mr-10 m-2"] [message_body_view]]
+                [ div
+                    [class' "w-full flex md:mr-10 my-2 px-2"]
+                    [message_body_view] ]
             ; div
                 [ classList
                     [ ("flex flex-row justify-end gap-8", true)
