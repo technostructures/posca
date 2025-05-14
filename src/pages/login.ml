@@ -78,8 +78,7 @@ let update model = function
   | LoggedIn (Ok res) ->
       let () = Js.log res in
       Matrix.Client.trigger_client_start () ;
-      ( {model with waiting= false}
-      , Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res] )
+      (init (), Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res])
   | LoggedIn (Error err) ->
       let () = Js.log ("login failed: " ^ err) in
       ({model with error= CredentialsError; waiting= false}, Tea.Cmd.none)
