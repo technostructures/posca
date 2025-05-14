@@ -428,10 +428,11 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [class' "relative"]
       [ div
           [ ( class'
-            @@ "visible-scrollbar! pb-1 md:pb-0 flex w-full flex-row px-1 \
-                overflow-y-hidden border-contrast-light bg-dominant-light \
-                md:justify-center dark:border-dominant-dark \
-                dark:bg-dominant-soft-dark "
+            @@ "horizontal-scroll-shadows-light \
+                dark:horizontal-scroll-shadows-dark visible-scrollbar! pb-1 \
+                md:pb-0 flex w-full flex-row px-1 overflow-y-hidden \
+                border-contrast-light bg-dominant-light md:justify-center \
+                dark:border-dominant-dark dark:bg-dominant-soft-dark "
             ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
           [div [class' "flex flex-row"] buttons] ]
   in
