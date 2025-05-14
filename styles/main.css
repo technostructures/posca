@@ -173,3 +173,80 @@
     }
   }
 }
+
+@utility horizontal-scroll-shadows-light {
+  max-width: 100%;
+
+  background:
+    /* Shadow Cover LEFT */
+    linear-gradient(
+      to right,
+      var(--color-dominant-light) 50%,
+      transparent
+    ) center left ,
+    
+    /* Shadow Cover RIGHT */
+    linear-gradient(
+      to left,
+      var(--color-dominant-light) 50%,
+      transparent
+    ) center right,
+    
+    /* Shadow LEFT */
+    linear-gradient(
+      to right,
+      #66584057,
+      transparent
+    ) left center,
+    
+    /* Shadow RIGHT */
+    linear-gradient(
+      to left,
+      #66584057,
+      transparent
+    ) right center;
+  
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+  
+}
+
+@utility horizontal-scroll-shadows-dark {
+  max-width: 100%;
+
+    background:
+      /* Shadow Cover LEFT */
+      linear-gradient(
+        to right,
+        var(--color-dominant-soft-dark) 50%,
+        transparent
+      ) center left ,
+      
+      /* Shadow Cover RIGHT */
+      linear-gradient(
+        to left,
+        var(--color-dominant-soft-dark) 50%,
+        transparent
+      ) center right,
+      
+      /* Shadow LEFT */
+      linear-gradient(
+        to right,
+        #122149c7,
+        transparent
+      ) left center,
+      
+      /* Shadow RIGHT */
+      linear-gradient(
+        to left,
+        #122149c7,
+        transparent
+      ) right center;
+  
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+  
+}
+
