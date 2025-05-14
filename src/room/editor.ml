@@ -280,7 +280,7 @@ let dropdown outer_button inside_buttons =
     [ outer_button
     ; div
         [ class'
-            "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
+            "dropdown absolute -left-px flex hidden min-w-[150px] flex-row \
              border-x-2 border-t-0 border-dominant-light \
              bg-dominant-soft-light text-contrast-light \
              group-focus-within:flex group-hover:flex hover:flex \
