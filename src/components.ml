@@ -15,7 +15,7 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
            dark:focus:border-contrast-dark/50 " ^ button_other_class ) ]
     [Icons.icon ~class':"h-5 w-5" icon; span [] [button_text]]
 
-let button_link ?msg ?route ?icon ?image ?(icon_only = false)
+let button_link ?unique ?msg ?route ?icon ?image ?(icon_only = false)
     ?(mobile_icon_only = false) ?(classes = "") label' =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -46,7 +46,7 @@ let button_link ?msg ?route ?icon ?image ?(icon_only = false)
     | _ ->
         [link_text]
   in
-  a
+  a ?unique
     (Belt.List.concat
        [ Icons.aria_label label'
        ; class'
