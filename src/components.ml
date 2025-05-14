@@ -9,7 +9,7 @@ let rpill_button ?key ?(icon_only = false) msg icon label' =
     ; Icons.aria_label label'
     ; title label'
     ; class'
-        ( "bg-[transparent] p-2 duration-300 hover:border-contrast-light/50 \
+        ( "bg-transparent p-2 duration-300 hover:border-contrast-light/50 \
            hover:text-contrast-light/50 focus:border-contrast-light/50 \
            dark:hover:border-contrast-dark/50 dark:hover:text-contrast-dark/50 \
            dark:focus:border-contrast-dark/50 " ^ button_other_class ) ]
@@ -207,7 +207,7 @@ module ClickDropdown = struct
       [ button
           [ class'
               ( "click-dropdown__button button_round flex cursor-pointer \
-                 items-center justify-center self-center bg-[transparent] p-1 \
+                 items-center justify-center self-center bg-transparent p-1 \
                  text-center hover:border-contrast-light/50 \
                  hover:text-contrast-light/50 focus:border-contrast-light/50 \
                  dark:hover:border-contrast-dark/50 \

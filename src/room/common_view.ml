@@ -456,8 +456,8 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
               , level = 0 && shows_children
                 && Belt.Set.String.size state.children != 0 )
             ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
-                 before:w-0 before:border-y-[8px] before:border-l-[8px] \
-                 before:border-y-[transparent] before:border-l-contrast-light \
+                 before:w-0 before:border-y-8 before:border-l-8 \
+                 before:border-y-transparent before:border-l-contrast-light \
                  dark:before:border-l-contrast-dark"
               , is_indented )
             ; ("my-5 block", level != 0) ]

@@ -191,8 +191,7 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
         [ ( "before:border-l-dominant-contrast-light \
              dark:before:border-l-dominant-contrast-dark before:absolute \
              before:left-[4px] before:mt-8 before:h-0 before:w-0 \
-             before:border-y-[8px] before:border-l-[8px] \
-             before:border-y-[transparent]"
+             before:border-y-8 before:border-l-8 before:border-y-transparent"
           , is_indented )
           (* ; ("relative block", event.level <= 1) *)
         ; ("block", level > 1) ]

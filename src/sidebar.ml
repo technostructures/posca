@@ -590,7 +590,7 @@ let avatar_view ?(on_hover_hide = false) room =
   | Some url ->
       div
         [ class'
-            ( "mr-2 inline-block overflow-hidden border-[1px] \
+            ( "mr-2 inline-block overflow-hidden border \
                border-neutral-soft-dark dark:border-neutral-soft-light/50 "
             ^ shape_outer ) ]
         [ div
@@ -601,7 +601,7 @@ let avatar_view ?(on_hover_hide = false) room =
       let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
       div
         [ class'
-            ( "mr-2 flex shrink-0 items-center justify-center border-[1px] \
+            ( "mr-2 flex shrink-0 items-center justify-center border \
                border-neutral-soft-dark/50 bg-dominant-soft-light uppercase \
                select-none dark:border-neutral-soft-light/50 \
                dark:bg-dominant-soft-dark " ^ shape_outer ) ]
@@ -616,19 +616,19 @@ let rec room_view route = function
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
-                 justify-between border-l-4 border-y-[transparent] \
+                 justify-between border-l-4 border-y-transparent \
                  bg-linear-to-r to-transparent px-0 transition duration-100 \
                  hover:from-contrast-light/15 dark:hover:bg-contrast-dark/10 "
                 ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "border-y-0 bg-linear-to-r to-transparent transition \
-                 duration-300 after:absolute after:right-0 after:z-50 \
-                 after:h-12 after:w-0.5 after:border-y-[3px] \
-                 after:border-r-[3px] after:border-y-contrast-light \
-                 after:border-r-[transparent] after:bg-dominant-light \
-                 dark:after:w-1 dark:after:border-y-contrast-dark \
-                 dark:after:bg-dominant-dark "
+                 duration-300 after:absolute after:z-50 after:h-12 after:w-1 \
+                 after:border-y-4 after:border-r-4 \
+                 after:border-y-contrast-light after:border-r-transparent \
+                 after:bg-dominant-light dark:after:border-y-contrast-dark \
+                 dark:after:bg-dominant-dark firefox:after:right-0 \
+                 chrome:after:right-[-10px] "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ div
@@ -649,7 +649,7 @@ let rec room_view route = function
       let open Tea.Html in
       let open Tea.Html.Attributes in
       li ~unique:room##roomId
-        [class' "sidebar-item m-0 border-l-2 border-[transparent] px-0"]
+        [class' "sidebar-item m-0 border-l-2 border-transparent px-0"]
         [ div
             [ class'
                 "align-stretch group relative m-1 mr-3 flex justify-between \
@@ -663,7 +663,7 @@ let rec room_view route = function
                 [ div
                     [ class'
                         "mr-2 hidden h-8 w-8 shrink-0 items-center \
-                         justify-center rounded-sm border-[1px] \
+                         justify-center rounded-sm border \
                          border-neutral-soft-dark/50 bg-dominant-soft-light \
                          group-hover:flex dark:border-neutral-soft-light \
                          dark:bg-dominant-soft-dark " ]
@@ -717,7 +717,7 @@ let room_list_view route model =
     [ id "sidebar-list"
     ; class'
         ( "sidebar-list sidebar-group-list min-h-full overflow-auto \
-           border-r-[10px] border-dominant-light transition-[padding-top] \
+           border-r-10 border-dominant-light transition-[padding-top] \
            duration-300 ease-in-out dark:border-dominant-dark " ^ padding_top )
     ]
     (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
@@ -808,7 +808,7 @@ let view route model =
                         [ div
                             [ class'
                                 "mr-2 hidden h-8 w-8 shrink-0 items-center \
-                                 justify-center rounded-sm border-[1px] \
+                                 justify-center rounded-sm border \
                                  border-contrast-light/50 \
                                  bg-dominant-soft-light group-hover:flex \
                                  dark:border-contrast-dark/50 \
@@ -921,7 +921,7 @@ let view route model =
              duration-500 ease-in-out after:absolute after:top-0 \
              after:right-[10px] after:h-full after:min-h-full \
              after:overflow-auto after:border-l-[3px] \
-             after:border-contrast-light md:w-full dark:after:border-l-[4px] \
+             after:border-contrast-light md:w-full dark:after:border-l-4 \
              dark:after:border-contrast-dark" ]
         (header_content ())
     ; div
