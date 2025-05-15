@@ -42,7 +42,7 @@ let message_body ?(should_remove_title = false) event =
           [] )
   | Image image_content ->
       Media_components.image_to_html image_content
-        ~classes:"shadow-md justify-self-center"
+        ~classes:"shadow-md justify-self-center m-2"
   | Video video_content ->
       Media_components.video_to_html
         ~classes:
