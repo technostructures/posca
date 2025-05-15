@@ -123,15 +123,15 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "mr-2 inline-block rounded-full border-[0.1em] \
-                 border-dominant-soft-light text-right select-none \
-                 dark:border-dominant-soft-dark"
+                "inline-block h-full w-full rounded-full md:mr-2 \
+                 border-[0.1em] border-dominant-soft-light text-right \
+                 select-none dark:border-dominant-soft-dark"
             ; src url ]
             []
       | None ->
           noNode
     in
-    div [class' "mr-4 h-10 w-10"] [image_tag]
+    div [class' "md:mr-4 mt-2 h-9 w-9 md:h-10 md:w-10 shrink-0"] [image_tag]
   in
   let username_view =
     match event##sender |> Js.Nullable.toOption with
@@ -139,39 +139,45 @@ let message_view room event =
         Tea.Html.noNode
     | Some sender ->
         span
-          [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
+          [class' @@ "mx-2 md:ml-0 font-bold " ^ username_color sender##userId]
           [text sender##rawDisplayName]
   in
   (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
   let content_view =
     div
       [ class'
-          "w-full rounded-lg p-2 group-hover:bg-dominant-soft-light \
-           dark:group-hover:bg-dominant-soft-dark" ]
+          "w-full rounded-lg px-2 md:py-2 break-words overflow-wrap-anywhere \
+           hyphens-auto md:group-hover:bg-dominant-soft-light \
+           md:dark:group-hover:bg-dominant-soft-dark" ]
       [message_content room event]
   in
   let user_time_view =
     div
       [class' "flex items-center justify-between"]
       [ username_view
-      ; Common_view.time_view room event "ml-auto"
+      ; Common_view.time_view room event "ml-auto text-right md:text-left"
           "p-1 font-light italic group-hover:visible max-md:text-xs \
            md:invisible" ]
   in
   let dropdown_view =
-    div []
+    div
+      [class' "flex-shrink-0"]
       [ Common_view.message_actions_dropdown room event
           "mt-2 group-hover:visible md:invisible" ]
   in
   div
     ~unique:(event##getId ())
-    [class' "group mt-2 mr-2 block flex flex-row md:mr-4"; id (event##getId ())]
+    [ class'
+        "group md:mt-2 mr-2 md:mr-4 block flex flex-row gap-1 border-t-2 \
+         border-dominant-soft-light py-2 md:mr-4 md:border-0 \
+         dark:border-dominant-soft-dark/50"
+    ; id (event##getId ()) ]
     [ avatar_view
     ; div
-        [class' "w-full"]
+        [class' "w-full min-w-0"]
         [ user_time_view
-        ; div [class' "mt-2 flex flex-row gap-2"] [content_view; dropdown_view]
-        ] ]
+        ; div [class' " flex flex-row w-full"] [content_view; dropdown_view] ]
+    ]
 
 let input_area timeline room =
   let open Tea.Html in
@@ -196,7 +202,8 @@ let view timeline room events =
       ~unique:(room##roomId ^ "chat")
       [ id "message-list"
       ; class'
-          "gradient-fade-to-b grow overflow-y-scroll overflow-x-hidden pl-4"
+          "gradient-fade-to-b grow overflow-x-hidden overflow-y-scroll pb-2 \
+           pl-4"
       ; Scroll.on_scroll scrolled ]
       message_list
   ; input_area timeline room ]
