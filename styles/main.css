@@ -155,22 +155,10 @@
 }
 
 @utility visible-scrollbar {   
-  scrollbar-color:  #665840c2 transparent;
-  scrollbar-width: thin;
-  &::-webkit-scrollbar {
-    background-color: transparent;
-    width: 4px;
-  }
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+
   &::-webkit-scrollbar-thumb {
-    border-radius: 100%;
-    background-color:  #665840c2;
-  }
-  
-  .dark & {
-    scrollbar-color: #ffffff80 transparent;
-    &::-webkit-scrollbar-thumb {
-      background-color: #ffffff80;
-    }
+    background-color: rgba(255, 255, 255, 0.3);
   }
 }
 
@@ -233,14 +221,14 @@
       /* Shadow LEFT */
       linear-gradient(
         to right,
-        #122149c7,
+        #122149,
         transparent
       ) left center,
       
       /* Shadow RIGHT */
       linear-gradient(
         to left,
-        #122149c7,
+        #122149,
         transparent
       ) right center;
   
