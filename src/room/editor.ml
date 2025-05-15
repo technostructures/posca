@@ -439,9 +439,9 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let editor_area =
     div
       [ class'
-        @@ "w-full flex-1 border-contrast-light bg-dominant-soft-light \
-            dark:border-dominant-dark dark:bg-dominant-soft-dark "
-        ^ height_class
+        @@ "w-full max-h-[40vh] overflow-y-auto flex-1 border-contrast-light \
+            bg-dominant-soft-light dark:border-dominant-dark \
+            dark:bg-dominant-soft-dark " ^ height_class
       ; onMsg "input" gotInput
       ; Vdom.onMountCB (function
           | Some elem ->
@@ -519,7 +519,7 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     else noNode
   in
   div
-    [class' ("relative flex shrink-0 " ^ container_classes)]
+    [class' ("relative flex shrink-0" ^ container_classes)]
     [ hide_button
     ; view_inner ~send_on_enter ~thin ~textarea_classes model
     ; button
