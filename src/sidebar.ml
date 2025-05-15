@@ -594,8 +594,9 @@ let avatar_view ?(on_hover_hide = false) room =
                border-neutral-soft-dark dark:border-neutral-soft-light/50 "
             ^ shape_outer ) ]
         [ div
-            [class' shape_between]
-            [img [class' ("" ^ shape_inner); src url] []] ]
+            [class' ("h-full object-cover" ^ shape_between)]
+            [img [class' ("min-h-full object-cover" ^ shape_inner); src url] []]
+        ]
   | None ->
       let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
       div
