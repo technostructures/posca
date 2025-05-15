@@ -42,12 +42,12 @@ let message_body ?(should_remove_title = false) event =
           [] )
   | Image image_content ->
       Media_components.image_to_html image_content
-        ~classes:"shadow-md justify-self-center m-2"
+        ~classes:"m-2 justify-self-center shadow-md"
   | Video video_content ->
       Media_components.video_to_html
         ~classes:
-          "max-h-[calc(100vh-18rem)] max-w-full overflow-hidden shadow-md \
-           justify-self-center"
+          "max-h-[calc(100vh-18rem)] max-w-full justify-self-center \
+           overflow-hidden shadow-md"
         ~media_classes:"max-w-full overflow-hidden " ~fit:"scale-down"
         video_content
   | Audio audio_content ->
@@ -183,8 +183,8 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
           | Some url ->
               img
                 [ class'
-                    "h-10 w-10 min-h-full object-cover rounded-full border-2 \
-                     border-contrast-light select-none \
+                    "h-10 min-h-full w-10 rounded-full border-2 \
+                     border-contrast-light object-cover select-none \
                      dark:border-contrast-dark"
                 ; src url ]
                 []
@@ -279,7 +279,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
     div
       [class' "w-full"]
       [ a ~key:event_id
-          [ class' "cursor-pointer grid"
+          [ class' "grid cursor-pointer"
           ; Tea.Html.Events.onClick @@ on_click room event ]
           [message_body event] ]
   in
@@ -311,7 +311,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             [ div
                 [classList [("grow", true); ("", large)]]
                 [ div
-                    [class' "w-full flex md:mr-10 my-2 px-2"]
+                    [class' "my-2 flex w-full px-2 md:mr-10"]
                     [message_body_view] ]
             ; div
                 [ classList
