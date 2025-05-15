@@ -17,8 +17,8 @@ let message_view_sender ?(additional_classes = "") room event =
           | Some url ->
               img
                 [ class'
-                    "h-10 w-10 min-h-full object-cover rounded-full border-2 \
-                     border-contrast-light md:h-16 md:w-16 \
+                    "h-10 min-h-full w-10 rounded-full border-2 \
+                     border-contrast-light object-cover md:h-16 md:w-16 \
                      dark:border-contrast-dark"
                 ; src url ]
                 []
