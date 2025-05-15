@@ -428,18 +428,18 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [class' "relative"]
       [ div
           [ ( class'
-            @@ "horizontal-scroll-shadows-light \
-                dark:horizontal-scroll-shadows-dark visible-scrollbar! pb-1 \
-                md:pb-0 flex w-full flex-row px-1 overflow-y-hidden \
-                border-contrast-light bg-dominant-light md:justify-center \
-                dark:border-dominant-dark dark:bg-dominant-soft-dark "
+            @@ "flex w-full horizontal-scroll-shadows-light flex-row \
+                overflow-y-hidden border-contrast-light visible-scrollbar! \
+                bg-dominant-light px-1 pb-1 md:justify-center md:pb-0 \
+                dark:horizontal-scroll-shadows-dark dark:border-dominant-dark \
+                dark:bg-dominant-soft-dark "
             ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
           [div [class' "flex flex-row"] buttons] ]
   in
   let editor_area =
     div
       [ class'
-        @@ "w-full max-h-[40vh] overflow-y-auto flex-1 border-contrast-light \
+        @@ "max-h-[40vh] w-full flex-1 overflow-y-auto border-contrast-light \
             bg-dominant-soft-light dark:border-dominant-dark \
             dark:bg-dominant-soft-dark " ^ height_class
       ; onMsg "input" gotInput

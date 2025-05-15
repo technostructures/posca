@@ -183,7 +183,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
           | Some url ->
               img
                 [ class'
-                    "h-10 w-10 h-full object-cover rounded-full border-2 \
+                    "h-10 w-10 min-h-full object-cover rounded-full border-2 \
                      border-contrast-light select-none \
                      dark:border-contrast-dark"
                 ; src url ]

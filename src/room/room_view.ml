@@ -259,9 +259,9 @@ let view model room =
     | Some url ->
         img
           [ class'
-              ( "mr-2 object-cover inline-block rounded-full border-2 \
-                 border-dominant-soft-light dark:border-dominant-soft-dark "
-              ^ classes )
+              ( "mr-2 inline-block rounded-full border-2 \
+                 border-dominant-soft-light object-cover \
+                 dark:border-dominant-soft-dark " ^ classes )
           ; src url ]
           []
     | None ->

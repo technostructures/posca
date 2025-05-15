@@ -72,8 +72,8 @@ let reply_view event =
           | Some url ->
               img
                 [ class'
-                    "mr-2 min-h-full object-cover inline-block h-6 w-6 \
-                     rounded-full border-[0.1em] border-dominant-soft-light \
+                    "mr-2 inline-block h-6 min-h-full w-6 rounded-full \
+                     border-[0.1em] border-dominant-soft-light object-cover \
                      text-right select-none dark:border-dominant-soft-dark"
                 ; src url ]
                 []
@@ -123,15 +123,15 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "inline-block min-h-full object-cover rounded-full md:mr-2 \
-                 border-[0.1em] border-dominant-soft-light text-right \
-                 select-none dark:border-dominant-soft-dark"
+                "inline-block min-h-full rounded-full border-[0.1em] \
+                 border-dominant-soft-light object-cover text-right \
+                 select-none md:mr-2 dark:border-dominant-soft-dark"
             ; src url ]
             []
       | None ->
           noNode
     in
-    div [class' "md:mr-4 mt-2 h-9 w-9 md:h-10 md:w-10 shrink-0"] [image_tag]
+    div [class' "mt-2 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10"] [image_tag]
   in
   let username_view =
     match event##sender |> Js.Nullable.toOption with
@@ -139,15 +139,15 @@ let message_view room event =
         Tea.Html.noNode
     | Some sender ->
         span
-          [class' @@ "mx-2 md:ml-0 font-bold " ^ username_color sender##userId]
+          [class' @@ "mx-2 font-bold md:ml-0 " ^ username_color sender##userId]
           [text sender##rawDisplayName]
   in
   (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
   let content_view =
     div
       [ class'
-          "w-full rounded-lg px-2 md:py-2 break-words overflow-wrap-anywhere \
-           hyphens-auto md:group-hover:bg-dominant-soft-light \
+          "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
+           hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
            md:dark:group-hover:bg-dominant-soft-dark" ]
       [message_content room event]
   in
@@ -168,15 +168,15 @@ let message_view room event =
   div
     ~unique:(event##getId ())
     [ class'
-        "group md:mt-2 mr-2 md:mr-4 block flex flex-row gap-1 border-t-2 \
-         border-dominant-soft-light py-2 md:mr-4 md:border-0 \
+        "group mr-2 block flex flex-row gap-1 border-t-2 \
+         border-dominant-soft-light py-2 md:mt-2 md:mr-4 md:border-0 \
          dark:border-dominant-soft-dark/50"
     ; id (event##getId ()) ]
     [ avatar_view
     ; div
         [class' "w-full min-w-0"]
         [ user_time_view
-        ; div [class' " flex flex-row w-full"] [content_view; dropdown_view] ]
+        ; div [class' " flex w-full flex-row"] [content_view; dropdown_view] ]
     ]
 
 let input_area timeline room =
