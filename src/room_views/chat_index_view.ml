@@ -72,9 +72,9 @@ let reply_view event =
           | Some url ->
               img
                 [ class'
-                    "mr-2 inline-block h-6 w-6 rounded-full border-[0.1em] \
-                     border-dominant-soft-light text-right select-none \
-                     dark:border-dominant-soft-dark"
+                    "mr-2 min-h-full object-cover inline-block h-6 w-6 \
+                     rounded-full border-[0.1em] border-dominant-soft-light \
+                     text-right select-none dark:border-dominant-soft-dark"
                 ; src url ]
                 []
           | None ->
@@ -123,7 +123,7 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "inline-block h-full w-full rounded-full md:mr-2 \
+                "inline-block min-h-full object-cover rounded-full md:mr-2 \
                  border-[0.1em] border-dominant-soft-light text-right \
                  select-none dark:border-dominant-soft-dark"
             ; src url ]
