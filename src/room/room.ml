@@ -237,8 +237,16 @@ let update (room : Matrix.room) model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
   | SetCurrent None ->
-      let set_timeline_current_cmd =
-        Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent None))
+      (* Js.log "SetCurrent None" ; *)
+      (* let set_timeline_current_cmd = *)
+      (*   Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent None)) *)
+      (* in *)
+      let timeline_window =
+        Matrix_sdk.Timeline_window.create Matrix.Client.client
+          (room##getUnfilteredTimelineSet ())
+      in
+      let load_live_timeline_cmd =
+        load_timeline_window_live_cmd timeline_window
       in
       let unfocus_cmd =
         match model.current_event with
@@ -248,7 +256,7 @@ let update (room : Matrix.room) model = function
             Tea.Cmd.msg (EventMsg (previous_event, Event.Unfocus))
       in
       ( {model with current_event= None}
-      , Tea.Cmd.batch [set_timeline_current_cmd; unfocus_cmd] )
+      , Tea.Cmd.batch [load_live_timeline_cmd; unfocus_cmd] )
   | SetCurrent (Some event_id) ->
       (model, fetch_event_cmd room event_id)
   | InitializedRoom _ ->
@@ -263,11 +271,13 @@ let update (room : Matrix.room) model = function
       (* Js.log timeline_id ; *)
       let cmd1 =
         match Js.Dict.get model.timelines timeline_id with
-        | Some _timeline ->
+        | Some timeline
+          when Js.Array.includes ~value:event
+                 (timeline.timeline_window##getEvents ()) ->
             (* Js.log "existing timeline" ; *)
             Tea.Cmd.msg
               (TimelineMsg (timeline_id, Timeline.SetCurrent (Some event)))
-        | None ->
+        | _ ->
             (* Js.log "creating timeline" ; *)
             let timeline_set =
               timeline_set_for_event model.display room event
@@ -353,11 +363,14 @@ let update (room : Matrix.room) model = function
         timeline_id_of_event_option model.display current_event
       in
       (* Js.log timeline_index ; *)
-      match (current_event, Js.Dict.get model.timelines timeline_index) with
-      | None, Some _ ->
+      match Js.Dict.get model.timelines timeline_index with
+      | Some timeline ->
           (* we get the automatic loading of the live timeline after we already set the relevant timeline window (from SetCurrent) *)
-          (model, Tea.Cmd.none)
-      | _ ->
+          Js.Dict.set model.timelines timeline_index
+            {timeline with timeline_window} ;
+          ( model
+          , Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent current_event)) )
+      | None ->
           let timeline_model, timeline_cmd =
             Timeline.init model.display timeline_index model.current_event
               timeline_window
