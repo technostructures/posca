@@ -866,10 +866,7 @@ let view route model =
         [Icons.icon "reset"]
     in
     div
-      [ classList
-          [ ("z-10 w-full", model.show_menu)
-          ; ("w-0 truncate", Bool.not model.show_menu)
-          ; ("absolute pr-[14px]", true) ] ]
+      [class' "absolute pr-[14px]"]
       [ div
           [ id "sidebar-header"
           ; class'
@@ -911,8 +908,9 @@ let view route model =
     [ classList
         [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ( "flex h-full shrink-0 flex-row overflow-hidden transition-[width] \
-             duration-500"
+        ; ( "absolute z-9999 flex h-full shrink-0 flex-row overflow-hidden \
+             bg-dominant-light transition-[width] duration-500 \
+             dark:bg-dominant-dark"
           , true ) ] ]
     [ div
         [ class'
@@ -932,3 +930,13 @@ let view route model =
                  bg-dominant-light dark:bg-dominant-dark"
             ; Tea.Html.Events.onClick toggleMenu ]
             [] ] ]
+
+let buffer_view model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [ classList
+        [ ("md:min-w-64", model.show_menu)
+        ; ("min-w-0", Bool.not model.show_menu)
+        ; ("transition-[min-width] duration-500 ease-in-out", true) ] ]
+    []
