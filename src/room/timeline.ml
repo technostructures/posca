@@ -307,8 +307,15 @@ let update room display model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
   | SetCurrent current_event ->
+      let cmd =
+        match current_event with
+        | Some event ->
+            scroll_to_event_cmd (event##getId ())
+        | None ->
+            Tea.Cmd.none
+      in
       (* Js.log model.scroll ; *)
-      ({model with current_event}, Tea.Cmd.none)
+      ({model with current_event}, cmd)
   (* | SetCurrent None -> *)
   (*     ({model with current_event=None}, Tea.Cmd.none) *)
   (* | SetCurrent ( Some current_event) -> *)
