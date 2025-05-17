@@ -84,10 +84,10 @@ let init_scroll_position display current_event =
     | Space ->
         Top )
 
-let scroll_to_position_from_bottom_cmd ?(time = 0) position_from_bottom =
+let scroll_to_position_to_bottom_cmd ?(time = 0) position_to_bottom =
   Tea_cmd.call (fun _enqueue ->
       let _ =
-        Scroll.scroll_to_position_from_bottom_timeout ~time position_from_bottom
+        Scroll.scroll_to_position_to_bottom_timeout ~time position_to_bottom
       in
       () )
 
@@ -128,42 +128,35 @@ let init ?(events = [||]) display id current_event timeline_window =
   in
   (model, Tea.Cmd.msg LoadEvents)
 
-let paginate_backwards_cmd timeline_window scroll_height =
-  (* Js.log "PAGINATE" ; *)
+let paginate_backwards_cmd timeline_window scroll_position_to_bottom =
+  (* Js.log "PAGINATE bw" ; *)
   timeline_window##paginate "b" 40 true
-  (* |> Js.Promise.then_ (fun result -> *)
-  (*        let _ = *)
-  (*          Scroll.scroll_to_bottom_timeout ~offset:(Scroll.current_scroll_position ()) () *)
-  (*        in *)
-  (*        Js.Promise.resolve result ) *)
-  |. Tea_promise.result (paginatedBackwards scroll_height)
+  |. Tea_promise.result (paginatedBackwards scroll_position_to_bottom)
 
-let paginate_if_needed_cmd display direction timeline_window =
-  let scroll_height = Scroll.current_scroll_height () in
-  match (display, direction) with
+let paginate_forwards_cmd timeline_window size make_request =
+  (* Js.log "PAGINATE fw" ; *)
+  timeline_window##paginate "f" size make_request
+  |. Tea_promise.result paginatedForwards
+
+let paginate_if_needed_cmd display scroll timeline_window =
+  Js.log scroll ;
+  match (display, scroll) with
   | Matrix.Chat, Scroll.Top ->
-      paginate_backwards_cmd timeline_window scroll_height
-  | Forum, Top ->
-      paginate_backwards_cmd timeline_window scroll_height
-  | Microblogging, Bottom ->
-      paginate_backwards_cmd timeline_window None
-  | Media, Bottom ->
+      let scroll_position_to_bottom =
+        Scroll.current_scroll_position_to_bottom ()
+      in
+      paginate_backwards_cmd timeline_window scroll_position_to_bottom
+  | Matrix.Chat, Bottom ->
+      paginate_forwards_cmd timeline_window 40 true
+  | _, Bottom ->
       paginate_backwards_cmd timeline_window None
   | _ ->
       Tea.Cmd.none
 
-let paginated_scroll_cmd _offset = function
-  | Matrix.Chat ->
-      (* scroll_to_bottom_offset_cmd ~offset () *)
-      Tea.Cmd.none
-  | Forum ->
-      (* scroll_to_bottom_offset_cmd ~offset () *)
-      Tea.Cmd.none
-  | Microblogging ->
-      Tea.Cmd.none
-  | Media ->
-      Tea.Cmd.none
-  | Space ->
+let paginated_backwards_scroll_cmd = function
+  | Some position_to_bottom ->
+      scroll_to_position_to_bottom_cmd position_to_bottom
+  | None ->
       Tea.Cmd.none
 
 let new_event_scroll_cmd scroll current_event display =
@@ -172,8 +165,8 @@ let new_event_scroll_cmd scroll current_event display =
       scroll_to_bottom_cmd ()
   | Forum, Some _, Scroll.Bottom ->
       scroll_to_bottom_cmd ()
-  | _, _, Free (_, position_from_bottom) ->
-      scroll_to_position_from_bottom_cmd position_from_bottom
+  | _, _, Free (_, position_to_bottom) ->
+      scroll_to_position_to_bottom_cmd position_to_bottom
   | _, _, Event event_id ->
       scroll_to_event_cmd event_id
   | _ ->
@@ -293,16 +286,6 @@ let send_message_cmd model room message_body =
     send_root_message_cmd message_body room
   else send_threaded_message_cmd model room message_body
 
-let paginate_forward_cmd model size make_request =
-  (* Js.log "PAGINATE fw" ; *)
-  model.timeline_window##paginate "f" size make_request
-  (* |> Js.Promise.then_ (fun result -> *)
-  (*        let _ = *)
-  (*          Scroll.scroll_to_bottom_timeout ~offset:(Scroll.current_scroll_height ()) () *)
-  (*        in *)
-  (*        Js.Promise.resolve result ) *)
-  |. Tea_promise.result paginatedForwards
-
 let update room display model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -331,7 +314,7 @@ let update room display model = function
       then
         ( model
         , Tea.Cmd.batch
-            [ paginate_forward_cmd model 1 false
+            [ paginate_forwards_cmd model.timeline_window 1 false
             ; new_event_scroll_cmd model.scroll model.current_event display ] )
       else (model, Tea.Cmd.none)
   | LoadEvents ->
@@ -343,28 +326,18 @@ let update room display model = function
       (* Js.log @@ Event.debug_many events ; *)
       (* ({model with events; status= Loaded}, Tea.Cmd.none) *)
       ({model with status= Loaded}, Tea.Cmd.none)
-  | Scrolled direction ->
-      (* let cmd = paginate_if_needed_cmd model.display direction room in *)
-      (* let cmd = *)
-      (*   match model.current_event with *)
-      (*   | None -> *)
-      (*       paginate_if_needed_cmd model.display direction model.timeline_window *)
-      (*   | Some _ -> *)
-      (*       Tea.Cmd.none *)
-      (* in *)
-      let cmd =
-        paginate_if_needed_cmd display direction model.timeline_window
-      in
-      ({model with scroll= direction}, cmd)
-  | PaginatedBackwards (offset, Ok res) ->
+  | Scrolled scroll ->
+      let cmd = paginate_if_needed_cmd display scroll model.timeline_window in
+      ({model with scroll}, cmd)
+  | PaginatedBackwards (scroll_position_to_bottom, Ok res) ->
       let () = Js.log res in
-      (model, paginated_scroll_cmd offset display)
+      (model, paginated_backwards_scroll_cmd scroll_position_to_bottom)
   | PaginatedBackwards (_, Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
   | PaginatedForwards (Ok res) ->
       let () = Js.log res in
-      (model, paginated_scroll_cmd None display)
+      (model, Tea.Cmd.none)
   | PaginatedForwards (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)

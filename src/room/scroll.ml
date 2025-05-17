@@ -37,9 +37,6 @@ let on_scroll ?(key = "") msg =
       | Event _ ->
           failwith "gated" )
 
-(* let scrolled_down_element element = *)
-(*   element##scrollTop + element##clientHeight = element##scrollHeight *)
-
 let scroll_to_bottom_of_element ?(offset = None) element =
   let scroll () =
     match offset with
@@ -53,24 +50,15 @@ let scroll_to_bottom_of_element ?(offset = None) element =
   scroll () ;
   Js.Global.setTimeout ~f:(fun () -> scroll ()) 200 |> ignore
 
-(* let scroll_to_bottom_of_element element = *)
-(*   match element##lastChild |> Js.Nullable.toOption with *)
-(*   | None -> *)
-(*       () *)
-(*   | Some child -> *)
-(*       child##scrollIntoView false *)
-
 let scroll_to_position_in_element position element =
-  (* Js.log element ; *)
-  (* Js.log element##scrollTop ; *)
-  (* Js.log position ; *)
   element##scrollTop#=position
 
-let scroll_to_position_from_bottom_in_element position_from_bottom element =
-  (* Js.log element ; *)
-  (* Js.log element##scrollTop ; *)
-  (* Js.log position ; *)
-  element##scrollTop#=(element##scrollHeight - position_from_bottom)
+let scroll_to_position_to_bottom_in_element position_to_bottom element =
+  let scroll () =
+    element##scrollTop#=(element##scrollHeight - position_to_bottom)
+  in
+  scroll () ;
+  Js.Global.setTimeout ~f:(fun () -> scroll ()) 50 |> ignore
 
 let scroll_to_id_in_element id element =
   let scroll () =
@@ -82,16 +70,19 @@ let scroll_to_id_in_element id element =
         ()
   in
   scroll () ;
-  Js.Global.setTimeout ~f:(fun () -> scroll ()) 250 |> ignore
-
-(* let scroll_down_cmd = *)
-(*   Js.log "scrolling_down"; *)
-(*   Tea.Cmd.none *)
+  Js.Global.setTimeout ~f:(fun () -> scroll ()) 50 |> ignore
 
 let current_scroll_height () =
   match get_element_by_id "message-list" |> Js.Nullable.toOption with
   | Some elm ->
       Some elm##scrollHeight
+  | None ->
+      None
+
+let current_scroll_position_to_bottom () =
+  match get_element_by_id "message-list" |> Js.Nullable.toOption with
+  | Some elm ->
+      Some (elm##scrollHeight - elm##scrollTop)
   | None ->
       None
 
@@ -112,9 +103,9 @@ let scroll_to_bottom_timeout ?(_offset = None) ?(time = 100) () =
   message_list_timeout_do ~time (fun element ->
       scroll_to_bottom_of_element element )
 
-let scroll_to_position_from_bottom_timeout ?(time = 100) position_from_bottom =
+let scroll_to_position_to_bottom_timeout ?(time = 100) position_to_bottom =
   message_list_timeout_do ~time (fun element ->
-      scroll_to_position_from_bottom_in_element position_from_bottom element )
+      scroll_to_position_to_bottom_in_element position_to_bottom element )
 
 let scroll_to_position_timeout ?(time = 100) position =
   message_list_timeout_do ~time (fun element ->
