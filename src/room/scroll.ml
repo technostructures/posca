@@ -18,7 +18,7 @@ let scrolled_position_in_element element =
   match element##scrollTop with
   | 0 ->
       Top
-  | n when n = element##scrollHeight - element##clientHeight ->
+  | n when n > element##scrollHeight - element##clientHeight - 10 ->
       Bottom
   | n ->
       Free (n, element##scrollHeight - n)
