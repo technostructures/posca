@@ -143,11 +143,15 @@ let message_view room event =
           [text sender##rawDisplayName]
   in
   (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
+  let state = Event.get_state event in
+  let is_focused = match state.show_children with All -> true | _ -> false in
   let content_view =
     div
-      [ class'
-          "w-full rounded-lg p-2 group-hover:bg-dominant-soft-light \
-           dark:group-hover:bg-dominant-soft-dark" ]
+      [ classList
+          [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
+          ; ( "w-full rounded-lg p-2 group-hover:bg-dominant-soft-light \
+               dark:group-hover:bg-dominant-soft-dark"
+            , true ) ] ]
       [message_content room event]
   in
   let user_time_view =
