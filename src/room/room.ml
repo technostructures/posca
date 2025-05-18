@@ -129,12 +129,12 @@ let thread_id_of_event_option = function
   | None ->
       ""
 
-let timeline_id_of_event display event =
+let timeline_id_of_event _display event =
   match event##threadRootId |> Js.Undefined.toOption with
   | Some thread_id ->
       thread_id
   | None ->
-      if display = Matrix.Chat then "" else event##getId ()
+      event##getId ()
 
 let timeline_id_of_event_option display = function
   | Some event ->
@@ -368,8 +368,8 @@ let update (room : Matrix.room) model = function
           (* we get the automatic loading of the live timeline after we already set the relevant timeline window (from SetCurrent) *)
           Js.Dict.set model.timelines timeline_index
             {timeline with timeline_window} ;
-          ( model
-          , Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent current_event)) )
+          (model, Tea.Cmd.none)
+          (* , Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent current_event)) ) *)
       | None ->
           let timeline_model, timeline_cmd =
             Timeline.init model.display timeline_index model.current_event
