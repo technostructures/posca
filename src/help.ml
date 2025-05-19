@@ -16,10 +16,12 @@ let sidebar_filters =
     ; icon_classes= "h-6 w-6 translate-x-1" } ]
 
 let room_types =
-  [ {color= "bg-room-chat"; room_label= "Chat"}
-  ; {color= "bg-room-forum"; room_label= "Forum"}
-  ; {color= "bg-room-microblogging"; room_label= "Microblogging"}
-  ; {color= "bg-room-media"; room_label= "Media sharing"} ]
+  [ {color= "bg-room-chat-light dark:bg-room-chat-dark"; room_label= "Chat"}
+  ; {color= "bg-room-forum-light dark:bg-room-forum-dark"; room_label= "Forum"}
+  ; { color= "bg-room-microblogging-light dark:bg-room-microblogging-dark"
+    ; room_label= "Microblogging" }
+  ; { color= "bg-room-media-light dark:bg-room-media-dark"
+    ; room_label= "Media sharing" } ]
 
 let filters_section () =
   let open Tea.Html in
