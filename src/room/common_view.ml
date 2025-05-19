@@ -484,3 +484,25 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                 ~on_click ()
             ; right ]
         ; replies_view ] ]
+
+let go_to_live_button unique scroll direction msg classes =
+  let open Tea.Html in
+  (* let open Tea.Html.Attributes in *)
+  let button ~icon () =
+    Components.button_link ~unique:(unique ^ "go-to-live") ~icon ~icon_only:true
+      ~msg
+      ~classes:
+        ( "absolute z-20 h-8! w-8! justify-center rounded-full border-1 \
+           border-dominant-dark bg-dominant-light p-0! \
+           dark:border-dominant-light dark:bg-dominant-dark " ^ classes )
+      "Go to live"
+  in
+  match (direction, scroll) with
+  | `Up, Scroll.Top ->
+      noNode
+  | `Up, _ ->
+      button ~icon:"arrow-top" ()
+  | `Down, Bottom ->
+      noNode
+  | `Down, _ ->
+      button ~icon:"arrow-bottom" ()

@@ -203,10 +203,15 @@ let view timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   [ div
-      ~unique:(room##roomId ^ "chat")
-      ( class'
-          "gradient-fade-to-b grow overflow-x-hidden overflow-y-scroll pb-2 \
-           pl-4"
-      :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled )
-      message_list
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button room##roomId timeline.scroll `Down
+          goToLive "right-8 bottom-8"
+      ; div
+          ~unique:(room##roomId ^ "chat")
+          ( class'
+              "gradient-fade-to-b absolute h-full w-full grow \
+               overflow-x-hidden overflow-y-scroll pb-2 pl-4"
+          :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
+          )
+          message_list ]
   ; input_area timeline room ]
