@@ -22,6 +22,7 @@ type msg =
   | ShowModal of Room_modals.modal
   | CloseModal of Room_modals.modal
   | SavePostTitle of string
+  | GoToLive
   | EditorMsg of Editor.msg
 [@@deriving accessors]
 
@@ -62,6 +63,8 @@ let msg_to_string = function
       "CloseModal"
   | SavePostTitle _ ->
       "SavePostTitle"
+  | GoToLive ->
+      "GoToLive"
   | EditorMsg _ ->
       "EditorMsg"
   | SelectForRedaction _ ->
@@ -95,6 +98,12 @@ let scroll_to_bottom_cmd ?offset ?(time = 100) () =
   let () = offset |> ignore in
   Tea_cmd.call (fun _enqueue ->
       let _ = Scroll.scroll_to_bottom_timeout ~time () in
+      () )
+
+let scroll_to_top_cmd ?offset ?(time = 100) () =
+  let () = offset |> ignore in
+  Tea_cmd.call (fun _enqueue ->
+      let _ = Scroll.scroll_to_top_timeout ~time () in
       () )
 
 let scroll_to_position_cmd ?(time = 100) position =
@@ -171,6 +180,13 @@ let new_event_scroll_cmd scroll current_event display =
       scroll_to_event_cmd event_id
   | _ ->
       Tea.Cmd.none
+
+let scroll_to_live_cmd display current_event =
+  match (display, current_event) with
+  | Matrix.Chat, _ | Forum, Some _ ->
+      scroll_to_bottom_cmd ()
+  | _ ->
+      scroll_to_top_cmd ()
 
 (* let filter_context model timeline_window events = *)
 (*   match model.current_event with *)
@@ -395,6 +411,15 @@ let update room display model = function
         let cmd = send_message_cmd model room message_body in
         let send_editor = Editor.after_send model.send_editor in
         ({model with send_editor; new_post_title= ""}, cmd) )
+  | GoToLive ->
+      let current_event_id =
+        if display = Chat then None
+        else Belt.Option.map model.current_event (fun event -> event##getId ())
+      in
+      ( model
+      , Tea.Cmd.batch
+          [ Tea.Cmd.msg (GoTo (Room (Id room##roomId, current_event_id)))
+          ; scroll_to_live_cmd display model.current_event ] )
   | EditorMsg editor_msg ->
       let send_editor, editor_cmd =
         Editor.update model.send_editor editor_msg

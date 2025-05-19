@@ -48,7 +48,14 @@ let view timeline room events =
     |> Belt.List.fromArray
   in
   [ input_area timeline room
-  ; div ~unique:room##roomId
-      ( class' "gradient-fade-to-b grow space-y-10 overflow-y-scroll pb-4"
-      :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled )
-      message_list ]
+  ; div
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button room##roomId timeline.scroll `Up goToLive
+          "top-8 right-8"
+      ; div ~unique:room##roomId
+          ( class'
+              "gradient-fade-to-b absolute h-full w-full grow space-y-10 \
+               overflow-x-hidden overflow-y-scroll pb-4"
+          :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
+          )
+          message_list ] ]

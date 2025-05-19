@@ -50,6 +50,11 @@ let scroll_to_bottom_of_element ?(offset = None) element =
   scroll () ;
   Js.Global.setTimeout ~f:(fun () -> scroll ()) 200 |> ignore
 
+let scroll_to_top_of_element element =
+  let scroll () = element ## scrollTop #= 0 in
+  scroll () ;
+  Js.Global.setTimeout ~f:(fun () -> scroll ()) 200 |> ignore
+
 let scroll_to_position_in_element position element =
   element ## scrollTop #= position
 
@@ -102,6 +107,10 @@ let message_list_timeout_do ?(time = 100) fn =
 let scroll_to_bottom_timeout ?(_offset = None) ?(time = 100) () =
   message_list_timeout_do ~time (fun element ->
       scroll_to_bottom_of_element element )
+
+let scroll_to_top_timeout ?(time = 100) () =
+  message_list_timeout_do ~time (fun element ->
+      scroll_to_top_of_element element )
 
 let scroll_to_position_to_bottom_timeout ?(time = 100) position_to_bottom =
   message_list_timeout_do ~time (fun element ->
