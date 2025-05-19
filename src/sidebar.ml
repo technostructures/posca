@@ -616,19 +616,19 @@ let rec room_view route = function
       li ~unique:room##roomId
         [ classList
             [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
-                 justify-between border-l-4 border-y-transparent \
+                 justify-between border-l-4 border-y-[transparent] \
                  bg-linear-to-r to-transparent px-0 transition duration-100 \
                  hover:from-contrast-light/15 dark:hover:bg-contrast-dark/10 "
                 ^ room_type_border_left room
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "border-y-0 bg-linear-to-r to-transparent transition \
-                 duration-300 after:absolute after:right-0 after:z-50 \
-                 after:h-12 after:w-0.5 after:border-y-3 after:border-r-3 \
-                 after:border-y-contrast-light after:border-r-transparent \
-                 after:bg-dominant-light dark:after:w-1 \
-                 dark:after:border-y-contrast-dark \
-                 dark:after:bg-dominant-dark "
+                 duration-300 after:absolute after:z-50 after:h-12 after:w-1 \
+                 after:border-y-[4px] after:border-r-[4px] \
+                 after:border-y-contrast-light after:border-r-[transparent] \
+                 after:bg-dominant-light dark:after:border-y-contrast-dark \
+                 dark:after:bg-dominant-dark firefox:after:right-0 \
+                 chrome:after:right-[-10px] "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ div
@@ -764,7 +764,7 @@ let view route model =
           "mx-1 inline-block h-8! w-8! cursor-pointer fill-contrast-light \
            dark:fill-contrast-dark "
         else
-          "mx-1 inline-block h-8! w-8! cursor-pointer fill-none! \
+          "mx-1 inline-block !h-8 !w-8 cursor-pointer !fill-none \
            stroke-contrast-light dark:stroke-contrast-dark "
       in
       label
@@ -808,7 +808,7 @@ let view route model =
                         [ div
                             [ class'
                                 "mr-2 hidden h-8 w-8 shrink-0 items-center \
-                                 justify-center rounded-sm border \
+                                 justify-center rounded-sm border-[1px] \
                                  border-contrast-light/50 \
                                  bg-dominant-soft-light group-hover:flex \
                                  dark:border-contrast-dark/50 \
@@ -921,7 +921,7 @@ let view route model =
              duration-500 ease-in-out after:absolute after:top-0 \
              after:right-[10px] after:h-full after:min-h-full \
              after:overflow-auto after:border-l-[3px] \
-             after:border-contrast-light md:w-full dark:after:border-l-4 \
+             after:border-contrast-light md:w-full dark:after:border-l-[4px] \
              dark:after:border-contrast-dark" ]
         (header_content ())
     ; div
