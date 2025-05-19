@@ -29,7 +29,7 @@ let sync_state_view sync_state =
       | `ERROR | `STOPPED ->
           "border-icon-red" )
     | None ->
-        "border-neutral-dark dark:border-neutral-light"
+        "border-contrast-light dark:border-contrast-dark"
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in

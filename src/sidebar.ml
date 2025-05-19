@@ -594,8 +594,9 @@ let avatar_view ?(on_hover_hide = false) room =
                border-neutral-soft-dark dark:border-neutral-soft-light/50 "
             ^ shape_outer ) ]
         [ div
-            [class' shape_between]
-            [img [class' ("" ^ shape_inner); src url] []] ]
+            [class' ("h-full object-cover" ^ shape_between)]
+            [img [class' ("min-h-full object-cover" ^ shape_inner); src url] []]
+        ]
   | None ->
       let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
       div
@@ -622,12 +623,12 @@ let rec room_view route = function
               , true )
             ; ("border-y-4", not @@ equal_to_room room route)
             ; ( "border-y-0 bg-linear-to-r to-transparent transition \
-                 duration-300 after:absolute after:z-50 after:h-12 after:w-1 \
-                 after:border-y-4 after:border-r-4 \
+                 duration-300 after:absolute after:right-0 after:z-50 \
+                 after:h-12 after:w-0.5 after:border-y-3 after:border-r-3 \
                  after:border-y-contrast-light after:border-r-transparent \
-                 after:bg-dominant-light dark:after:border-y-contrast-dark \
-                 dark:after:bg-dominant-dark firefox:after:right-0 \
-                 chrome:after:right-[-10px] "
+                 after:bg-dominant-light dark:after:w-1 \
+                 dark:after:border-y-contrast-dark \
+                 dark:after:bg-dominant-dark "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ div

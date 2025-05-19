@@ -42,9 +42,12 @@ let message_body ?(should_remove_title = false) event =
           [] )
   | Image image_content ->
       Media_components.image_to_html image_content
+        ~classes:"m-2 justify-self-center shadow-md"
   | Video video_content ->
       Media_components.video_to_html
-        ~classes:"max-h-[calc(100vh-18rem)] max-w-full overflow-hidden"
+        ~classes:
+          "max-h-[calc(100vh-18rem)] max-w-full justify-self-center \
+           overflow-hidden shadow-md"
         ~media_classes:"max-w-full overflow-hidden " ~fit:"scale-down"
         video_content
   | Audio audio_content ->
@@ -180,8 +183,9 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
           | Some url ->
               img
                 [ class'
-                    "h-10 w-10 rounded-full border-2 border-contrast-light \
-                     select-none dark:border-contrast-dark"
+                    "h-10 min-h-full w-10 rounded-full border-2 \
+                     border-contrast-light object-cover select-none \
+                     dark:border-contrast-dark"
                 ; src url ]
                 []
           | None ->
@@ -272,9 +276,10 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
   let is_focused = match state.show_children with All -> true | _ -> false in
   (* Js.log is_focused ; *)
   let message_body_view =
-    div []
+    div
+      [class' "w-full"]
       [ a ~key:event_id
-          [ class' "cursor-pointer"
+          [ class' "grid cursor-pointer"
           ; Tea.Html.Events.onClick @@ on_click room event ]
           [message_body event] ]
   in
@@ -305,7 +310,9 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             [classList [("flex flex-col gap-2", true); ("md:flex-row", large)]]
             [ div
                 [classList [("grow", true); ("", large)]]
-                [div [class' "flex md:mr-10"] [message_body_view]]
+                [ div
+                    [class' "my-2 flex w-full px-2 md:mr-10"]
+                    [message_body_view] ]
             ; div
                 [ classList
                     [ ("flex flex-row justify-end gap-8", true)

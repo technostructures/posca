@@ -260,8 +260,8 @@ let view model room =
         img
           [ class'
               ( "mr-2 inline-block rounded-full border-2 \
-                 border-dominant-soft-light dark:border-dominant-soft-dark "
-              ^ classes )
+                 border-dominant-soft-light object-cover \
+                 dark:border-dominant-soft-dark " ^ classes )
           ; src url ]
           []
     | None ->
@@ -310,8 +310,8 @@ let view model room =
           [ id "room-loading-spinner"
           ; class'
               "h-32 w-32 animate-spin rounded-full border-8 \
-               border-neutral-dark border-b-beware-orange \
-               dark:border-neutral-light" ]
+               border-contrast-light !border-b-beware-orange \
+               dark:border-contrast-dark" ]
           [] ]
   in
   (* Js.log model.current_event; *)
@@ -350,16 +350,26 @@ let view model room =
             "mx-4 flex items-center justify-between border-dominant-soft-light \
              bg-linear-to-b from-inherit to-transparent pt-4 pb-2 \
              dark:border-dominant-soft-dark" ]
-        [ avatar_view "h-10 w-10"
-        ; div
+        [ div
             [class' "w-full"]
-            [ h3
+            [ div
                 [ class'
-                    "mr-4 inline-block text-4xl font-bold text-contrast-light \
+                    "mb-2 flex flex-row justify-between text-contrast-light \
                      dark:text-contrast-dark" ]
-                [text room##name]
-            ; topic_view ]
-        ; room_dropdown ]
+                [ div
+                    [class' "inline-block text-4xl font-bold "]
+                    [avatar_view "h-10 w-10"; text room##name]
+                ; room_dropdown ]
+            ; label
+                [class' "relative"]
+                [ input' [type' "checkbox"; class' "peer hidden"] []
+                ; div
+                    [ class'
+                        "max-h-6 cursor-pointer truncate overflow-hidden \
+                         transition-all duration-500 ease-in-out \
+                         peer-checked:max-h-96 peer-checked:whitespace-normal"
+                    ]
+                    [topic_view] ] ] ]
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)

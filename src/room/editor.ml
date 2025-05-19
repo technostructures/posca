@@ -428,18 +428,20 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [class' "relative"]
       [ div
           [ ( class'
-            @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
-                border-contrast-light bg-dominant-light md:justify-center \
-                dark:border-dominant-dark dark:bg-dominant-soft-dark "
+            @@ "flex w-full horizontal-scroll-shadows-light flex-row \
+                overflow-y-hidden border-contrast-light visible-scrollbar! \
+                bg-dominant-light px-1 pb-1 md:justify-center md:pb-0 \
+                dark:horizontal-scroll-shadows-dark dark:border-dominant-dark \
+                dark:bg-dominant-soft-dark "
             ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
           [div [class' "flex flex-row"] buttons] ]
   in
   let editor_area =
     div
       [ class'
-        @@ "w-full flex-1 border-contrast-light bg-dominant-soft-light \
-            dark:border-dominant-dark dark:bg-dominant-soft-dark "
-        ^ height_class
+        @@ "max-h-[40vh] w-full flex-1 overflow-y-auto border-contrast-light \
+            bg-dominant-soft-light dark:border-dominant-dark \
+            dark:bg-dominant-soft-dark " ^ height_class
       ; onMsg "input" gotInput
       ; Vdom.onMountCB (function
           | Some elem ->
@@ -491,9 +493,13 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true)
                 [ type' "checkbox"
                 ; class'
                     "mr-2 toggle toggle-xs rounded-full \
-                     border-contrast-dark/50 bg-contrast-dark/50 bg-current \
-                     text-neutral-soft-light checked:bg-neutral-soft-light \
-                     focus-visible:border-contrast-dark/50 "
+                     border-contrast-light/50 bg-contrast-light/50 \
+                     text-neutral-soft-dark checked:bg-neutral-soft-dark \
+                     focus-visible:border-contrast-light/50 \
+                     dark:border-contrast-dark/50 dark:bg-contrast-dark/50 \
+                     dark:text-neutral-soft-light \
+                     dark:checked:bg-neutral-soft-light \
+                     dark:focus-visible:border-contrast-dark/50 "
                 ; name "editor-type"
                 ; value "rich"
                 ; Tea.Html.Events.onClick @@ toggleEditor (model.state = Md)
@@ -517,7 +523,7 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     else noNode
   in
   div
-    [class' ("relative flex shrink-0 " ^ container_classes)]
+    [class' ("relative flex shrink-0" ^ container_classes)]
     [ hide_button
     ; view_inner ~send_on_enter ~thin ~textarea_classes model
     ; button
