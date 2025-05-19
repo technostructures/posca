@@ -160,8 +160,14 @@ let view timeline room events =
     |> Belt.List.fromArray
   in
   [ div
-      ~unique:(room##roomId ^ "media")
-      ( class'
-          "flex snap-y snap-mandatory flex-wrap overflow-y-scroll md:snap-none"
-      :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled )
-      (message_list @ [div [class' "grow-10"] []]) ]
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button room##roomId timeline.scroll `Up goToLive
+          "top-8 right-8"
+      ; div
+          ~unique:(room##roomId ^ "media")
+          ( class'
+              "absolute flex h-full w-full snap-y snap-mandatory flex-wrap \
+               overflow-x-hidden overflow-y-scroll md:snap-none"
+          :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
+          )
+          (message_list @ [div [class' "grow-10"] []]) ] ]

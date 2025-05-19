@@ -235,11 +235,18 @@ let thread_view (model : Room.model) timeline room root_event root_title =
       [class' "mb-5 flex flex-row items-center"]
       [h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]; reply_link]
   ; div
-      ( class' "grow overflow-y-auto px-5"
-      :: Scroll.scrolled_element_props
-           (room##roomId ^ root_event##getId ())
-           timeline.scroll scrolled )
-      [message_view ~model ~timeline ~room ~event:root_event ()]
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button
+          (room##roomId ^ root_event##getId ())
+          timeline.scroll `Down goToLive "right-8 bottom-8"
+      ; div
+          ( class'
+              "absolute h-full w-full grow overflow-x-hidden overflow-y-scroll \
+               px-5"
+          :: Scroll.scrolled_element_props
+               (room##roomId ^ root_event##getId ())
+               timeline.scroll scrolled )
+          [message_view ~model ~timeline ~room ~event:root_event ()] ]
   ; reply_root_box timeline room ]
 
 let view (model : Room.model) timeline room event =
