@@ -866,12 +866,13 @@ let view route model =
         [Icons.icon "reset"]
     in
     div
-      [class' "absolute pr-[14px]"]
+      [class' "relative pr-[14px]"]
       [ div
           [ id "sidebar-header"
           ; class'
-              "bg-dominant-light after:absolute after:right-[14px] after:h-4 \
-               after:w-full after:bg-linear-to-b after:from-dominant-light \
+              "absolute top-0 right-[14px] z-100 w-full bg-dominant-light pl-4 \
+               after:absolute after:right-[14px] after:h-4 after:w-full \
+               after:bg-linear-to-b after:from-dominant-light \
                after:content-[''] dark:bg-dominant-dark \
                dark:after:from-dominant-dark" ]
           [ div
