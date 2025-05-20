@@ -183,8 +183,8 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
           | Some url ->
               img
                 [ class'
-                    "h-10 w-10 min-h-full object-cover rounded-full border-2 \
-                     border-contrast-light select-none \
+                    "h-10 min-h-full w-10 rounded-full border-2 \
+                     border-contrast-light object-cover select-none \
                      dark:border-contrast-dark"
                 ; src url ]
                 []
@@ -257,7 +257,7 @@ let message_card_reply_box event state =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "p-2"]
+    [class' "p-2 ml-5"]
     [ Editor.view
         ~container_classes:
           "border-t-2 border-dominant-soft-light dark:border-dominant-soft-dark"
@@ -298,10 +298,10 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             ; ( "cut-corners-borders bg-dominant-light dark:bg-dominant-dark \
                  dark:cut-corners-borders-dark"
               , is_focused )
-            ; ("ml-4", (not is_indented) && left = noNode)
-            ; ("md:ml-5", (not is_indented) && left = noNode && large)
-            ; ("mr-4", (not is_indented) && right = noNode)
-            ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
+            ; ("ml-7", (not is_indented) && left = noNode)
+            ; ("md:ml-7", (not is_indented) && left = noNode && large)
+            ; ("mr-7", (not is_indented) && right = noNode)
+            ; ("md:mr-7", (not is_indented) && right = noNode && large) ] ]
         (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
             [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
@@ -399,12 +399,12 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     let maybe_sibling_button icon = function
       | Some e ->
           div
-            [class' "flex w-5 flex-row items-center"]
+            [class' "flex flex-row items-center mr-2 w-5"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick @@ goTo
                   @@ Room (Id room##roomId, Some (e##getId ())) ]
-                [Icons.icon ~class':"h-10 w-10" icon] ]
+                [Icons.icon ~class':"h-8 w-8" icon] ]
       | None ->
           noNode
     in
@@ -434,7 +434,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     | All ->
         (* Js.log "all" ; *)
         div
-          [classList [("mr-5 ml-10", true); ("md:ml-14", large)]]
+          [classList [("mr-7 ml-10 md:ml-7", true); ("md:ml-14", large)]]
           ( Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap
                (Event.find_or_fetch_event room timeline.timeline_window)
@@ -451,13 +451,13 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         [ classList
             [ ("mx-auto max-w-(--breakpoint-md)", true)
             ; ("relative mb-8 block", level = 0)
-            ; ( "before:absolute before:top-5 before:bottom-0 before:left-6 \
-                 before:border-l-2"
+            ; ( "before:absolute before:top-5 before:bottom-5 \
+                 before:left-[30px] before:border-l-2"
               , level = 0 && shows_children
                 && Belt.Set.String.size state.children != 0 )
-            ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
-                 before:w-0 before:border-y-8 before:border-l-8 \
-                 before:border-y-transparent before:border-l-contrast-light \
+            ; ( "before:absolute before:left-[31px] before:mt-8 before:h-0 \
+                 before:w-0 before:border-y-[8px] before:border-l-[8px] \
+                 before:border-y-[transparent] before:border-l-contrast-light \
                  dark:before:border-l-contrast-dark"
               , is_indented )
             ; ("my-5 block", level != 0) ]
