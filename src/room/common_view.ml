@@ -11,6 +11,26 @@ let message_body ?(should_remove_title = false) event =
       "text-contrast-light/50 dark:text-contrast-dark/50"
     else "text-contrast-light dark:text-contrast-dark"
   in
+  let prose_classes =
+    class'
+      ( "prose-codeblock:text-contrast-light \
+         dark:prose-codeblock:text-contrast-dark prose max-w-(--breakpoint-lg) \
+         prose-headings:text-contrast-light \
+         dark:prose-headings:text-contrast-dark prose-a:text-contrast-light \
+         dark:prose-a:text-contrast-dark \
+         prose-blockquote:border-contrast-light/50 \
+         prose-blockquote:text-contrast-light \
+         dark:prose-blockquote:border-contrast-dark/20 \
+         dark:prose-blockquote:text-contrast-dark \
+         prose-strong:text-contrast-light dark:prose-strong:text-contrast-dark \
+         prose-code:text-contrast-light dark:prose-code:text-contrast-dark \
+         prose-pre:bg-contrast-light/20 dark:prose-pre:bg-contrast-dark/10 \
+         prose-li:marker:text-contrast-light/50 \
+         dark:prose-li:marker:text-contrast-dark/50 prose-hr:mb-4 \
+         prose-hr:border prose-hr:border-contrast-light/50 \
+         dark:prose-hr:border-contrast-dark/20 \
+         dark:prose-hr:hover:border-dominant-dark " ^ text_color )
+  in
   match Matrix_event.parse_message event with
   | Redacted ->
       div
@@ -24,22 +44,15 @@ let message_body ?(should_remove_title = false) event =
         let body =
           if should_remove_title then Matrix.remove_title body else body
         in
-        div
-          [ class'
-              ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
-          ]
-          [p [class' "whitespace-pre-wrap"] [text body]]
+        div [prose_classes] [p [class' "whitespace-pre-wrap"] [text body]]
     | Some formatted_body ->
         let formatted_body =
           if should_remove_title then
             Matrix.remove_title_formatted formatted_body
           else formatted_body
         in
-        div
-          [ class'
-              ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
-          ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
-          [] )
+        div [prose_classes; Vdom.prop "innerHTML" @@ sanitize formatted_body] []
+    )
   | Image image_content ->
       Media_components.image_to_html image_content
         ~classes:"m-2 justify-self-center shadow-md"
@@ -257,7 +270,7 @@ let message_card_reply_box event state =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "p-2 ml-5"]
+    [class' "ml-5 p-2"]
     [ Editor.view
         ~container_classes:
           "border-t-2 border-dominant-soft-light dark:border-dominant-soft-dark"
@@ -399,7 +412,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     let maybe_sibling_button icon = function
       | Some e ->
           div
-            [class' "flex flex-row items-center mr-2 w-5"]
+            [class' "mr-2 flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick @@ goTo
