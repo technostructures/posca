@@ -312,9 +312,10 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
                  dark:cut-corners-borders-dark"
               , is_focused )
             ; ("ml-7", (not is_indented) && left = noNode)
-            ; ("md:ml-7", (not is_indented) && left = noNode && large)
             ; ("mr-7", (not is_indented) && right = noNode)
-            ; ("md:mr-7", (not is_indented) && right = noNode && large) ] ]
+              (* ; ("md:ml-7", (not is_indented) && left = noNode && large) *)
+              (* ; ("md:mr-7", (not is_indented) && right = noNode && large) *)
+            ] ]
         (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
             [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
@@ -458,23 +459,25 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                    ~is_indented:true ~on_click ~level:(level + 1) () )
           |> Belt.List.fromArray )
   in
+  let thread_connector_classes =
+    classList
+      [ ("mx-auto max-w-(--breakpoint-md)", true)
+      ; ("relative mb-8 block", level = 0)
+      ; ( "thread-line before:absolute before:top-5 before:bottom-5 \
+           before:left-[30px] before:border-l-2"
+        , level = 0 && shows_children
+          && Belt.Set.String.size state.children != 0 )
+      ; ( "thread-arrows before:absolute before:left-[31px] before:mt-8 \
+           before:h-0 before:w-0 before:border-y-[8px] before:border-l-[8px] \
+           before:border-y-[transparent] before:border-l-contrast-light \
+           dark:before:border-l-contrast-dark"
+        , is_indented )
+      ; ("my-5 block", level != 0) ]
+  in
   div []
     [ div
         ~unique:(event##getId ())
-        [ classList
-            [ ("mx-auto max-w-(--breakpoint-md)", true)
-            ; ("relative mb-8 block", level = 0)
-            ; ( "before:absolute before:top-5 before:bottom-5 \
-                 before:left-[30px] before:border-l-2"
-              , level = 0 && shows_children
-                && Belt.Set.String.size state.children != 0 )
-            ; ( "before:absolute before:left-[31px] before:mt-8 before:h-0 \
-                 before:w-0 before:border-y-[8px] before:border-l-[8px] \
-                 before:border-y-[transparent] before:border-l-contrast-light \
-                 dark:before:border-l-contrast-dark"
-              , is_indented )
-            ; ("my-5 block", level != 0) ]
-        ; id event_id ]
+        [thread_connector_classes; id event_id]
         [ div
             [class' "flex flex-row items-stretch"]
             [ left
