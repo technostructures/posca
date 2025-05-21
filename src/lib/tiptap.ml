@@ -207,5 +207,21 @@ let new_editor ?(send_on_enter = false) elem =
                  dark:prose-invert dark:hover:border-contrast-dark/50 \
                  dark:focus:border-contrast-dark/50 \
                  dark:focus-visible:border-contrast-dark/50 prose-headings:m-0 \
-                 prose-p:mb-2 prose-a:cursor-pointer prose-blockquote:m-0 \
-                 prose-hr:mb-4" } } }
+                 prose-headings:text-contrast-light \
+                 dark:prose-headings:text-contrast-dark prose-p:mb-2 \
+                 prose-a:cursor-pointer prose-a:text-contrast-light \
+                 dark:prose-a:text-contrast-dark prose-blockquote:m-0 \
+                 prose-blockquote:border-contrast-light/50 \
+                 prose-blockquote:text-contrast-light \
+                 dark:prose-blockquote:border-dominant-dark \
+                 dark:prose-blockquote:text-contrast-dark \
+                 prose-strong:text-contrast-light \
+                 dark:prose-strong:text-contrast-dark \
+                 prose-code:text-contrast-light \
+                 dark:prose-code:text-contrast-dark \
+                 prose-pre:bg-contrast-light/20 \
+                 dark:prose-pre:bg-contrast-dark/10 \
+                 prose-li:marker:text-contrast-light \
+                 dark:prose-li:marker:text-contrast-dark prose-hr:mb-4 \
+                 prose-hr:border prose-hr:border-contrast-light/50 \
+                 dark:prose-hr:border-dominant-dark " } } }
