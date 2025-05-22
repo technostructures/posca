@@ -1,7 +1,7 @@
 type msg =
   | GoTo of Router.route
   | SetCurrent of Matrix.matrix_event option
-  | LoadEvents
+  | LoadedTimelineWindow
   | GotEvent of
       Matrix.matrix_event
       * bool Js.Undefined.t (* toStartOfTimeline *)
@@ -33,8 +33,8 @@ let msg_to_string = function
       "GoTo"
   | SetCurrent _ ->
       "SetCurrent"
-  | LoadEvents ->
-      "LoadEvents"
+  | LoadedTimelineWindow ->
+      "LoadedTimelineWindow"
   | GotEvent _ ->
       "GotEvent 3"
   | Scrolled _ ->
@@ -116,6 +116,11 @@ let scroll_to_event_cmd ?(time = 100) event_id =
       let _ = Scroll.scroll_to_event_timeout ~time event_id in
       () )
 
+let init_scroll_cmd scroll =
+  Tea_cmd.call (fun _enqueue ->
+      let _ = Scroll.init_scroll scroll in
+      () )
+
 type model =
   { new_post_title: string
   ; send_editor: Editor.model
@@ -132,10 +137,10 @@ let init ?(events = [||]) display id current_event timeline_window =
     ; id (* ; events *)
     ; timeline_window
     ; scroll= init_scroll_position display current_event
-    ; status= (if events = [||] then Loaded else Loaded)
+    ; status= (if events = [||] then Loading else Loaded)
     ; current_event }
   in
-  (model, Tea.Cmd.msg LoadEvents)
+  (model, Tea.Cmd.none)
 
 let paginate_backwards_cmd timeline_window scroll_position_to_bottom =
   (* Js.log "PAGINATE bw" ; *)
@@ -328,12 +333,12 @@ let update room display model = function
         (not (Js.Undefined.toOption to_start_of_timeline = Some true))
         && Js.Undefined.toOption data##liveEvent = Some true
       then
-        ( model
+        ( {model with status= Loaded}
         , Tea.Cmd.batch
             [ paginate_forwards_cmd model.timeline_window 1 false
             ; new_event_scroll_cmd model.scroll model.current_event display ] )
-      else (model, Tea.Cmd.none)
-  | LoadEvents ->
+      else ({model with status= Loaded}, Tea.Cmd.none)
+  | LoadedTimelineWindow ->
       (* let events = *)
       (*   init_events *)
       (*     (model.timeline_window##getEvents ()) *)
@@ -341,7 +346,9 @@ let update room display model = function
       (* in *)
       (* Js.log @@ Event.debug_many events ; *)
       (* ({model with events; status= Loaded}, Tea.Cmd.none) *)
-      ({model with status= Loaded}, Tea.Cmd.none)
+      (* (model, Tea.Cmd.none) *)
+      ( {model with status= Loaded}
+      , init_scroll_cmd (init_scroll_position display model.current_event) )
   | Scrolled scroll ->
       let cmd = paginate_if_needed_cmd display scroll model.timeline_window in
       ({model with scroll}, cmd)

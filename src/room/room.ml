@@ -233,6 +233,19 @@ let redact_cmd event msg =
     (Matrix.Client.client##redactEvent room_id (event##getId ()))
     msg
 
+let set_or_create_timeline model timeline_index timeline_window =
+  match Js.Dict.get model.timelines timeline_index with
+  | Some timeline ->
+      Js.Dict.set model.timelines timeline_index {timeline with timeline_window} ;
+      Tea.Cmd.none
+  | None ->
+      let timeline_model, timeline_cmd =
+        Timeline.init model.display timeline_index model.current_event
+          timeline_window
+      in
+      Js.Dict.set model.timelines timeline_index timeline_model ;
+      Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd
+
 let update (room : Matrix.room) model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
@@ -245,6 +258,7 @@ let update (room : Matrix.room) model = function
         Matrix_sdk.Timeline_window.create Matrix.Client.client
           (room##getUnfilteredTimelineSet ())
       in
+      let init_timeline_cmd = set_or_create_timeline model "" timeline_window in
       let load_live_timeline_cmd =
         load_timeline_window_live_cmd timeline_window
       in
@@ -256,7 +270,8 @@ let update (room : Matrix.room) model = function
             Tea.Cmd.msg (EventMsg (previous_event, Event.Unfocus))
       in
       ( {model with current_event= None}
-      , Tea.Cmd.batch [load_live_timeline_cmd; unfocus_cmd] )
+      , Tea.Cmd.batch [init_timeline_cmd; load_live_timeline_cmd; unfocus_cmd]
+      )
   | SetCurrent (Some event_id) ->
       (model, fetch_event_cmd room event_id)
   | InitializedRoom _ ->
@@ -265,18 +280,19 @@ let update (room : Matrix.room) model = function
         Matrix_sdk.Timeline_window.create Matrix.Client.client
           (room##getUnfilteredTimelineSet ())
       in
-      (model, load_timeline_window_live_cmd timeline_window)
+      let init_timeline_cmd = set_or_create_timeline model "" timeline_window in
+      (model, init_timeline_cmd)
   | FetchedEvent (Ok event) ->
-      let timeline_id = timeline_id_of_event model.display event in
-      (* Js.log timeline_id ; *)
-      let cmd1 =
-        match Js.Dict.get model.timelines timeline_id with
+      let timeline_index = timeline_id_of_event model.display event in
+      (* Js.log timeline_index ; *)
+      let set_current_or_load_cmd =
+        match Js.Dict.get model.timelines timeline_index with
         | Some timeline
           when Js.Array.includes ~value:event
                  (timeline.timeline_window##getEvents ()) ->
             (* Js.log "existing timeline" ; *)
             Tea.Cmd.msg
-              (TimelineMsg (timeline_id, Timeline.SetCurrent (Some event)))
+              (TimelineMsg (timeline_index, Timeline.SetCurrent (Some event)))
         | _ ->
             (* Js.log "creating timeline" ; *)
             let timeline_set =
@@ -286,20 +302,28 @@ let update (room : Matrix.room) model = function
               Matrix_sdk.Timeline_window.create Matrix.Client.client
                 timeline_set
             in
-            load_timeline_window_event_cmd timeline_window event
+            let timeline_model, timeline_cmd =
+              Timeline.init model.display timeline_index model.current_event
+                timeline_window
+            in
+            Js.Dict.set model.timelines timeline_index timeline_model ;
+            Tea.Cmd.batch
+              [ Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd
+              ; load_timeline_window_event_cmd timeline_window event ]
       in
-      let cmd2 =
-        (* Tea.Cmd.msg (TimelineMsg (timeline_id, Timeline.SetCurrent (Some event))) *)
+      let focus_cmd =
+        (* Tea.Cmd.msg (TimelineMsg (timeline_index, Timeline.SetCurrent (Some event))) *)
         Tea.Cmd.msg (EventMsg (event, Event.Focus))
       in
-      let cmd3 =
+      let unfocus_cmd =
         match model.current_event with
         | None ->
             Tea.Cmd.none
         | Some previous_event ->
             Tea.Cmd.msg (EventMsg (previous_event, Event.Unfocus))
       in
-      ({model with current_event= Some event}, Tea.Cmd.batch [cmd1; cmd2; cmd3])
+      ( {model with current_event= Some event}
+      , Tea.Cmd.batch [set_current_or_load_cmd; focus_cmd; unfocus_cmd] )
   | FetchedEvent (Error err) ->
       let () = Js.log "EVENT NOT FOUND" in
       let () = Js.log err in
@@ -351,7 +375,7 @@ let update (room : Matrix.room) model = function
                  , removed
                  , data
                  , is_current_timeline ) ) ) )
-  | LoadedTimelineWindow (current_event, Ok timeline_window) -> (
+  | LoadedTimelineWindow (current_event, Ok _timeline_window) ->
       (* Js.log room; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
       (* Js.log current_event; *)
@@ -363,24 +387,10 @@ let update (room : Matrix.room) model = function
         timeline_id_of_event_option model.display current_event
       in
       (* Js.log timeline_index ; *)
-      match Js.Dict.get model.timelines timeline_index with
-      | Some timeline ->
-          (* we get the automatic loading of the live timeline after we already set the relevant timeline window (from SetCurrent) *)
-          Js.Dict.set model.timelines timeline_index
-            {timeline with timeline_window} ;
-          (model, Tea.Cmd.none)
-          (* , Tea.Cmd.msg (TimelineMsg ("", Timeline.SetCurrent current_event)) ) *)
-      | None ->
-          let timeline_model, timeline_cmd =
-            Timeline.init model.display timeline_index model.current_event
-              timeline_window
-          in
-          (* timeline_window##getEvents () *)
-          (* |. Belt.Array.keep (fun e -> e##getType () = "m.room.message") *)
-          (* |. Belt.Array.forEach (fun e -> Event.get_state e |> ignore) ; *)
-          Js.Dict.set model.timelines timeline_index timeline_model ;
-          (model, Tea.Cmd.map (timelineMsg timeline_index) timeline_cmd) )
-  | LoadedTimelineWindow (_maybe_event_id, Error err) ->
+      ( model
+      , Tea.Cmd.msg (TimelineMsg (timeline_index, Timeline.LoadedTimelineWindow))
+      )
+  | LoadedTimelineWindow (_current_event, Error err) ->
       Js.log err ; (model, Tea.Cmd.none)
   | EventMsg (_event, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))

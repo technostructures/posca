@@ -118,9 +118,16 @@ let delete_message_modal confirm_delete_message =
     ~body':"Are you sure you want to delete this message ?" ?confirm_msg:msg
     ~confirm_text:"Delete" ()
 
+let events_for_index room timeline_window =
+  match timeline_window##getEvents () with
+  | [||] ->
+      (room##getLiveTimeline ())##getEvents ()
+  | e ->
+      e
+
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
-    timeline.Timeline.timeline_window##getEvents ()
+    events_for_index room timeline.Timeline.timeline_window
     |> Timeline.filter_displayable
   in
   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
@@ -321,7 +328,9 @@ let view model room =
   let display_if_loaded display_callback =
     (* Js.log maybe_timeline; *)
     match maybe_timeline with
-    | Some ({status= Loaded; id; _} as timeline) ->
+    (* | Some ({status= Loaded; id; _} as timeline) -> *)
+    | Some ({id; timeline_window; _} as timeline)
+      when events_for_index room timeline_window |> Belt.Array.length != 0 ->
         display_callback timeline
         |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->
