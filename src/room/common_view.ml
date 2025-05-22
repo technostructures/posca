@@ -321,7 +321,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
             [message_card_sender ~large room event ~layout:sender_default_layout]
         ; div
-            [classList [("flex flex-col gap-2", true); ("md:flex-row", large)]]
+            [classList [("flex flex-col justify-end gap-8", true); ("", large)]]
             [ div
                 [classList [("grow", true); ("", large)]]
                 [ div
@@ -329,8 +329,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
                     [message_body_view] ]
             ; div
                 [ classList
-                    [ ("flex flex-row justify-end gap-8", true)
-                    ; ("md:flex-col md:justify-start md:gap-2", large) ] ]
+                    [("flex flex-row justify-end gap-8", true); ("", large)] ]
                 [replies_count_view room event; likes_count_view room event] ]
         ]
     ; reply_box ]
