@@ -124,6 +124,23 @@ let scroll_to_event_timeout ?(time = 100) event_id =
   message_list_timeout_do ~time (fun element ->
       scroll_to_id_in_element event_id element )
 
+let init_scroll_on element = function
+  | Top ->
+      ()
+  | Bottom ->
+      scroll_to_bottom_of_element element
+  | Free (position, _) ->
+      scroll_to_position_in_element position element
+  | Event event_id ->
+      scroll_to_id_in_element event_id element
+
+let init_scroll scroll =
+  match get_element_by_id "message-list" |> Js.Nullable.toOption with
+  | Some elm ->
+      init_scroll_on elm scroll
+  | None ->
+      ()
+
 let scrolled_element_props key initial_scroll msg =
   [ Tea.Html.Attributes.id "message-list"
   ; Vdom.onMountCB (function
@@ -135,16 +152,6 @@ let scrolled_element_props key initial_scroll msg =
           (* Js.log elm ; *)
           (* Js.log initial_scroll ; *)
           let element : html_element = Obj.magic elm in
-          let () =
-            match initial_scroll with
-            | Top ->
-                ()
-            | Bottom ->
-                scroll_to_bottom_of_element element
-            | Free (position, _) ->
-                scroll_to_position_in_element position element
-            | Event event_id ->
-                scroll_to_id_in_element event_id element
-          in
+          let () = init_scroll_on element initial_scroll in
           None )
   ; on_scroll ~key:(key ^ "scroll") msg ]
