@@ -401,26 +401,29 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     ; btn
         ~active:(is_active model "codeBlock")
         ~bl:false "code-block" "Code block (Ctrl+Alt+C)" toggleCodeBlock
-    ; btn
-        ~active:(is_active model "orderedList")
-        ~br:false "list-ordered-2" "Ordered list (Ctrl+Shift+7)"
-        toggleOrderedList
-    ; btn
-        ~active:(is_active model "bulletList")
-        ~bl:false ~br:false "list-unordered" "Bullet list (Ctrl+Shift+8)"
-        toggleBulletList
-    ; btn
-        ~active:(is_active model "taskList")
-        ~bl:false ~br:false "list-check-3" "Task list (Ctrl+Shift+9)"
-        toggleTaskList
-    ; btn ~active:(can_lift_list_item model)
-        ~disabled:(not @@ can_lift_list_item model)
-        ~bl:false ~br:false "indent-decrease" "Sink list item (Tab)"
-        liftListItem
-    ; btn ~active:(can_sink_list_item model)
-        ~disabled:(not @@ can_sink_list_item model)
-        ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
     ; btn ~br:false "separator" "Separator" setHorizontalRule ]
+    @
+    if not send_on_enter then
+      [ btn
+          ~active:(is_active model "orderedList")
+          ~br:false "list-ordered-2" "Ordered list (Ctrl+Shift+7)"
+          toggleOrderedList
+      ; btn
+          ~active:(is_active model "bulletList")
+          ~bl:false ~br:false "list-unordered" "Bullet list (Ctrl+Shift+8)"
+          toggleBulletList
+      ; btn
+          ~active:(is_active model "taskList")
+          ~bl:false ~br:false "list-check-3" "Task list (Ctrl+Shift+9)"
+          toggleTaskList
+      ; btn ~active:(can_lift_list_item model)
+          ~disabled:(not @@ can_lift_list_item model)
+          ~bl:false ~br:false "indent-decrease" "Sink list item (Tab)"
+          liftListItem
+      ; btn ~active:(can_sink_list_item model)
+          ~disabled:(not @@ can_sink_list_item model)
+          ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem ]
+    else []
   in
   let height_class = if thin then "min-h-8" else "min-h-24" in
   let button_bar =
