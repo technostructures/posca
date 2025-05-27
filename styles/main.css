@@ -100,6 +100,25 @@
     margin: auto;
   }
 }
+@layer utilities {
+  [data-type="taskList"] {
+    list-style: none;
+    padding: 0;
+  }
+
+  [data-type="taskItem"] {
+    margin: 0;
+    p {
+      margin: 0;
+    }
+    div {
+      display: inline-block;
+    }
+    input {
+      margin-right: 0.5em;
+    }
+  }
+}
 
 @utility gradient-fade-to-b {
   position: relative;
@@ -154,7 +173,7 @@
   }
 }
 
-@utility visible-scrollbar {   
+@utility visible-scrollbar {
   scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
 
   &::-webkit-scrollbar-thumb {
@@ -166,75 +185,44 @@
   max-width: 100%;
 
   background:
-    /* Shadow Cover LEFT */
-    linear-gradient(
-      to right,
-      var(--color-dominant-light) 50%,
-      transparent
-    ) center left ,
-    
+    /* Shadow Cover LEFT */ linear-gradient(
+        to right,
+        var(--color-dominant-light) 50%,
+        transparent
+      )
+      center left,
     /* Shadow Cover RIGHT */
-    linear-gradient(
-      to left,
-      var(--color-dominant-light) 50%,
-      transparent
-    ) center right,
-    
-    /* Shadow LEFT */
-    linear-gradient(
-      to right,
-      #66584057,
-      transparent
-    ) left center,
-    
-    /* Shadow RIGHT */
-    linear-gradient(
-      to left,
-      #66584057,
-      transparent
-    ) right center;
-  
+      linear-gradient(to left, var(--color-dominant-light) 50%, transparent)
+      center right,
+    /* Shadow LEFT */ linear-gradient(to right, #66584057, transparent) left
+      center,
+    /* Shadow RIGHT */ linear-gradient(to left, #66584057, transparent) right
+      center;
+
   background-repeat: no-repeat;
   background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
   background-attachment: local, local, scroll, scroll;
-  
 }
 
 @utility horizontal-scroll-shadows-dark {
   max-width: 100%;
 
-    background:
-      /* Shadow Cover LEFT */
-      linear-gradient(
+  background:
+      /* Shadow Cover LEFT */ linear-gradient(
         to right,
         var(--color-dominant-soft-dark) 50%,
         transparent
-      ) center left ,
-      
-      /* Shadow Cover RIGHT */
-      linear-gradient(
-        to left,
-        var(--color-dominant-soft-dark) 50%,
-        transparent
-      ) center right,
-      
-      /* Shadow LEFT */
-      linear-gradient(
-        to right,
-        #122149,
-        transparent
-      ) left center,
-      
-      /* Shadow RIGHT */
-      linear-gradient(
-        to left,
-        #122149,
-        transparent
-      ) right center;
-  
+      )
+      center left,
+    /* Shadow Cover RIGHT */
+      linear-gradient(to left, var(--color-dominant-soft-dark) 50%, transparent)
+      center right,
+    /* Shadow LEFT */ linear-gradient(to right, #122149, transparent) left
+      center,
+    /* Shadow RIGHT */ linear-gradient(to left, #122149, transparent) right
+      center;
+
   background-repeat: no-repeat;
   background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
   background-attachment: local, local, scroll, scroll;
-  
 }
-
