@@ -13,7 +13,7 @@ let message_body ?(should_remove_title = false) event =
   in
   let prose_classes =
     class'
-      ( "prose-codeblock:text-contrast-light \
+      ( "disable-check prose-codeblock:text-contrast-light \
          dark:prose-codeblock:text-contrast-dark prose max-w-(--breakpoint-lg) \
          prose-headings:text-contrast-light \
          dark:prose-headings:text-contrast-dark prose-a:text-contrast-light \
