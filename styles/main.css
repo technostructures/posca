@@ -4,6 +4,7 @@
 @import "./tiptap.css";
 @import "./cut-corners.css";
 @import "./scrollbars.css" layer(utilities);
+@import "./checkboxes.css" layer(utilities);
 
 @plugin '@tailwindcss/typography';
 @plugin '@igorkowalczyk/is-browser';
@@ -98,44 +99,6 @@
 @layer base {
   dialog {
     margin: auto;
-  }
-}
-@layer utilities {
-  [data-type="taskList"] {
-    list-style: none;
-    padding: 0;
-  }
-
-  [data-type="taskItem"] {
-    margin: 0;
-    p {
-      margin: 0;
-    }
-    div {
-      display: inline-block;
-    }
-    input {
-      margin-right: 0.5em;
-    }
-  }
-  .disable-check [data-type="taskItem"] input[type="checkbox"] {
-    pointer-events: none;
-    opacity: 0.7;
-  }
-
-  .disable-check [data-type="taskItem"] {
-    position: relative;
-  }
-
-  .disable-check [data-type="taskItem"]::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: transparent;
-    z-index: 1;
   }
 }
 
