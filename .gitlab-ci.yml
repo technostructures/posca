@@ -11,7 +11,7 @@ workflow:
     - if: $CI_COMMIT_BRANCH
 
 default:
-  image: registry.gitlab.com/technostructures/docker-images/opam-npm:alpine-ocaml-5.1
+  image: registry.gitlab.com/technostructures/docker-images/opam-npm:alpine-ocaml-5.3
   cache: &global_cache_deps
     key:
       files:
@@ -38,9 +38,9 @@ install:
       when: on_success
       policy: pull-push
   script:
-    - opam switch create . 5.1.1 -y --deps-only || true
-    - opam install -y . --deps-only
-    - opam pin -y add posca.dev .
+    - git config --global --add safe.directory $CI_PROJECT_DIR
+    - opam-2.3 switch create . 5.3.0 -y --deps-only || true
+    - opam-2.3 install -y . --deps-only
     - npm ci --cache .npm --prefer-offline
 
 

@@ -13,7 +13,7 @@ help: ## Print this help message
 
 .PHONY: create-switch
 create-switch: ## Create opam switch
-	opam switch create . 5.1.1 -y --deps-only
+	opam switch create . 5.3.0 -y --deps-only
 
 .PHONY: init
 init: create-switch install ## Configure everything to develop this repository in local
@@ -22,7 +22,7 @@ init: create-switch install ## Configure everything to develop this repository i
 install: ## Install development dependencies
 	npm install --legacy-peer-deps
 	opam update
-	opam install -y . --deps-only
+	opam install -y . --deps-only --with-dev-setup
 	opam pin -y add $(project_name).dev .
 
 .PHONY: build

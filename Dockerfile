@@ -1,8 +1,8 @@
-FROM registry.gitlab.com/technostructures/docker-images/opam-npm:alpine-ocaml-5.1 as build-stage
+FROM registry.gitlab.com/technostructures/docker-images/opam-npm:alpine-ocaml-5.3 as build-stage
 
 COPY --link --chown=1000:1000 posca.opam /home/opam/
 
-RUN opam switch create . 5.1.1 -y --deps-only
+RUN opam switch create . 5.3.0 -y --deps-only
 
 RUN opam update
 
