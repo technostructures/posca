@@ -4,6 +4,7 @@
 @import "./tiptap.css";
 @import "./cut-corners.css";
 @import "./scrollbars.css" layer(utilities);
+@import "./checkboxes.css" layer(utilities);
 
 @plugin '@tailwindcss/typography';
 @plugin '@igorkowalczyk/is-browser';
