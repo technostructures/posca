@@ -9,8 +9,8 @@ let sender_before_view room event =
 let sender_over_view room event =
   Common_view.message_card_sender ~layout:Common_view.sender_media_layout
     ~additional_classes:
-      "message-sender backdrop-blur-xs absolute top-0 left-0 hidden w-full \
-       bg-dominant-light/85 p-2 opacity-0 transition-opacity duration-300 \
+      "message-sender absolute top-0 left-0 hidden w-full bg-dominant-light/85 \
+       p-2 opacity-0 backdrop-blur-xs transition-opacity duration-300 \
        group-hover:opacity-100 md:flex dark:bg-dominant-dark/70"
     ~large:false room event
 
