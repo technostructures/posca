@@ -616,36 +616,44 @@ let rec room_view route = function
       let open Tea.Html.Attributes in
       li ~unique:room##roomId
         [ classList
-            [ ( "sidebar-item group relative m-0 flex max-h-10 items-center \
-                 justify-between border-l-4 border-y-transparent \
-                 bg-linear-to-r to-transparent px-0 transition duration-100 \
-                 hover:from-contrast-light/15 dark:hover:bg-contrast-dark/10 "
-                ^ room_type_border_left room
-              , true )
-            ; ("border-y-4", not @@ equal_to_room room route)
-            ; ( "border-y-0 bg-linear-to-r to-transparent transition \
-                 duration-300 after:absolute after:right-0 after:z-50 \
-                 after:h-12 after:w-0.5 after:border-y-3 after:border-r-3 \
-                 after:border-y-contrast-light after:border-r-transparent \
-                 after:bg-dominant-light dark:after:w-1 \
-                 dark:after:border-y-contrast-dark \
-                 dark:after:bg-dominant-dark "
+            [ ( "-mr-[3px] h-10 border-r-[3px] border-r-contrast-light \
+                 dark:-mr-1 dark:border-r-4 dark:border-r-contrast-dark"
+              , not @@ equal_to_room room route )
+            ; ( "relative -mr-1 flex h-10 flex-row border-y-0 bg-linear-to-r \
+                 to-transparent transition duration-300 "
                 ^ room_type_gradient_from room
               , equal_to_room room route ) ] ]
         [ div
-            [ class'
-                "my-1 flex w-full grow items-center p-1 pl-3 text-ellipsis \
-                 whitespace-nowrap" ]
+            [ classList
+                [ ( "flex w-full grow items-center p-1 pl-3 text-ellipsis \
+                     whitespace-nowrap"
+                  , true )
+                ; ( "sidebar-item group relative m-0 flex max-h-10 \
+                     items-center border-y-4 border-l-4 border-y-transparent \
+                     bg-linear-to-r to-transparent px-0 transition \
+                     duration-100 hover:from-contrast-light/15 \
+                     dark:hover:bg-contrast-dark/10 "
+                    ^ room_type_border_left room
+                  , true ) ] ]
             [ avatar_view room
             ; Router.link
                 ~props:
                   [ class'
-                      "room-name shrink overflow-hidden after:absolute \
-                       after:inset-0 after:content-['']" ]
+                      "room-name shrink overflow-hidden text-ellipsis \
+                       after:absolute after:inset-0 after:content-['']" ]
                 goTo
                 (Room (Id room##roomId, None))
                 [text room##name] ]
-          (* ; chat_dropdown room ] *) ]
+          (* ; chat_dropdown room ] *)
+        ; ( if equal_to_room room route then
+              div
+                [ class'
+                    "absolute -top-1 right-0 z-50 h-12 w-0.5 border-y-4 \
+                     border-r-4 border-y-contrast-light border-r-transparent \
+                     bg-dominant-light dark:w-1 dark:border-y-contrast-dark \
+                     dark:bg-dominant-dark" ]
+                []
+            else noNode ) ]
   | Space (room, children) ->
       let open Tea.Html in
       let open Tea.Html.Attributes in
@@ -653,10 +661,11 @@ let rec room_view route = function
         [class' "sidebar-item m-0 border-l-2 border-transparent px-0"]
         [ div
             [ class'
-                "align-stretch group relative m-1 mr-3 flex justify-between \
-                 rounded bg-dominant-soft-light p-1 p-2 font-bold \
-                 text-contrast-light inset-shadow-sm md:mr-0 md:ml-2 \
-                 md:bg-dominant-light md:p-0 md:inset-shadow-none \
+                "align-stretch group relative -mr-[3px] flex justify-between \
+                 border-r-[3px] border-r-contrast-light bg-dominant-soft-light \
+                 px-2 py-1 font-bold text-contrast-light inset-shadow-sm \
+                 md:ml-2 md:bg-dominant-light md:inset-shadow-none dark:-mr-1 \
+                 dark:border-r-4 dark:border-r-contrast-dark \
                  dark:bg-dominant-soft-dark/80 dark:text-contrast-dark \
                  dark:md:bg-dominant-dark" ]
             [ div
@@ -675,8 +684,8 @@ let rec room_view route = function
                     ; Icons.aria_label "Focus on space"
                     ; title "Focus on space"
                     ; class'
-                        "room-name shrink cursor-pointer p-1 after:absolute \
-                         after:inset-0 after:content-['']" ]
+                        "room-name shrink cursor-pointer p-1 text-ellipsis \
+                         after:absolute after:inset-0 after:content-['']" ]
                     [text room##name] ]
             ; div
                 [class' "flex-row group-hover:flex md:hidden"]
@@ -711,17 +720,20 @@ let room_list_view route model =
   (*         [span [class' "room-name"] [text room##name]] *)
   (*     ; chat_dropdown room ] *)
   (* in *)
-  let padding_top =
-    match model.focus_space with None -> "pt-[108px]" | Some _ -> "pt-[162px]"
-  in
-  ul
-    [ id "sidebar-list"
-    ; class'
-        ( "sidebar-list sidebar-group-list min-h-full overflow-auto \
-           border-r-10 border-dominant-light transition-[padding-top] \
-           duration-300 ease-in-out dark:border-dominant-dark " ^ padding_top )
-    ]
-    (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray)
+  (* let padding_top = *)
+  (*   match model.focus_space with None -> "pt-[108px]" | Some _ -> "pt-[162px]" *)
+  (* in *)
+  div
+    [ class'
+        "[scrollbar-gutter:stable] h-full w-64 overflow-auto overscroll-none \
+         duration-300 ease-in-out" ]
+    [ ul
+        [ id "sidebar-list"
+        ; class'
+            "sidebar-list sidebar-group-list h-full border-r-[3px] \
+             border-r-contrast-light dark:border-r-4 \
+             dark:border-r-contrast-dark" ]
+        (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray) ]
 
 let view route model =
   let open Tea.Html in
@@ -868,16 +880,19 @@ let view route model =
     in
     div
       [ classList
-          [ ("z-10 w-full", model.show_menu)
+          [ ("z-60 w-64", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
-          ; ("absolute pr-[14px]", true) ] ]
+          ; ( "[scrollbar-gutter:stable] shrink-0 overflow-y-auto overscroll-none"
+            , true ) ] ]
       [ div
           [ id "sidebar-header"
           ; class'
-              "bg-dominant-light after:absolute after:right-[14px] after:h-4 \
-               after:w-full after:bg-linear-to-b after:from-dominant-light \
-               after:content-[''] dark:bg-dominant-dark \
-               dark:after:from-dominant-dark" ]
+              "border-r-[3px] border-r-contrast-light bg-dominant-light \
+               after:absolute after:right-2 after:h-4 after:w-full \
+               after:bg-linear-to-b after:from-dominant-light \
+               after:content-[''] dark:border-r-4 dark:border-r-contrast-dark \
+               dark:bg-dominant-dark dark:after:from-dominant-dark \
+               chrome:after:right-5" ]
           [ div
               [class' "flex h-12 items-center justify-between duration-500"]
               [filter_name_field; header_dropdown ()]
@@ -921,9 +936,7 @@ let view route model =
              overflow-hidden p-0 whitespace-nowrap transition-[width] \
              duration-500 ease-in-out after:absolute after:top-0 \
              after:right-[10px] after:h-full after:min-h-full \
-             after:overflow-auto after:border-l-[3px] \
-             after:border-contrast-light md:w-full dark:after:border-l-4 \
-             dark:after:border-contrast-dark" ]
+             after:overflow-auto md:w-full" ]
         (header_content ())
     ; div
         [class' "relative w-1/12 md:hidden"]
