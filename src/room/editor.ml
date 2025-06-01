@@ -165,8 +165,7 @@ let update model = function
             (fun e ->
               e
               |> Tiptap.extend_mark_range "link"
-              |> Tiptap.set_link {href= Js.Undefined.return model.current_link}
-              )
+              |> Tiptap.set_link {href= Js.Undefined.return model.current_link} )
             model.tiptap
       in
       let () = Html.close_modal "link_modal" in

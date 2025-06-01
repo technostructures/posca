@@ -247,15 +247,15 @@ let create_oidc_client ~issuer ~client_id ~device_id ~id_token_claims ~base_url
 let update = function
   | RestoredSession
       (Ok
-        { access_token
-        ; maybe_refresh_token= Some refresh_token
-        ; user_id
-        ; base_url
-        ; is_guest
-        ; maybe_client_id= Some client_id
-        ; maybe_issuer= Some issuer
-        ; maybe_id_token= Some id_token
-        ; maybe_device_id= Some device_id } ) ->
+         { access_token
+         ; maybe_refresh_token= Some refresh_token
+         ; user_id
+         ; base_url
+         ; is_guest
+         ; maybe_client_id= Some client_id
+         ; maybe_issuer= Some issuer
+         ; maybe_id_token= Some id_token
+         ; maybe_device_id= Some device_id } ) ->
       let () = Js.log "restored access token for OIDC" in
       let id_token_claims = Matrix_sdk.Oidc.decode_id_token id_token in
       create_oidc_client ~issuer ~client_id ~device_id ~id_token_claims

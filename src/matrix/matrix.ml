@@ -52,7 +52,8 @@ let register username password session_id auth =
          (* TODO: we probably should do it somewhere else? *)
          let set_prototype : 'a -> prototype -> unit =
           (* CAUTION: don't change the variable names otherwise it'll break :-) *)
-          fun _a _b -> [%raw {|Object.setPrototypeOf(_a, _b)|}]
+          fun _a _b ->
+           [%raw {|Object.setPrototypeOf(_a, _b)|}]
          in
          set_prototype e matrix_error_class##prototype ;
          Js.Promise.reject @@ Obj.magic e )

@@ -30,8 +30,9 @@ let sender_before_view room root_event =
       ~container_class:
         "@container z-40 flex w-full justify-between md:items-start md:gap-4"
       ~right_container_class:
-        "flex w-1/3 flex-wrap justify-end @min-[350px]:gap-2" room event
-      ~avatar_view ~user_name_view ~user_id_view ~large ~additional_classes
+        "flex w-1/3 flex-wrap justify-end @min-[350px]:gap-2"
+      room event ~avatar_view ~user_name_view ~user_id_view ~large
+      ~additional_classes
   in
   div
     [class' "flex w-full p-4 lg:hidden "]
@@ -64,8 +65,8 @@ let media_thread_view model room timeline root_event current_event media_tag =
                 [ Common_view.message_card_sender
                     ~layout:Common_view.sender_media_layout
                     ~additional_classes:
-                      "m-4 hidden lg:block lg:flex lg:justify-between" room
-                    root_event
+                      "m-4 hidden lg:block lg:flex lg:justify-between"
+                    room root_event
                   (* ; Common_view.message_dropdown "mt-6 hidden md:block" *) ]
             ; pills_after_view room root_event
             ; reply_box

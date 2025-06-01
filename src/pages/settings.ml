@@ -32,8 +32,7 @@ let _ =
   media_query_listen "change"
     (fun query_list ->
       if !color_theme_preference = Automatic then
-        if query_list.matches then color_theme := Light else color_theme := Dark
-      )
+        if query_list.matches then color_theme := Light else color_theme := Dark )
     light_preference
 
 let init () =

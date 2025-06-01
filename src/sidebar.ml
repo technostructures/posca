@@ -326,8 +326,9 @@ let room_last_timestamp room =
     in
     Belt.Array.reverse main_timeline
     |. Belt.Array.getBy (fun event -> event_bumps_room event)
-    |. Belt.Option.map (fun event -> (* Js.log event ; *)
-                                     event##getTs () )
+    |. Belt.Option.map (fun event ->
+           (* Js.log event ; *)
+           event##getTs () )
     |. Belt.Option.getWithDefault default
   in
   let thread_timelines_tss =

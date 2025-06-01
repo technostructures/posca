@@ -29,9 +29,9 @@ let scrolled_down_element element =
 let scroll_down_element ?(offset = None) element =
   match offset with
   | None ->
-      element ## scrollTop #= (element##scrollHeight - element##clientHeight)
+      element##scrollTop#=(element##scrollHeight - element##clientHeight)
   | Some o ->
-      element ## scrollTop #= (element##scrollHeight - o)
+      element##scrollTop#=(element##scrollHeight - o)
 
 external get_element_by_id : string -> html_element Js.Nullable.t
   = "getElementById"
