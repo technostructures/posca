@@ -59,7 +59,7 @@ let media_thread_view model room timeline root_event current_event media_tag =
     ; div
         [class' ""]
         [ div
-            [class' "max-h-full overflow-x-hidden overflow-y-auto xl:w-[500px]"]
+            [class' "max-h-full overflow-x-hidden overflow-y-auto xl:w-[510px] "]
             [ div
                 [class' "flex"]
                 [ Common_view.message_card_sender

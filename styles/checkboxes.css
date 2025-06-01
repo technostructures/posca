@@ -1,0 +1,105 @@
+@layer utilities {
+  [data-type="taskList"] {
+    list-style: none;
+    padding: 0;
+  }
+
+  [data-type="taskItem"],
+  [data-type="taskList"] li {
+    --checkbox-size: 1em;
+    --checkbox-border: 0.15em solid;
+    display: grid;
+    grid-template-columns: var(--checkbox-size) auto;
+    gap: 0.5em;
+    line-height: 2em;
+    margin: 0;
+  }
+
+  [data-type="taskItem"] p,
+  [data-type="taskItem"] label,
+  [data-type="taskList"] li p,
+  [data-type="taskList"] li label {
+    margin: 0 !important;
+  }
+
+  [data-type="taskItem"] div,
+  [data-type="taskList"] li div {
+    display: inline-block;
+  }
+
+  /* Checkbox */
+  [data-type="taskItem"] input,
+  [data-type="taskList"] li input {
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: transparent;
+    margin: 0;
+    font: inherit;
+    color: var(--color-contrast-light);
+    width: var(--checkbox-size);
+    height: var(--checkbox-size);
+    border: var(--checkbox-border);
+    border-color: var(--color-contrast-light);
+    border-radius: 0.15em;
+    transform: translateY(0.55em);
+    display: grid;
+    place-content: center;
+  }
+
+  /* Checkmark */
+  [data-type="taskItem"] input::before,
+  [data-type="taskList"] li input::before {
+    content: "";
+    width: 0.5em;
+    height: 0.5em;
+    transform: scale(0);
+    transition: 120ms transform ease-in-out;
+    box-shadow: inset 1em 1em var(--color-contrast-light);
+    /* Checkmark shape */
+    transform-origin: bottom left;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+
+  [data-type="taskItem"] input:checked::before,
+  [data-type="taskList"] li input:checked::before {
+    transform: scale(1);
+  }
+
+  [data-type="taskItem"] input:disabled,
+  [data-type="taskList"] li input:disabled {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .dark [data-type="taskItem"] input,
+  .dark [data-type="taskList"] li input {
+    color: var(--color-contrast-dark);
+    border-color: var(--color-contrast-dark);
+  }
+
+  .dark [data-type="taskItem"] input::before,
+  .dark [data-type="taskList"] li input::before {
+    box-shadow: inset 1em 1em var(--color-contrast-dark);
+  }
+
+  /* transparent div to prevent check in message body (should be removed when disable attribute is added) */
+  .disable-check [data-type="taskItem"] input[type="checkbox"] {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .disable-check [data-type="taskItem"] {
+    position: relative;
+  }
+
+  .disable-check [data-type="taskItem"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: transparent;
+    z-index: 1;
+  }
+}

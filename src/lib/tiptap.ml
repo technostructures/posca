@@ -162,19 +162,18 @@ type element_options = {element: Dom.element}
 external set_element : editor -> element_options -> unit = "setOptions"
 [@@mel.send]
 
-let custom_hard_break send_on_enter =
+let custom_hard_break _send_on_enter =
   hard_break_extend
     { addKeyboardShortcuts=
         (fun () ->
-          let shift_enter_break =
+          let shift_enter_does_hard_break =
             ("Shift-Enter", [%raw {|() => this.editor.commands.setHardBreak()|}])
           in
-          let enter_noop = ("Enter", fun () -> true) in
-          let keymap =
-            if send_on_enter && not (Html.is_mobile ()) then
-              [shift_enter_break; enter_noop]
-            else [shift_enter_break]
+          let alt_enter_does_enter =
+            ("Alt-Enter", [%raw {|() => this.editor.commands.enter()|}])
           in
+          (* let enter_does_noop = ("Enter", fun () -> true) in *)
+          let keymap = [shift_enter_does_hard_break; alt_enter_does_enter] in
           Js.Dict.fromList keymap )
     ; addStorage=
         (fun () ->
@@ -207,5 +206,21 @@ let new_editor ?(send_on_enter = false) elem =
                  dark:prose-invert dark:hover:border-contrast-dark/50 \
                  dark:focus:border-contrast-dark/50 \
                  dark:focus-visible:border-contrast-dark/50 prose-headings:m-0 \
-                 prose-p:mb-2 prose-a:cursor-pointer prose-blockquote:m-0 \
-                 prose-hr:mb-4" } } }
+                 prose-headings:text-contrast-light \
+                 dark:prose-headings:text-contrast-dark prose-p:mb-2 \
+                 prose-a:cursor-pointer prose-a:text-contrast-light \
+                 dark:prose-a:text-contrast-dark prose-blockquote:m-0 \
+                 prose-blockquote:border-contrast-light/50 \
+                 prose-blockquote:text-contrast-light \
+                 dark:prose-blockquote:border-dominant-dark \
+                 dark:prose-blockquote:text-contrast-dark \
+                 prose-strong:text-contrast-light \
+                 dark:prose-strong:text-contrast-dark \
+                 prose-code:text-contrast-light \
+                 dark:prose-code:text-contrast-dark \
+                 prose-pre:bg-contrast-light/20 \
+                 dark:prose-pre:bg-contrast-dark/10 \
+                 prose-li:marker:text-contrast-light \
+                 dark:prose-li:marker:text-contrast-dark prose-hr:mb-4 \
+                 prose-hr:border prose-hr:border-contrast-light/50 \
+                 dark:prose-hr:border-dominant-dark " } } }

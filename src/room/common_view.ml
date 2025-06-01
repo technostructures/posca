@@ -11,6 +11,26 @@ let message_body ?(should_remove_title = false) event =
       "text-contrast-light/50 dark:text-contrast-dark/50"
     else "text-contrast-light dark:text-contrast-dark"
   in
+  let prose_classes =
+    class'
+      ( "disable-check prose-codeblock:text-contrast-light \
+         dark:prose-codeblock:text-contrast-dark prose max-w-(--breakpoint-lg) \
+         prose-headings:text-contrast-light \
+         dark:prose-headings:text-contrast-dark prose-a:text-contrast-light \
+         dark:prose-a:text-contrast-dark \
+         prose-blockquote:border-contrast-light/50 \
+         prose-blockquote:text-contrast-light \
+         dark:prose-blockquote:border-contrast-dark/20 \
+         dark:prose-blockquote:text-contrast-dark \
+         prose-strong:text-contrast-light dark:prose-strong:text-contrast-dark \
+         prose-code:text-contrast-light dark:prose-code:text-contrast-dark \
+         prose-pre:bg-contrast-light/20 dark:prose-pre:bg-contrast-dark/10 \
+         prose-li:marker:text-contrast-light/50 \
+         dark:prose-li:marker:text-contrast-dark/50 prose-hr:mb-4 \
+         prose-hr:border prose-hr:border-contrast-light/50 \
+         dark:prose-hr:border-contrast-dark/20 \
+         dark:prose-hr:hover:border-dominant-dark " ^ text_color )
+  in
   match Matrix_event.parse_message event with
   | Redacted ->
       div
@@ -24,22 +44,15 @@ let message_body ?(should_remove_title = false) event =
         let body =
           if should_remove_title then Matrix.remove_title body else body
         in
-        div
-          [ class'
-              ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
-          ]
-          [p [class' "whitespace-pre-wrap"] [text body]]
+        div [prose_classes] [p [class' "whitespace-pre-wrap"] [text body]]
     | Some formatted_body ->
         let formatted_body =
           if should_remove_title then
             Matrix.remove_title_formatted formatted_body
           else formatted_body
         in
-        div
-          [ class'
-              ("prose max-w-(--breakpoint-lg) dark:prose-invert " ^ text_color)
-          ; Vdom.prop "innerHTML" @@ sanitize formatted_body ]
-          [] )
+        div [prose_classes; Vdom.prop "innerHTML" @@ sanitize formatted_body] []
+    )
   | Image image_content ->
       Media_components.image_to_html image_content
         ~classes:"m-2 justify-self-center shadow-md"
@@ -257,7 +270,7 @@ let message_card_reply_box event state =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "p-2"]
+    [class' "ml-5 p-2"]
     [ Editor.view
         ~container_classes:
           "border-t-2 border-dominant-soft-light dark:border-dominant-soft-dark"
@@ -298,16 +311,17 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             ; ( "cut-corners-borders bg-dominant-light dark:bg-dominant-dark \
                  dark:cut-corners-borders-dark"
               , is_focused )
-            ; ("ml-4", (not is_indented) && left = noNode)
-            ; ("md:ml-5", (not is_indented) && left = noNode && large)
-            ; ("mr-4", (not is_indented) && right = noNode)
-            ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
+            ; ("ml-7", (not is_indented) && left = noNode)
+            ; ("mr-7", (not is_indented) && right = noNode)
+              (* ; ("md:ml-7", (not is_indented) && left = noNode && large) *)
+              (* ; ("md:mr-7", (not is_indented) && right = noNode && large) *)
+            ] ]
         (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
             [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
             [message_card_sender ~large room event ~layout:sender_default_layout]
         ; div
-            [classList [("flex flex-col gap-2", true); ("md:flex-row", large)]]
+            [classList [("flex flex-col justify-end gap-8", true); ("", large)]]
             [ div
                 [classList [("grow", true); ("", large)]]
                 [ div
@@ -315,8 +329,7 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
                     [message_body_view] ]
             ; div
                 [ classList
-                    [ ("flex flex-row justify-end gap-8", true)
-                    ; ("md:flex-col md:justify-start md:gap-2", large) ] ]
+                    [("flex flex-row justify-end gap-8", true); ("", large)] ]
                 [replies_count_view room event; likes_count_view room event] ]
         ]
     ; reply_box ]
@@ -399,12 +412,12 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     let maybe_sibling_button icon = function
       | Some e ->
           div
-            [class' "flex w-5 flex-row items-center"]
+            [class' "mr-2 flex w-5 flex-row items-center"]
             [ a ~key:event_id
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick @@ goTo
                   @@ Room (Id room##roomId, Some (e##getId ())) ]
-                [Icons.icon ~class':"h-10 w-10" icon] ]
+                [Icons.icon ~class':"h-8 w-8" icon] ]
       | None ->
           noNode
     in
@@ -434,7 +447,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
     | All ->
         (* Js.log "all" ; *)
         div
-          [classList [("mr-5 ml-10", true); ("md:ml-14", large)]]
+          [classList [("mr-7 ml-10 md:ml-7", true); ("md:ml-14", large)]]
           ( Belt.Set.String.toArray state.children
           |. Belt.Array.keepMap
                (Event.find_or_fetch_event room timeline.timeline_window)
@@ -445,23 +458,25 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                    ~is_indented:true ~on_click ~level:(level + 1) () )
           |> Belt.List.fromArray )
   in
+  let thread_connector_classes =
+    classList
+      [ ("mx-auto max-w-(--breakpoint-md)", true)
+      ; ("relative mb-8 block", level = 0)
+      ; ( "thread-line before:absolute before:top-5 before:bottom-5 \
+           before:left-[30px] before:border-l-2"
+        , level = 0 && shows_children
+          && Belt.Set.String.size state.children != 0 )
+      ; ( "thread-arrows before:absolute before:left-[31px] before:mt-8 \
+           before:h-0 before:w-0 before:border-y-[8px] before:border-l-[8px] \
+           before:border-y-[transparent] before:border-l-contrast-light \
+           dark:before:border-l-contrast-dark"
+        , is_indented )
+      ; ("my-5 block", level != 0) ]
+  in
   div []
     [ div
         ~unique:(event##getId ())
-        [ classList
-            [ ("mx-auto max-w-(--breakpoint-md)", true)
-            ; ("relative mb-8 block", level = 0)
-            ; ( "before:absolute before:top-5 before:bottom-0 before:left-6 \
-                 before:border-l-2"
-              , level = 0 && shows_children
-                && Belt.Set.String.size state.children != 0 )
-            ; ( "before:absolute before:left-[25px] before:mt-8 before:h-0 \
-                 before:w-0 before:border-y-8 before:border-l-8 \
-                 before:border-y-transparent before:border-l-contrast-light \
-                 dark:before:border-l-contrast-dark"
-              , is_indented )
-            ; ("my-5 block", level != 0) ]
-        ; id event_id ]
+        [thread_connector_classes; id event_id]
         [ div
             [class' "flex flex-row items-stretch"]
             [ left

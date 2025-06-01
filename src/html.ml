@@ -64,7 +64,8 @@ let on_enter ?(key = "enter") msg =
   on_key ~key
     (fun _ev ->
       [%raw {|_ev.keyCode|}] = 13
-      && [%raw {|!_ev.ctrlKey|}] && [%raw {|!_ev.shiftKey|}] )
+      && [%raw {|!_ev.ctrlKey|}] && [%raw {|!_ev.shiftKey|}]
+      && [%raw {|!_ev.altKey|}] )
     msg
 
 let on_enter_value ?(key = "enter") msg =
