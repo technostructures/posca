@@ -1,9 +1,10 @@
-@import 'tailwindcss';
-@import './base.css' layer(base);
-@import './toggle.css';
-@import './tiptap.css';
-@import './cut-corners.css';
-@import './scrollbars.css' layer(utilities);
+@import "tailwindcss";
+@import "./base.css" layer(base);
+@import "./toggle.css";
+@import "./tiptap.css";
+@import "./cut-corners.css";
+@import "./scrollbars.css" layer(utilities);
+@import "./checkboxes.css" layer(utilities);
 
 @plugin '@tailwindcss/typography';
 @plugin '@igorkowalczyk/is-browser';
@@ -40,24 +41,29 @@
   --color-white: #fff;
   --color-black: #000;
 
-  --color-dominant-dark: #122149;
-  --color-dominant-light: #e2eafb;
-  --color-dominant-soft-dark: #1d2f56;
-  --color-dominant-soft-light: #f8f8f7;
-
-  --color-contrast-dark: #ffffff;
-  --color-contrast-light: #16163c;
-
-  --color-neutral-dark: #232629;
+  --color-dominant-light: #fffaf0;
+  --color-dominant-soft-light: #f4eee6;
+  --color-contrast-light: #665840;
   --color-neutral-light: #fcfcfc;
-  --color-neutral-soft-dark: #31363b;
   --color-neutral-soft-light: #eff0f1;
 
-  --color-room-space: #efa437;
-  --color-room-microblogging: #4e8384;
-  --color-room-chat: #0f5932;
-  --color-room-forum: #f4cd51;
-  --color-room-media: #ce6a42;
+  --color-dominant-dark: #122149;
+  --color-dominant-soft-dark: #1d2f56;
+  --color-contrast-dark: #ffffff;
+  --color-neutral-dark: #232323;
+  --color-neutral-soft-dark: #383635;
+
+  --color-room-space-dark: #efa437;
+  --color-room-microblogging-dark: #4e8384;
+  --color-room-chat-dark: #0f5932;
+  --color-room-forum-dark: #f4cd51;
+  --color-room-media-dark: #ce6a42;
+
+  --color-room-space-light: #efa437;
+  --color-room-microblogging-light: #90d3d3;
+  --color-room-chat-light: #5da57e;
+  --color-room-forum-light: #ffde83;
+  --color-room-media-light: #f49676;
 
   --color-username-1: #efa437;
   --color-username-2: #7c4d59;
@@ -94,4 +100,111 @@
   dialog {
     margin: auto;
   }
+}
+
+@utility gradient-fade-to-b {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: fixed;
+    top: 60;
+    width: 100%;
+    height: 20px;
+    background: linear-gradient(
+      to bottom,
+      var(--color-dominant-light),
+      transparent
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .dark &::before {
+    background: linear-gradient(
+      to bottom,
+      var(--color-dominant-dark),
+      transparent
+    );
+  }
+}
+
+@utility gradient-fade-to-t {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: -20px;
+    width: 100%;
+    height: 20px;
+    background: linear-gradient(
+      to top,
+      var(--color-dominant-light),
+      transparent
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .dark &::before {
+    background: linear-gradient(
+      to top,
+      var(--color-dominant-dark),
+      transparent
+    );
+  }
+}
+
+@utility visible-scrollbar {
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+@utility horizontal-scroll-shadows-light {
+  max-width: 100%;
+
+  background:
+    /* Shadow Cover LEFT */ linear-gradient(
+        to right,
+        var(--color-dominant-light) 50%,
+        transparent
+      )
+      center left,
+    /* Shadow Cover RIGHT */
+      linear-gradient(to left, var(--color-dominant-light) 50%, transparent)
+      center right,
+    /* Shadow LEFT */ linear-gradient(to right, #66584057, transparent) left
+      center,
+    /* Shadow RIGHT */ linear-gradient(to left, #66584057, transparent) right
+      center;
+
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+@utility horizontal-scroll-shadows-dark {
+  max-width: 100%;
+
+  background:
+      /* Shadow Cover LEFT */ linear-gradient(
+        to right,
+        var(--color-dominant-soft-dark) 50%,
+        transparent
+      )
+      center left,
+    /* Shadow Cover RIGHT */
+      linear-gradient(to left, var(--color-dominant-soft-dark) 50%, transparent)
+      center right,
+    /* Shadow LEFT */ linear-gradient(to right, #122149, transparent) left
+      center,
+    /* Shadow RIGHT */ linear-gradient(to left, #122149, transparent) right
+      center;
+
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
 }

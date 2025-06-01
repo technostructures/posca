@@ -32,8 +32,7 @@ let _ =
   media_query_listen "change"
     (fun query_list ->
       if !color_theme_preference = Automatic then
-        if query_list.matches then color_theme := Light else color_theme := Dark
-      )
+        if query_list.matches then color_theme := Light else color_theme := Dark )
     light_preference
 
 let init () =
@@ -79,7 +78,7 @@ let update model = function
       Dom.Storage.setItem "locale" lc Dom.Storage.localStorage ;
       (model, Tea.Cmd.none)
 
-let view model =
+let view () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -91,7 +90,7 @@ let view model =
       [class' "grid"]
       [ label [for' "locale-field"; class' "p-2"] [text "Interface language"]
       ; select
-          [ class' "bg-dominant-soft-light p-2 dark:bg-dominant-dark"
+          [ class' "bg-dominant-light p-2 dark:bg-dominant-dark"
           ; id "locale-field"
           ; onChange setLocale ]
           (Belt.Array.map Locale.available select_option |> Belt.List.fromArray)
@@ -140,15 +139,17 @@ let view model =
           ; radio_and_label (Force Light)
           ; radio_and_label Automatic ] ]
   in
-  let setting name options =
-    div [class' ""] [div [class' ""] [text name]; div [class' ""] [options]]
-  in
   div ~unique:"settings"
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
             "cut-corners-borders mx-auto border-contrast-light \
-             bg-dominant-light p-10 dark:bg-dominant-soft-dark" ]
-        [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Settings"]
+             bg-dominant-soft-light p-10 dark:bg-dominant-soft-dark \
+             dark:cut-corners-borders-dark" ]
+        [ h1
+            [ class'
+                "mb-5 text-center text-2xl font-bold text-contrast-light \
+                 dark:text-contrast-dark" ]
+            [text "Settings"]
         ; locale_options
         ; color_theme_options ] ]

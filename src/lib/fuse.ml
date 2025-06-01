@@ -9,6 +9,7 @@ module MakeFuse (S : Item) = struct
 
   type options =
     { includeScore: bool
+    ; ignoreDiacritics: bool
     ; threshold: float
     ; keys: key array
     ; useExtendedSearch: bool }

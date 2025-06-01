@@ -1,0 +1,45 @@
+import { CustomVideoElement } from 'custom-media-element';
+
+class MatrixVideo extends CustomVideoElement {
+  static getTemplateHTML = (attrs) => {
+    const { src, ...rest } = attrs;
+    return super.getTemplateHTML(rest);
+  };
+
+  attributeChangedCallback(attrName, oldValue, newValue) {
+    if (attrName !== 'src') {
+      super.attributeChangedCallback(attrName, oldValue, newValue);
+    }
+
+    if (attrName === 'src' && oldValue != newValue) {
+      this.load(oldValue, newValue);
+    }
+  }
+
+  async load(oldSrc, newSrc) {
+    URL.revokeObjectURL(oldSrc);
+
+    if (!newSrc.startsWith('blob:')) {
+      await window.fetch(newSrc)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+
+          return response.blob();
+        })
+        .then((response) => {
+          const object_url = URL.createObjectURL(response);
+
+          this.setAttribute('src', object_url);
+          this.nativeEl.setAttribute('src', object_url);
+        });
+    }
+  }
+}
+
+if (!globalThis.customElements.get('matrix-video')) {
+  globalThis.customElements.define('matrix-video', MatrixVideo);
+}
+
+export default MatrixVideo;

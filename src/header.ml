@@ -1,11 +1,11 @@
-type model = {sync_state: Matrix.Client.sync_state option}
+type model = {sync_state: Matrix.sync_state option}
 
 let init () = {sync_state= None}
 
 type msg =
   | GoTo of Router.route
   | ToggleMenu
-  | SetSync of Matrix.Client.sync_state option
+  | SetSync of Matrix.sync_state option
 [@@deriving accessors]
 
 let update model = function
@@ -29,7 +29,7 @@ let sync_state_view sync_state =
       | `ERROR | `STOPPED ->
           "border-icon-red" )
     | None ->
-        "border-neutral-dark dark:border-neutral-light"
+        "border-contrast-light dark:border-contrast-dark"
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -46,7 +46,10 @@ let view model =
     li
       [class' "relative mt-1 flex grow flex-col justify-center"]
       [ Router.link goTo Index
-          ~props:[class' "flex flex-row justify-center p-0 md:justify-start"]
+          ~props:
+            [ class'
+                "flex flex-row justify-center p-0 select-none md:justify-start "
+            ]
           [ img
               [ class' "m-0 hidden h-10 dark:block"
               ; src "logo_posca.svg"
@@ -65,23 +68,24 @@ let view model =
       (T.header_toggle_menu ())
   in
   let login_button =
-    Components.button_link ~route:(goTo, Login) ~icon:"sign-in"
-      (T.header_login ())
+    Components.button_link ~unique:"login-button" ~route:(goTo, Login)
+      ~icon:"sign-in" (T.header_login ())
   in
   let register_button =
-    Components.button_link ~route:(goTo, Register) ~icon:"home"
+    Components.button_link ~unique:"register-button" ~route:(goTo, Register)
+      ~icon:"home"
       (T.login_register_button ())
   in
   let profile_button =
     let username =
-      match Matrix.current_user_name Matrix.client with
+      match Matrix.current_user_name Matrix.Client.client with
       | Some name ->
           name
       | None ->
           "Not connected"
     in
     let icon, image =
-      let homeserver_url = Matrix.client##getHomeserverUrl () in
+      let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
       match
         Matrix.current_user ()
         |. Belt.Option.flatMap (function user ->
@@ -100,22 +104,24 @@ let view model =
               (img
                  [ class'
                      "mr-2 inline-block h-6 w-6 rounded-full border-2 \
-                      border-contrast-light text-right \
+                      border-contrast-light text-right select-none \
                       dark:border-contrast-dark"
                  ; src url ]
                  [] ) )
       | None ->
           (Some "user", None)
     in
-    Components.button_link ~route:(goTo, Index) ?icon ?image username
+    Components.button_link
+      ~unique:("profile-button" ^ username)
+      ~route:(goTo, Index) ?icon ?image username
   in
   let settings_button =
-    Components.button_link ~route:(goTo, Settings) ~icon:"settings"
-      (T.header_settings ())
+    Components.button_link ~unique:"settings-button" ~route:(goTo, Settings)
+      ~icon:"settings" (T.header_settings ())
   in
   let logout_button =
-    Components.button_link ~msg:(GoTo Logout) ~icon:"sign-out"
-      (T.header_logout ())
+    Components.button_link ~unique:"logout-button" ~msg:(GoTo Logout)
+      ~icon:"sign-out" (T.header_logout ())
   in
   let overflow_button items =
     Components.ClickDropdown.element "md:py-2.5mr-2 p-0! pl-3 md:hidden md:px-5"
@@ -136,15 +142,15 @@ let view model =
               li [class' "clear-both m-0 hidden md:flex"] [item] ) )
     |. Belt.List.concat
          [ li
-             [class' "flex content-center items-center justify-center"]
+             [class' "flex content-center items-center justify-center "]
              [overflow_button right_buttons] ]
   in
   header
     [ class'
         "h-14 shrink-0 items-center border-b-[3px] border-contrast-light \
-         bg-dominant-light px-4 text-lg text-neutral-soft-dark dark:border-b-4 \
-         dark:border-contrast-dark dark:bg-dominant-dark \
-         dark:text-neutral-soft-light md:mx-0 md:h-16" ]
+         bg-dominant-light px-4 text-lg text-contrast-light md:mx-0 md:h-16 \
+         dark:border-b-4 dark:border-contrast-dark dark:bg-dominant-dark \
+         dark:text-contrast-dark" ]
     [ nav
         [class' "h-full"]
         [ul [class' "m-0 flex h-full flex-row items-stretch p-0"] all_buttons]

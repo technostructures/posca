@@ -9,31 +9,63 @@ let display_to_icon = function
       "edit"
   | Microblogging ->
       "heart"
-      (* "twitter" *)
-      (* "microphone" *)
+  (* "twitter" *)
+  (* "microphone" *)
   | Media ->
       "video"
 (* "upload" *)
 
-let display_modal model room =
-  let room_id = room##roomId in
-  (*  let open Tea.Html in let open Tea.Html.Attributes in *)
-  let current_display = model.display in
-  let is_current_display display =
-    current_display = string_to_display display
+let modal ~room_modal ~title' content' =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  Vdom.fullnode "" "dialog" "" ""
+    [ id (Room_modals.modal_to_id room_modal)
+    ; class'
+        "overflow-hidden rounded-xl border-2 border-contrast-light \
+         bg-dominant-soft-light text-contrast-light dark:border-contrast-dark \
+         dark:bg-dominant-soft-dark dark:text-contrast-dark" ]
+    ( div
+        [class' "flex justify-between"]
+        [ h3 [class' "m-4 text-center text-xl font-bold"] [text title']
+        ; button
+            [ class' "float-right m-4 cursor-pointer"
+            ; Icons.aria_label "Close"
+            ; title "Close"
+            ; Tea.Html.Events.onClick (closeModal room_modal) ]
+            [Icons.icon "close"] ]
+    :: content' )
+
+let confirm_modal ~room_modal ~title' ~body' ?confirm_msg ~confirm_text () =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let content' =
+    [ p [class' "m-4"] [text body']
+    ; div
+        [class' "mb-4 flex justify-around gap-4"]
+        [ Components.button_link ~msg:(closeModal room_modal)
+            ~classes:
+              "cursor-pointer rounded-lg border-2 bg-dominant-light px-4 py-2 \
+               font-bold shadow hover:bg-dominant-soft-light hover:shadow-md \
+               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark"
+            "Cancel"
+        ; Components.button_link ?msg:confirm_msg
+            ~classes:
+              "cursor-pointer rounded-lg border-2 bg-contrast-light px-4 py-2 \
+               font-bold text-dominant-soft-light shadow \
+               hover:bg-dominant-light hover:text-contrast-light \
+               hover:shadow-md dark:bg-contrast-dark \
+               dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+               dark:hover:text-contrast-dark"
+            confirm_text ] ]
   in
+  modal ~room_modal ~title' content'
+
+let display_modal model room =
+  let current_display = model.display in
   let default_display = Matrix.room_default_type room in
   let other_displays =
     Belt.List.keep [Matrix.Chat; Forum; Microblogging; Media] (fun display ->
         display != current_display )
-  in
-  let button_text =
-    if current_display = default_display then display_to_string current_display
-    else
-      display_to_string current_display
-      ^ " (default: "
-      ^ display_to_string default_display
-      ^ ")"
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -56,22 +88,35 @@ let display_modal model room =
           [ Components.button_link ~classes:"justify-center" ~msg
               ~icon:(display_to_icon display) text ] )
   in
-  Vdom.fullnode "" "dialog" "" ""
-    [ id "display_modal"
-    ; class'
-        "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-         text-neutral-soft-dark dark:bg-dominant-soft-dark \
-         dark:text-neutral-soft-light" ]
-    [ div
-        [class' "flex justify-between border-b-2"]
-        [ h3 [class' "m-4 text-center text-xl font-bold"] [text "Change display"]
-        ; button
-            [ class' "float-right m-4"
-            ; Icons.aria_label "Close"
-            ; title "Close"
-            ; Tea.Html.Events.onClick hideDisplayModal ]
-            [Icons.icon "close"] ]
-    ; ul [class' ""] other_buttons ]
+  let content' = [ul [class' ""] other_buttons] in
+  modal ~room_modal:SelectNewDisplay ~title':"Change display" content'
+
+let coming_soon_modal =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let content' =
+    [ p
+        [class' "m-4"]
+        [text "This feature is not implemented yet, try again later!"] ]
+  in
+  modal ~room_modal:ComingSoon ~title':"Coming soon" content'
+
+let leave_room_modal room =
+  confirm_modal ~room_modal:ConfirmLeaveRoom ~title':"Leave room"
+    ~body':("Are you sure you want to leave " ^ room##name ^ " ?")
+    ~confirm_msg:leaveRoom ~confirm_text:"Leave" ()
+
+let delete_message_modal confirm_delete_message =
+  let msg =
+    match confirm_delete_message with
+    | None ->
+        None
+    | Some event ->
+        Some (redactMessage event)
+  in
+  confirm_modal ~room_modal:ConfirmDeleteMessage ~title':"Delete message"
+    ~body':"Are you sure you want to delete this message ?" ?confirm_msg:msg
+    ~confirm_text:"Delete" ()
 
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
@@ -80,13 +125,13 @@ let dispatch_display_index (model : Room.model) timeline room =
   in
   match model.display with
   | Matrix.Chat ->
-      Chat_index_view.view model timeline room events
+      Chat_index_view.view timeline room events
   | Media ->
-      Media_index_view.view model timeline room events
+      Media_index_view.view room events
   | Microblogging ->
-      Microblogging_index_view.view model timeline room events
+      Microblogging_index_view.view timeline room events
   | Forum ->
-      Forum_index_view.view model timeline room events
+      Forum_index_view.view timeline room events
   | Space ->
       (* TODO *)
       []
@@ -134,11 +179,14 @@ let rec find_ancestor room timeline event =
 
 let dispatch_display_thread (model : Room.model) event timeline room =
   let ancestor = find_ancestor room timeline.Timeline.timeline_window event in
+  (* we may want to always use thread root as ancestor? *)
+  (* let thread = timeline.Timeline.timeline_window##timelineSet##thread |> Js.Undefined.getUnsafe in *)
+  (* let ancestor = thread##rootEvent |> Js.Undefined.getUnsafe in *)
   (* Js.log @@ timeline.Timeline.timeline_window ; *)
   (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
   match model.display with
   | Matrix.Chat ->
-      Chat_thread_view.view model timeline room ancestor
+      Chat_thread_view.view ()
   | Media ->
       Media_thread_view.view model timeline room ancestor event
   | Microblogging ->
@@ -204,16 +252,16 @@ let view model room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view classes =
-    let homeserver_url = Matrix.client##getHomeserverUrl () in
+    let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
     match
       room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
     with
     | Some url ->
         img
           [ class'
-              ( "mr-2 inline-block rounded-full border-2  \
-                 border-dominant-soft-light dark:border-dominant-soft-dark "
-              ^ classes )
+              ( "mr-2 inline-block rounded-full border-2 \
+                 border-dominant-soft-light object-cover \
+                 dark:border-dominant-soft-dark " ^ classes )
           ; src url ]
           []
     | None ->
@@ -236,7 +284,7 @@ let view model room =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
             let classes =
-              "italic text-neutral-soft-dark/50 dark:text-neutral-soft-light/50"
+              "text-contrast-light/50 italic dark:text-contrast-dark/50"
             in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
@@ -247,8 +295,12 @@ let view model room =
   let room_dropdown =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
-        [ Components.button_link ~msg:showDisplayModal ~icon:"eye"
-            "Change display" ]
+        [ Components.button_link
+            ~msg:(showModal SelectNewDisplay)
+            ~icon:"eye" "Change display"
+        ; Components.button_link
+            ~msg:(showModal ConfirmLeaveRoom)
+            ~icon:"sign-out" "Leave room" ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -258,8 +310,8 @@ let view model room =
           [ id "room-loading-spinner"
           ; class'
               "h-32 w-32 animate-spin rounded-full border-8 \
-               border-neutral-dark border-b-beware-orange \
-               dark:border-neutral-light" ]
+               border-contrast-light !border-b-beware-orange \
+               dark:border-contrast-dark" ]
           [] ]
   in
   (* Js.log model.current_event; *)
@@ -268,7 +320,7 @@ let view model room =
   let display_if_loaded display_callback =
     (* Js.log maybe_timeline; *)
     match maybe_timeline with
-    | Some ({status= Loaded; id; timeline_window; _} as timeline) ->
+    | Some ({status= Loaded; id; _} as timeline) ->
         display_callback timeline
         |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->
@@ -279,7 +331,7 @@ let view model room =
       div
         [ class'
             "mx-4 flex items-center justify-between border-dominant-soft-light \
-             pb-2 pt-4 dark:border-dominant-soft-dark" ]
+             pt-4 pb-2 dark:border-dominant-soft-dark" ]
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
             "arrow-left" "Back to room"
@@ -287,28 +339,46 @@ let view model room =
         ; div
             [class' "w-full"]
             [ h3
-                [class' "mr-4 inline-block text-2xl font-bold"]
+                [ class'
+                    "mr-4 inline-block text-2xl font-bold text-contrast-light \
+                     dark:text-contrast-dark" ]
                 [text room##name] ]
         ; room_dropdown ]
     else
       div
         [ class'
-            "from-inherit to-transparent mx-4 flex items-center \
-             justify-between border-dominant-soft-light bg-linear-to-b pb-2 \
-             pt-4 dark:border-dominant-soft-dark" ]
-        [ avatar_view "h-10 w-10"
-        ; div
+            "mx-4 flex items-center justify-between border-dominant-soft-light \
+             bg-linear-to-b from-inherit to-transparent pt-4 pb-2 \
+             dark:border-dominant-soft-dark" ]
+        [ div
             [class' "w-full"]
-            [ h3
-                [class' "mr-4 inline-block text-4xl font-bold"]
-                [text room##name]
-            ; topic_view ]
-        ; room_dropdown ]
+            [ div
+                [ class'
+                    "mb-2 flex flex-row justify-between text-contrast-light \
+                     dark:text-contrast-dark" ]
+                [ div
+                    [class' "inline-block text-4xl font-bold "]
+                    [avatar_view "h-10 w-10"; text room##name]
+                ; room_dropdown ]
+            ; label
+                [class' "relative"]
+                [ input' [type' "checkbox"; class' "peer hidden"] []
+                ; div
+                    [ class'
+                        "max-h-6 cursor-pointer truncate overflow-hidden \
+                         transition-all duration-500 ease-in-out \
+                         peer-checked:max-h-96 peer-checked:whitespace-normal"
+                    ]
+                    [topic_view] ] ] ]
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
   div ~unique:"chat"
-    [class' "flex h-full flex-col"]
-    ( [display_modal model room; room_header]
+    [class' "relative flex h-full flex-col"]
+    ( [ display_modal model room
+      ; leave_room_modal room
+      ; delete_message_modal model.confirm_delete_message
+      ; coming_soon_modal
+      ; room_header ]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )

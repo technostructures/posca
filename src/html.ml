@@ -1,7 +1,6 @@
-external show_modal_unsafe : Dom.element option -> unit = "showModal"
-[@@mel.send]
+external show_modal_dom : Dom.element -> unit = "showModal" [@@mel.send]
 
-external close_modal_unsafe : Dom.element option -> unit = "close" [@@mel.send]
+external close_modal_dom : Dom.element -> unit = "close" [@@mel.send]
 
 external focus : Dom.element option -> unit = "focus" [@@mel.send]
 
@@ -63,26 +62,27 @@ let on_key_value ?(key = "") test_key msg =
 
 let on_enter ?(key = "enter") msg =
   on_key ~key
-    (fun ev ->
-      [%raw {|ev.keyCode|}] = 13
-      && [%raw {|!ev.ctrlKey|}] && [%raw {|!ev.shiftKey|}] )
+    (fun _ev ->
+      [%raw {|_ev.keyCode|}] = 13
+      && [%raw {|!_ev.ctrlKey|}] && [%raw {|!_ev.shiftKey|}]
+      && [%raw {|!_ev.altKey|}] )
     msg
 
 let on_enter_value ?(key = "enter") msg =
   on_key_value ~key
-    (fun ev ->
-      [%raw {|ev.keyCode|}] = 13
-      && [%raw {|!ev.ctrlKey|}] && [%raw {|!ev.shiftKey|}] )
+    (fun _ev ->
+      [%raw {|_ev.keyCode|}] = 13
+      && [%raw {|!_ev.ctrlKey|}] && [%raw {|!_ev.shiftKey|}] )
     msg
 
 let on_ctrl_enter ?(key = "ctrl_enter") msg =
   on_key ~key
-    (fun ev -> [%raw {|ev.keyCode|}] = 13 && [%raw {|ev.ctrlKey|}])
+    (fun _ev -> [%raw {|_ev.keyCode|}] = 13 && [%raw {|_ev.ctrlKey|}])
     msg
 
 let on_ctrl_enter_value ?(key = "ctrl_enter") msg =
   on_key_value ~key
-    (fun ev -> [%raw {|ev.keyCode|}] = 13 && [%raw {|ev.ctrlKey|}])
+    (fun _ev -> [%raw {|_ev.keyCode|}] = 13 && [%raw {|_ev.ctrlKey|}])
     msg
 
 let registerGlobal name key tagger =
@@ -108,6 +108,20 @@ let is_mobile () = window_width < 768
 let get_element_by_id id =
   let document = Webapi.Dom.document in
   Webapi.Dom.Document.getElementById id document
+
+let show_modal id =
+  match get_element_by_id id with
+  | Some modal ->
+      show_modal_dom modal
+  | None ->
+      ()
+
+let close_modal id =
+  match get_element_by_id id with
+  | Some modal ->
+      close_modal_dom modal
+  | None ->
+      ()
 
 external window_set : Webapi.Dom.Window.t -> string -> ('a -> 'b) -> unit = ""
 [@@mel.set_index]

@@ -25,6 +25,7 @@ let init event_id =
 type as_thread = bool
 
 type msg =
+  | GoTo of Router.route
   (* | ShowChildIndex of int *)
   | ShowChild of Matrix.matrix_event
   | AddChild of Matrix.matrix_event
@@ -39,8 +40,43 @@ type msg =
   | Like
   | SaveReply of string
   | SentReply of (< event_id: string > Js.t, string) result
+  | Liked of (< event_id: string > Js.t, string) result
   | EditorMsg of Editor.msg
 [@@deriving accessors]
+
+let msg_to_string = function
+  | GoTo _ ->
+      "GoTo"
+  | ShowChild _event ->
+      "ShowChild"
+  | AddChild _event ->
+      "AddChild"
+  | ChangeTraversal _traversal ->
+      "ChangeTraversal"
+  | ShowChildren ->
+      "ShowChildren"
+  | HideChildren ->
+      "HideChildren"
+  | CollapseOne ->
+      "CollapseOne"
+  | ShowReplyBox ->
+      "ShowReplyBox"
+  | HideReplyBox ->
+      "HideReplyBox"
+  | Focus ->
+      "Focus"
+  | Unfocus ->
+      "Unfocus"
+  | Like ->
+      "Like"
+  | SaveReply _reply ->
+      "SaveReply"
+  | SentReply _result ->
+      "SentReply"
+  | Liked _result ->
+      "Liked"
+  | EditorMsg _msg ->
+      "EditorMsg"
 
 let get_parent event : string option =
   match event##getRelation () |> Js.Nullable.toOption with
@@ -85,13 +121,13 @@ let like_cmd event =
   (* let matrix_event = event.event in *)
   let room_id = event##getRoomId () in
   let content =
-    { Matrix.relates_to=
+    { Matrix_event.relates_to=
         {event_id= event##getId (); key= {js|👍️|js}; rel_type= "m.annotation"} }
   in
   Tea_promise.result
-    (Matrix.ReactionMessage.send_event Matrix.client room_id "m.reaction"
-       content )
-    sentReply
+    (Matrix_event.ReactionMessage.send_event Matrix.Client.client room_id
+       "m.reaction" content )
+    liked
 
 let eq e1 e2 = e1##getId () = e2##getId ()
 
@@ -102,7 +138,6 @@ let set_state event = Js.Dict.set room_states (event##getId ())
 let get_state_option event = Js.Dict.get room_states (event##getId ())
 
 let rec send_reply_cmd message event as_thread =
-  let state = get_state event in
   let room_id = event##getRoomId () in
   let thread_id =
     if as_thread then
@@ -110,7 +145,7 @@ let rec send_reply_cmd message event as_thread =
       | Some t ->
           t##id
       | None ->
-          Js.Exn.raiseError "Message parent has no thread"
+          event##getId ()
     else ""
   in
   let parent_id = event##getId () in
@@ -123,7 +158,7 @@ let rec send_reply_cmd message event as_thread =
   (* in *)
   (* in microblogging view replies in subthread should still reply to the replied message and not the last in subthread *)
   let relates_to =
-    { Matrix.rel_type= "m.thread"
+    { Matrix_event.rel_type= "m.thread"
     ; event_id= thread_id
     ; is_falling_back= false (* true if not subthread? *)
     ; in_reply_to= {event_id= parent_id} }
@@ -132,13 +167,14 @@ let rec send_reply_cmd message event as_thread =
   let content =
     match message with
     | Editor.Plain text ->
-        Matrix.thread_message_content ~relates_to ~msgtype ~body:text ()
+        Matrix_event.thread_message_content ~relates_to ~msgtype ~body:text ()
     | Html (text, html) ->
-        Matrix.thread_message_content ~relates_to ~msgtype ~body:text
+        Matrix_event.thread_message_content ~relates_to ~msgtype ~body:text
           ~format:"org.matrix.custom.html" ~formatted_body:html ()
   in
   Tea_promise.result
-    (Matrix.ThreadMessage.send_message Matrix.client room_id content)
+    (Matrix_event.ThreadMessage.send_message Matrix.Client.client room_id
+       content )
     sentReply
 
 and add_in_tree room event =
@@ -162,6 +198,7 @@ and add_in_tree room event =
             {state with children} ) )
 
 and init_state room event =
+  (* Js.log ("init " ^ event##getId ()) ; *)
   add_in_tree room event ;
   Belt.List.reduce
     (awaited_event_msgs @@ event##getId ())
@@ -177,7 +214,8 @@ and get_state event =
   | None ->
       let state =
         match
-          Matrix.client##getRoom (event##getRoomId ()) |> Js.Nullable.toOption
+          Matrix.Client.client##getRoom (event##getRoomId ())
+          |> Js.Nullable.toOption
         with
         | None ->
             Js.log "not found room for event state creation" ;
@@ -202,6 +240,9 @@ and update_state event fn =
 and update room event state msg =
   (* Js.log msg ; *)
   match msg with
+  | GoTo _ ->
+      Js.log "this should be gated" ;
+      (state, Tea.Cmd.none)
   | Focus ->
       (* Js.log "FOCUS GOT" ; *)
       (* Js.log @@ event##getContent () ; *)
@@ -276,15 +317,32 @@ and update room event state msg =
   | HideReplyBox ->
       let reply_editor, _cmd = Editor.update state.reply_editor Hide in
       ({state with reply_editor}, Tea.Cmd.none)
-  | SaveReply reply ->
-      ({state with new_reply= reply}, Tea.Cmd.none)
+  | SaveReply new_reply ->
+      ({state with new_reply}, Tea.Cmd.none)
   | SentReply (Ok res) ->
-      let () = Js.log res in
-      (* Tea.Cmd.none *)
-      (state, Tea.Cmd.none)
+      (* Js.log "sent reply" ; *)
+      (* Js.log res ; *)
+      (* let cmd = *)
+      (*   room##findEventById res##event_id *)
+      (*   |> Js.Undefined.toOption *)
+      (*   |. Belt.Option.mapWithDefault Tea.Cmd.none (fun event -> *)
+      (*          if event##getType () = "m.room.message" then *)
+      (*            Tea.Cmd.msg (GoTo (Room (Id room##roomId, Some res##event_id))) *)
+      (*          else Tea.Cmd.none ) *)
+      (* in *)
+      let cmd =
+        Tea.Cmd.msg (GoTo (Room (Id room##roomId, Some res##event_id)))
+      in
+      (state, cmd)
   | SentReply (Error err) ->
       let () = Js.log err in
-      (* Tea.Cmd.none *)
+      (* TODO: show an error message *)
+      (state, Tea.Cmd.none)
+  | Liked (Ok _res) ->
+      (state, Tea.Cmd.none)
+  | Liked (Error err) ->
+      let () = Js.log err in
+      (* TODO: show an error message *)
       (state, Tea.Cmd.none)
   | ChangeTraversal Depth ->
       Belt.Set.String.forEach state.children (fun child_id ->
@@ -305,10 +363,10 @@ and update room event state msg =
     match Editor.get_content state.reply_editor with
     | Plain "" | Html ("", _) ->
         (state, Tea.Cmd.none)
-    | _ as message_body ->
+    | message_body ->
         let cmd = send_reply_cmd message_body event true in
         let reply_editor = Editor.after_send state.reply_editor in
-        ({state with reply_editor}, Tea.Cmd.none) )
+        ({state with reply_editor}, cmd) )
   | EditorMsg editor_msg ->
       let reply_editor, editor_cmd =
         Editor.update state.reply_editor editor_msg
@@ -326,25 +384,25 @@ and update_event room (event : Matrix.matrix_event) = function
 
 let sort events =
   let () =
-    Belt.SortArray.stableSortInPlaceBy events (fun e1 e2 ->
+    Belt.SortArray.stableSortInPlaceBy events (fun _e1 _e2 ->
         (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
         (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
         (* e1_time < e2_time *)
         (* let e1_time = e1.event##getDate () in *)
         (* let e2_time = e2.event##getDate () in *)
-        [%raw {|e2.getDate() - e1.getDate()|}] )
+        [%raw {|_e2.getDate() - _e1.getDate()|}] )
   in
   events
 
 let sort_reverse events =
   let () =
-    Belt.SortArray.stableSortInPlaceBy events (fun e1 e2 ->
+    Belt.SortArray.stableSortInPlaceBy events (fun _e1 _e2 ->
         (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
         (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
         (* e1_time < e2_time *)
         (* let e1_time = e1.event##getDate () in *)
         (* let e2_time = e2.event##getDate () in *)
-        [%raw {|e1.getDate() - e2.getDate()|}] )
+        [%raw {|_e1.getDate() - _e2.getDate()|}] )
   in
   events
 
@@ -363,5 +421,17 @@ let find_or_fetch_event room timeline_window event_id =
       Some child
   | None ->
       Js.log "! doing weird hack for disappearing event" ;
-      timeline_window##load (Js.Undefined.return event_id) |> ignore ;
+      (* Js.log event_id ; *)
+      Matrix.Client.client##getEventTimeline
+        (room##getUnfilteredTimelineSet ())
+        event_id
+      |> Js.Promise.then_ (fun maybe_timeline ->
+             match Js.Undefined.toOption maybe_timeline with
+             | Some _timeline ->
+                 Js.Promise.resolve maybe_timeline
+             | None ->
+                 Matrix.Client.client##getEventTimeline
+                   timeline_window##timelineSet
+                   event_id )
+      |> ignore ;
       None

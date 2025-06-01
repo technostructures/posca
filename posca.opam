@@ -8,13 +8,12 @@ homepage: "https://gitlab.com/technostructures/posca/posca"
 bug-reports: "https://gitlab.com/technostructures/posca/posca/-/issues"
 depends: [
   "ocaml"
-  "dune" {>= "3.9"}
-  "melange" {>= "3.0.0"}
-  "ocaml-lsp-server" {dev}
-  "dot-merlin-reader" {dev}
-  "ocamlformat" {= "0.26.1"}
-  "odoc" {with-doc}
+  "dune" {>= "3.18"}
+  "melange" {>= "5.0.0"}
   "melange-tea" {dev}
+  "ocaml-lsp-server" {with-dev-setup}
+  "dot-merlin-reader" {with-dev-setup}
+  "ocamlformat" {= "0.27.0"}
 ]
 dev-repo: "git+https://gitlab.com/technostructures/posca/posca.git"
 pin-depends: [

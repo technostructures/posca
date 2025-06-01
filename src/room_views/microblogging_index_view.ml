@@ -1,6 +1,6 @@
 open Timeline
 
-let input_area model timeline room =
+let input_area timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   if room##maySendMessage () then
@@ -17,14 +17,14 @@ let input_area model timeline room =
         [class' "flex flex-col items-center p-4"]
         [ Components.button_link ~msg:ShowSendBox
             ~classes:
-              "mb-4 w-fit cursor-pointer rounded-lg border-2 \
-               bg-dominant-soft-light px-8 py-2 font-bold shadow \
-               hover:bg-dominant-light hover:shadow-md dark:bg-dominant-dark \
+              "w-fit cursor-pointer rounded-lg border-2 bg-dominant-light px-8 \
+               py-2 font-bold shadow hover:bg-dominant-soft-light \
+               hover:shadow-md dark:bg-dominant-dark \
                dark:hover:bg-dominant-soft-dark"
             "New status" ]
   else noNode
 
-let view model timeline room events =
+let view timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let message_list =
@@ -32,17 +32,25 @@ let view model timeline room events =
     |. Belt.Array.map (fun event ->
            (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
            div
-             [class' "mx-auto max-w-(--breakpoint-md)"]
-             [ Common_view.message_card ~room ~event
-                 ~on_click:(fun room event ->
-                   goTo @@ Room (Id room##roomId, Some (event##getId ())) )
-                 () ] )
+             [class' ""]
+             [ div
+                 [ class'
+                     "absolute z-10 h-4 w-full bg-linear-to-b \
+                      from-dominant-light to-transparent \
+                      dark:from-dominant-dark" ]
+                 []
+             ; div
+                 [class' "mx-auto max-w-(--breakpoint-md) pt-4"]
+                 [ Common_view.message_card ~room ~event
+                     ~on_click:(fun room event ->
+                       goTo @@ Room (Id room##roomId, Some (event##getId ())) )
+                     () ] ] )
     |> Belt.List.fromArray
   in
-  [ input_area model timeline room
+  [ input_area timeline room
   ; div
       ~unique:(room##roomId ^ "microblogging")
       [ id "message-list"
-      ; class' "grow space-y-10 overflow-y-scroll pb-4"
+      ; class' "gradient-fade-to-b grow space-y-10 overflow-y-scroll pb-4"
       ; Scroll.on_scroll scrolled ]
       message_list ]

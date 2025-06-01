@@ -12,6 +12,4 @@
   bs_fluent
   matrix_sdk
   locales)
- ; (compile_flags :standard -w -32-27-8-26)
- (compile_flags :standard -w -32-27-26)
  (module_systems es6))

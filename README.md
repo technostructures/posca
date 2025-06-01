@@ -1,7 +1,7 @@
 # Posca
 
 [![Latest Release](https://gitlab.com/technostructures/posca/posca/-/badges/release.svg)](https://gitlab.com/technostructures/posca/posca/-/releases)
-[![Matrix room](https://img.shields.io/matrix/posca:matrix.asso-fare.fr)](https://matrix.to/#/#posca:matrix.asso-fare.fr)
+[![Matrix room](https://img.shields.io/matrix/posca:technostructures.org)](https://matrix.to/#/#posca:technostructures.org)
 [![Gitlab pipeline status](https://img.shields.io/gitlab/pipeline-status/technostructures/posca/posca?branch=main)](https://gitlab.com/technostructures/posca/posca/-/pipelines)
 
 Posca is an experimental social network based on Matrix.
@@ -32,38 +32,55 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
     - [x] Threads
     - [x] Reply tree
     - [ ] Albums
-    - [ ] New messages with upload
 - [ ] Generic features
     - [x] Login
-        - [ ] OIDC login
+        - [x] Username and password
+        - [x] OIDC
     - [x] Register
         - [x] Username and password
         - [x] With email confirmation
         - [x] With captcha
+        - [x] OIDC
     - [x] Room list
+        - [x] Order by last message
+        - [x] Focus on a single space
         - [x] Filter by name
         - [x] Filter by space/room/direct/favourite
         - [ ] Filter by room type
-        - [ ] Order by last message
-        - [ ] Focus on a single space
+        - [ ] Filter invitations
         - [ ] Show unread messages
         - [ ] Show notifications
+    - [ ] Message types
+        - [x] Text
+        - [x] Image
+        - [x] Video
+        - [x] Audio
+        - [ ] File
+        - [ ] Emote
+        - [ ] Notice
+        - [ ] Location
+        - [ ] Voice
     - [x] WYSIWYG editor
     - [x] Likes
     - [x] Authenticated media
-    - [ ] Reactions
-    - [ ] Mentions
-    - [ ] Joins and leaves
-    - [ ] Invitations
-    - [ ] Knocks
+    - [x] Deleting messages
+    - [x] Leaving rooms
+    - [ ] Uploading
+    - [ ] Editing messages
+    - [ ] Browsing room directories
+    - [ ] Joining rooms
+    - [ ] Sending invites
+    - [ ] Accepting invites
     - [ ] E2EE
-    - [ ] Editions
-    - [ ] Deletions
+    - [ ] Sending reactions
+    - [ ] Showing reactions
+    - [ ] Sending mentions
+    - [ ] Showing mentions
+    - [ ] Knocks
     - [ ] Member list
     - [ ] Room settings
     - [ ] Profile settings
     - [ ] Notifications
-    - [ ] Room list filters
     - [ ] Search
     - [ ] Sliding sync
     - [ ] Read receipts
@@ -81,7 +98,7 @@ See also the [planning board](https://gitlab.com/technostructures/posca/posca/-/
 
 ## Try it
 
-- The `main` branch is deployed on [posca.pm](https://posca.pm) ([history](https://gitlab.com/technostructures/posca/posca/-/environments/17009951))
+- The `main` branch is deployed on [posca.pm](https://posca.pm) ([history](https://gitlab.com/technostructures/posca/posca/-/environments/17009951)). An Android TWA that simply opens it is available on the [Play Store](https://play.google.com/store/apps/details?id=org.technostructures.posca).
 - The `develop` branch is deployed on [dev.posca.pm/develop](https://dev.posca.pm/develop) ([history](https://gitlab.com/technostructures/posca/posca/-/environments/24787667))
 
 Until we find the means to host a proper infrastructure, those instances use the `matrix.org` homeserver by default. This means that guest accounts are created on `matrix.org`.
@@ -127,6 +144,20 @@ JavaScript dependencies
 - `make format`: format
 - `npm run sort_tailwind_classes`: sort Tailwind classes inside views (you should format afterwards)
 
+### HTTPS
+
+It can be useful to have an HTTPS setup, for instance to use OIDC authentication.
+It's easy using [Caddy](https://caddyserver.com/docs/install) and [traefik.me](https://traefik.me/) with the provided Caddyfile.
+
+You will have to allow Caddy to listen on port 443, for instance using capabilities (see [here](https://caddyserver.com/docs/quick-starts/reverse-proxy#https-from-client-to-proxy)). You may have to run `caddy trust` to install Caddy root certificate.
+
+```bash
+caddy start
+npm run devs
+```
+
+Then, open [https://posca.traefik.me](https://posca.traefik.me).
+
 ## Thanks
 
 Posca leverages the following open-source dependencies – thanks to them!
@@ -137,6 +168,7 @@ Posca leverages the following open-source dependencies – thanks to them!
 - [javascript-time-ago](https://gitlab.com/catamphetamine/javascript-time-ago)
 - [markdown-it](https://github.com/markdown-it/markdown-it)
 - [matrix-js-sdk](https://github.com/matrix-org/matrix-js-sdk)
+- [Media Chrome](https://www.media-chrome.org)
 - [Melange](https://melange.re)
 - [Remix Icon](https://remixicon.com)
 - [Tailwind CSS](https://tailwindcss.com)

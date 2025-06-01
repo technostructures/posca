@@ -1,149 +1,109 @@
+open Timeline
+open Tea.Html
+open Tea.Html.Attributes
+
+let pills_after_view room root_event =
+  div
+    [class' "mt-4 flex justify-around gap-8 px-5 md:justify-end"]
+    [ Common_view.replies_count_view ~invert_colors:true room root_event
+    ; Common_view.likes_count_view ~invert_colors:true room root_event ]
+
+let comments_part_view model room timeline root_event =
+  let message_list =
+    Belt.Set.String.toArray (Event.get_state root_event).children
+    |. Belt.Array.keepMap (fun child_id ->
+           room##findEventById child_id |> Js.Undefined.toOption )
+    |> Event.sort
+    |. Belt.Array.map (fun event ->
+           Common_view.tree_of_cards ~large:false ~timeline ~model ~room ~event
+             ~on_click:(fun room event ->
+               goTo @@ Room (Id room##roomId, Some (event##getId ())) )
+             () )
+    |> Belt.List.fromArray
+  in
+  div [class' ""] message_list
+
+let sender_before_view room root_event =
+  let sender_before_custom_layout room event ~avatar_view ~user_name_view
+      ~user_id_view ~large ~additional_classes =
+    Common_view.card_sender_layout
+      ~container_class:
+        "@container z-40 flex w-full justify-between md:items-start md:gap-4"
+      ~right_container_class:
+        "flex w-1/3 flex-wrap justify-end @min-[350px]:gap-2"
+      room event ~avatar_view ~user_name_view ~user_id_view ~large
+      ~additional_classes
+  in
+  div
+    [class' "flex w-full p-4 lg:hidden "]
+    [ Common_view.message_card_sender room root_event
+        ~layout:sender_before_custom_layout ]
+
+let media_thread_view model room timeline root_event current_event media_tag =
+  let state = Event.get_state root_event in
+  let reply_box =
+    if room##maySendMessage () && state.reply_editor.state != Closed then
+      Common_view.message_card_reply_box root_event state
+    else noNode
+  in
+  div
+    ~unique:(root_event##getId ())
+    [class' "flex grow flex-col overflow-x-hidden overflow-y-auto lg:flex-row"]
+    [ sender_before_view room root_event
+    ; div
+        [ class'
+            "relative flex min-w-2/5 grow items-center justify-center md:m-4 \
+             md:max-h-full"
+        ; id (root_event##getId ()) ]
+        [media_tag]
+    ; div
+        [class' ""]
+        [ div
+            [class' "max-h-full overflow-x-hidden overflow-y-auto xl:w-[510px] "]
+            [ div
+                [class' "flex"]
+                [ Common_view.message_card_sender
+                    ~layout:Common_view.sender_media_layout
+                    ~additional_classes:
+                      "m-4 hidden lg:block lg:flex lg:justify-between"
+                    room root_event
+                  (* ; Common_view.message_dropdown "mt-6 hidden md:block" *) ]
+            ; pills_after_view room root_event
+            ; reply_box
+            ; Common_view.thread_buttons
+                ~additional_classes:
+                  "top-0! left-8! z-50 float-none! justify-center \
+                   bg-transparent py-2 "
+                room current_event
+            ; comments_part_view model room timeline root_event ] ] ]
+
 let thread_view (model : Room.model) room timeline root_event current_event =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  match Matrix.parse_message root_event with
-  | Text (Body body) ->
-      div []
-        [ text
-            "Thread is not an image thread, use another display mode to see it."
-        ]
-  | Text (FormattedBody formatted_body) ->
-      div []
-        [ text
-            "Thread is not an image thread, use another display mode to see it."
-        ]
-  | Image image_params ->
-      let state = Event.get_state root_event in
-      let event_id = root_event##getId () in
-      let img_tag =
-        Matrix.image_to_html ~classes:"max-h-full max-w-full shadow-lg"
-          ~width:None ~height:None ~resize_method:None image_params
-      in
-      (* let from_tag = *)
-      (*   span *)
-      (*     [ class' *)
-      (* "message-sender \ *) (* absolute right-2 top-2
-         opacity-0          transition-opacity duration-300 group-hover:opacity-100" ] *)
-      (*     [ text "from " *)
-      (*     ; span [class' "font-bold"] [text root_event##sender##rawDisplayName] *)
-      (*     ] *)
-      (* in *)
-      let pills_after =
+  let media_tag =
+    match Matrix_event.parse_message root_event with
+    | Redacted ->
         div
-          [class' "hidden justify-around md:flex"]
-          [ Common_view.replies_count_view ~invert_colors:true room root_event
-          ; Common_view.likes_count_view ~invert_colors:true room root_event ]
-      in
-      let comments_part =
-        let message_list =
-          Belt.Set.String.toArray (Event.get_state root_event).children
-          |. Belt.Array.keepMap (fun child_id ->
-                 room##findEventById child_id |> Js.Undefined.toOption )
-          |> Event.sort
-          |. Belt.Array.map (fun event ->
-                 (* comment_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-                 Common_view.tree_of_cards ~large:false ~timeline ~model ~room
-                   ~event
-                   ~on_click:(fun room event ->
-                     Timeline.eventMsg event Event.focus )
-                   () )
-          |> Belt.List.fromArray
-        in
-        div [class' ""] message_list
-      in
-      let sender_before =
-        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
-          room root_event
-      in
-      let reply_box =
-        if room##maySendMessage () && state.reply_editor.state != Closed then
-          Common_view.message_card_reply_box root_event state event_id
-            state.new_reply
-        else noNode
-      in
-      div
-        ~unique:(root_event##getId ())
-        [class' "flex grow flex-col overflow-auto md:flex-row"]
-        [ sender_before
-        ; div
-            [ class' "mb-4 flex grow items-center justify-center"
-            ; id (root_event##getId ()) ]
-            [img_tag]
-          (* bg-dominant-soft-light dark:bg-dominant-soft-dark *)
-        ; div
-            [class' ""]
-            [ div
-                [class' "max-h-full overflow-y-auto md:w-[500px]"]
-                [ Common_view.message_card_sender
-                    ~additional_classes:
-                      "m-4 hidden md:block md:flex md:justify-between" room
-                    root_event
-                ; pills_after
-                ; reply_box
-                ; Common_view.thread_buttons
-                    ~additional_classes:
-                      "bg-transparent !left-8 !top-0 z-50 !float-none \
-                       justify-center py-2 "
-                    model room root_event current_event
-                ; comments_part ] ] ]
-  | Video video_params ->
-      let state = Event.get_state root_event in
-      let event_id = root_event##getId () in
-      let video_tag =
-        Matrix.video_to_html ~classes:"max-h-full max-w-full"
-          ~autoplay_enabled:true ~controls_enabled:true ~resize_method:None
-          video_params
-      in
-      let pills_after =
-        div
-          [class' "hidden justify-around md:flex"]
-          [ Common_view.replies_count_view ~invert_colors:true room root_event
-          ; Common_view.likes_count_view ~invert_colors:true room root_event ]
-      in
-      let comments_part =
-        let message_list =
-          Belt.Set.String.toArray (Event.get_state root_event).children
-          |. Belt.Array.keepMap (fun child_id ->
-                 room##findEventById child_id |> Js.Undefined.toOption )
-          |> Event.sort
-          |. Belt.Array.map (fun event ->
-                 Common_view.tree_of_cards ~large:false ~timeline ~model ~room
-                   ~event
-                   ~on_click:(fun room event ->
-                     Timeline.eventMsg event Event.focus )
-                   () )
-          |> Belt.List.fromArray
-        in
-        div [class' ""] message_list
-      in
-      let sender_before =
-        Common_view.message_card_sender ~additional_classes:"flex p-4 md:hidden"
-          room root_event
-      in
-      div
-        ~unique:(root_event##getId ())
-        [class' "flex grow flex-col overflow-auto md:flex-row"]
-        [ sender_before
-        ; div
-            [ class' "mb-4 flex grow items-center justify-center"
-            ; id (root_event##getId ()) ]
-            [video_tag]
-          (* bg-dominant-soft-dark *)
-        ; div
-            [class' ""]
-            [ div
-                [class' "max-h-full overflow-y-auto md:w-[500px]"]
-                [ Common_view.message_card_sender
-                    ~additional_classes:
-                      "m-4 hidden md:block md:flex md:justify-between" room
-                    root_event
-                ; pills_after
-                ; Common_view.thread_buttons
-                    ~additional_classes:
-                      "bg-transparent !left-8 !top-0 z-50 !float-none \
-                       justify-center py-2 "
-                    model room root_event current_event
-                ; comments_part ] ] ]
+          [ class'
+              "flex flex-row items-center text-contrast-light/50 \
+               dark:text-contrast-dark/50" ]
+          [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
+    | Text _ ->
+        div []
+          [ text
+              "Thread is not an image thread, use another display mode to see \
+               it." ]
+    | Image image_params ->
+        Media_components.image_to_html
+          ~classes:"max-h-full max-w-full shadow-md" ~width:None ~height:None
+          ~resize_method:None image_params
+    | Video video_params ->
+        Media_components.video_to_html
+          ~classes:"top-0 left-0 h-full max-h-[80vh] w-full md:absolute"
+          ~autoplay_enabled:true ~controls_enabled:true video_params
+    | Audio audio_params ->
+        Media_components.audio_to_html ~classes:"w-full " ~autoplay_enabled:true
+          audio_params
+  in
+  media_thread_view model room timeline root_event current_event media_tag
 
 let view (model : Room.model) timeline room root_event current_event =
   [thread_view model room timeline root_event current_event]

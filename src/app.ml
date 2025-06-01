@@ -9,6 +9,7 @@ type msg =
   | GoTo of route (* | Logout *)
   | GotSync of string * string * Matrix_sdk.Client.sync_data
   | GotRoom of Matrix.room
+  | GotDeleteRoom of Matrix.room_id
   | GotEvent of
       Matrix.matrix_event
       * Matrix.room Js.Nullable.t
@@ -40,6 +41,8 @@ let msg_to_string (msg : msg) =
       "got Sync"
   | GotRoom _ ->
       "got Room"
+  | GotDeleteRoom _ ->
+      "got Delete Room"
   | GotEvent _ ->
       "got Event"
   | ResetUpdatedClient ->
@@ -72,9 +75,7 @@ let update_route model = function
   (*     let auth, route = Auth.update_route model.auth auth_route in *)
   (*     {auth; route}, location_of_route route |> Tea.Navigation.newUrl *)
   | Room (room_address, maybe_event) as route ->
-      let chat_cmd =
-        Rooms.set_route model.content.rooms (room_address, maybe_event)
-      in
+      let chat_cmd = Rooms.set_route (room_address, maybe_event) in
       ( {model with route}
       , Tea.Cmd.map (fun m -> contentMsg (Content.roomsMsg m)) chat_cmd )
   | CreateRoom (display, space) as route ->
@@ -94,7 +95,7 @@ let update_route_and_navigate model = function
       , Tea.Cmd.batch [cmd; location_of_route route |> Tea.Navigation.newUrl] )
 
 let init () location =
-  Matrix.set_client @@ Matrix.create_client true ;
+  Matrix.Client.set_client @@ Matrix.Client.create_client true ;
   let auth_cmd = Auth.init () in
   let model =
     { content= Content.init ()
@@ -111,7 +112,7 @@ let init () location =
   (model, cmd)
 
 let start_client_cmd () =
-  Matrix.start_client () |. Tea_promise.result startedClient
+  Matrix.Client.start_client () |. Tea_promise.result startedClient
 
 let update model = function
   (* | Logout -> *)
@@ -159,7 +160,7 @@ let update model = function
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
-  | GotSync (state, prev_state, data) ->
+  | GotSync (state, _prev_state, _data) ->
       (* Js.log state ; *)
       let sync_state = Matrix_sdk.Client.sync_stateFromJs state in
       let header, _header_cmd =
@@ -172,6 +173,13 @@ let update model = function
       let content = {model.content with rooms} in
       ( {model with sidebar; content}
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
+  | GotDeleteRoom room_id ->
+      let sidebar, _sidebar_cmd =
+        Sidebar.update model.sidebar (DeleteRoom room_id)
+      in
+      (* let rooms, rooms_cmd = Rooms.update model.content.rooms (DeleteRoom room_id) in *)
+      (* let content = {model.content with rooms} in *)
+      ({model with sidebar}, Tea.Cmd.none)
   | GotEvent (event, nullable_room, to_start_of_timeline, removed, data) ->
       let sidebar, _sidebar_cmd =
         Sidebar.update model.sidebar
@@ -185,8 +193,8 @@ let update model = function
       ( {model with sidebar; content}
       , rooms_cmd |> Tea.Cmd.map Content.roomsMsg |> Tea.Cmd.map contentMsg )
   | ResetUpdatedClient ->
-      let () = Matrix.reset_updated_client () in
-      let sc = Matrix.start_client () in
+      let () = Matrix.Client.reset_updated_client () in
+      let sc = Matrix.Client.start_client () in
       Js.log sc ; (model, Tea.Cmd.none)
       (* (model, start_client_cmd ()) *)
   | StartedClient (Ok ()) ->
@@ -208,8 +216,8 @@ let prompt_view question buttons =
   let open Tea.Html.Attributes in
   div
     [ class'
-        "left-8 top-8 bg-dominant-light text-neutral-soft-dark \
-         dark:bg-dominant-dark dark:text-neutral-soft-light" ]
+        "top-8 left-8 bg-dominant-light text-contrast-light \
+         dark:bg-dominant-dark dark:text-contrast-dark" ]
     [ div
         [class' "mx-auto w-fit"]
         [ p []
@@ -241,21 +249,21 @@ let view model =
     ; classList
         [ ("dark", !Settings.color_theme == Dark)
         ; ("light", !Settings.color_theme == Light)
-        ; ( "flex h-screen flex-col bg-dominant-light dark:bg-dominant-dark"
+        ; ( "flex h-screen flex-col bg-dominant-light text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark"
           , true ) ] ]
     [ prompt_view ()
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex min-h-0 grow flex-row bg-dominant-light \
-             text-neutral-soft-dark dark:bg-dominant-dark \
-             dark:text-neutral-soft-light" ]
+            "flex min-h-0 grow flex-row bg-dominant-light text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark" ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'
-            "hidden shrink-0 bg-dominant-light p-4 text-neutral-soft-dark \
-             dark:bg-dominant-dark dark:text-neutral-soft-light" ]
+            "hidden shrink-0 bg-dominant-light p-4 text-contrast-light \
+             dark:bg-dominant-dark dark:text-contrast-dark" ]
         [text "Posca 2023"] ]
 
 let immediate_msg_sub name tagger =
@@ -275,14 +283,15 @@ let subscriptions model =
     [ Auth.subscriptions () |> Tea.Sub.map authMsg
     ; Register.subscriptions model.content.register
       |> Tea.Sub.map (fun m -> contentMsg (Content.registerMsg m))
-    ; Matrix.subscribe_on_sync gotSync
-    ; Matrix.subscribe_on_room gotRoom
-    ; Matrix.subscribe_to_timeline gotEvent
-    ; Rooms.subscriptions model.content.rooms
+    ; Matrix_subscriptions.subscribe_on_sync gotSync
+    ; Matrix_subscriptions.subscribe_on_room gotRoom
+    ; Matrix_subscriptions.subscribe_on_room_delete gotDeleteRoom
+    ; Matrix_subscriptions.subscribe_to_timeline gotEvent
+    ; Rooms.subscriptions ()
       |> Tea.Sub.map (fun m -> contentMsg (Content.roomsMsg m)) ]
   in
   let subs =
-    if Matrix.updated_client then
+    if Matrix.Client.updated_client then
       Belt.List.concat non_matrix_subs
         [immediate_msg_sub "reset_updated_client" resetUpdatedClient]
     else Belt.List.concat non_matrix_subs matrix_subs

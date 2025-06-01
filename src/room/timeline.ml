@@ -12,11 +12,15 @@ type msg =
   | PaginatedBackwards of int option * (bool, string) result
   | PaginatedForwards of (bool, string) result
   (* | Focus of Matrix.event_id * Matrix.event_id option *)
-  | Redact of Matrix.matrix_event
+  | RedactReaction of Matrix.matrix_event
   | SentMessage of (< event_id: string > Js.t, string) result
+  | RedactedReaction of (< event_id: string > Js.t, string) result
   | EventMsg of Matrix.matrix_event * Event.msg
   | ShowSendBox
   | HideSendBox
+  | SelectForRedaction of Matrix.matrix_event
+  | ShowModal of Room_modals.modal
+  | CloseModal of Room_modals.modal
   | SavePostTitle of string
   | EditorMsg of Editor.msg
 [@@deriving accessors]
@@ -40,20 +44,28 @@ let msg_to_string = function
       "PaginatedForwards"
   (* | Focus _ -> *)
   (*     "Focus" *)
-  | Redact _ ->
-      "Redact"
+  | RedactReaction _ ->
+      "RedactReaction"
   | SentMessage _ ->
       "SentMessage"
-  | EventMsg _ ->
-      "EventMsg"
+  | RedactedReaction _ ->
+      "RedactedReaction"
+  | EventMsg (_event_id, msg) ->
+      Event.msg_to_string msg
   | ShowSendBox ->
       "ShowSendBox"
   | HideSendBox ->
       "HideSendBox"
+  | ShowModal _ ->
+      "ShowModal"
+  | CloseModal _ ->
+      "CloseModal"
   | SavePostTitle _ ->
       "SavePostTitle"
   | EditorMsg _ ->
       "EditorMsg"
+  | SelectForRedaction _ ->
+      "SelectForRedaction"
 
 type model =
   { new_post_title: string
@@ -154,7 +166,7 @@ let new_event_scroll_cmd scrolled_position = function
 (*       events *)
 (*   | Some event -> *)
 (*       if *)
-(*         Matrix.client##supportsThreads () *)
+(*         Matrix.Client.client##supportsThreads () *)
 (*         && Js.Undefined.testAny timeline_window##timelineSet##thread *)
 (*       then [|event|] *)
 (*       else events *)
@@ -164,12 +176,11 @@ let filter_displayable events =
   Belt.Array.keep events (fun event ->
       match
         ( event##isRedaction ()
-        , event##getContent () = [%raw {|{}|}]
         , event##isRelation (Js.Undefined.return "m.room.redaction") ()
         , event##isRelation (Js.Undefined.return "m.replace") ()
         , event##getType () )
       with
-      | false, false, false, false, "m.room.message" ->
+      | false, false, false, "m.room.message" ->
           true
       | _ ->
           false )
@@ -182,7 +193,7 @@ let filter_displayable events =
 (*       Event.build_tree events |> Event.filter_for event *)
 (*   | None -> *)
 (*       Js.log "b" ; *)
-(*       if Matrix.client##supportsThreads () then *)
+(*       if Matrix.Client.client##supportsThreads () then *)
 (*         Event.build_tree_from_thread_roots events *)
 (*       else Event.build_tree events *)
 
@@ -193,11 +204,11 @@ let filter_displayable events =
 (*   |> filter_displayable model *)
 (*   |> build_event_tree model *)
 
-let redact_cmd event =
+let redact_cmd event msg =
   let room_id = event##getRoomId () in
   Tea_promise.result
-    (Matrix.client##redactEvent room_id (event##getId ()))
-    sentMessage
+    (Matrix.Client.client##redactEvent room_id (event##getId ()))
+    msg
 
 let send_root_message_cmd message room =
   let content =
@@ -212,7 +223,7 @@ let send_root_message_cmd message room =
           ; ("formatted_body", html) ]
   in
   Tea_promise.result
-    (Matrix.client##sendMessage room##roomId content)
+    (Matrix.Client.client##sendMessage room##roomId content)
     sentMessage
 
 let maybe_add_post_title model message_body =
@@ -238,7 +249,7 @@ let send_threaded_message_cmd model room message =
     |. Belt.Option.getWithDefault model.id
   in
   let relates_to =
-    { Matrix.rel_type= "m.thread"
+    { Matrix_event.rel_type= "m.thread"
     ; event_id= model.id
     ; is_falling_back= true
     ; in_reply_to= {event_id= last_event_id} }
@@ -247,13 +258,14 @@ let send_threaded_message_cmd model room message =
   let content =
     match message with
     | Editor.Plain text ->
-        Matrix.thread_message_content ~relates_to ~msgtype ~body:text ()
+        Matrix_event.thread_message_content ~relates_to ~msgtype ~body:text ()
     | Html (text, html) ->
-        Matrix.thread_message_content ~relates_to ~msgtype ~body:text
+        Matrix_event.thread_message_content ~relates_to ~msgtype ~body:text
           ~format:"org.matrix.custom.html" ~formatted_body:html ()
   in
   Tea_promise.result
-    (Matrix.ThreadMessage.send_message Matrix.client room_id content)
+    (Matrix_event.ThreadMessage.send_message Matrix.Client.client room_id
+       content )
     sentMessage
 
 let send_message_cmd model room message_body =
@@ -282,14 +294,12 @@ let update room display model = function
   (* | SetCurrent ( Some current_event) -> *)
   (*     Js.log "FOCUS SENT"; *)
   (*     ({model with current_event = Some current_event}, Tea.Cmd.msg (EventMsg (current_event, Event.Focus))) *)
-  | GotEvent (event, to_start_of_timeline, removed, data, is_current) ->
-      (* ( {model with events= Event.add_event model.events event} *)
-      (* , new_event_scroll_cmd model.scrolled_position display ) *)
-      (* TODO: use paginate *)
+  | GotEvent (_event, to_start_of_timeline, _removed, data, _is_current) ->
       (* Js.log @@ event##getContent () ; *)
-      (* Event.add_in_tree room event; *)
       (* Js.log to_start_of_timeline ; *)
       (* Js.log data ; *)
+      (* TODO: add scroll *)
+      (* , new_event_scroll_cmd model.scrolled_position display ) *)
       if
         (not (Js.Undefined.toOption to_start_of_timeline = Some true))
         && Js.Undefined.toOption data##liveEvent = Some true
@@ -331,43 +341,56 @@ let update room display model = function
   (*     (* let events = Event.focus_list model.events event_id parent_id in *) *)
   (*     (* ({model with events}, Tea.Cmd.none) *) *)
   (*     (model, Tea.Cmd.none) *)
-  | Redact event ->
-      (model, redact_cmd event)
-  | SentMessage (Ok res) ->
-      let () = Js.log res in
+  | RedactReaction event ->
+      (model, redact_cmd event redactedReaction)
+  | SentMessage (Ok _res) ->
+      (* let () = Js.log res in *)
       (model, Tea.Cmd.none)
   | SentMessage (Error err) ->
       let () = Js.log err in
       (model, Tea.Cmd.none)
-  | EventMsg (event, event_msg) ->
+  | RedactedReaction (Ok _res) ->
+      (* let () = Js.log res in *)
+      (model, Tea.Cmd.none)
+  | RedactedReaction (Error err) ->
+      let () = Js.log err in
+      (* TODO: show an error message *)
+      (model, Tea.Cmd.none)
+  | EventMsg (_event, _event_msg) ->
       failwith "gated"
-      (* let event_cmd = Event.update_event room event event_msg in *)
-      (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
-      (* let event_state = Event.get_state event in *)
-      (* let event_new_state, event_cmd = *)
-      (*   Event.update event_state event_msg in *)
-      (* Event.set_state event event_new_state; *)
-      (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
-      (* let events, cmd = *)
-      (*   Event.update_events model.events event event_msg *)
-      (* in *)
-      (* ({model with events}, Tea.Cmd.map (eventMsg event) cmd) *)
+  (* let event_cmd = Event.update_event room event event_msg in *)
+  (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
+  (* let event_state = Event.get_state event in *)
+  (* let event_new_state, event_cmd = *)
+  (*   Event.update event_state event_msg in *)
+  (* Event.set_state event event_new_state; *)
+  (* (model, Tea.Cmd.map (eventMsg event) event_cmd) *)
+  (* let events, cmd = *)
+  (*   Event.update_events model.events event event_msg *)
+  (* in *)
+  (* ({model with events}, Tea.Cmd.map (eventMsg event) cmd) *)
   | ShowSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Show in
       ({model with send_editor}, Tea.Cmd.none)
   | HideSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Hide in
       ({model with send_editor}, Tea.Cmd.none)
+  | SelectForRedaction _ ->
+      failwith "gated"
+  | ShowModal _modal ->
+      failwith "gated"
+  | CloseModal _modal ->
+      failwith "gated"
   | SavePostTitle title ->
       ({model with new_post_title= title}, Tea.Cmd.none)
   | EditorMsg Send -> (
     match Editor.get_content model.send_editor with
     | Plain "" | Html ("", _) ->
         (model, Tea.Cmd.none)
-    | _ as message_body ->
+    | message_body ->
         let cmd = send_message_cmd model room message_body in
         let send_editor = Editor.after_send model.send_editor in
-        ({model with send_editor; new_post_title= ""}, Tea.Cmd.none) )
+        ({model with send_editor; new_post_title= ""}, cmd) )
   | EditorMsg editor_msg ->
       let send_editor, editor_cmd =
         Editor.update model.send_editor editor_msg

@@ -11,3 +11,5 @@ external version : string = "import.meta.env.VITE_VERSION"
 external matrix_url : string = "import.meta.env.VITE_MATRIX_URL"
 
 external matrix_domain : string = "import.meta.env.VITE_MATRIX_DOMAIN"
+
+external enable_oidc : bool = "import.meta.env.VITE_ENABLE_OIDC"

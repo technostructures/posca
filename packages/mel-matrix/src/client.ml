@@ -80,6 +80,9 @@ type request_token_response = {sid: string}
 
 type auth_dict
 
+type whoami_response =
+  {device_id: string; is_guest: string Js.Undefined.t; user_id: string}
+
 type client =
   < credentials: < userId: user_id > Js.t
   ; baseUrl: string
@@ -108,6 +111,7 @@ type client =
   ; logout: bool -> unit Js.Promise.t [@mel.meth]
   ; isLoggedIn: unit -> bool [@mel.meth]
   ; isGuest: unit -> bool [@mel.meth]
+  ; getAuthMetadata: unit -> Oidc.auth_metadata Js.Promise.t [@mel.meth]
   ; getAccountData: string -> Models.matrix_event Js.Undefined.t [@mel.meth]
   ; setRoomAccountData:
       Common.room_id -> string -> string Js.Dict.t -> bool Js.Promise.t
@@ -115,6 +119,9 @@ type client =
   ; createRoom: create_room_options -> create_room_response Js.Promise.t
         [@mel.meth]
   ; fetchRoomEvent: Common.room_id -> Common.event_id -> string Js.Promise.t
+        [@mel.meth]
+  ; leave: Common.room_id -> unit Js.Promise.t [@mel.meth]
+  ; forget: Common.room_id -> unit Js.Promise.t
         [@mel.meth]
         (* ; getEventMapper: unit -> (string -> Models.matrix_event) [@mel.meth] *)
   ; getUserId: unit -> user_id Js.Nullable.t [@mel.meth]
@@ -132,7 +139,7 @@ type client =
   ; getEventTimeline:
          Models.event_timeline_set
       -> Common.event_id
-      -> Models.event_timeline Js.Promise.t
+      -> Models.event_timeline Js.Undefined.t Js.Promise.t
         [@mel.meth]
         (* ; getEventTimeline : Event_timeline_set.t -> Common.event_id -> (Event_timeline.t Js.Undefined.t) Js.Promise.t [@mel.meth] *)
   ; redactEvent:
@@ -156,7 +163,8 @@ type client =
   ; supportsThreads: unit -> bool [@mel.meth]
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
-        [@mel.meth] >
+        [@mel.meth]
+  ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth] >
   Js.t
 
 (* external matrixcs : client = "matrixcs"   *)
@@ -226,7 +234,8 @@ external on :
       | `room_redaction of Models.matrix_event -> Models.room -> unit
         [@mel.as "Room.redaction"]
       | `sync of string -> string -> sync_data -> unit [@mel.as "sync"]
-      | `room of Models.room -> unit [@mel.as "Room"] ]
+      | `room of Models.room -> unit [@mel.as "Room"]
+      | `delete_room of string -> unit [@mel.as "deleteRoom"] ]
      [@mel.string] )
   -> event_emitter = "on"
 [@@mel.send]
@@ -277,7 +286,9 @@ external get_http_uri_for_mxc :
 
 external create_client_params :
      < baseUrl: string
-     ; userId: string
+     ; userId: string Js.Undefined.t
+     ; refreshToken: string Js.Undefined.t
+     ; tokenRefreshFunction: Oidc.token_refresh_function Js.Undefined.t
      ; accessToken: string
      ; timelineSupport: bool
      ; store: store >

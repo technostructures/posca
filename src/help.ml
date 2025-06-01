@@ -16,10 +16,12 @@ let sidebar_filters =
     ; icon_classes= "h-6 w-6 translate-x-1" } ]
 
 let room_types =
-  [ {color= "bg-room-chat"; room_label= "Chat"}
-  ; {color= "bg-room-forum"; room_label= "Forum"}
-  ; {color= "bg-room-microblogging"; room_label= "Microblogging"}
-  ; {color= "bg-room-media"; room_label= "Media sharing"} ]
+  [ {color= "bg-room-chat-light dark:bg-room-chat-dark"; room_label= "Chat"}
+  ; {color= "bg-room-forum-light dark:bg-room-forum-dark"; room_label= "Forum"}
+  ; { color= "bg-room-microblogging-light dark:bg-room-microblogging-dark"
+    ; room_label= "Microblogging" }
+  ; { color= "bg-room-media-light dark:bg-room-media-dark"
+    ; room_label= "Media sharing" } ]
 
 let filters_section () =
   let open Tea.Html in
@@ -39,8 +41,8 @@ let filters_section () =
     [ h1 [class' "text-3xl font-semibold"] [text "Sidebar filters"]
     ; ul
         [ class'
-            "my-3 border-t-2 border-dominant-light px-2 py-1 \
-             dark:border-dominant-soft-dark md:px-0" ]
+            "my-3 border-t-2 border-dominant-soft-light px-2 py-1 md:px-0 \
+             dark:border-dominant-soft-dark" ]
         (List.map filter_item sidebar_filters)
     ; p [class' "px-2 md:px-0"] [text "Focus on a space by clicking on it."] ]
 
@@ -50,7 +52,7 @@ let room_type_section () =
   let room_type {color; room_label} =
     li
       [class' "flex items-center py-2"]
-      [ span [class' (color ^ " my-2 ml-2 mr-5 h-4 w-4 rounded-full")] []
+      [ span [class' (color ^ " my-2 mr-5 ml-2 h-4 w-4 rounded-full")] []
       ; text room_label ]
   in
   section
@@ -58,6 +60,6 @@ let room_type_section () =
     [ h1 [class' "text-3xl font-semibold"] [text "Room types"]
     ; ul
         [ class'
-            "my-3 border-t-2 border-dominant-light px-2 py-1 \
-             dark:border-dominant-soft-dark md:px-0" ]
+            "my-3 border-t-2 border-dominant-soft-light px-2 py-1 md:px-0 \
+             dark:border-dominant-soft-dark" ]
         (List.map room_type room_types) ]

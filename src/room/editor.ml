@@ -145,14 +145,12 @@ let update model = function
           | Some link ->
               link )
       in
-      let modal = Html.get_element_by_id "link_modal" in
-      let () = Html.show_modal_unsafe modal in
+      let () = Html.show_modal "link_modal" in
       let input = Html.get_element_by_id "link_input" in
       let () = Html.focus input in
       ({model with current_link}, Tea.Cmd.none)
   | CancelLink ->
-      let modal = Html.get_element_by_id "link_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "link_modal" in
       ({model with current_link= ""}, Tea.Cmd.none)
   | SaveLink current_link ->
       ({model with current_link}, Tea.Cmd.none)
@@ -167,12 +165,10 @@ let update model = function
             (fun e ->
               e
               |> Tiptap.extend_mark_range "link"
-              |> Tiptap.set_link {href= Js.Undefined.return model.current_link}
-              )
+              |> Tiptap.set_link {href= Js.Undefined.return model.current_link} )
             model.tiptap
       in
-      let modal = Html.get_element_by_id "link_modal" in
-      let () = Html.close_modal_unsafe modal in
+      let () = Html.close_modal "link_modal" in
       ({model with current_link= ""}, Tea.Cmd.none)
   | SinkListItem ->
       let () =
@@ -220,18 +216,18 @@ let update model = function
 let send_property send_on_enter =
   if send_on_enter then Html.on_enter send else Html.on_ctrl_enter send
 
-let markdown_editor ~send_on_enter ?(thin = false) ?(border = true) model =
+let markdown_editor ~send_on_enter ?(thin = false) ?(border = true)
+    ?(textarea_classes = "") model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let height_class = if thin then "min-h-16" else "min-h-32" in
   textarea
     [ ( class'
       @@ "w-full flex-1 rounded-[18px] border-2 border-contrast-light \
-          bg-dominant-soft-light p-2 text-neutral-soft-dark shadow-none \
+          bg-dominant-soft-light p-2 text-contrast-light shadow-none \
           outline-hidden dark:border-dominant-dark dark:bg-dominant-soft-dark \
-          dark:text-neutral-soft-light " ^ height_class ^ " "
-      ^ if border then "border-2" else "" )
-      (* ^ textarea_classes ) *)
+          dark:text-contrast-dark " ^ height_class ^ " "
+      ^ if border then "border-2 " else "" ^ textarea_classes )
     ; value model.md (* ; on_send send_msg *)
     ; send_property send_on_enter
     ; Tea.Html.Events.onInput ~key:model.key saveMd ]
@@ -283,12 +279,12 @@ let dropdown outer_button inside_buttons =
     [ outer_button
     ; div
         [ class'
-            "dropdown absolute -left-[1px] flex hidden min-w-[150px] flex-row \
+            "dropdown absolute -left-px flex hidden min-w-[150px] flex-row \
              border-x-2 border-t-0 border-dominant-light \
-             bg-dominant-soft-light text-neutral-soft-dark hover:flex \
-             group-focus-within:flex group-hover:flex \
+             bg-dominant-soft-light text-contrast-light \
+             group-focus-within:flex group-hover:flex hover:flex \
              dark:border-dominant-dark dark:bg-dominant-soft-dark \
-             dark:text-neutral-soft-light " ]
+             dark:text-contrast-dark " ]
         inside_buttons ]
 
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
@@ -300,8 +296,8 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ id "link_modal"
       ; class'
           "overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
-           text-neutral-soft-dark dark:bg-dominant-soft-dark \
-           dark:text-neutral-soft-light" ]
+           text-contrast-light dark:bg-dominant-soft-dark \
+           dark:text-contrast-dark" ]
       [ div
           [class' "flex justify-between border-b-2"]
           [ h3
@@ -333,13 +329,12 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [ classList
           [ ( "flex w-8 shrink-0 cursor-default cursor-pointer justify-center \
                border-dominant-light py-1 text-contrast-light \
-               hover:text-contrast-light/50 \
-               disabled:text-neutral-soft-dark/20  dark:border-dominant-dark \
-               dark:text-neutral-soft-light/50 \
-               dark:hover:text-neutral-soft-light \
-               dark:disabled:text-neutral-soft-light/20"
+               hover:text-contrast-light/50 disabled:text-neutral-soft-dark/20 \
+               dark:border-dominant-dark dark:text-contrast-dark/50 \
+               dark:hover:text-contrast-dark \
+               dark:disabled:text-contrast-dark/20"
             , true )
-          ; ("!dark:text-neutral-soft-light text-neutral-soft-dark!", active)
+          ; ("!dark:text-contrast-dark text-contrast-light", active)
           ; ("border-r", br)
           ; ("border-l", bl) ]
       ; Attributes.disabled disabled
@@ -357,13 +352,12 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     ; dropdown
         (button
            [ class'
-               "flex w-8 cursor-pointer justify-center border-l border-r \
+               "flex w-8 cursor-pointer justify-center border-r border-l \
                 border-contrast-light py-1 text-contrast-light \
-                hover:text-neutral-soft-dark disabled:cursor-default \
-                disabled:text-neutral-soft-dark/20 dark:border-dominant-dark \
-                dark:text-neutral-soft-light/50 \
-                dark:hover:text-neutral-soft-light \
-                dark:disabled:text-neutral-soft-light/20"
+                hover:text-contrast-light disabled:cursor-default \
+                disabled:text-contrast-light/20 dark:border-dominant-dark \
+                dark:text-contrast-dark/50 dark:hover:text-contrast-dark \
+                dark:disabled:text-contrast-dark/20"
            ; title "Heading" ]
            [Icons.icon "heading"] )
         [ btn
@@ -433,19 +427,20 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       [class' "relative"]
       [ div
           [ ( class'
-            @@ "flex w-full flex-row overflow-x-auto overflow-y-hidden \
-                border-contrast-light bg-dominant-light \
-                dark:border-dominant-dark dark:bg-dominant-soft-dark \
-                md:justify-center "
+            @@ "flex w-full horizontal-scroll-shadows-light flex-row \
+                overflow-y-hidden border-contrast-light visible-scrollbar! \
+                bg-dominant-light px-1 pb-1 md:justify-center md:pb-0 \
+                dark:horizontal-scroll-shadows-dark dark:border-dominant-dark \
+                dark:bg-dominant-soft-dark "
             ^ if Html.is_mobile () then "border-t-2" else "border-b-2" ) ]
           [div [class' "flex flex-row"] buttons] ]
   in
   let editor_area =
     div
       [ class'
-        @@ "w-full flex-1 border-contrast-light bg-dominant-soft-light \
-            dark:border-dominant-dark dark:bg-dominant-soft-dark "
-        ^ height_class
+        @@ "max-h-[40vh] w-full flex-1 overflow-y-auto border-contrast-light \
+            bg-dominant-soft-light dark:border-dominant-dark \
+            dark:bg-dominant-soft-dark " ^ height_class
       ; onMsg "input" gotInput
       ; Vdom.onMountCB (function
           | Some elem ->
@@ -474,19 +469,21 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       ^ if border then "border-2" else "" ) ]
     (link_modal model :: main_content)
 
-let editor_view ~send_on_enter ?(thin = false) ?(border = true) model =
+let editor_view ~send_on_enter ?(thin = false) ?(border = true)
+    ?(textarea_classes = "") model =
   match !default_editor with
   | Markdown ->
-      markdown_editor ~send_on_enter ~thin ~border model
+      markdown_editor ~send_on_enter ~thin ~border ~textarea_classes model
   | Tiptap ->
       tiptap_editor ~send_on_enter ~thin ~border model
 
-let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
+let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true)
+    ?(textarea_classes = "") model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "grow overflow-hidden"]
-    [ editor_view ~send_on_enter ~thin ~border model
+    [class' "grow overflow-auto"]
+    [ editor_view ~send_on_enter ~thin ~border ~textarea_classes model
     ; div
         [class' "m-1"]
         [ label
@@ -494,10 +491,14 @@ let view_inner ?(send_on_enter = false) ?(thin = false) ?(border = true) model =
             [ input'
                 [ type' "checkbox"
                 ; class'
-                    "bg-current toggle toggle-xs mr-2 rounded-full \
-                     border-contrast-dark/50 bg-contrast-dark/50 \
-                     text-neutral-soft-light checked:bg-neutral-soft-light \
-                     focus-visible:border-contrast-dark/50 "
+                    "mr-2 toggle toggle-xs rounded-full \
+                     border-contrast-light/50 bg-contrast-light/50 \
+                     text-neutral-soft-dark checked:bg-neutral-soft-dark \
+                     focus-visible:border-contrast-light/50 \
+                     dark:border-contrast-dark/50 dark:bg-contrast-dark/50 \
+                     dark:text-neutral-soft-light \
+                     dark:checked:bg-neutral-soft-light \
+                     dark:focus-visible:border-contrast-dark/50 "
                 ; name "editor-type"
                 ; value "rich"
                 ; Tea.Html.Events.onClick @@ toggleEditor (model.state = Md)
@@ -513,7 +514,7 @@ let view ?(container_classes = "") ?(textarea_classes = "")
   let hide_button =
     if close_button then
       button
-        [ class' "absolute right-0 top-3"
+        [ class' "absolute top-3 right-0"
         ; Icons.aria_label "Close"
         ; title "Close"
         ; onClick hide ]
@@ -523,7 +524,7 @@ let view ?(container_classes = "") ?(textarea_classes = "")
   div
     [class' ("relative flex shrink-0" ^ container_classes)]
     [ hide_button
-    ; view_inner ~send_on_enter ~thin model
+    ; view_inner ~send_on_enter ~thin ~textarea_classes model
     ; button
         [class' "ml-2"; type' "submit"; onClick send]
         [Icons.icon ~class':"h-5 w-5" "send2"] ]

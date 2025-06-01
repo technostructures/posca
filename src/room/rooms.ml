@@ -59,26 +59,26 @@ let init () = {current_room= NoRoom; rooms= Js.Dict.empty ()}
 (* "chat" *)
 (* Js.Dict.get model.current_display room##roomId |> string_of_option *)
 
-let subscriptions model =
+let subscriptions () =
   Tea.Sub.batch
-    [ Matrix.subscribe_to_room_accountdata gotAccountData
-    ; Matrix.subscribe_to_room_redaction gotRedaction ]
+    [ Matrix_subscriptions.subscribe_to_room_accountdata gotAccountData
+    ; Matrix_subscriptions.subscribe_to_room_redaction gotRedaction ]
 
 let peek_room_cmd room_id maybe_event_id msg =
-  (* if Matrix.client##isLoggedIn () then *)
-  Matrix.client##peekInRoom room_id
+  (* if Matrix.Client.client##isLoggedIn () then *)
+  Matrix.Client.client##peekInRoom room_id
   |> Js.Promise.then_ (fun room -> Js.Promise.resolve (room, maybe_event_id))
   |. Tea_promise.result msg
 
 let resolve_alias_cmd room_alias msg =
-  Tea_promise.result (Matrix.client##getRoomIdForAlias room_alias) msg
+  Tea_promise.result (Matrix.Client.client##getRoomIdForAlias room_alias) msg
 
-let set_route model = function
+let set_route = function
   | Matrix.Id room_id, maybe_event_id ->
       let () = Js.log "Rooms.set_route" in
       Tea.Cmd.msg (SetCurrent (room_id, maybe_event_id))
   | Alias room_alias, maybe_event_id ->
-      Matrix.client##getRoomIdForAlias room_alias
+      Matrix.Client.client##getRoomIdForAlias room_alias
       |> Js.Promise.then_ (fun room_obj ->
              Js.Promise.resolve (room_obj##room_id, maybe_event_id) )
       |. Tea_promise.result gotRoomId
@@ -102,22 +102,22 @@ let update model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
   | SetCurrent (room_id, maybe_event_id) -> (
-    (* let _ = Js.log @@ Matrix.client##getSyncState () in *)
+    (* let _ = Js.log @@ Matrix.Client.client##getSyncState () in *)
     match Js.Dict.get model.rooms room_id with
     | Some room_model ->
         ( {model with current_room= Room room_model.room}
         , Tea.Cmd.msg (RoomMsg (room_model.room, Room.SetCurrent maybe_event_id))
         )
     | None -> (
-      match Matrix.client##getSyncState () |> Js.Nullable.toOption with
+      match Matrix.Client.client##getSyncState () |> Js.Nullable.toOption with
       | None ->
           let _ = Js.log "sync not prepared, try again in 100 ms" in
-          (* Js.log @@ Matrix.client##getRoom room_id ; *)
+          (* Js.log @@ Matrix.Client.client##getRoom room_id ; *)
           ( {model with current_room= Loading}
           , Tea_time.delay 100.0 (SetCurrent (room_id, maybe_event_id)) )
       | Some _ -> (
           let room_in_store =
-            Matrix.client##getRoom room_id |> Js.Nullable.toOption
+            Matrix.Client.client##getRoom room_id |> Js.Nullable.toOption
           in
           match room_in_store with
           | Some room ->
@@ -156,7 +156,7 @@ let update model = function
       ({model with current_room= Error err}, Tea.Cmd.none)
   | AddRoom room -> (
     match Js.Dict.get model.rooms room##roomId with
-    | Some room_model ->
+    | Some _room_model ->
         (model, Tea.Cmd.none)
     | None ->
         let room_model, room_cmd = Room.init room None in
@@ -176,7 +176,8 @@ let update model = function
       (* let () = Js.log @@ event##getType () in *)
       let cmd =
         match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
-        | Some event_room, "m.room.message" ->
+        | Some event_room, "m.room.message"
+        | Some event_room, "m.room.redaction" ->
             let is_current = model.current_room = Room event_room in
             Tea.Cmd.msg
               (RoomMsg
@@ -188,9 +189,9 @@ let update model = function
             Tea.Cmd.none
       in
       (model, cmd)
-  | GotRedaction (event, room) ->
+  | GotRedaction (_event, _room) ->
       (model, Tea.Cmd.none)
-  | GotAccountData (event, room, previous_event) ->
+  | GotAccountData (event, room, _previous_event) ->
       let event_type = event##getType () in
       let event_content = event##getContent () in
       (* Js.log event_type ; *)

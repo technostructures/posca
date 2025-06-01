@@ -10,7 +10,7 @@ let description_view () =
   section []
     [ p
         [ class'
-            "border-t-2 border-dominant-light px-2 py-4 \
+            "border-t-2 border-dominant-soft-light px-2 py-4 \
              dark:border-dominant-soft-dark" ]
         [ text
             "Posca is a social network that offers a new communication \
@@ -33,13 +33,13 @@ let description_view () =
 let links_view () =
   section
     [ class'
-        "flex flex-col md:flex-row justify-between items-center mt-4 pb-4 \
-         gap-4 border-t-2 pt-4 border-dominant-light \
+        "mt-4 flex flex-col items-center justify-between gap-4 border-t-2 \
+         border-dominant-soft-light pt-4 pb-4 md:flex-row \
          dark:border-dominant-soft-dark" ]
     [ p
         [ class'
-            "group flex flex-col md:flex-row items-center gap-4 \
-             mix-blend-luminosity hover:mix-blend-normal" ]
+            "group flex flex-col items-center gap-4 mix-blend-luminosity \
+             hover:mix-blend-normal md:flex-row" ]
         [ a
             [href "https://technostructures.org"; target "_blank"]
             [ Icons.icon ~class':"inline-block h-15! w-15!"
