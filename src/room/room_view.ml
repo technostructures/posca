@@ -373,12 +373,26 @@ let view model room =
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
+  let invitation_modal =
+    if is_invited room then
+      div
+        [class' "flex flex-col items-center justify-center h-full gap-4"]
+        [ h2 [class' "text-2xl"] [text "You've been invited to this room!"]
+        ; div
+            [class' "flex gap-4"]
+            [ button
+                [class' ""; Tea.Html.Events.onClick JoinRoom]
+                [text "Join Room"]
+            ; button [Tea.Html.Events.onClick LeaveRoom] [text "Decline"] ] ]
+    else noNode
+  in
   div ~unique:"chat"
     [class' "relative flex h-full flex-col"]
     ( [ display_modal model room
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message
       ; coming_soon_modal
+      ; invitation_modal
       ; room_header ]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )

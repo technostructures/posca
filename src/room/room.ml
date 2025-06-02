@@ -159,6 +159,15 @@ let get_timeline model maybe_event =
   in
   Js.Dict.get model.timelines timeline_id
 
+let is_invited room =
+  let current_user_id = Matrix.Client.client##getUserId () in
+  let member = room##getMember current_user_id |> Js.Undefined.toOption in
+  match member with
+  | Some member when member##membership = "invite" ->
+      true
+  | _ ->
+      false
+
 let get_current_timeline model = get_timeline model model.current_event
 
 let init_room_cmd room maybe_event_id =
@@ -238,7 +247,7 @@ let redact_cmd event msg =
 let join_room_cmd room_id =
   (* Matrix.Client.client##joinRoom room_id join_opts *)
   let current_user_id = Matrix.Client.client##getUserId () in
-  let join_opts = [%mel.obj {reason= "Invited"; user_id= current_user_id}] in
+  let join_opts = [%mel.obj {reason= ""; user_id= current_user_id}] in
   Matrix.Client.client##joinRoom room_id join_opts
   |. Tea_promise.result roomJoined
 
