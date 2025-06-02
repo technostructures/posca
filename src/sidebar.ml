@@ -15,7 +15,8 @@ type model =
   ; filter_chat: bool
   ; filter_forum: bool
   ; filter_microblogging: bool
-  ; filter_media: bool }
+  ; filter_media: bool
+  ; filter_invitations: bool }
 
 type msg =
   | ToggleMenu
@@ -30,6 +31,7 @@ type msg =
   | ToggleFilterForum
   | ToggleFilterMicroblogging
   | ToggleFilterMedia
+  | ToggleFilterInvitations
   | ResetFilters
   | ResetFilterName
   | GoTo of Router.route
@@ -58,7 +60,8 @@ let init () =
   ; filter_chat= false
   ; filter_forum= false
   ; filter_microblogging= false
-  ; filter_media= false }
+  ; filter_media= false
+  ; filter_invitations= false }
 
 let get_parents room =
   let room_state = room##currentState in
@@ -377,8 +380,20 @@ let order model rooms =
   | Recent ->
       sort_recent rooms
 
+let is_invited room =
+  match
+    room##getMember
+      (Js.Nullable.return (Matrix.Client.client##getSafeUserId ()))
+    |> Js.Undefined.toOption
+  with
+  | Some member ->
+      member##membership = "invite"
+  | None ->
+      false
+
 let apply_filters model rooms =
-  if
+  if model.filter_invitations then filter_tree is_invited rooms |> order model
+  else if
     model.filter_space
     && not (model.filter_room || model.filter_direct || model.filter_favorites)
   then
@@ -478,6 +493,12 @@ let update model = function
       let model = {model with filter_media= not model.filter_media} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterInvitations ->
+      let model =
+        {model with filter_invitations= not model.filter_invitations}
+      in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
   | ResetFilters ->
       let updated_model = reset_filters model in
       let rooms = get_rooms () |> apply_filters updated_model in
@@ -571,7 +592,9 @@ let avatar_view ?(on_hover_hide = false) room =
   let open Tea.Html.Attributes in
   (* rounded-full h-8 w-8 *)
   let shape_outer, shape_between, shape_inner =
-    if room##getType () |> Js.Undefined.toOption = Some "m.space" then
+    if is_invited room then
+      ("h-8 w-8 rounded-full", "relative", "text-pimpinella")
+    else if room##getType () |> Js.Undefined.toOption = Some "m.space" then
       let on_hover_classes =
         if on_hover_hide then "group-hover:hidden" else ""
       in
@@ -597,7 +620,10 @@ let avatar_view ?(on_hover_hide = false) room =
             [img [class' ("min-h-full object-cover" ^ shape_inner); src url] []]
         ]
   | None ->
-      let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
+      let avatar_letter =
+        if is_invited room then "1"
+        else room##name |. Js.String.slice ~start:0 ~end_:1
+      in
       div
         [ class'
             ( "mr-2 flex shrink-0 items-center justify-center border \
@@ -884,6 +910,8 @@ let view route model =
                   ; filter_checkbox (T.filter_favourite ())
                       ~icon:"filter-favourite" model.filter_favorites
                       toggleFilterFavorites
+                  ; filter_checkbox "Filter invitations" ~icon:"filter-invites"
+                      model.filter_invitations toggleFilterInvitations
                     (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
                     (*     model.filter_chat *)
                     (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
