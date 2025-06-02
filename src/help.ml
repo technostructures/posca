@@ -13,8 +13,8 @@ let sidebar_filters () =
     ; icon_classes= "h-8 w-8" }
   ; {icon= "filter-favourite"; icon_label= "Favorites"; icon_classes= "h-8 w-8"}
   ; {icon= "filter-invites"; icon_label= "New invites"; icon_classes= "h-8 w-8"}
-  (* ; {icon= "filter-new"; icon_label= "New messages"; icon_classes= "h-7 w-7"} *)
-  (* ; {icon= "filter-unread"; icon_label= "Notifications"; icon_classes= "h-8 w-8"} *)
+    (* ; {icon= "filter-new"; icon_label= "New messages"; icon_classes= "h-7 w-7"} *)
+    (* ; {icon= "filter-unread"; icon_label= "Notifications"; icon_classes= "h-8 w-8"} *)
   ; { icon= "reset"
     ; icon_label= T.reset_filters ()
     ; icon_classes= "h-6 w-6 translate-x-1" } ]
