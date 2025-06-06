@@ -725,8 +725,8 @@ let room_list_view route model =
   (* in *)
   div
     [ class'
-        "[scrollbar-gutter:stable] h-full w-64 overflow-auto overscroll-none \
-         duration-300 ease-in-out" ]
+        "h-full w-64 overflow-auto overscroll-none duration-300 ease-in-out \
+         [scrollbar-gutter:stable]" ]
     [ ul
         [ id "sidebar-list"
         ; class'
@@ -882,8 +882,8 @@ let view route model =
       [ classList
           [ ("z-60 w-64", model.show_menu)
           ; ("w-0 truncate", Bool.not model.show_menu)
-          ; ( "[scrollbar-gutter:stable] shrink-0 overflow-y-auto \
-               overscroll-none"
+          ; ( "shrink-0 overflow-y-auto overscroll-none \
+               [scrollbar-gutter:stable]"
             , true ) ] ]
       [ div
           [ id "sidebar-header"

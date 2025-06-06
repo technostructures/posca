@@ -310,7 +310,7 @@ let view model room =
           [ id "room-loading-spinner"
           ; class'
               "h-32 w-32 animate-spin rounded-full border-8 \
-               border-contrast-light !border-b-beware-orange \
+               border-contrast-light border-b-beware-orange! \
                dark:border-contrast-dark" ]
           [] ]
   in

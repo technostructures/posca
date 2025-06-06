@@ -161,7 +161,7 @@ let message_view room event =
   in
   let dropdown_view =
     div
-      [class' "flex-shrink-0"]
+      [class' "shrink-0"]
       [ Common_view.message_actions_dropdown room event
           "mt-2 group-hover:visible md:invisible" ]
   in
