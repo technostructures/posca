@@ -8,6 +8,8 @@
 (library
  (name locales)
  (wrapped false)
- (libraries bs_fluent)
+ (preprocess
+  (pps melange.ppx))
+ (libraries bs_fluent melange-webapi)
  (modes melange)
  (flags -w -32-27-26))
