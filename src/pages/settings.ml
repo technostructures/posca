@@ -93,8 +93,8 @@ let view () =
           [ class' "bg-dominant-light p-2 dark:bg-dominant-dark"
           ; id "locale-field"
           ; onChange setLocale ]
-          (Belt.Array.map Locale.available select_option |> Belt.List.fromArray)
-      ]
+          ( Belt.Array.map (Js.Dict.entries Locale.available) select_option
+          |> Belt.List.fromArray ) ]
   in
   let color_theme_options =
     let color_theme_label color_theme =

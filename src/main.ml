@@ -27,8 +27,6 @@ external sw_add_event_listener : string -> (event -> unit) -> unit
 
 external window_origin : string = "origin" [@@mel.scope "window", "location"]
 
-external browser_language : string = "language" [@@mel.scope "navigator"]
-
 external post_message : event_source -> _ -> unit = "postMessage" [@@mel.send]
 
 let container =
@@ -48,18 +46,6 @@ let subscribe_to_sw_token_request () =
   else Js.log "No service worker API"
 
 let run () =
-  let lang =
-    match Js.String.split ~sep:"-" browser_language with
-    | [|base; _|] ->
-        base
-    | arr ->
-        arr.(0)
-  in
-  let () =
-    if Array.exists (fun (code, _) -> code = lang) Locale.available then (
-      Js.log @@ "Setting default locale to navigator lang " ^ lang ;
-      Locale.set lang )
-  in
   let () = Js.log @@ "Running Posca version " ^ Config.version in
   let () = subscribe_to_sw_token_request () in
   if Config.is_dev then
