@@ -3,11 +3,7 @@ external browser_language : string = "language" [@@mel.scope "navigator"]
 let available = Js.Dict.fromArray [|("en", "English"); ("fr", {js|Français|js})|]
 
 let get_browser_locale () =
-  match Js.String.split ~sep:"-" browser_language with
-  | [||] ->
-      "en"
-  | arr ->
-      Array.get arr 0
+  Js.String.split ~sep:"-" browser_language |. Array.get 0
 
 let set_html_lang locale =
   let open Webapi.Dom in
