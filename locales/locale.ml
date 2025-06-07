@@ -7,7 +7,6 @@ let get_browser_locale () =
 
 let set_html_lang locale =
   let open Webapi.Dom in
-  let document = Webapi.Dom.document in
   let html = Document.documentElement document in
   Element.setAttribute "lang" locale html
 
