@@ -54,14 +54,11 @@ sidebar =
     .more = More
     .filter-as-name = Filter as name
     .focus-on-space = Focus on space
-    .more-on-space = More on space dropdown
-    .new-room = New room
-    .new-subspace = New subspace in space dropdown
+    .new-subspace = New subspace
     .filter-space = Filter spaces
     .filter-room = Filter rooms
     .filter-direct = Filter direct messages
     .filter-favourite = Filter favorites
-#    .room-filter-tooltips = Filter spaces, Sort by...
 
 group =
     .links-title = Links

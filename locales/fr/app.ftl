@@ -56,14 +56,10 @@ sidebar =
     .more = Plus
     .filter-as-name = Filtrer par nom
     .focus-on-space = Se concentrer sur l'espace
-    .more-on-space = Plus dans le menu déroulant de l'espace
-    .new-room = Nouvelle salle
-    .new-subspace = Nouveau sous-espace dans le menu déroulant de l'espace
     .filter-space = Filtrer les espaces
     .filter-room = Filtrer les salles
     .filter-direct = Filtrer les messages directs
     .filter-favourite = Filtrer les favoris
-#    .room-filter-tooltips = Filtrer les espaces, Trier par...
 
 group =
     .links-title = Liens
