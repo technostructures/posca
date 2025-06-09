@@ -164,7 +164,8 @@ type client =
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
         [@mel.meth]
-  ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth] >
+  ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth]
+  ; invite: Common.room_id -> user_id -> bool Js.Promise.t [@mel.meth] >
   Js.t
 
 (* external matrixcs : client = "matrixcs"   *)
