@@ -44,15 +44,15 @@ let send_space_events_cmd room_id = function
 
 let display_to_string = function
   | Matrix.Chat ->
-      "Chat"
+      T.room_type_chat ()
   | Forum ->
-      "Forum"
+      T.room_type_forum ()
   | Microblogging ->
-      "Microblogging"
+      T.room_type_microblogging ()
   | Media ->
-      "Media"
+      T.room_type_media ()
   | Space ->
-      "Space"
+      T.room_type_space ()
 
 let display_to_identifier_string = function
   | Matrix.Chat ->
@@ -165,7 +165,7 @@ let display_selector model =
       [radio_input display; text (display_to_string display)]
   in
   div []
-    [ label [class' "block p-2"] [text "Room type"]
+    [ label [class' "block p-2"] [text (T.create_room_room_type ())]
     ; div
         [class' "grid grid-cols-2 grid-rows-2 gap-x-8 gap-y-4"]
         [ radio_input_and_label Matrix.Chat
@@ -183,7 +183,12 @@ let form_view model maybe_space_id =
     Tea.Html.Events.preventDefaultOn ~key "submit"
       (Tea_json.Decoder.succeed msg)
   in
-  let title' = function Matrix.Space -> "Create space" | _ -> "Create room" in
+  let title' = function
+    | Matrix.Space ->
+        T.create_room_create_space ()
+    | _ ->
+        T.create_room_create_room ()
+  in
   Tea.Html.form
     ~unique:(Belt.Option.getWithDefault maybe_space_id "")
     [ onSubmit (createRoom maybe_space_id)

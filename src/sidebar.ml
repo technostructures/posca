@@ -519,7 +519,7 @@ let header_dropdown () =
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, None))
             ~icon:"plus" (T.sidebar_new_space ()) ]
-      ~button_icon:"ellipsis-vertical" ~button_label:"More"
+      ~button_icon:"ellipsis-vertical" ~button_label:(T.common_more ())
   else Tea.Html.noNode
 
 let space_dropdown space =
@@ -528,18 +528,19 @@ let space_dropdown space =
       ~items:
         [ Components.button_link
             ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId))
-            ~icon:"plus" "New room"
+            ~icon:"plus" (T.sidebar_new_room ())
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, Some space##roomId))
-            ~icon:"plus" "New subspace" ]
-      ~button_icon:"ellipsis-vertical" ~button_label:"More"
+            ~icon:"plus"
+            (T.sidebar_new_subspace ()) ]
+      ~button_icon:"ellipsis-vertical" ~button_label:(T.common_more ())
   else Tea.Html.noNode
 
 let chat_dropdown _chat =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
     Components.ClickDropdown.element
       "sidebar-item__dropdown mr-2 hidden group-hover:block" ~items:[]
-      ~button_icon:"ellipsis-vertical" ~button_label:"More"
+      ~button_icon:"ellipsis-vertical" ~button_label:(T.common_more ())
   else Tea.Html.noNode
 
 let room_type_gradient_from room =
@@ -681,8 +682,8 @@ let rec room_view route = function
                 ; avatar_view ~on_hover_hide:true room
                 ; a
                     [ Tea.Html.Events.onClick (focusSpace (Some room))
-                    ; Icons.aria_label "Focus on space"
-                    ; title "Focus on space"
+                    ; Icons.aria_label (T.sidebar_focus_on_space ())
+                    ; title (T.sidebar_focus_on_space ())
                     ; class'
                         "room-name shrink cursor-pointer p-1 text-ellipsis \
                          after:absolute after:inset-0 after:content-['']" ]
@@ -761,7 +762,7 @@ let view route model =
             ; id "sidebar-filter-field"
             ; Tea.Html.Events.onInput setFilterName
             ; value model.filter_name ]
-            [text "Filter"]
+            [text (T.sidebar_filter ())]
         ; button
             [ class'
                 ( "absolute top-1/2 right-2 translate-y-1/2 scale-[0.6] \
@@ -830,8 +831,8 @@ let view route model =
                         ; avatar_view ~on_hover_hide:true room
                         ; a
                             [ Tea.Html.Events.onClick (focusSpace None)
-                            ; Icons.aria_label "Unfocus on space"
-                            ; title "Unfocus on space"
+                            ; Icons.aria_label (T.sidebar_unfocus_on_space ())
+                            ; title (T.sidebar_unfocus_on_space ())
                             ; class'
                                 "mt-1 shrink cursor-pointer after:absolute \
                                  after:inset-0 after:content-[''] \
@@ -843,9 +844,9 @@ let view route model =
       let tooltip, icon =
         match model.sort_order with
         | Alphabetical ->
-            ("Sort by more recent", "alphabetical")
+            (T.sidebar_sort_by_recent (), "alphabetical")
         | Recent ->
-            ("Sort by alphabetical order", "recent")
+            (T.sidebar_sort_by_alphabetical (), "recent")
       in
       div
         [class' "flex items-center"]
@@ -874,7 +875,7 @@ let view route model =
               , true )
             ; ("visible", has_active_filters)
             ; ("hidden", not has_active_filters) ]
-        ; title "Reset"
+        ; title (T.sidebar_reset ())
         ; Tea.Html.Events.onClick ResetFilters ]
         [Icons.icon "reset"]
     in
@@ -901,14 +902,19 @@ let view route model =
               [class' "relative flex flex-row justify-between pr-2 pl-1"]
               [ div
                   [class' "flex h-10 items-center"]
-                  [ filter_checkbox "Filter spaces" ~icon:"filter-space"
-                      model.filter_space toggleFilterSpace
-                  ; filter_checkbox "Filter rooms" ~icon:"filter-room"
-                      model.filter_room toggleFilterRoom
-                  ; filter_checkbox "Filter direct" ~icon:"filter-direct"
-                      model.filter_direct toggleFilterDirect
-                  ; filter_checkbox "Filter favorites" ~icon:"filter-favourite"
-                      model.filter_favorites toggleFilterFavorites
+                  [ filter_checkbox
+                      (T.sidebar_filter_space ())
+                      ~icon:"filter-space" model.filter_space toggleFilterSpace
+                  ; filter_checkbox (T.sidebar_filter_room ())
+                      ~icon:"filter-room" model.filter_room toggleFilterRoom
+                  ; filter_checkbox
+                      (T.sidebar_filter_direct ())
+                      ~icon:"filter-direct" model.filter_direct
+                      toggleFilterDirect
+                  ; filter_checkbox
+                      (T.sidebar_filter_favourite ())
+                      ~icon:"filter-favourite" model.filter_favorites
+                      toggleFilterFavorites
                     (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
                     (*     model.filter_chat *)
                     (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
