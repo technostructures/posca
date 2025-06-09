@@ -37,7 +37,8 @@ let message_body ?(should_remove_title = false) event =
         [ class'
             "flex flex-row items-center text-contrast-light/50 \
              dark:text-contrast-dark/50" ]
-        [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
+        [ Icons.icon "trash"
+        ; span [class' "ml-2"] [text (T.common_message_deleted ())] ]
   | Text {body; formatted_body} -> (
     match Js.Undefined.toOption formatted_body with
     | None ->
@@ -156,20 +157,18 @@ let message_actions_dropdown_content room event classes =
       Components.ClickDropdown.element ("font-light " ^ classes)
         ~items:
           [ ( if is_self then
-                Components.button_link ~icon:"edit" "Edit"
-                  ~msg:(ShowModal ComingSoon)
+                Components.button_link ~icon:"edit" (T.room_edit ())
               else noNode )
-          ; Components.button_link ~icon:"share" "Share"
-              ~msg:(ShowModal ComingSoon)
+          ; Components.button_link ~icon:"share" (T.room_share ())
           ; ( if may_redact then
-                Components.button_link ~icon:"delete" "Delete"
+                Components.button_link ~icon:"delete" (T.room_delete ())
                   ~msg:(selectForRedaction event)
               else noNode )
           ; ( if not is_self then
-                Components.button_link ~icon:"report" "Report"
+                Components.button_link ~icon:"report" (T.room_report ())
                   ~msg:(ShowModal ComingSoon)
               else noNode ) ]
-        ~button_icon:"room-menu" ~button_label:"More"
+        ~button_icon:"room-menu" ~button_label:(T.common_more ())
 
 let message_actions_dropdown room event classes =
   match Matrix_event.parse_message event with
@@ -356,7 +355,8 @@ let thread_buttons ?(additional_classes = "") room current_event =
     | Some parent_id ->
         Components.rpill_button ~icon_only:true
           (goTo @@ Room (Id room##roomId, Some parent_id))
-          "chevron-top" "Collapse one level"
+          "chevron-top"
+          (T.room_collapse_one_level ())
     | None ->
         noNode
   in

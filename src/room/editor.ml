@@ -345,10 +345,10 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let buttons =
     [ btn ~active:(can_undo model)
         ~disabled:(not @@ can_undo model)
-        ~bl:false ~br:false "arrow-go-back-line" "Undo (Ctrl+Z)" undo
+        ~bl:false ~br:false "arrow-go-back-line" (T.editor_undo ()) undo
     ; btn ~active:(can_redo model)
         ~disabled:(not @@ can_redo model)
-        ~bl:false "arrow-go-forward-line" "Redo (Ctrl+Y)" redo
+        ~bl:false "arrow-go-forward-line" (T.editor_redo ()) redo
     ; dropdown
         (button
            [ class'
@@ -362,64 +362,73 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
            [Icons.icon "heading"] )
         [ btn
             ~active:(is_active_heading model 1)
-            ~bl:false ~br:false "h-1" "Heading level 1 (Ctrl+Alt+1)"
+            ~bl:false ~br:false "h-1"
+            (T.editor_heading_level_1 ())
             (toggleHeading 1)
         ; btn
             ~active:(is_active_heading model 2)
-            ~bl:false ~br:false "h-2" "Heading level 2 (Ctrl+Alt+2)"
+            ~bl:false ~br:false "h-2"
+            (T.editor_heading_level_2 ())
             (toggleHeading 2)
         ; btn
             ~active:(is_active_heading model 3)
-            ~bl:false ~br:false "h-3" "Heading level 3 (Ctrl+Alt+3)"
+            ~bl:false ~br:false "h-3"
+            (T.editor_heading_level_3 ())
             (toggleHeading 3)
         ; btn
             ~active:(is_active_heading model 4)
-            ~bl:false ~br:false "h-4" "Heading level 4 (Ctrl+Alt+4)"
+            ~bl:false ~br:false "h-4"
+            (T.editor_heading_level_4 ())
             (toggleHeading 4)
         ; btn
             ~active:(is_active_heading model 5)
-            ~bl:false ~br:false "h-5" "Heading level 5 (Ctrl+Alt+5)"
+            ~bl:false ~br:false "h-5"
+            (T.editor_heading_level_5 ())
             (toggleHeading 5)
         ; btn
             ~active:(is_active_heading model 6)
-            ~bl:false ~br:false "h-6" "Heading level 6 (Ctrl+Alt+6)"
+            ~bl:false ~br:false "h-6"
+            (T.editor_heading_level_6 ())
             (toggleHeading 6) ]
     ; btn ~active:(is_active model "bold") ~br:false "bold" (T.editor_bold ())
         toggleBold
     ; btn ~active:(is_active model "italic") ~bl:false ~br:false "italic"
         (T.editor_italic ()) toggleItalic
     ; btn ~active:(is_active model "strike") ~bl:false ~br:false "strikethrough"
-        (T.editor_strikethrough ()) toggleStrike
+        (T.editor_strikethrough ())
+        toggleStrike
     ; btn ~active:(is_active model "code") ~bl:false ~br:false "code-view"
         (T.editor_code ()) toggleCode
     ; btn ~active:(is_active model "link") ~bl:false "link" (T.editor_link ())
         promptLink
     ; btn
         ~active:(is_active model "blockquote")
-        ~br:false "quote-text" "Quote (Ctrl+Shift+B)" toggleBlockquote
+        ~br:false "quote-text" (T.editor_quote ()) toggleBlockquote
     ; btn
         ~active:(is_active model "codeBlock")
-        ~bl:false "code-block" "Code block (Ctrl+Alt+C)" toggleCodeBlock
+        ~bl:false "code-block" (T.editor_code_block ()) toggleCodeBlock
     ; btn
         ~active:(is_active model "orderedList")
-        ~br:false "list-ordered-2" "Ordered list (Ctrl+Shift+7)"
-        toggleOrderedList
+        ~br:false "list-ordered-2" (T.editor_ordered_list ()) toggleOrderedList
     ; btn
         ~active:(is_active model "bulletList")
-        ~bl:false ~br:false "list-unordered" "Bullet list (Ctrl+Shift+8)"
+        ~bl:false ~br:false "list-unordered" (T.editor_bullet_list ())
         toggleBulletList
     ; btn
         ~active:(is_active model "taskList")
-        ~bl:false ~br:false "list-check-3" "Task list (Ctrl+Shift+9)"
+        ~bl:false ~br:false "list-check-3" (T.editor_task_list ())
         toggleTaskList
     ; btn ~active:(can_lift_list_item model)
         ~disabled:(not @@ can_lift_list_item model)
-        ~bl:false ~br:false "indent-decrease" "Sink list item (Tab)"
+        ~bl:false ~br:false "indent-decrease"
+        (T.editor_sink_list_item ())
         liftListItem
     ; btn ~active:(can_sink_list_item model)
         ~disabled:(not @@ can_sink_list_item model)
-        ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
-    ; btn ~br:false "separator" "Separator" setHorizontalRule ]
+        ~bl:false "indent-increase"
+        (T.editor_lift_list_item ())
+        sinkListItem
+    ; btn ~br:false "separator" (T.editor_separator ()) setHorizontalRule ]
   in
   let height_class = if thin then "min-h-8" else "min-h-24" in
   let button_bar =

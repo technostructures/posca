@@ -831,8 +831,8 @@ let view route model =
                         ; avatar_view ~on_hover_hide:true room
                         ; a
                             [ Tea.Html.Events.onClick (focusSpace None)
-                            ; Icons.aria_label "Unfocus on space"
-                            ; title "Unfocus on space"
+                            ; Icons.aria_label (T.sidebar_unfocus_on_space ())
+                            ; title (T.sidebar_unfocus_on_space ())
                             ; class'
                                 "mt-1 shrink cursor-pointer after:absolute \
                                  after:inset-0 after:content-[''] \
@@ -844,9 +844,9 @@ let view route model =
       let tooltip, icon =
         match model.sort_order with
         | Alphabetical ->
-            ("Sort by more recent", "alphabetical")
+            (T.sidebar_sort_by_recent (), "alphabetical")
         | Recent ->
-            ("Sort by alphabetical order", "recent")
+            (T.sidebar_sort_by_alphabetical (), "recent")
       in
       div
         [class' "flex items-center"]
@@ -875,7 +875,7 @@ let view route model =
               , true )
             ; ("visible", has_active_filters)
             ; ("hidden", not has_active_filters) ]
-        ; title "Reset"
+        ; title (T.sidebar_reset ())
         ; Tea.Html.Events.onClick ResetFilters ]
         [Icons.icon "reset"]
     in
