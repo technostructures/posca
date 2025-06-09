@@ -21,7 +21,7 @@ let input_area timeline room =
                py-2 font-bold shadow hover:bg-dominant-soft-light \
                hover:shadow-md dark:bg-dominant-dark \
                dark:hover:bg-dominant-soft-dark"
-            "New status" ]
+            (T.microblogging_index_new_status ()) ]
   else noNode
 
 let view timeline room events =
