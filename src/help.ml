@@ -21,7 +21,7 @@ let sidebar_filters () =
     ; icon_label= T.help_filter_reset ()
     ; icon_classes= "h-6 w-6 translate-x-1" } ]
 
-let room_types =
+let room_types () =
   [ { color= "bg-room-chat-light dark:bg-room-chat-dark"
     ; room_label= T.help_room_type_chat () }
   ; { color= "bg-room-forum-light dark:bg-room-forum-dark"

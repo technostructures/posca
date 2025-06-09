@@ -47,6 +47,7 @@ content =
 
 sidebar =
     .new-chat = New chat
+    .new-room = New room
     .new-space = New space
     .outside-groups = Outside groups
     .create-group = Create group
@@ -60,6 +61,7 @@ sidebar =
     .filter-room = Filter rooms
     .filter-direct = Filter direct messages
     .filter-favourite = Filter favorites
+#    .room-filter-tooltips = Filter spaces, Sort by...
 
 group =
     .links-title = Links
@@ -119,3 +121,14 @@ editor =
     .code = Code
     .link = Link
     .close = Close
+
+create-room =
+    .create-room = Create room
+    .room-type = Room type
+    .create-space = Create space
+
+forum-index =
+    .new-thread = New thread
+
+microblogging-index =
+    .new-status = New status

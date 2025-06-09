@@ -101,7 +101,7 @@ let set_title_for_route = function
   | Logout ->
       set_title (T.router_title {page= "logout"})
   | Settings ->
-      set_title "Settings"
+      set_title (T.settings_settings ())
   | CreateRoom _ ->
       set_title (T.router_title {page= "create-chat"})
   | Room ((Id _ | Alias _), _) ->

@@ -48,16 +48,22 @@ content =
 
 sidebar =
     .new-chat = Nouvelle conversation
+    .new-room = Nouvelle salle
     .new-space = Nouvel espace
+    .new-subspace = Nouveau sous-espace
     .outside-groups = En-dehors des groupes
     .create-group = Créer un groupe
     .more = Plus
     .filter-as-name = Filtrer par nom
-    .room-filter-tooltips = Filtrer les espaces, Trier par...
     .focus-on-space = Se concentrer sur l'espace
     .more-on-space = Plus dans le menu déroulant de l'espace
     .new-room = Nouvelle salle
     .new-subspace = Nouveau sous-espace dans le menu déroulant de l'espace
+    .filter-space = Filtrer les espaces
+    .filter-room = Filtrer les salles
+    .filter-direct = Filtrer les messages directs
+    .filter-favourite = Filtrer les favoris
+#    .room-filter-tooltips = Filtrer les espaces, Trier par...
 
 group =
     .links-title = Liens
@@ -117,3 +123,14 @@ editor =
     .code = Code
     .link = Lien
     .close = Fermer
+
+create-room =
+    .create-room = Créer une salle
+    .room-type = Type de salle
+    .create-space = Créer un espace
+
+forum-index =
+    .new-thread = Nouveau fil
+
+microblogging-index =
+    .new-status = Nouveau statut

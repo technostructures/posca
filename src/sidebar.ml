@@ -762,7 +762,7 @@ let view route model =
             ; id "sidebar-filter-field"
             ; Tea.Html.Events.onInput setFilterName
             ; value model.filter_name ]
-            [text "Filter"]
+            [text (T.sidebar_filter_as_name ())]
         ; button
             [ class'
                 ( "absolute top-1/2 right-2 translate-y-1/2 scale-[0.6] \

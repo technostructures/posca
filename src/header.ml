@@ -125,7 +125,7 @@ let view model =
   in
   let overflow_button items =
     Components.ClickDropdown.element "md:py-2.5mr-2 p-0! pl-3 md:hidden md:px-5"
-      ~items ~button_icon:"ellipsis-vertical" ~button_label:"More"
+      ~items ~button_icon:"ellipsis-vertical" ~button_label:(T.sidebar_more ())
   in
   let left_buttons =
     [hamburger_button; logo; sync_state_view model.sync_state]

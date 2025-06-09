@@ -305,8 +305,8 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
               [text (T.editor_set_link ())]
           ; button
               [ class' "float-right m-4"
-              ; Icons.aria_label "Close"
-              ; title "Close"
+              ; Icons.aria_label (T.editor_close ())
+              ; title (T.editor_close ())
               ; onClick cancelLink ]
               [Icons.icon "close"] ]
       ; Tea.Html.form
@@ -384,15 +384,15 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
             ~active:(is_active_heading model 6)
             ~bl:false ~br:false "h-6" "Heading level 6 (Ctrl+Alt+6)"
             (toggleHeading 6) ]
-    ; btn ~active:(is_active model "bold") ~br:false "bold" "Bold (Ctrl+B)"
+    ; btn ~active:(is_active model "bold") ~br:false "bold" (T.editor_bold ())
         toggleBold
     ; btn ~active:(is_active model "italic") ~bl:false ~br:false "italic"
-        "Italic (Ctrl+I)" toggleItalic
+        (T.editor_italic ()) toggleItalic
     ; btn ~active:(is_active model "strike") ~bl:false ~br:false "strikethrough"
-        "Strikethrough (Ctrl+Shift+S)" toggleStrike
+        (T.editor_strikethrough ()) toggleStrike
     ; btn ~active:(is_active model "code") ~bl:false ~br:false "code-view"
-        "Code (Ctrl+E)" toggleCode
-    ; btn ~active:(is_active model "link") ~bl:false "link" "Link (Ctrl+K)"
+        (T.editor_code ()) toggleCode
+    ; btn ~active:(is_active model "link") ~bl:false "link" (T.editor_link ())
         promptLink
     ; btn
         ~active:(is_active model "blockquote")
@@ -515,8 +515,8 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     if close_button then
       button
         [ class' "absolute top-3 right-0"
-        ; Icons.aria_label "Close"
-        ; title "Close"
+        ; Icons.aria_label (T.editor_close ())
+        ; title (T.editor_close ())
         ; onClick hide ]
         [Icons.icon "close"]
     else noNode
