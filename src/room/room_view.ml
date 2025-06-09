@@ -118,6 +118,51 @@ let delete_message_modal confirm_delete_message =
     ~body':"Are you sure you want to delete this message ?" ?confirm_msg:msg
     ~confirm_text:"Delete" ()
 
+let invite_modal model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
+  let room_id = model.room##roomId in
+  let current_invite_user_id = model.invite_user_id in
+  let is_valid_user_id = String.length current_invite_user_id > 0 in
+  let button_classes =
+    if is_valid_user_id then
+      "cursor-pointer rounded-lg border-2 bg-contrast-light px-4 py-2 \
+       font-bold text-dominant-soft-light shadow hover:bg-dominant-light \
+       hover:text-contrast-light hover:shadow-md dark:bg-contrast-dark \
+       dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+       dark:hover:text-contrast-dark"
+    else
+      "cursor-not-allowed rounded-lg border-2 bg-contrast-light/50 px-4 py-2 \
+       font-bold text-dominant-soft-light/50 shadow dark:bg-contrast-dark/50 \
+       dark:text-dominant-soft-dark/50"
+  in
+  let content' =
+    [ input'
+        [ type' "text"
+        ; placeholder "Enter user ID"
+        ; value current_invite_user_id
+        ; onInput (fun value -> SetInviteUserId value)
+        ; class'
+            "m-4 rounded-lg bg-dominant-light p-1 outline-hidden \
+             dark:bg-dominant-dark" ]
+        []
+    ; ( if model.invite_error != "" then
+          div [class' "mx-4 text-danger-red"] [text model.invite_error]
+        else noNode )
+    ; div
+        [class' "m-4 flex justify-around gap-4"]
+        [ Components.button_link ~msg:(closeModal InviteUser)
+            ~classes:
+              "cursor-pointer rounded-lg border-2 bg-dominant-light px-4 py-2 \
+               font-bold shadow hover:bg-dominant-soft-light hover:shadow-md \
+               dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark"
+            "Cancel"
+        ; Components.button_link ~msg:(SendInvite room_id)
+            ~classes:button_classes "Invite user" ] ]
+  in
+  modal ~room_modal:InviteUser ~title':"Invite User" content'
+
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
     timeline.Timeline.timeline_window##getEvents ()
@@ -248,7 +293,6 @@ let dispatch_display (model : Room.model) =
       dispatch_display_index model
 
 let view model room =
-  (* let () = Js.log model.events in *)
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view classes =
@@ -300,7 +344,9 @@ let view model room =
             ~icon:"eye" "Change display"
         ; Components.button_link
             ~msg:(showModal ConfirmLeaveRoom)
-            ~icon:"sign-out" "Leave room" ]
+            ~icon:"sign-out" "Leave room"
+        ; Components.button_link ~msg:(showModal InviteUser) ~icon:"plus"
+            "Invite user" ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -379,6 +425,7 @@ let view model room =
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message
       ; coming_soon_modal
+      ; invite_modal model
       ; room_header ]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )
