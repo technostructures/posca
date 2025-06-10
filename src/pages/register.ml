@@ -10,6 +10,7 @@ type error =
   | NeedsEmail
   | UnknownError
   | NoError
+  | RegistrationDisabled
 
 type step =
   | HomeserverConfig
@@ -278,6 +279,9 @@ let update model = function
           ({model with step= Credentials; error= EmailInUse}, Tea.Cmd.none)
       | Some "M_INVALID_USERNAME" ->
           ({model with step= Credentials; error= InvalidUsername}, Tea.Cmd.none)
+      | Some "M_FORBIDDEN" ->
+          ( {model with step= Credentials; error= RegistrationDisabled}
+          , Tea.Cmd.none )
       | Some _ ->
           ({model with step= Credentials; error= UnknownError}, Tea.Cmd.none)
       | None ->
@@ -315,6 +319,8 @@ let view model =
         div [class' "my-4 font-bold"] [text (T.email_in_use ())]
     | NeedsEmail ->
         div [class' "my-4 font-bold"] [text (T.email_required ())]
+    | RegistrationDisabled ->
+        div [class' "my-4 font-bold"] [text (T.registration_disabled ())]
     | UnknownError ->
         div [class' "my-4 font-bold"] [text (T.unknown_error ())]
   in
