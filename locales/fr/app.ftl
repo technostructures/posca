@@ -38,6 +38,7 @@ signup =
     .username-label = Nom d'utilisateur
     .password-label = Mot de passe
     .submit = Envoyer
+    .registration-disabled = Les inscriptions sont désactivées sur ce serveur d'accueil.
 content =
     .welcome = Bienvenue sur Posca !
 sidebar =
