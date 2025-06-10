@@ -81,6 +81,13 @@ let get_content model =
         Html (md, html)
       else Plain md
 
+let is_editor_content_empty model =
+  match get_content model with
+  | Html (md, _) ->
+      String.trim md = ""
+  | Plain md ->
+      String.trim md = ""
+
 let update model = function
   | ToggleEditor is_rich_text ->
       if is_rich_text then
@@ -526,5 +533,8 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     [ hide_button
     ; view_inner ~send_on_enter ~thin ~textarea_classes model
     ; button
-        [class' "ml-2"; type' "submit"; onClick send]
+        [ class' "ml-2"
+        ; type' "submit"
+        ; onClick send
+        ; Attributes.disabled (is_editor_content_empty model) ]
         [Icons.icon ~class':"h-5 w-5" "send2"] ]
