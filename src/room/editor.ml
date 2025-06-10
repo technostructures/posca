@@ -9,7 +9,8 @@ type model =
   ; state: state
   ; md: string
   ; current_link: string
-  ; tiptap: Tiptap.editor option }
+  ; tiptap: Tiptap.editor option
+  ; current_file: Webapi.File.t option }
 
 type msg =
   | ToggleEditor of bool
@@ -39,6 +40,12 @@ type msg =
   | UnmountedTiptap
   | SaveMd of string
   | Send
+  | ShowUploadModal
+  | PreviewUpload of Webapi.File.t
+  | CancelUpload
+  | SaveUpload
+  | FileUploaded of (string, string) result
+  | SetImage of string
 [@@deriving accessors]
 
 let init ?(opened = false) key =
@@ -46,7 +53,7 @@ let init ?(opened = false) key =
     if opened then match !default_editor with Markdown -> Md | Tiptap -> Tt
     else Closed
   in
-  {key; state; tiptap= None; current_link= ""; md= ""}
+  {key; state; tiptap= None; current_link= ""; md= ""; current_file= None}
 
 let after_send model =
   let () =
@@ -56,7 +63,7 @@ let after_send model =
     | None ->
         ()
   in
-  {model with state= Closed; current_link= ""; md= ""}
+  {model with state= Closed; current_link= ""; md= ""; current_file= None}
 
 let focus_and_exec fn editor =
   editor |> Tiptap.chain |> Tiptap.focus |> fn |> Tiptap.run
@@ -126,6 +133,15 @@ let update model = function
   | ToggleHeading level ->
       let () =
         maybe_focus_and_exec (Tiptap.toggle_heading {Tiptap.level}) model.tiptap
+      in
+      (model, Tea.Cmd.none)
+  | SetImage src ->
+      let alt = "TODO" in
+      let title = "TODO" in
+      let () =
+        maybe_focus_and_exec
+          (Tiptap.set_image {Tiptap.src; alt; title})
+          model.tiptap
       in
       (model, Tea.Cmd.none)
   | SetHorizontalRule ->
@@ -212,6 +228,41 @@ let update model = function
             model.md
       in
       ({model with md; tiptap= None}, Tea.Cmd.none)
+  | ShowUploadModal ->
+      let modal = Html.get_element_by_id "upload_modal" in
+      let () = Html.show_modal_unsafe modal in
+      (model, Tea.Cmd.none)
+  | PreviewUpload file ->
+      let modal = Html.get_element_by_id "upload_modal" in
+      let () = Html.show_modal_unsafe modal in
+      ({model with current_file= Some file}, Tea.Cmd.none)
+  | CancelUpload -> (
+      let modal = Html.get_element_by_id "upload_modal" in
+      match modal with
+      | Some modal ->
+          let () = Html.close_modal_unsafe (Some modal) in
+          (model, Tea.Cmd.none)
+      | None ->
+          (model, Tea.Cmd.none) )
+  | SaveUpload ->
+      let modal = Html.get_element_by_id "upload_modal" in
+      let () = Html.close_modal_unsafe modal in
+      let cmd =
+        match model.current_file with
+        | Some file ->
+            Matrix.upload_file file
+            |. Tea_promise.result (fun result -> FileUploaded result)
+        | None ->
+            Tea.Cmd.none
+      in
+      (model, cmd)
+  | FileUploaded (Ok mxc) ->
+      let () = Js.log ("File uploaded successfully: " ^ mxc) in
+      (* let base_url = Matrix.client##getHomeserverUrl () in *)
+      ({model with current_file= None}, Tea.Cmd.msg (setImage mxc))
+  | FileUploaded (Error error) ->
+      let () = Js.log ("File upload failed: " ^ error) in
+      ({model with current_file= None}, Tea.Cmd.none)
 
 let send_property send_on_enter =
   if send_on_enter then Html.on_enter send else Html.on_ctrl_enter send
@@ -287,6 +338,8 @@ let dropdown outer_button inside_buttons =
              dark:text-contrast-dark " ]
         inside_buttons ]
 
+external file_type : Webapi.File.t -> string = "type" [@@mel.get]
+
 let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -322,6 +375,64 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
           ; button
               [class' "ml-4"; type' "submit"]
               [Icons.icon ~class':"h-5 w-5" "send2"] ] ]
+  in
+  let upload_modal model =
+    let file_preview = function
+      | Some file ->
+          if Js.String.startsWith ~prefix:"image/" (file_type file) then
+            img
+              [src (Webapi.Url.createObjectURL file); class' "max-h-48 max-w-48"]
+              []
+          else noNode
+      | None ->
+          noNode
+    in
+    Vdom.fullnode "" "dialog" "" ""
+      [ id "upload_modal"
+      ; class'
+          "overflow-hidden border-2 bg-dominant-soft-dark text-cardboard-gray"
+      ]
+      [ div
+          [class' "flex justify-between border-b-2"]
+          [ h3
+              [class' "m-4 text-center text-xl font-bold"]
+              [text "Upload a file"]
+          ; button
+              [ class' "float-right m-4"
+              ; Icons.aria_label "Close"
+              ; title "Close"
+              ; onClick cancelUpload ]
+              [Icons.icon "close"] ]
+      ; Tea.Html.form
+          [class' "m-8 items-center gap-8 md:flex"; onSubmit saveUpload]
+          [ div
+              [ class'
+                  "flex aspect-square items-center justify-center rounded-md \
+                   bg-dominant-dark p-2 md:w-1/2" ]
+              [file_preview model.current_file]
+          ; div
+              [class' "mt-4 flex flex-col gap-8 md:w-1/2"]
+              [ div
+                  [class' "flex flex-col"]
+                  [ label [for' "upload_title"; class' "p-1"] [text "Title"]
+                  ; input'
+                      [ type' "text"
+                      ; class'
+                          "mb-4 rounded-md bg-dominant-dark p-1 outline-none"
+                      ; id "upload_title" (* ; onInput todo *) ]
+                      []
+                  ; label [for' "upload_alt"; class' "p-1 "] [text "Alt"]
+                  ; input'
+                      [ type' "text"
+                      ; class' "rounded-md bg-dominant-dark p-1 outline-none"
+                      ; id "upload_alt" (* ; onInput todo *) ]
+                      [] ]
+              ; button
+                  [ class'
+                      "flex -translate-x-1 justify-center transition-transform \
+                       duration-100 ease-in hover:translate-x-1"
+                  ; type' "submit" ]
+                  [Icons.icon ~class':"h-7 w-7" "send2"] ] ] ]
   in
   let btn ?(active = false) ?(disabled = false) ?(bl = true) ?(br = true) icon
       title' msg =
@@ -419,7 +530,34 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
     ; btn ~active:(can_sink_list_item model)
         ~disabled:(not @@ can_sink_list_item model)
         ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
-    ; btn ~br:false "separator" "Separator" setHorizontalRule ]
+    ; btn ~br:false "separator" "Separator" setHorizontalRule
+    ; input'
+        [ type' "file"
+        ; class' "hidden"
+        ; accept "image/*"
+        ; id (model.key ^ "upload_input")
+        ; onCB ~key:(model.key ^ "upload_input") "change" (fun event ->
+              match Html.files (Webapi.Dom.Event.target event) with
+              | [|file|] ->
+                  Some (PreviewUpload file)
+              | _ ->
+                  None ) ]
+        []
+    ; button
+        [ class'
+            "flex w-8 shrink-0 cursor-pointer justify-center border-l border-r \
+             border-dominant-dark py-1 text-cardboard-gray/50 \
+             hover:text-cardboard-gray disabled:cursor-default \
+             disabled:text-cardboard-gray/20"
+        ; title "Upload file"
+        ; onCB ~key:(model.key ^ "upload_click") "click" (fun _event ->
+              Js.log "upload click" ;
+              Html.get_element_by_id (model.key ^ "upload_input")
+              |. Belt.Option.flatMap Webapi.Dom.Element.asHtmlElement
+              |. Belt.Option.forEach (fun input ->
+                     Webapi.Dom.HtmlElement.click input ) ;
+              None ) ]
+        [Icons.icon "upload"] ]
   in
   let height_class = if thin then "min-h-8" else "min-h-24" in
   let button_bar =
@@ -467,7 +605,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       @@ "relative overflow-hidden rounded-[18px] border-contrast-light \
           shadow-md dark:border-dominant-dark "
       ^ if border then "border-2" else "" ) ]
-    (link_modal model :: main_content)
+    (link_modal model :: upload_modal model :: main_content)
 
 let editor_view ~send_on_enter ?(thin = false) ?(border = true)
     ?(textarea_classes = "") model =
@@ -521,10 +659,24 @@ let view ?(container_classes = "") ?(textarea_classes = "")
         [Icons.icon "close"]
     else noNode
   in
+  let upload_button () = button
+        [ class'
+            "ml-2"
+        ; title "Upload file"
+        ; onCB ~key:(model.key ^ "upload_click") "click" (fun _event ->
+              Js.log "upload click" ;
+              Html.get_element_by_id (model.key ^ "upload_input")
+              |. Belt.Option.flatMap Webapi.Dom.Element.asHtmlElement
+              |. Belt.Option.forEach (fun input ->
+                     Webapi.Dom.HtmlElement.click input ) ;
+              None ) ]
+        [Icons.icon "upload"]
+  in
   div
     [class' ("relative flex shrink-0" ^ container_classes)]
     [ hide_button
     ; view_inner ~send_on_enter ~thin ~textarea_classes model
+    ; upload_button ()
     ; button
         [class' "ml-2"; type' "submit"; onClick send]
         [Icons.icon ~class':"h-5 w-5" "send2"] ]
