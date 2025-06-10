@@ -68,7 +68,8 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
            [--media-control-hover-background:--alpha(var(--color-neutral-dark)/70%)] "
         ^ classes )
       (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
-    ; Vdom.attribute "" "gesturesdisabled" "true" ]
+    ; Vdom.attribute "" "gesturesdisabled" "true"
+    ; Vdom.attribute "" "lang" !Locale.get ]
     [ Vdom.fullnode "" "matrix-video" "" ""
         [ class' media_classes
         ; controls false
@@ -133,7 +134,8 @@ let audio_to_html ?(allow_direct_links = true) ?(classes = "")
     [ class' classes
       (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
     ; Vdom.attribute "" "gesturesdisabled" "true"
-    ; Vdom.attribute "" "audio" "true" ]
+    ; Vdom.attribute "" "audio" "true"
+    ; Vdom.attribute "" "lang" !Locale.get ]
     [ Vdom.fullnode "" "matrix-audio" "" ""
         [ class' ""
         ; controls false
