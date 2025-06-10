@@ -148,17 +148,17 @@ let audio_to_html ?(allow_direct_links = true) ?(classes = "")
         []
     ; (if controls_enabled then controls_view () else Tea.Html.noNode) ]
 
-external media_chrome : string = "media-chrome" [@@mel.module]
+external import_media_chrome : unit = "media-chrome" [@@mel.module]
 
-external media_chrome_matrix_video : string
+external import_media_chrome_matrix_video : unit
   = "../lib/media_chrome_matrix_video.js"
 [@@mel.module]
 
-external media_chrome_matrix_audio : string
+external import_media_chrome_matrix_audio : unit
   = "../lib/media_chrome_matrix_audio.js"
 [@@mel.module]
 
 let () =
-  Js.log media_chrome ;
-  Js.log media_chrome_matrix_video ;
-  Js.log media_chrome_matrix_audio
+  import_media_chrome ;
+  import_media_chrome_matrix_video ;
+  import_media_chrome_matrix_audio
