@@ -4,6 +4,7 @@
  (target output)
  (alias app)
  (modules :standard)
+ (runtime_deps ./lib/tiptap-matrix-image.js)
  (preprocess
   (pps melange.ppx))
  (libraries
