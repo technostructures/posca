@@ -40,6 +40,7 @@ signup =
     .username-label = Username
     .password-label = Password
     .submit = Register
+    .registration-disabled = Registrations are currently disabled on this homeserver.
 
 content =
     .welcome = Welcome on Posca!
