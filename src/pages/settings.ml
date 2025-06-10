@@ -21,6 +21,7 @@ type msg =
   | GoTo of Router.route
   | SetColorTheme of string
   | SetLocale of string
+  | SetDisplayName of string (* | SetAvatarUrl of string *)
 [@@deriving accessors]
 
 let get_browser_color_theme () =
@@ -77,8 +78,33 @@ let update model = function
       Time_ago.update_locale lc ;
       Dom.Storage.setItem "locale" lc Dom.Storage.localStorage ;
       (model, Tea.Cmd.none)
+  | SetDisplayName name ->
+      Js.Console.log ("Setting display name to: " ^ name) ;
+      Dom.Storage.setItem "displayName" name Dom.Storage.localStorage ;
+      Matrix_client.client##setDisplayName name
+      |> Js.Promise.then_ (fun _ ->
+             Js.Console.log "Display name set successfully" ;
+             Js.Promise.resolve () )
+      |> Js.Promise.catch (fun e -> Js.Console.error e ; Js.Promise.resolve ())
+      |> ignore ;
+      (model, Tea.Cmd.none)
+(* | SetAvatarUrl url ->
+      Js.Console.log ("Setting avatar url to: " ^ url) ;
+      Matrix_client.client##setAvatarUrl url
+      |> Js.Promise.then_ (fun _ ->
+             Js.Console.log "Avatar URL set successfully" ;
+             Js.Promise.resolve () )
+      |> Js.Promise.catch (fun e ->
+             Js.Console.error e ;
+             Js.Promise.resolve () )
+      |> ignore ;
+      (model, Tea.Cmd.none) *)
 
 let view () =
+  let display_name_value =
+    Dom.Storage.getItem "displayName" Dom.Storage.localStorage
+    |. Belt.Option.getWithDefault ""
+  in
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -152,4 +178,16 @@ let view () =
                  dark:text-contrast-dark" ]
             [text "Settings"]
         ; locale_options
-        ; color_theme_options ] ]
+        ; color_theme_options
+        ; div
+            [class' "grid"]
+            [ label
+                [for' "displayName-field"; class' "p-2"]
+                [text "Display Name"]
+            ; input'
+                [ class' "bg-dominant-light p-2 dark:bg-dominant-dark"
+                ; id "displayName-field"
+                ; type' "text"
+                ; value display_name_value
+                ; onInput setDisplayName ]
+                [] ] ] ]

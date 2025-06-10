@@ -133,7 +133,7 @@ let view model =
   let right_buttons =
     if Auth.is_logged_in () && not (Auth.is_guest ()) then
       [profile_button; settings_button; logout_button]
-    else [login_button; register_button; settings_button]
+    else [login_button; register_button (* settings_button *)]
   in
   let all_buttons =
     left_buttons
