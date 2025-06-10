@@ -533,7 +533,12 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     [ hide_button
     ; view_inner ~send_on_enter ~thin ~textarea_classes model
     ; button
-        [ class' "ml-2"
+        [ class'
+            ( "ml-2 "
+            ^
+            if is_editor_content_empty model then
+              "cursor-not-allowed opacity-50"
+            else "cursor-pointer" )
         ; type' "submit"
         ; onClick send
         ; Attributes.disabled (is_editor_content_empty model) ]
