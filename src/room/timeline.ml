@@ -134,6 +134,7 @@ type model =
   ; paginating: paginating }
 
 let init ?(events = [||]) display id current_event timeline_window =
+  (* Js.log "initing"; *)
   let model =
     { new_post_title= ""
     ; send_editor= Editor.init ("sub" ^ id)
@@ -157,7 +158,7 @@ let paginate_forwards_cmd timeline_window size make_request =
   |. Tea_promise.result paginatedForwards
 
 let paginate_if_needed model display scroll timeline_window =
-  Js.log scroll ;
+  (* Js.log scroll ; *)
   match (display, scroll) with
   | Matrix.Chat, Scroll.Top ->
       let scroll_position_to_bottom =
@@ -357,17 +358,18 @@ let update room display model = function
       ( {model with status= Loaded}
       , init_scroll_cmd (init_scroll_position display model.current_event) )
   | Scrolled scroll ->
+      (* Js.log @@ "scroll in " ^ room##roomId; *)
       paginate_if_needed {model with scroll} display scroll
         model.timeline_window
-  | PaginatedBackwards (scroll_position_to_bottom, Ok res) ->
-      let () = Js.log res in
+  | PaginatedBackwards (scroll_position_to_bottom, Ok _res) ->
+      (* let () = Js.log res in *)
       ( {model with paginating= No}
       , paginated_backwards_scroll_cmd scroll_position_to_bottom )
   | PaginatedBackwards (_, Error err) ->
       let () = Js.log err in
       ({model with paginating= No}, Tea.Cmd.none)
-  | PaginatedForwards (Ok res) ->
-      let () = Js.log res in
+  | PaginatedForwards (Ok _res) ->
+      (* let () = Js.log res in *)
       ({model with paginating= No}, Tea.Cmd.none)
   | PaginatedForwards (Error err) ->
       let () = Js.log err in

@@ -1,6 +1,7 @@
 type msg =
   | GoTo of Router.route
   | SetCurrent of Matrix.event_id option
+  | UnsetCurrent
   | InitializedRoom of Matrix.event_id option
   | LoadedTimelineWindow of
       Matrix.matrix_event option * (Matrix.timeline_window, string) result
@@ -27,6 +28,7 @@ type msg =
 type model =
   { display: Matrix.room_type
   ; room: Matrix.room
+  ; current_room: bool
   ; timelines: Timeline.model Js.Dict.t
   ; current_thread: string option (* TODO: current_event may be enough *)
   ; current_event: Matrix.matrix_event option
@@ -71,8 +73,10 @@ let msg_to_string = function
       "GoTo"
   | SetCurrent None ->
       "Room.SetCurrent None"
-  | SetCurrent (Some room_id) ->
-      "Room.SetCurrent " ^ room_id
+  | SetCurrent (Some event_id) ->
+      "Room.SetCurrent " ^ event_id
+  | UnsetCurrent ->
+      "Room.UnsetCurrent"
   | InitializedRoom _ ->
       "InitializedRoom"
   | LoadedTimelineWindow _ ->
@@ -212,6 +216,7 @@ let init room maybe_event_id =
   ( { display= Matrix.room_type room
     ; timelines= Js.Dict.empty ()
     ; room
+    ; current_room= false
     ; current_thread= None
     ; current_event= None
     ; confirm_delete_message= None }
@@ -269,11 +274,13 @@ let update (room : Matrix.room) model = function
         | Some previous_event ->
             Tea.Cmd.msg (EventMsg (previous_event, Event.Unfocus))
       in
-      ( {model with current_event= None}
+      ( {model with current_room= true; current_event= None}
       , Tea.Cmd.batch [init_timeline_cmd; load_live_timeline_cmd; unfocus_cmd]
       )
   | SetCurrent (Some event_id) ->
-      (model, fetch_event_cmd room event_id)
+      ({model with current_room= true}, fetch_event_cmd room event_id)
+  | UnsetCurrent ->
+      ({model with current_room= false}, Tea.Cmd.none)
   | InitializedRoom _ ->
       (* let () = Js.log "InitializedRoom" in *)
       let timeline_window =
@@ -376,7 +383,7 @@ let update (room : Matrix.room) model = function
                  , data
                  , is_current_timeline ) ) ) )
   | LoadedTimelineWindow (current_event, Ok _timeline_window) ->
-      (* Js.log room; *)
+      (* Js.log room##roomId; *)
       (* Js.log @@ "TW: room " ^ timeline_window##timelineSet##room##roomId ; *)
       (* Js.log current_event; *)
       (* Js.log timeline_window ; *)
@@ -399,6 +406,9 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.map (eventMsg event) event_cmd)
   | TimelineMsg (_timeline_id, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
+  | TimelineMsg (_, Scrolled _) when model.current_room == false ->
+      (* Js.log "ignored scroll"; *)
+      (model, Tea.Cmd.none)
   | TimelineMsg (_timeline_id, SelectForRedaction event) ->
       ( {model with confirm_delete_message= Some event}
       , Tea.Cmd.msg (showModal ConfirmDeleteMessage) )
