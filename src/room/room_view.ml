@@ -118,6 +118,60 @@ let delete_message_modal confirm_delete_message =
     ~body':"Are you sure you want to delete this message ?" ?confirm_msg:msg
     ~confirm_text:"Delete" ()
 
+let room_settings_modal (_model : Room.model) (room : Matrix.room) =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let topic_element =
+    let live_timeline = room##getLiveTimeline () in
+    let live_state = live_timeline##getState "f" in
+    match live_state |> Js.Undefined.toOption with
+    | None ->
+        span [class' "ml-1 italic"] [text "No topic set."]
+    | Some state -> (
+        let topic_events = state##getStateEvents "m.room.topic" in
+        match Belt.Array.get topic_events 0 with
+        | None ->
+            span [class' "ml-1 italic"] [text "No topic set."]
+        | Some topic_event -> (
+            let topic_content = topic_event##getContent () in
+            let parsed_content =
+              Matrix_sdk.Content_helpers.parse_topic_content topic_content
+            in
+            match parsed_content##html |> Js.Undefined.toOption with
+            | None ->
+                span [class' "ml-1"] [text parsed_content##text]
+            | Some s ->
+                span [class' "ml-1"; Vdom.prop "innerHTML" s] [] ) )
+  in
+  let content' =
+    [ div
+        [class' "m-4 flex flex-col space-y-2"]
+        [ div
+            [class' "mb-2"]
+            [ strong [class' "font-semibold"] [text "Room Name: "]
+            ; span [class' "ml-1"] [text room##name] ]
+        ; div
+            [class' "mb-2"]
+            [ strong [class' "font-semibold"] [text "Room ID: "]
+            ; span [class' "ml-1"] [text room##roomId] ]
+        ; div
+            [class' "mb-2"]
+            [strong [class' "font-semibold"] [text "Topic: "]; topic_element]
+          (* ; div
+            [class' "mb-2"]
+            [ strong [class' "font-semibold"] [text "Members: "]
+            ; span
+                [class' "ml-1"]
+                [text (string_of_int room##joinedMembersCount)] ] *)
+        ]
+    ; hr [class' "my-4"] []
+    ; h4 [class' "text-lg font-semibold mb-2"] [text "Settings"]
+    ; p
+        [class' "text-sm text-contrast-light/70 dark:text-contrast-dark/70"]
+        [text "More settings coming soon."] ]
+  in
+  modal ~room_modal:RoomSettingsModal ~title':"Room Info & Settings" content'
+
 let events_for_index room timeline_window =
   match timeline_window##getEvents () with
   | [||] ->
@@ -304,6 +358,9 @@ let view model room =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
         [ Components.button_link
+            ~msg:(showModal RoomSettingsModal)
+            ~icon:"info" "Room Info & Settings"
+        ; Components.button_link
             ~msg:(showModal SelectNewDisplay)
             ~icon:"eye" "Change display"
         ; Components.button_link
@@ -389,6 +446,7 @@ let view model room =
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message
       ; coming_soon_modal
+      ; room_settings_modal model room
       ; room_header ]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )
