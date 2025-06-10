@@ -26,6 +26,10 @@ let send_box timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
+  let is_message_or_title_empty =
+    Editor.is_editor_content_empty timeline.send_editor
+    || String.trim timeline.new_post_title = ""
+  in
   (* Js.log model.new_message; *)
   (* let (thread_title, thread_body) = match parse_post_content model.new_message with *)
   (* | None -> Js.log "NOT"; ("", "") *)
@@ -63,7 +67,14 @@ let send_box timeline room =
           ; Editor.view_inner ~border:true timeline.send_editor
             |> Vdom.map editorMsg ]
       ; button
-          [class' "ml-4"; type' "submit"; onClick (editorMsg Send)]
+          [ class'
+              ( "ml-4 "
+              ^
+              if is_message_or_title_empty then "cursor-not-allowed opacity-50"
+              else "cursor-pointer" )
+          ; type' "submit"
+          ; onClick (editorMsg Send)
+          ; Attributes.disabled is_message_or_title_empty ]
           [Icons.icon ~class':"h-5 w-5" "send2"] ]
   else noNode
 
