@@ -137,37 +137,26 @@ let view timeline room (events : Matrix.matrix_event array) =
     |> Belt.List.fromArray
   in
   [ div
+      [class' "flex flex-col items-center p-4"]
+      [ Components.button_link ~msg:ShowSendBox
+          ~classes:
+            "mt-8 mb-4 w-fit cursor-pointer rounded-lg border border-2 \
+             border-contrast-light bg-dominant-light px-8 py-2 \
+             text-contrast-light shadow hover:bg-dominant-soft-light \
+             hover:shadow-md dark:border-contrast-dark dark:bg-dominant-dark \
+             dark:text-contrast-dark dark:hover:bg-dominant-soft-dark"
+          "New thread" ]
+  ; div
       [class' "relative h-full"]
       [ Common_view.go_to_live_button room##roomId timeline.scroll `Up goToLive
           "top-8 right-8"
       ; div
           ~unique:(room##roomId ^ "forum")
           ( class'
-              "absolute flex h-full w-full grow flex-wrap overflow-x-hidden \
-               overflow-y-scroll"
+              "absolute h-full w-full grow overflow-x-hidden overflow-y-scroll"
           :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
           )
-          [ table
-              [class' "mx-8 h-max w-full"]
-              [ thead
-                  [class' "sticky top-0 left-0"]
-                  [ tr []
-                      [ th
-                          [class' "w-full"]
-                          [ Components.button_link ~msg:ShowSendBox
-                              ~classes:
-                                "mt-8 mb-4 w-fit cursor-pointer rounded-lg \
-                                 border border-2 border-contrast-light \
-                                 bg-dominant-light px-8 py-2 \
-                                 text-contrast-light shadow \
-                                 hover:bg-dominant-soft-light hover:shadow-md \
-                                 dark:border-contrast-dark \
-                                 dark:bg-dominant-dark dark:text-contrast-dark \
-                                 dark:hover:bg-dominant-soft-dark"
-                              "New thread" ]
-                      ; th [class' "whitespace-nowrap"] []
-                      ; th [class' "whitespace-nowrap"] []
-                      ; th [class' "whitespace-nowrap"] []
-                      ; th [class' "whitespace-nowrap"] [] ] ]
-              ; tbody [] thread_list ] ] ]
+          [ Common_view.end_timeline_spinner timeline
+          ; table [class' "mx-8 h-max w-full"] [tbody [] thread_list]
+          ; Common_view.start_timeline_spinner timeline ] ]
   ; send_box timeline room ]

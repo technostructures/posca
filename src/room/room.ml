@@ -184,7 +184,7 @@ let load_timeline_window_live_cmd timeline_window =
   (* Js.log "load timeline window live" ; *)
   (* Js.log timeline_window ; *)
   timeline_window##load Js.Undefined.empty
-  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 20 true)
+  |> Js.Promise.then_ (fun _ -> timeline_window##paginate "b" 60 true)
   |> Js.Promise.then_ (fun _ -> Js.Promise.resolve timeline_window)
   (* |. Tea_promise.result (loadedTimelineWindow None) *)
   |. Tea_promise.result (fun result ->

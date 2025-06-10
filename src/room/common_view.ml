@@ -506,3 +506,37 @@ let go_to_live_button unique scroll direction msg classes =
       noNode
   | `Down, _ ->
       button ~icon:"arrow-bottom" ()
+
+let spinner ?(classes = "") () =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [class' ("flex w-full place-content-center items-center py-2 " ^ classes)]
+    [ span
+        [ id "room-loading-spinner"
+        ; class'
+            "h-8 w-8 animate-spin rounded-full border-4 border-contrast-light \
+             border-b-beware-orange! dark:border-contrast-dark" ]
+        [] ]
+
+let start_timeline_spinner ?(classes = "") timeline =
+  let open Tea.Html in
+  (* let open Tea.Html.Attributes in *)
+  match timeline.paginating with
+  | Backwards ->
+      spinner ~classes ()
+  | _ ->
+      noNode
+(* spinner ~classes () *)
+
+let end_timeline_spinner ?(classes = "") timeline =
+  let open Tea.Html in
+  (* let open Tea.Html.Attributes in *)
+  match (timeline.status, timeline.paginating) with
+  | Loading, _ ->
+      spinner ~classes ()
+  | _, Forwards ->
+      spinner ~classes ()
+  | _ ->
+      noNode
+(* spinner ~classes () *)

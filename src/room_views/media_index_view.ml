@@ -170,4 +170,9 @@ let view timeline room events =
                overflow-x-hidden overflow-y-scroll md:snap-none"
           :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
           )
-          (message_list @ [div [class' "grow-10"] []]) ] ]
+          ( [ Common_view.end_timeline_spinner ~classes:"snap-start snap-always"
+                timeline ]
+          @ message_list
+          @ [ Common_view.start_timeline_spinner ~classes:"snap-end snap-always"
+                timeline ]
+          @ [div [class' "grow-10"] []] ) ] ]

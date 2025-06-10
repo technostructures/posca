@@ -121,6 +121,8 @@ let init_scroll_cmd scroll =
       let _ = Scroll.init_scroll scroll in
       () )
 
+type paginating = Forwards | Backwards | No
+
 type model =
   { new_post_title: string
   ; send_editor: Editor.model
@@ -128,7 +130,8 @@ type model =
   ; timeline_window: Matrix.timeline_window
   ; scroll: Scroll.scroll_type
   ; status: status
-  ; current_event: Matrix.matrix_event option }
+  ; current_event: Matrix.matrix_event option
+  ; paginating: paginating }
 
 let init ?(events = [||]) display id current_event timeline_window =
   let model =
@@ -138,7 +141,8 @@ let init ?(events = [||]) display id current_event timeline_window =
     ; timeline_window
     ; scroll= init_scroll_position display current_event
     ; status= (if events = [||] then Loading else Loaded)
-    ; current_event }
+    ; current_event
+    ; paginating= No }
   in
   (model, Tea.Cmd.none)
 
@@ -152,20 +156,23 @@ let paginate_forwards_cmd timeline_window size make_request =
   timeline_window##paginate "f" size make_request
   |. Tea_promise.result paginatedForwards
 
-let paginate_if_needed_cmd display scroll timeline_window =
+let paginate_if_needed model display scroll timeline_window =
   Js.log scroll ;
   match (display, scroll) with
   | Matrix.Chat, Scroll.Top ->
       let scroll_position_to_bottom =
         Scroll.current_scroll_position_to_bottom ()
       in
-      paginate_backwards_cmd timeline_window scroll_position_to_bottom
+      ( {model with paginating= Backwards}
+      , paginate_backwards_cmd timeline_window scroll_position_to_bottom )
   | Matrix.Chat, Bottom ->
-      paginate_forwards_cmd timeline_window 40 true
+      ( {model with paginating= Forwards}
+      , paginate_forwards_cmd timeline_window 40 true )
   | _, Bottom ->
-      paginate_backwards_cmd timeline_window None
+      ( {model with paginating= Backwards}
+      , paginate_backwards_cmd timeline_window None )
   | _ ->
-      Tea.Cmd.none
+      (model, Tea.Cmd.none)
 
 let paginated_backwards_scroll_cmd = function
   | Some position_to_bottom ->
@@ -350,20 +357,21 @@ let update room display model = function
       ( {model with status= Loaded}
       , init_scroll_cmd (init_scroll_position display model.current_event) )
   | Scrolled scroll ->
-      let cmd = paginate_if_needed_cmd display scroll model.timeline_window in
-      ({model with scroll}, cmd)
+      paginate_if_needed {model with scroll} display scroll
+        model.timeline_window
   | PaginatedBackwards (scroll_position_to_bottom, Ok res) ->
       let () = Js.log res in
-      (model, paginated_backwards_scroll_cmd scroll_position_to_bottom)
+      ( {model with paginating= No}
+      , paginated_backwards_scroll_cmd scroll_position_to_bottom )
   | PaginatedBackwards (_, Error err) ->
       let () = Js.log err in
-      (model, Tea.Cmd.none)
+      ({model with paginating= No}, Tea.Cmd.none)
   | PaginatedForwards (Ok res) ->
       let () = Js.log res in
-      (model, Tea.Cmd.none)
+      ({model with paginating= No}, Tea.Cmd.none)
   | PaginatedForwards (Error err) ->
       let () = Js.log err in
-      (model, Tea.Cmd.none)
+      ({model with paginating= No}, Tea.Cmd.none)
   (* | Focus (event_id, parent_id) -> *)
   (*     (* let events = Event.focus_list model.events event_id parent_id in *) *)
   (*     (* ({model with events}, Tea.Cmd.none) *) *)

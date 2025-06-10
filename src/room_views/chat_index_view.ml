@@ -213,5 +213,7 @@ let view timeline room events =
                overflow-x-hidden overflow-y-scroll pb-2 pl-4"
           :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
           )
-          message_list ]
+          ( [Common_view.start_timeline_spinner timeline]
+          @ message_list
+          @ [Common_view.end_timeline_spinner timeline] ) ]
   ; input_area timeline room ]
