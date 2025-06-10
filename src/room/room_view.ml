@@ -383,7 +383,7 @@ let view model room =
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
-  div ~unique:"chat"
+  div ~unique:room##roomId
     [class' "relative flex h-full flex-col"]
     ( [ display_modal model room
       ; leave_room_modal room
