@@ -143,12 +143,16 @@ let message_view room event =
           [text sender##rawDisplayName]
   in
   (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
+  let state = Event.get_state event in
+  let is_focused = match state.show_children with All -> true | _ -> false in
   let content_view =
     div
-      [ class'
-          "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
-           hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
-           md:dark:group-hover:bg-dominant-soft-dark" ]
+      [ classList
+          [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
+          ; ( "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
+               hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
+               md:dark:group-hover:bg-dominant-soft-dark"
+            , true ) ] ]
       [message_content room event]
   in
   let user_time_view =
@@ -199,11 +203,17 @@ let view timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   [ div
-      ~unique:(room##roomId ^ "chat")
-      [ id "message-list"
-      ; class'
-          "gradient-fade-to-b grow overflow-x-hidden overflow-y-scroll pb-2 \
-           pl-4"
-      ; Scroll.on_scroll scrolled ]
-      message_list
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button room##roomId timeline.scroll `Down
+          goToLive "right-8 bottom-8"
+      ; div
+          ~unique:(room##roomId ^ "chat")
+          ( class'
+              "gradient-fade-to-b absolute h-full w-full grow \
+               overflow-x-hidden overflow-y-scroll pb-2 pl-4"
+          :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
+          )
+          ( [Common_view.start_timeline_spinner timeline]
+          @ message_list
+          @ [Common_view.end_timeline_spinner timeline] ) ]
   ; input_area timeline room ]

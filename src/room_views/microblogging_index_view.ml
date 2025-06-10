@@ -49,8 +49,15 @@ let view timeline room events =
   in
   [ input_area timeline room
   ; div
-      ~unique:(room##roomId ^ "microblogging")
-      [ id "message-list"
-      ; class' "gradient-fade-to-b grow space-y-10 overflow-y-scroll pb-4"
-      ; Scroll.on_scroll scrolled ]
-      message_list ]
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button room##roomId timeline.scroll `Up goToLive
+          "top-8 right-8"
+      ; div ~unique:room##roomId
+          ( class'
+              "gradient-fade-to-b absolute h-full w-full grow space-y-10 \
+               overflow-x-hidden overflow-y-scroll pb-4"
+          :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
+          )
+          ( [Common_view.end_timeline_spinner timeline]
+          @ message_list
+          @ [Common_view.start_timeline_spinner timeline] ) ] ]

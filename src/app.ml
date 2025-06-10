@@ -256,9 +256,11 @@ let view model =
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
-            "flex min-h-0 grow flex-row bg-dominant-light text-contrast-light \
-             dark:bg-dominant-dark dark:text-contrast-dark" ]
+            "relative flex min-h-0 grow flex-row bg-dominant-light \
+             text-contrast-light dark:bg-dominant-dark dark:text-contrast-dark"
+        ]
         [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
+        ; Sidebar.buffer_view model.sidebar
         ; Content.view model.route model.content |> Vdom.map contentMsg ]
     ; footer ~key:"footer"
         [ class'

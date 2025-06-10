@@ -151,7 +151,7 @@ let thread_preview room event =
             ; pills_over_view room event event_id ]
         ; pills_after_view room event event_id ]
 
-let view room events =
+let view timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let message_list =
@@ -160,9 +160,19 @@ let view room events =
     |> Belt.List.fromArray
   in
   [ div
-      ~unique:(room##roomId ^ "media")
-      [ id "message-grid"
-      ; class'
-          "flex snap-y snap-mandatory flex-wrap overflow-y-scroll md:snap-none"
-      ; Scroll.on_scroll scrolled ]
-      (message_list @ [div [class' "grow-10"] []]) ]
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button room##roomId timeline.scroll `Up goToLive
+          "top-8 right-8"
+      ; div
+          ~unique:(room##roomId ^ "media")
+          ( class'
+              "absolute flex h-full w-full snap-y snap-mandatory flex-wrap \
+               overflow-x-hidden overflow-y-scroll md:snap-none"
+          :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
+          )
+          ( [ Common_view.end_timeline_spinner ~classes:"snap-start snap-always"
+                timeline ]
+          @ message_list
+          @ [ Common_view.start_timeline_spinner ~classes:"snap-end snap-always"
+                timeline ]
+          @ [div [class' "grow-10"] []] ) ] ]

@@ -21,7 +21,12 @@ let comments_part_view model room timeline root_event =
              () )
     |> Belt.List.fromArray
   in
-  div [class' ""] message_list
+  div
+    ( class' ""
+    :: Scroll.scrolled_element_props
+         (room##roomId ^ root_event##getId ())
+         timeline.scroll scrolled )
+    message_list
 
 let sender_before_view room root_event =
   let sender_before_custom_layout room event ~avatar_view ~user_name_view

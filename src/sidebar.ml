@@ -702,27 +702,6 @@ let room_list_view route model =
   let tree = model.rooms in
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  (* let chat_view room = *)
-  (*   li ~unique:room##roomId *)
-  (*     [ class' *)
-  (* "sidebar-item align-stretch \ *) (* m-0 flex justify-between px-0
-     py-1          transition duration-500 hover:bg-contrast-dark/10" ] *)
-  (*     [ Router.link *)
-  (*         ~props: *)
-  (*           [ classList *)
-  (* [ ( "\ *) (* flex grow items-center overflow-hidden
-     text-ellipsis                    whitespace-nowrap p-1" *)
-  (*                 , true ) *)
-  (*               ; ("pl-6", true) *)
-  (*               ; ("bg-contrast-dark/50", equal_to_room room route) ] ] *)
-  (*         goTo *)
-  (*         (Room (Id room##roomId)) (* XXX *) *)
-  (*         [span [class' "room-name"] [text room##name]] *)
-  (*     ; chat_dropdown room ] *)
-  (* in *)
-  (* let padding_top = *)
-  (*   match model.focus_space with None -> "pt-[108px]" | Some _ -> "pt-[162px]" *)
-  (* in *)
   div
     [ class'
         "h-full w-64 overflow-auto overscroll-none duration-300 ease-in-out \
@@ -879,12 +858,9 @@ let view route model =
         [Icons.icon "reset"]
     in
     div
-      [ classList
-          [ ("z-60 w-64", model.show_menu)
-          ; ("w-0 truncate", Bool.not model.show_menu)
-          ; ( "shrink-0 overflow-y-auto overscroll-none \
-               [scrollbar-gutter:stable]"
-            , true ) ] ]
+      [ class'
+          "z-60 w-64 shrink-0 overflow-y-auto overscroll-none \
+           [scrollbar-gutter:stable]" ]
       [ div
           [ id "sidebar-header"
           ; class'
@@ -928,8 +904,9 @@ let view route model =
     [ classList
         [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ( "flex h-full shrink-0 flex-row overflow-hidden transition-[width] \
-             duration-500"
+        ; ( "absolute z-9999 flex h-full shrink-0 flex-row overflow-hidden \
+             bg-dominant-light transition-[width] duration-500 \
+             dark:bg-dominant-dark"
           , true ) ] ]
     [ div
         [ class'
@@ -947,3 +924,13 @@ let view route model =
                  bg-dominant-light dark:bg-dominant-dark"
             ; Tea.Html.Events.onClick toggleMenu ]
             [] ] ]
+
+let buffer_view model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [ classList
+        [ ("md:min-w-64", model.show_menu)
+        ; ("min-w-0", Bool.not model.show_menu)
+        ; ("transition-[min-width] duration-500 ease-in-out", true) ] ]
+    []
