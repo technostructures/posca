@@ -38,7 +38,6 @@ type model =
   ; current_event: Matrix.matrix_event option
   ; confirm_delete_message: Matrix.matrix_event option
   ; invite_user_id: string
-  ; invite_room_id: string
   ; invite_error: string }
 
 let display_to_string = function
@@ -236,7 +235,6 @@ let init room maybe_event_id =
     ; current_event= None
     ; confirm_delete_message= None
     ; invite_user_id= ""
-    ; invite_room_id= ""
     ; invite_error= "" }
   , init_room_cmd room maybe_event_id )
 
