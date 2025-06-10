@@ -37,8 +37,8 @@ let send_box timeline room =
       ; class' "m-t-2 relative bottom-0 flex max-h-3/4 shrink-0 p-4" ]
       [ button
           [ class' "absolute top-3 right-3"
-          ; Icons.aria_label "Close"
-          ; title "Close"
+          ; Icons.aria_label (T.editor_close ())
+          ; title (T.editor_close ())
           ; onClick hideSendBox ]
           [Icons.icon "close"]
       ; div
@@ -145,7 +145,7 @@ let view timeline room (events : Matrix.matrix_event array) =
              text-contrast-light shadow hover:bg-dominant-soft-light \
              hover:shadow-md dark:border-contrast-dark dark:bg-dominant-dark \
              dark:text-contrast-dark dark:hover:bg-dominant-soft-dark"
-          "New thread" ]
+          (T.forum_index_new_thread ()) ]
   ; div
       [class' "relative h-full"]
       [ Common_view.go_to_live_button room##roomId timeline.scroll `Up goToLive

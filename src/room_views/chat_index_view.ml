@@ -102,7 +102,7 @@ let message_content room event =
     | Some event_id -> (
       match room##findEventById event_id |> Js.Undefined.toOption with
       | None ->
-          div [] [text "Reply not found"]
+          div [] [text (T.chat_reply_not_found ())]
       | Some event ->
           reply_view event )
   in
