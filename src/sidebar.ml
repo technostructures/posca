@@ -704,8 +704,8 @@ let room_list_view route model =
   let open Tea.Html.Attributes in
   div
     [ class'
-        "h-full w-64 overflow-auto overscroll-none duration-300 ease-in-out \
-         [scrollbar-gutter:stable]" ]
+        "h-full w-64 overflow-x-hidden overflow-y-auto overscroll-none \
+         duration-300 ease-in-out [scrollbar-gutter:stable]" ]
     [ ul
         [ id "sidebar-list"
         ; class'
