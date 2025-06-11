@@ -594,9 +594,10 @@ let avatar_view ?(on_hover_hide = false) room =
   let open Tea.Html.Attributes in
   (* rounded-full h-8 w-8 *)
   let shape_outer, shape_between, shape_inner =
-    if is_invited room then
+    (* if is_invited room then
       ("h-8 w-8 rounded-full", "relative", "text-pimpinella")
-    else if room##getType () |> Js.Undefined.toOption = Some "m.space" then
+    else  *)
+    if room##getType () |> Js.Undefined.toOption = Some "m.space" then
       let on_hover_classes =
         if on_hover_hide then "group-hover:hidden" else ""
       in
@@ -623,8 +624,9 @@ let avatar_view ?(on_hover_hide = false) room =
         ]
   | None ->
       let avatar_letter =
-        if is_invited room then "1"
-        else room##name |. Js.String.slice ~start:0 ~end_:1
+        (* if is_invited room then "1"
+        else  *)
+        room##name |. Js.String.slice ~start:0 ~end_:1
       in
       div
         [ class'
@@ -640,6 +642,13 @@ let rec room_view route = function
   | Room room ->
       let open Tea.Html in
       let open Tea.Html.Attributes in
+      let invitation_badge =
+        if is_invited room then
+          div
+            [class' "absolute right-5"]
+            [Icons.icon ~class':"h-7 w-7" "filter-invites"]
+        else noNode
+      in
       li ~unique:room##roomId
         [ classList
             [ ( "-mr-[3px] h-10 border-r-[3px] border-r-contrast-light \
@@ -669,7 +678,8 @@ let rec room_view route = function
                        after:absolute after:inset-0 after:content-['']" ]
                 goTo
                 (Room (Id room##roomId, None))
-                [text room##name] ]
+                [text room##name]
+            ; invitation_badge ]
           (* ; chat_dropdown room ] *)
         ; ( if equal_to_room room route then
               div
