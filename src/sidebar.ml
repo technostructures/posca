@@ -380,19 +380,18 @@ let order model rooms =
   | Recent ->
       sort_recent rooms
 
-let is_invited room =
-  match
-    room##getMember
-      (Js.Nullable.return (Matrix.Client.client##getSafeUserId ()))
-    |> Js.Undefined.toOption
-  with
-  | Some member ->
-      member##membership = "invite"
-  | None ->
-      false
+let is_invited_to_any_room rooms =
+  let rec check_invites = function
+    | Room room ->
+        Room.is_invited room
+    | Space (room, children) ->
+        Room.is_invited room || Belt.Array.some children check_invites
+  in
+  Belt.Array.some rooms check_invites
 
 let apply_filters model rooms =
-  if model.filter_invitations then filter_tree is_invited rooms |> order model
+  if model.filter_invitations then
+    filter_tree Room.is_invited rooms |> order model
   else if
     model.filter_space
     && not (model.filter_room || model.filter_direct || model.filter_favorites)
@@ -414,7 +413,8 @@ let reset_filters model =
   ; filter_forum= false
   ; filter_microblogging= false
   ; filter_media= false
-  ; filter_room= false }
+  ; filter_room= false
+  ; filter_invitations= false }
 
 let reset_filter_name model = {model with filter_name= ""}
 
@@ -592,9 +592,7 @@ let avatar_view ?(on_hover_hide = false) room =
   let open Tea.Html.Attributes in
   (* rounded-full h-8 w-8 *)
   let shape_outer, shape_between, shape_inner =
-    if is_invited room then
-      ("h-8 w-8 rounded-full", "relative", "text-pimpinella")
-    else if room##getType () |> Js.Undefined.toOption = Some "m.space" then
+    if room##getType () |> Js.Undefined.toOption = Some "m.space" then
       let on_hover_classes =
         if on_hover_hide then "group-hover:hidden" else ""
       in
@@ -620,10 +618,7 @@ let avatar_view ?(on_hover_hide = false) room =
             [img [class' ("min-h-full object-cover" ^ shape_inner); src url] []]
         ]
   | None ->
-      let avatar_letter =
-        if is_invited room then "1"
-        else room##name |. Js.String.slice ~start:0 ~end_:1
-      in
+      let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
       div
         [ class'
             ( "mr-2 flex shrink-0 items-center justify-center border \
@@ -638,6 +633,15 @@ let rec room_view route = function
   | Room room ->
       let open Tea.Html in
       let open Tea.Html.Attributes in
+      let invitation_badge =
+        if Room.is_invited room then
+          div
+            [ class'
+                "absolute py-2 px-3 right-0 bg-gradient-to-r from-transparent \
+                 to-dominant-light dark:to-dominant-dark to-20%" ]
+            [Icons.icon ~class':"h-7 w-7" "filter-invites"]
+        else noNode
+      in
       li ~unique:room##roomId
         [ classList
             [ ( "-mr-[3px] h-10 border-r-[3px] border-r-contrast-light \
@@ -667,7 +671,8 @@ let rec room_view route = function
                        after:absolute after:inset-0 after:content-['']" ]
                 goTo
                 (Room (Id room##roomId, None))
-                [text room##name] ]
+                [text room##name]
+            ; invitation_badge ]
           (* ; chat_dropdown room ] *)
         ; ( if equal_to_room room route then
               div
@@ -867,7 +872,8 @@ let view route model =
         [ model.filter_space
         ; model.filter_room
         ; model.filter_direct
-        ; model.filter_favorites ]
+        ; model.filter_favorites
+        ; model.filter_invitations ]
         Fun.id
     in
     let reset_button =
@@ -880,6 +886,17 @@ let view route model =
         ; title (T.reset ())
         ; Tea.Html.Events.onClick ResetFilters ]
         [Icons.icon "reset"]
+    in
+    let notification_badge =
+      if is_invited_to_any_room model.rooms then
+        div
+          [ class'
+              "flex absolute translate-x-[27px] translate-y-1 \
+               bg-contrast-light dark:bg-contrast-dark h-2 w-2 rounded-full \
+               text-xs text-dominant-light dark:text-dominant-dark font-bold \
+               text-center justify-center items-center" ]
+          [text ""]
+      else noNode
     in
     div
       [ class'
@@ -898,7 +915,9 @@ let view route model =
               [class' "flex h-12 items-center justify-between duration-500"]
               [filter_name_field; header_dropdown ()]
           ; div
-              [class' "relative flex flex-row justify-between pr-2 pl-1"]
+              [ class'
+                  "relative flex flex-row overflow-y-auto justify-between pr-2 \
+                   pl-1 sidebar-horizontal-scroll-shadows" ]
               [ div
                   [class' "flex h-10 items-center"]
                   [ filter_checkbox (T.filter_space ()) ~icon:"filter-space"
@@ -910,8 +929,11 @@ let view route model =
                   ; filter_checkbox (T.filter_favourite ())
                       ~icon:"filter-favourite" model.filter_favorites
                       toggleFilterFavorites
-                  ; filter_checkbox "Filter invitations" ~icon:"filter-invites"
-                      model.filter_invitations toggleFilterInvitations
+                  ; div []
+                      [ notification_badge
+                      ; filter_checkbox "Filter invitations"
+                          ~icon:"filter-invites" model.filter_invitations
+                          toggleFilterInvitations ]
                     (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
                     (*     model.filter_chat *)
                     (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)

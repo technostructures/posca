@@ -208,3 +208,45 @@
   background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
   background-attachment: local, local, scroll, scroll;
 }
+
+@utility sidebar-horizontal-scroll-shadows {
+  :root & {
+    --color-dominant: var(--color-dominant-light);
+    --color-contrast: var(--color-contrast-light);
+  }
+  .dark & {
+    --color-dominant: var(--color-dominant-dark);
+    --color-contrast: var(--color-contrast-dark);
+  }
+
+  max-width: 100%;
+
+  background:
+    /* Shadow Cover LEFT */ linear-gradient(
+        to right,
+        var(--color-dominant) 50%,
+        transparent
+      )
+      center left,
+    /* Shadow Cover RIGHT */
+      linear-gradient(to left, var(--color-dominant) 50%, transparent) center
+      right,
+    /* Shadow LEFT */
+      radial-gradient(
+        30px 65% at -17px 20px,
+        var(--color-contrast),
+        transparent 95%
+      )
+      left center,
+    /* Shadow RIGHT */
+      radial-gradient(
+        30px 65% at 37px 20px,
+        var(--color-contrast),
+        transparent 95%
+      )
+      right center;
+
+  background-repeat: no-repeat;
+  background-size: 45px 100%, 45px 100%, 20px 100%, 20px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
