@@ -4,6 +4,8 @@ external close_modal_dom : Dom.element -> unit = "close" [@@mel.send]
 
 external focus : Dom.element option -> unit = "focus" [@@mel.send]
 
+external files : Dom.eventTarget -> Webapi.File.t array = "files" [@@mel.get]
+
 let on_key ?(key = "") test_key msg =
   Tea.Html.Events.onCB "keydown" ~key (fun event ->
       if test_key event then
