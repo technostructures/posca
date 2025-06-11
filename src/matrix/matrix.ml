@@ -277,3 +277,7 @@ let get_my_membership room =
       Leave
   | _ ->
       Other
+
+let upload_file file =
+  Client.client##uploadContent file (Js.Dict.empty ())
+  |> Js.Promise.then_ (fun res -> Js.Promise.resolve res##content_uri)

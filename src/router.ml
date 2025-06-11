@@ -4,6 +4,7 @@ type route =
   | Register
   | Logout
   | Settings
+  | Profile
   | CreateRoom of Matrix.room_type * Matrix.room_id option
   | Room of Matrix.room_address * Matrix.event_id option
 
@@ -53,6 +54,8 @@ let route_of_location location =
       Logout
   | [|Some "#"; Some "settings"|] ->
       Settings
+  | [|Some "#"; Some "profile"|] ->
+      Profile
   | [|Some "#"; Some "room"; Some "new"|] ->
       CreateRoom (Chat, None)
   | [|Some "#"; Some "room"; Some "new"; Some params|] ->
@@ -102,6 +105,8 @@ let set_title_for_route = function
       set_title (T.router_title {page= "logout"})
   | Settings ->
       set_title (T.settings ())
+  | Profile ->
+      set_title "Profile"
   | CreateRoom _ ->
       set_title (T.router_title {page= "create-chat"})
   | Room ((Id _ | Alias _), _) ->
@@ -118,6 +123,8 @@ let location_of_route = function
       "#/logout"
   | Settings ->
       "#/settings"
+  | Profile ->
+      "#/profile"
   | CreateRoom (display, None) ->
       "#/room/new?type=" ^ Matrix.string_of_room_type display
   | CreateRoom (display, Some space_id) ->
