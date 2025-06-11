@@ -3,6 +3,7 @@ type model =
   ; login: Login.model
   ; register: Register.model
   ; settings: Settings.model
+  ; user_settings: User_settings.model
   ; create_chat: Create_room.model }
 
 type msg =
@@ -10,6 +11,7 @@ type msg =
   | LoginMsg of Login.msg
   | RegisterMsg of Register.msg
   | SettingsMsg of Settings.msg
+  | UserSettingsMsg of User_settings.msg
   | CreateRoomMsg of Create_room.msg
   | GoTo of Router.route
 [@@deriving accessors]
@@ -23,6 +25,8 @@ let msg_to_string = function
       Register.msg_to_string msg
   | SettingsMsg _msg ->
       "settings msg"
+  | UserSettingsMsg _msg ->
+      "user settings msg"
   | CreateRoomMsg _msg ->
       "create chat msg"
   | GoTo _msg ->
@@ -33,6 +37,7 @@ let init () =
   ; login= Login.init ()
   ; register= Register.init ()
   ; settings= Settings.init ()
+  ; user_settings= User_settings.init ()
   ; create_chat= Create_room.init () }
 
 let update model = function
@@ -63,6 +68,11 @@ let update model = function
         Settings.update model.settings settings_msg
       in
       ({model with settings}, Tea.Cmd.map settingsMsg settings_cmd)
+  | UserSettingsMsg user_settings_msg ->
+      let user_settings, user_settings_cmd =
+        User_settings.update model.user_settings user_settings_msg
+      in
+      ({model with user_settings}, Tea.Cmd.map userSettingsMsg user_settings_cmd)
   | CreateRoomMsg (GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
   | CreateRoomMsg create_chat_msg ->
@@ -90,6 +100,8 @@ let view (route : Router.route) model =
           div [] []
       | Settings ->
           Settings.view () |> Vdom.map settingsMsg
+      | UserSettings ->
+          User_settings.view model.user_settings |> Vdom.map userSettingsMsg
       | Room (_room_address, _maybe_event) ->
           Rooms_view.view model.rooms |> Vdom.map roomsMsg
       | CreateRoom (_room_type, maybe_space_id) ->

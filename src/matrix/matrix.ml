@@ -260,3 +260,7 @@ let event_triggers_unread_count event =
   else if event##getType () = "m.room.message" && not (event##isRedacted ())
   then true
   else false
+
+let upload_file file =
+  Client.client##uploadContent file (Js.Dict.empty ())
+  |> Js.Promise.then_ (fun res -> Js.Promise.resolve res##content_uri)
