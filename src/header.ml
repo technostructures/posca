@@ -113,7 +113,7 @@ let view model =
     in
     Components.button_link
       ~unique:("profile-button" ^ username)
-      ~route:(goTo, Index) ?icon ?image username
+      ~route:(goTo, UserSettings) ?icon ?image username
   in
   let settings_button =
     Components.button_link ~unique:"settings-button" ~route:(goTo, Settings)
