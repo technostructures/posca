@@ -80,8 +80,8 @@ let display_modal model room =
         let msg = ChangeDisplay (display_to_identifier_string display) in
         let text =
           if default_display = display then
-            "display as " ^ display_to_string display ^ " (default)"
-          else "display as " ^ display_to_string display
+            T.display_as_default {display_type= display_to_string display}
+          else T.display_as {display_type= display_to_string display}
         in
         li
           [class' classes]
@@ -89,22 +89,18 @@ let display_modal model room =
               ~icon:(display_to_icon display) text ] )
   in
   let content' = [ul [class' ""] other_buttons] in
-  modal ~room_modal:SelectNewDisplay ~title':"Change display" content'
+  modal ~room_modal:SelectNewDisplay ~title':(T.change_display ()) content'
 
 let coming_soon_modal =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let content' =
-    [ p
-        [class' "m-4"]
-        [text "This feature is not implemented yet, try again later!"] ]
-  in
-  modal ~room_modal:ComingSoon ~title':"Coming soon" content'
+  let content' = [p [class' "m-4"] [text (T.coming_soon_message ())]] in
+  modal ~room_modal:ComingSoon ~title':(T.coming_soon ()) content'
 
 let leave_room_modal room =
-  confirm_modal ~room_modal:ConfirmLeaveRoom ~title':"Leave room"
-    ~body':("Are you sure you want to leave " ^ room##name ^ " ?")
-    ~confirm_msg:leaveRoom ~confirm_text:"Leave" ()
+  confirm_modal ~room_modal:ConfirmLeaveRoom ~title':(T.leave_room ())
+    ~body':(T.leave_room_confirm {room= room##name})
+    ~confirm_msg:leaveRoom ~confirm_text:(T.leave ()) ()
 
 let delete_message_modal confirm_delete_message =
   let msg =
@@ -114,9 +110,9 @@ let delete_message_modal confirm_delete_message =
     | Some event ->
         Some (redactMessage event)
   in
-  confirm_modal ~room_modal:ConfirmDeleteMessage ~title':"Delete message"
-    ~body':"Are you sure you want to delete this message ?" ?confirm_msg:msg
-    ~confirm_text:"Delete" ()
+  confirm_modal ~room_modal:ConfirmDeleteMessage ~title':(T.delete_message ())
+    ~body':(T.delete_message_confirm ())
+    ?confirm_msg:msg ~confirm_text:(T.delete ()) ()
 
 let events_for_index room timeline_window =
   match timeline_window##getEvents () with
@@ -305,10 +301,10 @@ let view model room =
       ~items:
         [ Components.button_link
             ~msg:(showModal SelectNewDisplay)
-            ~icon:"eye" "Change display"
+            ~icon:"eye" (T.change_display ())
         ; Components.button_link
             ~msg:(showModal ConfirmLeaveRoom)
-            ~icon:"sign-out" "Leave room" ]
+            ~icon:"sign-out" (T.leave_room ()) ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -344,7 +340,7 @@ let view model room =
              pt-4 pb-2 dark:border-dominant-soft-dark" ]
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
-            "arrow-left" "Back to room"
+            "arrow-left" (T.back_to_room ())
         ; avatar_view "h-7 w-7"
         ; div
             [class' "w-full"]
