@@ -302,11 +302,11 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
           [class' "flex justify-between border-b-2"]
           [ h3
               [class' "m-4 text-center text-xl font-bold"]
-              [text "Set a link URL"]
+              [text (T.set_a_link ())]
           ; button
               [ class' "float-right m-4"
-              ; Icons.aria_label "Close"
-              ; title "Close"
+              ; Icons.aria_label (T.close ())
+              ; title (T.close ())
               ; onClick cancelLink ]
               [Icons.icon "close"] ]
       ; Tea.Html.form
@@ -345,10 +345,10 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
   let buttons =
     [ btn ~active:(can_undo model)
         ~disabled:(not @@ can_undo model)
-        ~bl:false ~br:false "arrow-go-back-line" "Undo (Ctrl+Z)" undo
+        ~bl:false ~br:false "arrow-go-back-line" (T.undo_tooltip ()) undo
     ; btn ~active:(can_redo model)
         ~disabled:(not @@ can_redo model)
-        ~bl:false "arrow-go-forward-line" "Redo (Ctrl+Y)" redo
+        ~bl:false "arrow-go-forward-line" (T.redo_tooltip ()) redo
     ; dropdown
         (button
            [ class'
@@ -362,64 +362,74 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
            [Icons.icon "heading"] )
         [ btn
             ~active:(is_active_heading model 1)
-            ~bl:false ~br:false "h-1" "Heading level 1 (Ctrl+Alt+1)"
+            ~bl:false ~br:false "h-1"
+            (T.heading_level_1_tooltip ())
             (toggleHeading 1)
         ; btn
             ~active:(is_active_heading model 2)
-            ~bl:false ~br:false "h-2" "Heading level 2 (Ctrl+Alt+2)"
+            ~bl:false ~br:false "h-2"
+            (T.heading_level_2_tooltip ())
             (toggleHeading 2)
         ; btn
             ~active:(is_active_heading model 3)
-            ~bl:false ~br:false "h-3" "Heading level 3 (Ctrl+Alt+3)"
+            ~bl:false ~br:false "h-3"
+            (T.heading_level_3_tooltip ())
             (toggleHeading 3)
         ; btn
             ~active:(is_active_heading model 4)
-            ~bl:false ~br:false "h-4" "Heading level 4 (Ctrl+Alt+4)"
+            ~bl:false ~br:false "h-4"
+            (T.heading_level_4_tooltip ())
             (toggleHeading 4)
         ; btn
             ~active:(is_active_heading model 5)
-            ~bl:false ~br:false "h-5" "Heading level 5 (Ctrl+Alt+5)"
+            ~bl:false ~br:false "h-5"
+            (T.heading_level_5_tooltip ())
             (toggleHeading 5)
         ; btn
             ~active:(is_active_heading model 6)
-            ~bl:false ~br:false "h-6" "Heading level 6 (Ctrl+Alt+6)"
+            ~bl:false ~br:false "h-6"
+            (T.heading_level_6_tooltip ())
             (toggleHeading 6) ]
-    ; btn ~active:(is_active model "bold") ~br:false "bold" "Bold (Ctrl+B)"
+    ; btn ~active:(is_active model "bold") ~br:false "bold" (T.bold ())
         toggleBold
     ; btn ~active:(is_active model "italic") ~bl:false ~br:false "italic"
-        "Italic (Ctrl+I)" toggleItalic
+        (T.italic ()) toggleItalic
     ; btn ~active:(is_active model "strike") ~bl:false ~br:false "strikethrough"
-        "Strikethrough (Ctrl+Shift+S)" toggleStrike
+        (T.strikethrough ()) toggleStrike
     ; btn ~active:(is_active model "code") ~bl:false ~br:false "code-view"
-        "Code (Ctrl+E)" toggleCode
-    ; btn ~active:(is_active model "link") ~bl:false "link" "Link (Ctrl+K)"
+        (T.code ()) toggleCode
+    ; btn ~active:(is_active model "link") ~bl:false "link" (T.link ())
         promptLink
     ; btn
         ~active:(is_active model "blockquote")
-        ~br:false "quote-text" "Quote (Ctrl+Shift+B)" toggleBlockquote
+        ~br:false "quote-text" (T.quote_tooltip ()) toggleBlockquote
     ; btn
         ~active:(is_active model "codeBlock")
-        ~bl:false "code-block" "Code block (Ctrl+Alt+C)" toggleCodeBlock
+        ~bl:false "code-block" (T.code_block_tooltip ()) toggleCodeBlock
     ; btn
         ~active:(is_active model "orderedList")
-        ~br:false "list-ordered-2" "Ordered list (Ctrl+Shift+7)"
+        ~br:false "list-ordered-2"
+        (T.ordered_list_tooltip ())
         toggleOrderedList
     ; btn
         ~active:(is_active model "bulletList")
-        ~bl:false ~br:false "list-unordered" "Bullet list (Ctrl+Shift+8)"
+        ~bl:false ~br:false "list-unordered" (T.bullet_list_tooltip ())
         toggleBulletList
     ; btn
         ~active:(is_active model "taskList")
-        ~bl:false ~br:false "list-check-3" "Task list (Ctrl+Shift+9)"
+        ~bl:false ~br:false "list-check-3" (T.task_list_tooltip ())
         toggleTaskList
     ; btn ~active:(can_lift_list_item model)
         ~disabled:(not @@ can_lift_list_item model)
-        ~bl:false ~br:false "indent-decrease" "Sink list item (Tab)"
+        ~bl:false ~br:false "indent-decrease"
+        (T.sink_list_item_tooltip ())
         liftListItem
     ; btn ~active:(can_sink_list_item model)
         ~disabled:(not @@ can_sink_list_item model)
-        ~bl:false "indent-increase" "Lift list item (Tab)" sinkListItem
-    ; btn ~br:false "separator" "Separator" setHorizontalRule ]
+        ~bl:false "indent-increase"
+        (T.lift_list_item_tooltip ())
+        sinkListItem
+    ; btn ~br:false "separator" (T.separator_tooltip ()) setHorizontalRule ]
   in
   let height_class = if thin then "min-h-8" else "min-h-24" in
   let button_bar =
@@ -515,8 +525,8 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     if close_button then
       button
         [ class' "absolute top-3 right-0"
-        ; Icons.aria_label "Close"
-        ; title "Close"
+        ; Icons.aria_label (T.close ())
+        ; title (T.close ())
         ; onClick hide ]
         [Icons.icon "close"]
     else noNode

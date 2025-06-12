@@ -88,7 +88,9 @@ let view () =
     in
     div
       [class' "grid"]
-      [ label [for' "locale-field"; class' "p-2"] [text "Interface language"]
+      [ label
+          [for' "locale-field"; class' "p-2"]
+          [text (T.interface_language ())]
       ; select
           [ class' "bg-dominant-light p-2 dark:bg-dominant-dark"
           ; id "locale-field"
@@ -100,11 +102,11 @@ let view () =
     let color_theme_label color_theme =
       match color_theme with
       | Force Dark ->
-          T.header_dark_mode ()
+          T.dark_mode ()
       | Force Light ->
-          T.header_light_mode ()
+          T.light_mode ()
       | Automatic ->
-          "Automatic"
+          T.automatic ()
     in
     let color_theme_name color_theme =
       match color_theme with
@@ -132,7 +134,9 @@ let view () =
     in
     div
       [class' "grid"]
-      [ label [for' "color-scheme-field"; class' "p-2"] [text "Color scheme"]
+      [ label
+          [for' "color-scheme-field"; class' "p-2"]
+          [text (T.color_scheme ())]
       ; div
           [class' "flex flex-row"]
           [ radio_and_label (Force Dark)
@@ -150,6 +154,6 @@ let view () =
             [ class'
                 "mb-5 text-center text-2xl font-bold text-contrast-light \
                  dark:text-contrast-dark" ]
-            [text "Settings"]
+            [text (T.settings ())]
         ; locale_options
         ; color_theme_options ] ]

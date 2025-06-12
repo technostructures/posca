@@ -2,9 +2,7 @@ open Tea.Html
 open Tea.Html.Attributes
 
 let title_view () =
-  h1
-    [class' "py-4 text-3xl font-semibold"]
-    [text "A social network for communities"]
+  h1 [class' "py-4 text-3xl font-semibold"] [text (T.index_title ())]
 
 let description_view () =
   section []
@@ -12,23 +10,14 @@ let description_view () =
         [ class'
             "border-t-2 border-dominant-soft-light px-2 py-4 \
              dark:border-dominant-soft-dark" ]
-        [ text
-            "Posca is a social network that offers a new communication \
-             approach." ]
-    ; p
-        [class' "px-2 pb-4"]
-        [ text
-            "Communities can decide themselves of the shape of their space. \
-             Chat? Forum? Microblogging? Media sharing? All of them? The \
-             community decides." ]
-    ; p
-        [class' "px-2 pb-4"]
-        [text "They are also autonomous in moderation decisions."]
+        [text (T.index_subtitle ())]
+    ; p [class' "px-2 pb-4"] [text (T.index_description1 ())]
+    ; p [class' "px-2 pb-4"] [text (T.index_description2 ())]
     ; p
         [class' "px-2"]
-        [ text "Built on top of "
+        [ text (T.built_on_top_of () ^ " ")
         ; a [href "https://matrix.org"; class' "underline"] [text "Matrix"]
-        ; text ", it is decentralized and (soon) encrypted." ] ]
+        ; text (T.it_is_decentralized_and_encrypted ()) ] ]
 
 let links_view () =
   section
@@ -47,20 +36,20 @@ let links_view () =
         ; a
             [ href "https://technostructures.org"
             ; class' "underline opacity-70 group-hover:opacity-100" ]
-            [text "A Technostructures project"] ]
+            [text (T.a_ts_project ())] ]
     ; p
         [class' "text-center"]
         [ a
             [ href "https://technostructures.org/en/projects/posca/"
             ; target "_blank"
             ; class' "underline opacity-70 hover:opacity-100" ]
-            [text "Presentation"]
+            [text (T.presentation ())]
         ; text {js| · |js}
         ; a
             [ href "https://gitlab.com/technostructures/posca/posca/"
             ; target "_blank"
             ; class' "underline opacity-70 hover:opacity-100" ]
-            [text "Code"]
+            [text (T.code ())]
         ; text {js| · |js}
         ; a
             [ href "https://matrix.to/#/#posca:matrix.asso-fare.fr"

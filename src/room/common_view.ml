@@ -37,7 +37,7 @@ let message_body ?(should_remove_title = false) event =
         [ class'
             "flex flex-row items-center text-contrast-light/50 \
              dark:text-contrast-dark/50" ]
-        [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
+        [Icons.icon "trash"; span [class' "ml-2"] [text (T.message_deleted ())]]
   | Text {body; formatted_body} -> (
     match Js.Undefined.toOption formatted_body with
     | None ->
@@ -136,7 +136,7 @@ let time_view room event link_classes time_classes =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   Router.link ~key:event_id goTo
-    ~props:[class' link_classes; title (T.chat_message_date {date})]
+    ~props:[class' link_classes; title (T.message_date {date})]
     (Room (Id room##roomId, Some event_id))
     [ time
         [class' time_classes; Vdom.prop "datetime" iso_date]
@@ -156,20 +156,20 @@ let message_actions_dropdown_content room event classes =
       Components.ClickDropdown.element ("font-light " ^ classes)
         ~items:
           [ ( if is_self then
-                Components.button_link ~icon:"edit" "Edit"
+                Components.button_link ~icon:"edit" (T.edit ())
                   ~msg:(ShowModal ComingSoon)
               else noNode )
-          ; Components.button_link ~icon:"share" "Share"
+          ; Components.button_link ~icon:"share" (T.share ())
               ~msg:(ShowModal ComingSoon)
           ; ( if may_redact then
-                Components.button_link ~icon:"delete" "Delete"
+                Components.button_link ~icon:"delete" (T.delete ())
                   ~msg:(selectForRedaction event)
               else noNode )
           ; ( if not is_self then
-                Components.button_link ~icon:"report" "Report"
+                Components.button_link ~icon:"report" (T.report ())
                   ~msg:(ShowModal ComingSoon)
               else noNode ) ]
-        ~button_icon:"room-menu" ~button_label:"More"
+        ~button_icon:"room-menu" ~button_label:(T.more ())
 
 let message_actions_dropdown room event classes =
   match Matrix_event.parse_message event with
@@ -356,7 +356,7 @@ let thread_buttons ?(additional_classes = "") room current_event =
     | Some parent_id ->
         Components.rpill_button ~icon_only:true
           (goTo @@ Room (Id room##roomId, Some parent_id))
-          "chevron-top" "Collapse one level"
+          "chevron-top" (T.collapse_one_level ())
     | None ->
         noNode
   in
