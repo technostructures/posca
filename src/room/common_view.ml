@@ -492,7 +492,7 @@ let go_to_live_button unique scroll direction msg classes =
     Components.button_link ~unique:(unique ^ "go-to-live") ~icon ~icon_only:true
       ~msg
       ~classes:
-        ( "absolute z-20 h-8! w-8! justify-center rounded-full border-1 \
+        ( "absolute z-20 h-8! w-8! justify-center rounded-full border \
            border-dominant-dark bg-dominant-light p-0! \
            dark:border-dominant-light dark:bg-dominant-dark " ^ classes )
       "Go to live"
