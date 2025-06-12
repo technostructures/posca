@@ -423,7 +423,8 @@ let reset_filters model =
   ; filter_forum= false
   ; filter_microblogging= false
   ; filter_media= false
-  ; filter_room= false }
+  ; filter_room= false
+  ; filter_invitations= false }
 
 let reset_filter_name model = {model with filter_name= ""}
 
@@ -879,7 +880,8 @@ let view route model =
         [ model.filter_space
         ; model.filter_room
         ; model.filter_direct
-        ; model.filter_favorites ]
+        ; model.filter_favorites
+        ; model.filter_invitations ]
         Fun.id
     in
     let reset_button =
