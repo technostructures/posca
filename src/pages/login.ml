@@ -138,9 +138,9 @@ let view model =
     | NoError ->
         noNode
     | HomeserverError ->
-        div [class' "my-4 font-bold"] [text "Homeserver error"]
+        div [class' "my-4 font-bold"] [text (T.homeserver_error ())]
     | CredentialsError ->
-        div [class' "my-4 font-bold"] [text "Invalid username or password"]
+        div [class' "my-4 font-bold"] [text (T.invalid_credentials ())]
   in
   let step_view = function
     | HomeserverConfig ->
@@ -148,7 +148,9 @@ let view model =
           [onSubmit submitHomeserver]
           [ fieldset
               [class' "grid"]
-              [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
+              [ label
+                  [for' "homeserver-field"; class' "p-2"]
+                  [text (T.homeserver ())]
               ; input'
                   [ type' "text"
                   ; class'
@@ -169,31 +171,31 @@ let view model =
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
                       [ text
-                          ( if model.waiting then "Processing..."
-                            else T.login_submit () ) ] ] ]
+                          (if model.waiting then T.processing () else T.login ())
+                      ] ] ]
           ; div
               [class' "flex justify-between"]
-              [ div [class' ""] [text (T.login_no_account_yet ())]
+              [ div [class' ""] [text (T.no_account_yet ())]
               ; Router.link
                   ~props:[class' "font-bold underline"]
                   goTo Register
-                  [text (T.login_register_button ())] ] ]
+                  [text (T.register ())] ] ]
     | Credentials ->
         Tea.Html.form ~unique:"login-credentials"
           [onSubmit login]
           [ div []
-              [ text "Homeserver: "
+              [ text (T.homeserver_prefix ())
               ; text model.homeserver
               ; text " ("
               ; a
                   [onClick goBackToHomeserver; class' "cursor-pointer underline"]
-                  [text "change"]
+                  [text (T.change ())]
               ; text ")" ]
           ; fieldset
               [class' "grid"]
               [ label
                   [for' "username-field"; class' "p-2"]
-                  [text (T.login_username_label ())]
+                  [text (T.username ())]
               ; input'
                   [ type' "text"
                   ; class'
@@ -205,7 +207,7 @@ let view model =
                   []
               ; label
                   [for' "password-field"; class' "p-2"]
-                  [text (T.login_password_label ())]
+                  [text (T.password ())]
               ; input'
                   [ type' "password"
                   ; id "password-field"
@@ -226,15 +228,15 @@ let view model =
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
                       [ text
-                          ( if model.waiting then "Processing..."
-                            else T.login_submit () ) ] ] ]
+                          (if model.waiting then T.processing () else T.login ())
+                      ] ] ]
           ; div
               [class' "flex justify-between"]
-              [ div [class' ""] [text (T.login_no_account_yet ())]
+              [ div [class' ""] [text (T.no_account_yet ())]
               ; Router.link
                   ~props:[class' "font-bold underline"]
                   goTo Register
-                  [text (T.login_register_button ())] ] ]
+                  [text (T.register ())] ] ]
   in
   div ~unique:"login"
     [class' "grid h-full place-content-center"]

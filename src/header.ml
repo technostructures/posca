@@ -65,16 +65,15 @@ let view model =
     Components.button_link ~icon_only:true ~msg:ToggleMenu ~icon:"main-menu"
       ~mobile_icon_only:true
       ~classes:"w-8 justify-center p-0! md:w-[60px] md:px-5! md:py-2.5!"
-      (T.header_toggle_menu ())
+      (T.toggle_menu ())
   in
   let login_button =
     Components.button_link ~unique:"login-button" ~route:(goTo, Login)
-      ~icon:"sign-in" (T.header_login ())
+      ~icon:"sign-in" (T.login ())
   in
   let register_button =
     Components.button_link ~unique:"register-button" ~route:(goTo, Register)
-      ~icon:"home"
-      (T.login_register_button ())
+      ~icon:"home" (T.login ())
   in
   let profile_button =
     let username =
@@ -82,7 +81,7 @@ let view model =
       | Some name ->
           name
       | None ->
-          "Not connected"
+          T.not_connected ()
     in
     let icon, image =
       let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
@@ -117,15 +116,15 @@ let view model =
   in
   let settings_button =
     Components.button_link ~unique:"settings-button" ~route:(goTo, Settings)
-      ~icon:"settings" (T.header_settings ())
+      ~icon:"settings" (T.settings ())
   in
   let logout_button =
     Components.button_link ~unique:"logout-button" ~msg:(GoTo Logout)
-      ~icon:"sign-out" (T.header_logout ())
+      ~icon:"sign-out" (T.logout ())
   in
   let overflow_button items =
     Components.ClickDropdown.element "md:py-2.5mr-2 p-0! pl-3 md:hidden md:px-5"
-      ~items ~button_icon:"ellipsis-vertical" ~button_label:"More"
+      ~items ~button_icon:"ellipsis-vertical" ~button_label:(T.more ())
   in
   let left_buttons =
     [hamburger_button; logo; sync_state_view model.sync_state]

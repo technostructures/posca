@@ -2,26 +2,29 @@ type navigation_filter = {icon: string; icon_label: string; icon_classes: string
 
 type room_type = {color: string; room_label: string}
 
-let sidebar_filters =
-  [ {icon= "filter-space"; icon_label= "Spaces"; icon_classes= "h-8 w-8"}
-  ; {icon= "filter-room"; icon_label= "Rooms"; icon_classes= "h-8 w-8"}
+let sidebar_filters () =
+  [ {icon= "filter-space"; icon_label= T.spaces (); icon_classes= "h-8 w-8"}
+  ; {icon= "filter-room"; icon_label= T.rooms (); icon_classes= "h-8 w-8"}
   ; { icon= "filter-direct"
-    ; icon_label= "Direct messages"
+    ; icon_label= T.direct_messages ()
     ; icon_classes= "h-8 w-8" }
-  ; {icon= "filter-favourite"; icon_label= "Favorites"; icon_classes= "h-8 w-8"}
+  ; { icon= "filter-favourite"
+    ; icon_label= T.favorites ()
+    ; icon_classes= "h-8 w-8" }
     (* ; {icon= "filter-new"; icon_label= "New messages"; icon_classes= "h-7 w-7"} *)
     (* ; {icon= "filter-unread"; icon_label= "Notifications"; icon_classes= "h-8 w-8"} *)
   ; { icon= "reset"
-    ; icon_label= "Reset all filters"
+    ; icon_label= T.reset_filters ()
     ; icon_classes= "h-6 w-6 translate-x-1" } ]
 
-let room_types =
-  [ {color= "bg-room-chat-light dark:bg-room-chat-dark"; room_label= "Chat"}
-  ; {color= "bg-room-forum-light dark:bg-room-forum-dark"; room_label= "Forum"}
+let room_types () =
+  [ {color= "bg-room-chat-light dark:bg-room-chat-dark"; room_label= T.chat ()}
+  ; { color= "bg-room-forum-light dark:bg-room-forum-dark"
+    ; room_label= T.forum () }
   ; { color= "bg-room-microblogging-light dark:bg-room-microblogging-dark"
-    ; room_label= "Microblogging" }
+    ; room_label= T.microblogging () }
   ; { color= "bg-room-media-light dark:bg-room-media-dark"
-    ; room_label= "Media sharing" } ]
+    ; room_label= T.media () } ]
 
 let filters_section () =
   let open Tea.Html in
@@ -38,13 +41,13 @@ let filters_section () =
   in
   section
     [class' "py-4"]
-    [ h1 [class' "text-3xl font-semibold"] [text "Sidebar filters"]
+    [ h1 [class' "text-3xl font-semibold"] [text (T.sidebar_filters ())]
     ; ul
         [ class'
             "my-3 border-t-2 border-dominant-soft-light px-2 py-1 md:px-0 \
              dark:border-dominant-soft-dark" ]
-        (List.map filter_item sidebar_filters)
-    ; p [class' "px-2 md:px-0"] [text "Focus on a space by clicking on it."] ]
+        (List.map filter_item (sidebar_filters ()))
+    ; p [class' "px-2 md:px-0"] [text (T.focus_space_instruction ())] ]
 
 let room_type_section () =
   let open Tea.Html in
@@ -57,9 +60,9 @@ let room_type_section () =
   in
   section
     [class' "py-4 "]
-    [ h1 [class' "text-3xl font-semibold"] [text "Room types"]
+    [ h1 [class' "text-3xl font-semibold"] [text (T.room_types ())]
     ; ul
         [ class'
             "my-3 border-t-2 border-dominant-soft-light px-2 py-1 md:px-0 \
              dark:border-dominant-soft-dark" ]
-        (List.map room_type room_types) ]
+        (List.map room_type (room_types ())) ]
