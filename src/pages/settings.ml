@@ -37,7 +37,7 @@ let _ =
 
 let init () =
   Dom.Storage.getItem "locale" Dom.Storage.localStorage
-  |. Belt.Option.forEach Locale.set ;
+  |. Belt.Option.forEach (fun lc -> Locale.set lc ; Time_ago.update_locale lc) ;
   let () =
     match Dom.Storage.getItem "color_theme" Dom.Storage.localStorage with
     | Some "light" ->
