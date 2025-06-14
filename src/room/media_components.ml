@@ -158,7 +158,11 @@ external import_media_chrome_matrix_audio : unit
   = "../lib/media_chrome_matrix_audio.js"
 [@@mel.module]
 
+external import_media_chrome_lang_fr : unit = "media-chrome/lang/fr.js"
+[@@mel.module]
+
 let () =
   import_media_chrome ;
   import_media_chrome_matrix_video ;
-  import_media_chrome_matrix_audio
+  import_media_chrome_matrix_audio ;
+  import_media_chrome_lang_fr
