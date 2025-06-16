@@ -382,29 +382,24 @@ and update_event room (event : Matrix.matrix_event) = function
       let new_state, cmd = update room event state msg in
       set_state event new_state ; cmd
 
+(* sort events:
+  - is there performance consideration to have here?
+    if not maybe don't sort in place and make it [events -> events]
+  - do we really need [sort_reverse] or can we just keep all events [sort]ed
+    and be abble to get a reversed view of it.
+  - if there is issues with events order, add something about it in the type *)
 let sort events =
-  let () =
-    Belt.SortArray.stableSortInPlaceBy events (fun _e1 _e2 ->
-        (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
-        (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
-        (* e1_time < e2_time *)
-        (* let e1_time = e1.event##getDate () in *)
-        (* let e2_time = e2.event##getDate () in *)
-        [%raw {|_e2.getDate() - _e1.getDate()|}] )
-  in
-  events
+  Belt.SortArray.stableSortInPlaceBy events (fun _e1 _e2 ->
+      (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
+      (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
+      (* e1_time < e2_time *)
+      (* let e1_time = e1.event##getDate () in *)
+      (* let e2_time = e2.event##getDate () in *)
+      [%raw {|_e2.getDate() - _e1.getDate()|}] )
 
 let sort_reverse events =
-  let () =
-    Belt.SortArray.stableSortInPlaceBy events (fun _e1 _e2 ->
-        (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
-        (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
-        (* e1_time < e2_time *)
-        (* let e1_time = e1.event##getDate () in *)
-        (* let e2_time = e2.event##getDate () in *)
-        [%raw {|_e1.getDate() - _e2.getDate()|}] )
-  in
-  events
+  Belt.SortArray.stableSortInPlaceBy events (fun _e1 _e2 ->
+      [%raw {|_e1.getDate() - _e2.getDate()|}] )
 
 let get_siblings events child_id =
   Belt.Array.getIndexBy events (fun e -> e##getId () = child_id)
@@ -435,3 +430,11 @@ let find_or_fetch_event room timeline_window event_id =
                    event_id )
       |> ignore ;
       None
+
+let get_children_sorted ?(reverse = false) state room timeline_window =
+  let events =
+    Belt.Set.String.toArray state.children
+    |. Belt.Array.keepMap (find_or_fetch_event room timeline_window)
+  in
+  (match reverse with false -> sort events | true -> sort_reverse events) ;
+  events

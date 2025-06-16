@@ -154,10 +154,9 @@ let thread_preview room event =
 let view timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  Event.sort events ;
   let message_list =
-    events |> Event.sort
-    |. Belt.Array.map (thread_preview room)
-    |> Belt.List.fromArray
+    Belt.Array.map events (thread_preview room) |> Belt.List.fromArray
   in
   [ div
       [class' "relative h-full"]

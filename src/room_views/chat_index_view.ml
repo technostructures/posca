@@ -195,10 +195,9 @@ let input_area timeline room =
   else noNode
 
 let view timeline room events =
+  Event.sort_reverse events ;
   let message_list =
-    events |> Event.sort_reverse
-    |. Belt.Array.map (message_view room)
-    |> Belt.List.fromArray
+    Belt.Array.map events (message_view room) |> Belt.List.fromArray
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
