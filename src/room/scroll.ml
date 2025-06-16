@@ -7,9 +7,8 @@ type html_element =
   ; scrollIntoView: bool -> unit [@mel.meth] >
   Js.t
 
-external get_element_by_id : string -> html_element Js.Nullable.t
-  = "getElementById"
-[@@mel.scope "document"]
+external get_element_by_id : string -> html_element option = "getElementById"
+[@@mel.scope "document"] [@@mel.return nullable]
 
 (* Free: distance to top, distance to bottom *)
 type scroll_type = Top | Bottom | Free of int * int | Event of string
@@ -26,20 +25,15 @@ let scrolled_position_in_element element =
 let on_scroll ?(key = "") msg =
   Tea.Html.Events.onCB "scroll" ~key (fun event ->
       (* Js.log key; *)
-      let target = Webapi.Dom.Event.target event in
-      match scrolled_position_in_element (Obj.magic target) with
-      | Bottom ->
-          Some (msg Bottom)
-      | Free (n1, n2) ->
-          (* Js.log n ; *)
-          Some (msg (Free (n1, n2)))
-      | Top ->
-          Some (msg Top)
-      | Event _ ->
-          failwith "gated" )
+      let target = Obj.magic @@ Webapi.Dom.Event.target event in
+      Some (msg (scrolled_position_in_element target)) )
+
+let set_timeout ~f ms =
+  let _ : Js.Global.timeoutId = Js.Global.setTimeout ~f ms in
+  ()
 
 let scroll_to_bottom_of_element ?(offset = None) element =
-  let scroll () =
+  let f () =
     match offset with
     | None ->
         (* Js.log "set bottom"; *)
@@ -48,81 +42,66 @@ let scroll_to_bottom_of_element ?(offset = None) element =
     | Some o ->
         element##scrollTop#=(element##scrollHeight - o)
   in
-  scroll () ;
-  Js.Global.setTimeout ~f:(fun () -> scroll ()) 200 |> ignore
+  f () ; set_timeout ~f 200
 
 let scroll_to_top_of_element element =
-  let scroll () = element##scrollTop#=0 in
-  scroll () ;
-  Js.Global.setTimeout ~f:(fun () -> scroll ()) 200 |> ignore
+  let f () = element##scrollTop#=0 in
+  f () ; set_timeout ~f 200
 
 let scroll_to_position_in_element position element =
   element##scrollTop#=position
 
 let scroll_to_position_to_bottom_in_element position_to_bottom element =
-  let scroll () =
-    element##scrollTop#=(element##scrollHeight - position_to_bottom)
-  in
-  scroll () ;
-  Js.Global.setTimeout ~f:(fun () -> scroll ()) 50 |> ignore
+  let f () = element##scrollTop#=(element##scrollHeight - position_to_bottom) in
+  f () ; set_timeout ~f 50
 
 let scroll_to_id_in_element id element =
-  let scroll () =
-    match get_element_by_id id |> Js.Nullable.toOption with
+  let f () =
+    match get_element_by_id id with
     | Some elm ->
         let offset = elm##offsetTop in
         element##scrollTop#=(offset - 200)
     | None ->
         ()
   in
-  scroll () ;
-  Js.Global.setTimeout ~f:(fun () -> scroll ()) 50 |> ignore
+  f () ; set_timeout ~f 50
 
 let current_scroll_height () =
-  match get_element_by_id "message-list" |> Js.Nullable.toOption with
+  match get_element_by_id "message-list" with
   | Some elm ->
       Some elm##scrollHeight
   | None ->
       None
 
 let current_scroll_position_to_bottom () =
-  match get_element_by_id "message-list" |> Js.Nullable.toOption with
+  match get_element_by_id "message-list" with
   | Some elm ->
       Some (elm##scrollHeight - elm##scrollTop)
   | None ->
       None
 
-let message_list_timeout_do ?(time = 100) fn =
-  Js.Global.setTimeout
-    ~f:(fun () ->
-      let () =
-        match get_element_by_id "message-list" |> Js.Nullable.toOption with
-        | Some elm ->
-            fn elm
-        | None ->
-            ()
-      in
-      () )
-    time
+let message_list_timeout_do ?(ms = 100) fn =
+  set_timeout
+    ~f:(fun () -> get_element_by_id "message-list" |> Option.iter fn)
+    ms
 
-let scroll_to_bottom_timeout ?(_offset = None) ?(time = 100) () =
-  message_list_timeout_do ~time (fun element ->
+let scroll_to_bottom_timeout ?offset:_ ?ms () =
+  message_list_timeout_do ?ms (fun element ->
       scroll_to_bottom_of_element element )
 
-let scroll_to_top_timeout ?(time = 100) () =
-  message_list_timeout_do ~time (fun element ->
-      scroll_to_top_of_element element )
+let scroll_to_top_timeout ?ms () =
+  message_list_timeout_do ?ms (fun element -> scroll_to_top_of_element element)
 
-let scroll_to_position_to_bottom_timeout ?(time = 100) position_to_bottom =
-  message_list_timeout_do ~time (fun element ->
+let scroll_to_position_to_bottom_timeout ?ms position_to_bottom =
+  message_list_timeout_do ?ms (fun element ->
       scroll_to_position_to_bottom_in_element position_to_bottom element )
 
-let scroll_to_position_timeout ?(time = 100) position =
-  message_list_timeout_do ~time (fun element ->
+let scroll_to_position_timeout ?ms position =
+  message_list_timeout_do ?ms (fun element ->
       scroll_to_position_in_element position element )
 
-let scroll_to_event_timeout ?(time = 100) event_id =
-  message_list_timeout_do ~time (fun element ->
+let scroll_to_event_timeout ?ms event_id =
+  message_list_timeout_do ?ms (fun element ->
       scroll_to_id_in_element event_id element )
 
 let init_scroll_on element = function
@@ -136,7 +115,7 @@ let init_scroll_on element = function
       scroll_to_id_in_element event_id element
 
 let init_scroll scroll =
-  match get_element_by_id "message-list" |> Js.Nullable.toOption with
+  match get_element_by_id "message-list" with
   | Some elm ->
       init_scroll_on elm scroll
   | None ->
