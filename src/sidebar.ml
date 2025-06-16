@@ -257,8 +257,9 @@ let maybe_focus_space model rooms =
   | Some room ->
       focus_space room rooms
 
-external array_sort : ('a -> 'a -> int) -> 'a array = "toSorted"
-[@@mel.send.pipe: 'a array]
+external array_sort : ('a -> 'a -> int) -> ('a array[@mel.this]) -> 'a array
+  = "toSorted"
+[@@mel.send]
 
 let sort ~with_space_first_child cmp rooms =
   let rec compare room1 room2 = cmp (get_room room1) (get_room room2)

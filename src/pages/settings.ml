@@ -3,9 +3,10 @@ type media_query_list = {matches: bool}
 external match_media : string -> media_query_list = "matchMedia"
 [@@mel.scope "window"]
 
-external media_query_listen : string -> (media_query_list -> unit) -> unit
+external media_query_listen :
+  string -> (media_query_list -> unit) -> (media_query_list[@mel.this]) -> unit
   = "addEventListener"
-[@@mel.send.pipe: media_query_list]
+[@@mel.send]
 
 type color_theme = Dark | Light
 
