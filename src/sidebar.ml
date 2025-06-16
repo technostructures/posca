@@ -743,8 +743,8 @@ let room_list_view route model =
   let open Tea.Html.Attributes in
   div
     [ class'
-        "z-60 h-full w-full overflow-x-hidden overflow-y-auto overscroll-none \
-         duration-300 ease-in-out [scrollbar-gutter:stable] md:w-64" ]
+        "z-60 h-full w-full overflow-hidden overscroll-none duration-300 \
+         ease-in-out [scrollbar-gutter:stable] md:w-64" ]
     [ ul
         [ id "sidebar-list"
         ; class'
@@ -925,7 +925,9 @@ let view route model =
               [class' "flex h-12 items-center justify-between duration-500"]
               [filter_name_field; header_dropdown ()]
           ; div
-              [class' "relative flex flex-row justify-between pr-2 pl-1"]
+              [ class'
+                  "relative flex flex-row overflow-y-auto justify-between pr-2 \
+                   pl-1 sidebar-horizontal-scroll-shadows" ]
               [ div
                   [class' "flex h-10 items-center"]
                   [ filter_checkbox (T.filter_space ()) ~icon:"filter-space"
