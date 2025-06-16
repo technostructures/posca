@@ -87,39 +87,24 @@ let init_scroll_position display current_event =
     | Space ->
         Top )
 
-let scroll_to_position_to_bottom_cmd ?(time = 0) position_to_bottom =
+let scroll_to_position_to_bottom_cmd ?(ms = 0) position_to_bottom =
   Tea_cmd.call (fun _enqueue ->
-      let _ =
-        Scroll.scroll_to_position_to_bottom_timeout ~time position_to_bottom
-      in
-      () )
+      Scroll.scroll_to_position_to_bottom_timeout ~ms position_to_bottom )
 
-let scroll_to_bottom_cmd ?offset ?(time = 100) () =
-  let () = offset |> ignore in
-  Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.scroll_to_bottom_timeout ~time () in
-      () )
+let scroll_to_bottom_cmd ?offset:_ ?ms () =
+  Tea_cmd.call (fun _enqueue -> Scroll.scroll_to_bottom_timeout ?ms ())
 
-let scroll_to_top_cmd ?offset ?(time = 100) () =
-  let () = offset |> ignore in
-  Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.scroll_to_top_timeout ~time () in
-      () )
+let scroll_to_top_cmd ?offset:_ ?ms () =
+  Tea_cmd.call (fun _enqueue -> Scroll.scroll_to_top_timeout ?ms ())
 
-let scroll_to_position_cmd ?(time = 100) position =
-  Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.scroll_to_position_timeout ~time position in
-      () )
+let scroll_to_position_cmd ?ms position =
+  Tea_cmd.call (fun _enqueue -> Scroll.scroll_to_position_timeout ?ms position)
 
-let scroll_to_event_cmd ?(time = 100) event_id =
-  Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.scroll_to_event_timeout ~time event_id in
-      () )
+let scroll_to_event_cmd ?ms event_id =
+  Tea_cmd.call (fun _enqueue -> Scroll.scroll_to_event_timeout ?ms event_id)
 
 let init_scroll_cmd scroll =
-  Tea_cmd.call (fun _enqueue ->
-      let _ = Scroll.init_scroll scroll in
-      () )
+  Tea_cmd.call (fun _enqueue -> Scroll.init_scroll scroll)
 
 type paginating = Forwards | Backwards | No
 
