@@ -743,7 +743,7 @@ let view route model =
             [ class'
                 ( "absolute top-1/2 right-2 translate-y-1/2 scale-[0.6] \
                    transform border-contrast-light dark:border-contrast-dark "
-                ^ if model.filter_name == "" then "hidden" else "visible" )
+                ^ if model.filter_name = "" then "hidden" else "visible" )
             ; title "Reset"
             ; Tea.Html.Events.onClick ResetFilterName ]
             [Icons.icon "close"] ]

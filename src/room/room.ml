@@ -410,7 +410,7 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.map (eventMsg event) event_cmd)
   | TimelineMsg (_timeline_id, GoTo route) ->
       (model, Tea.Cmd.msg (GoTo route))
-  | TimelineMsg (_, Scrolled _) when model.current_room == false ->
+  | TimelineMsg (_, Scrolled _) when not model.current_room ->
       (* Js.log "ignored scroll"; *)
       (model, Tea.Cmd.none)
   | TimelineMsg (_timeline_id, SelectForRedaction event) ->
