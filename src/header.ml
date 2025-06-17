@@ -73,7 +73,7 @@ let view model =
   in
   let register_button =
     Components.button_link ~unique:"register-button" ~route:(goTo, Register)
-      ~icon:"home" (T.login ())
+      ~icon:"home" (T.register ())
   in
   let profile_button =
     let username =
