@@ -648,7 +648,9 @@ let rec room_view route = function
       let invitation_badge =
         if is_invited room then
           div
-            [class' "absolute right-5"]
+            [ class'
+                "absolute py-2 px-3 right-0 bg-gradient-to-r from-transparent \
+                 to-dominant-light dark:to-dominant-dark to-20%" ]
             [Icons.icon ~class':"h-7 w-7" "filter-invites"]
         else noNode
       in
