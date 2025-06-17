@@ -380,16 +380,36 @@ let view model room =
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
   let invitation_modal =
+    let open Tea.Html in
+    let open Tea.Html.Attributes in
+    let btn_classes =
+      "cursor-pointer rounded-lg border-2 bg-contrast-light px-4 py-2 \
+       font-bold text-dominant-soft-light shadow hover:bg-dominant-light \
+       hover:text-contrast-light hover:shadow-md dark:bg-contrast-dark \
+       dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+       dark:hover:text-contrast-dark"
+    in
     if is_invited room then
       div
-        [class' "flex flex-col items-center justify-center h-full gap-4"]
-        [ h2 [class' "text-2xl"] [text "You've been invited to this room!"]
-        ; div
-            [class' "flex gap-4"]
-            [ button
-                [class' ""; Tea.Html.Events.onClick JoinRoom]
-                [text "Join Room"]
-            ; button [Tea.Html.Events.onClick LeaveRoom] [text "Decline"] ] ]
+        [class' "flex h-full items-center justify-center"]
+        [ div
+            [ class'
+                "overflow-hidden p-2 rounded-xl border-2 border-contrast-light \
+                 bg-dominant-soft-light text-contrast-light \
+                 dark:border-contrast-dark dark:bg-dominant-soft-dark \
+                 dark:text-contrast-dark max-w-md mx-4" ]
+            [ div
+                [class' "flex justify-between"]
+                [ h3
+                    [class' "m-4 text-center text-xl font-bold"]
+                    [text "Room Invitation"] ]
+            ; p [class' "m-4"] [text "You've been invited to this room!"]
+            ; div
+                [class' "flex gap-4 m-4"]
+                [ Components.button_link ~msg:JoinRoom ~classes:btn_classes
+                    "Join Room"
+                ; Components.button_link ~msg:LeaveRoom ~classes:btn_classes
+                    "Decline" ] ] ]
     else noNode
   in
   div ~unique:room##roomId
@@ -398,7 +418,7 @@ let view model room =
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message
       ; coming_soon_modal
-      ; invitation_modal
-      ; room_header ]
+      ; room_header
+      ; invitation_modal ]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )
