@@ -228,7 +228,7 @@ module ClickDropdown = struct
           ; (match button_text with Some t -> text t | None -> noNode) ]
       ; ul
           [ class'
-              "click-dropdown__menu absolute right-2 z-50 mr-6 hidden w-auto \
+              "click-dropdown__menu absolute right-2 z-101 mr-6 hidden w-auto \
                overflow-hidden rounded-xl border-2 bg-dominant-soft-light \
                dark:bg-dominant-soft-dark" ]
           (Belt.List.map items item_view) ]

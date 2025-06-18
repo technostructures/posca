@@ -905,7 +905,7 @@ let view route model =
     [ classList
         [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ( "absolute z-9999 flex h-full shrink-0 flex-row overflow-hidden \
+        ; ( "absolute z-100 flex h-full shrink-0 flex-row overflow-hidden \
              bg-dominant-light transition-[width] duration-500 \
              dark:bg-dominant-dark"
           , true ) ] ]
