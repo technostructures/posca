@@ -336,8 +336,7 @@ let view model =
               ; input'
                   [ type' "text"
                   ; class'
-                      "mb-4 rounded-lg bg-dominant-light \
-                       bg-dominant-soft-light p-1 outline-hidden \
+                      "mb-4 rounded-lg bg-dominant-light p-1 outline-hidden \
                        dark:bg-dominant-dark"
                   ; id "homeserver-field"
                   ; onInput saveHomeserver
@@ -483,7 +482,7 @@ let view model =
     [ div
         [ class'
             "cut-corners-borders mx-auto border-contrast-light \
-             bg-dominant-light p-10 dark:bg-dominant-soft-dark \
+             bg-dominant-soft-light p-10 dark:bg-dominant-soft-dark \
              dark:cut-corners-borders-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Register"]
         ; error_view model.error
