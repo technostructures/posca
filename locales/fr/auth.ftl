@@ -43,3 +43,5 @@ no-account-yet = Pas encore de compte ?
 not-connected = Non connecté
 
 invalid-credentials = Nom d'utilisateur·ice ou mot de passe invalide
+
+registration-disabled = Les inscriptions sont désactivées sur ce serveur d'accueil.

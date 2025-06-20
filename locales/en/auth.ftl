@@ -43,3 +43,5 @@ no-account-yet = No account yet?
 not-connected = Not connected
 
 invalid-credentials = Invalid username or password
+
+registration-disabled = Registrations are currently disabled on this homeserver.
