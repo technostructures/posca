@@ -127,7 +127,9 @@ let view model =
       ~items ~button_icon:"ellipsis-vertical" ~button_label:(T.more ())
   in
   let left_buttons =
-    [hamburger_button; logo; sync_state_view model.sync_state]
+    if Auth.is_logged_in () then
+      [hamburger_button; logo; sync_state_view model.sync_state]
+    else [logo; sync_state_view model.sync_state]
   in
   let right_buttons =
     if Auth.is_logged_in () && not (Auth.is_guest ()) then

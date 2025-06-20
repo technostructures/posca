@@ -157,6 +157,10 @@ let update model = function
       ({model with content}, Tea.Cmd.map contentMsg content_cmd)
   | AuthMsg (GoTo route) ->
       update_route_and_navigate model route
+  | AuthMsg Logout ->
+      let model = {model with sidebar= {model.sidebar with show_menu= false}} in
+      let auth_cmd = Auth.update Logout in
+      (model, Tea.Cmd.map authMsg auth_cmd)
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
