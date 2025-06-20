@@ -345,7 +345,8 @@ let view model room =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
             let classes =
-              "text-contrast-light/50 italic dark:text-contrast-dark/50"
+              "overflow-hidden text-ellipsis text-contrast-light/50 italic \
+               dark:text-contrast-dark/50"
             in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
