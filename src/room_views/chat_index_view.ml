@@ -8,6 +8,8 @@ let id_color_hash id =
   in
   (char_code_sum mod 8) + 1
 
+(* Tailwind includes classes based on if it finds them in our code
+   so we have to explicitly write full classes names here *)
 let username_color user_id =
   match id_color_hash user_id with
   | 1 ->
