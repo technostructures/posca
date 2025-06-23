@@ -119,7 +119,8 @@ let thread_preview room ((event : Matrix.matrix_event), post_title) =
         [ class'
             "flex justify-center px-4 py-2 whitespace-nowrap md:table-cell \
              md:py-0" ]
-        [Common_view.all_replies_count_view_thread ~invert_colors:true event]
+        [ Common_view.all_replies_count_view_thread ~invert_colors:true room
+            event ]
     ; td
         [ class'
             "flex justify-center px-4 pb-4 text-center whitespace-nowrap \
