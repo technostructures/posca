@@ -389,6 +389,22 @@ let view model room =
        dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
        dark:hover:text-contrast-dark"
     in
+    let invite_sender =
+      let my_user_id =
+        room##myUserId
+        (* Matrix.Client.client##getUserId () *)
+      in
+      let room_member =
+        room##getMember my_user_id
+        |> Js.Undefined.toOption |> Belt.Option.getUnsafe
+      in
+      let member_event = Js.Dict.get room_member##events "member" in
+      match member_event with
+      | Some e ->
+          e##getSender ()
+      | None ->
+          "Unknown user"
+    in
     if is_invited room then
       div
         [class' "flex h-full items-center justify-center"]
@@ -403,7 +419,10 @@ let view model room =
                 [ h3
                     [class' "m-4 text-center text-xl font-bold"]
                     [text "Room Invitation"] ]
-            ; p [class' "m-4"] [text "You've been invited to this room!"]
+            ; p
+                [class' "m-4"]
+                [ text "You've been invited to this room by "
+                ; span [class' "font-bold"] [text invite_sender] ]
             ; div
                 [class' "flex gap-4 m-4"]
                 [ Components.button_link ~msg:JoinRoom ~classes:btn_classes
