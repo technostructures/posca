@@ -1,4 +1,4 @@
-type matrix_event2
+type matrix_event2 = < getSender: unit -> Common.user_id [@mel.meth] > Js.t
 
 type t =
   < events: matrix_event2 Js.Dict.t
