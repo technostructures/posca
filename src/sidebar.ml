@@ -767,7 +767,7 @@ let view route model =
             [ type' "text"
             ; class'
                 "text-color-main-text inline h-8 w-full rounded-full \
-                 bg-dominant-soft-light pl-8 text-contrast-light \
+                 bg-dominant-soft-light px-8 text-contrast-light \
                  outline-hidden hover:border-contrast-light/50 \
                  focus:border-contrast-light/50 \
                  focus-visible:border-contrast-light/50 md:w-48 \
@@ -781,7 +781,7 @@ let view route model =
             [text (T.filter ())]
         ; button
             [ class'
-                ( "absolute top-1/2 right-2 translate-y-1/2 scale-[0.6] \
+                ( "absolute top-1/2 right-2 -translate-y-1/2 scale-[0.7] \
                    transform border-contrast-light dark:border-contrast-dark "
                 ^ if model.filter_name = "" then "hidden" else "visible" )
             ; title "Reset"
