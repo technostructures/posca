@@ -389,6 +389,24 @@ let view model room =
        dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
        dark:hover:text-contrast-dark"
     in
+    let inviteSender =
+      match Matrix.Client.client##getUserId () |> Js.Nullable.toOption with
+      | None ->
+          "Unknown user"
+      | Some userId -> (
+        match
+          room##getMember (Js.Nullable.return userId) |> Js.Undefined.toOption
+        with
+        | None ->
+            "Unknown user"
+        | Some member -> (
+            let event = Js.Dict.get member##events "member" in
+            match event with
+            | None ->
+                "Unknown user"
+            | Some e ->
+                e##getSender () ) )
+    in
     if is_invited room then
       div
         [class' "flex h-full items-center justify-center"]
@@ -403,7 +421,10 @@ let view model room =
                 [ h3
                     [class' "m-4 text-center text-xl font-bold"]
                     [text "Room Invitation"] ]
-            ; p [class' "m-4"] [text "You've been invited to this room!"]
+            ; p
+                [class' "m-4"]
+                [ text "You've been invited to this room by "
+                ; span [class' "font-bold"] [text inviteSender] ]
             ; div
                 [class' "flex gap-4 m-4"]
                 [ Components.button_link ~msg:JoinRoom ~classes:btn_classes
