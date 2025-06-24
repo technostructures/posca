@@ -391,8 +391,8 @@ let view model room =
     in
     let invite_sender =
       let my_user_id =
-        (* room##myUserId *)
-        Matrix.Client.client##getUserId ()
+        room##myUserId
+        (* Matrix.Client.client##getUserId () *)
       in
       let room_member =
         room##getMember my_user_id
