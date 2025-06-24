@@ -92,7 +92,7 @@ and room =
   ; getThread: string -> thread Js.Nullable.t [@mel.meth]
   ; getThreads: unit -> thread array [@mel.meth]
   ; currentState: room_state
-  ; myUserId: Common.user_id
+  ; myUserId: Common.user_id Js.Nullable.t
   ; name: string
   ; relations: relations_container
   ; createThreadsTimelineSets: unit -> unit Js.Promise.t [@mel.meth]
