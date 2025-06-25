@@ -1,3 +1,13 @@
+decline = Decline
+
+join-room = Join room
+
+invited-by = You've been invited to this room by 
+
+room-invitation = Room invitation
+
+unknown-user = Unknown user
+
 change-display = Change display
 
 display-as-default = display as { $display_type } (default)
