@@ -403,32 +403,29 @@ let view model room =
       | Some e ->
           e##getSender ()
       | None ->
-          "Unknown user"
+          T.unknown_user ()
     in
     if is_invited room then
       div
-        [class' "flex h-full items-center justify-center"]
+        [class' "flex h-full items-center justify-center py-16"]
         [ div
             [ class'
-                "overflow-hidden p-2 rounded-xl border-2 border-contrast-light \
-                 bg-dominant-soft-light text-contrast-light \
-                 dark:border-contrast-dark dark:bg-dominant-soft-dark \
-                 dark:text-contrast-dark max-w-md mx-4" ]
-            [ div
-                [class' "flex justify-between"]
-                [ h3
-                    [class' "m-4 text-center text-xl font-bold"]
-                    [text "Room Invitation"] ]
+                "mx-4 flex max-w-md flex-col gap-8 overflow-hidden rounded-xl \
+                 border-2 border-contrast-light bg-dominant-soft-light p-4 \
+                 dark:border-contrast-dark dark:bg-dominant-soft-dark" ]
+            [ h3
+                [class' "text-center text-xl font-bold"]
+                [text (T.room_invitation ())]
             ; p
-                [class' "m-4"]
-                [ text "You've been invited to this room by "
+                [class' "text-center"]
+                [ text (T.invited_by () ^ " ")
                 ; span [class' "font-bold"] [text invite_sender] ]
             ; div
-                [class' "flex gap-4 m-4"]
+                [class' "flex justify-around"]
                 [ Components.button_link ~msg:JoinRoom ~classes:btn_classes
-                    "Join Room"
+                    (T.join_room ())
                 ; Components.button_link ~msg:LeaveRoom ~classes:btn_classes
-                    "Decline" ] ] ]
+                    (T.decline ()) ] ] ]
     else noNode
   in
   div ~unique:room##roomId
