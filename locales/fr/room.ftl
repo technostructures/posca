@@ -1,3 +1,13 @@
+decline = Refuser
+
+join-room = Rejoindre le salon
+
+invited-by = Vous avez été invité·e dans ce salon par 
+
+room-invitation = Invitation dans un salon
+
+unknown-user = Utilisateur·ice inconnu·e
+
 change-display = Changer l'affichage
 
 display-as-default = afficher comme { $display_type } (par défaut)

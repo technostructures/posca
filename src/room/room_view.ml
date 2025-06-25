@@ -403,7 +403,7 @@ let view model room =
       | Some e ->
           e##getSender ()
       | None ->
-          "Unknown user"
+          T.unknown_user ()
     in
     if is_invited room then
       div
@@ -418,17 +418,17 @@ let view model room =
                 [class' "flex justify-between"]
                 [ h3
                     [class' "m-4 text-center text-xl font-bold"]
-                    [text "Room Invitation"] ]
+                    [text (T.room_invitation ())] ]
             ; p
                 [class' "m-4"]
-                [ text "You've been invited to this room by "
+                [ text (T.invited_by () ^ " ")
                 ; span [class' "font-bold"] [text invite_sender] ]
             ; div
                 [class' "flex gap-4 m-4"]
                 [ Components.button_link ~msg:JoinRoom ~classes:btn_classes
-                    "Join Room"
+                    (T.join_room ())
                 ; Components.button_link ~msg:LeaveRoom ~classes:btn_classes
-                    "Decline" ] ] ]
+                    (T.decline ()) ] ] ]
     else noNode
   in
   div ~unique:room##roomId
