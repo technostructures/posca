@@ -136,7 +136,7 @@ let update model = function
   | SetCurrentRoom (room, maybe_event_id) ->
       let unset_old_room_cmd =
         match model.current_room with
-        | Room old_room ->
+        | Room old_room when old_room <> room ->
             Tea.Cmd.msg (RoomMsg (old_room, Room.UnsetCurrent))
         | _ ->
             Tea.Cmd.none
