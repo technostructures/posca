@@ -146,6 +146,16 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
     | All, _ | _, 0 ->
         (* Js.log "ALL" ; *)
         (* Js.log room; *)
+        let l =
+          let events =
+            Event.get_children_sorted ~reverse:true state room
+              timeline.timeline_window
+          in
+          Belt.Array.map events (fun child ->
+              message_view ~model ~timeline ~room ~event:child
+                ~is_indented:(level >= 1) ~level:(level + 1) () )
+          |> Belt.List.fromArray
+        in
         div
           [ classList
               [ ("mr-5 ml-5", level > 0)
@@ -156,22 +166,13 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
                    before:border-l-2"
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
-          ( Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap
-               (Event.find_or_fetch_event room timeline.timeline_window)
-          |> Event.sort_reverse
-          |. Belt.Array.map (fun child ->
-                 message_view ~model ~timeline ~room ~event:child
-                   ~is_indented:(level >= 1) ~level:(level + 1) () )
-          |> Belt.List.fromArray )
+          l
     | One child_id, _ ->
-        let children =
-          Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap
-               (Event.find_or_fetch_event room timeline.timeline_window)
-          |> Event.sort_reverse
+        let events =
+          Event.get_children_sorted ~reverse:true state room
+            timeline.timeline_window
         in
-        let previous_child, next_child = Event.get_siblings children child_id in
+        let previous_child, next_child = Event.get_siblings events child_id in
         room##findEventById child_id
         |> Js.Undefined.toOption
         |. Belt.Option.map (fun e ->

@@ -8,6 +8,8 @@ let id_color_hash id =
   in
   (char_code_sum mod 8) + 1
 
+(* Tailwind includes classes based on if it finds them in our code
+   so we have to explicitly write full classes names here *)
 let username_color user_id =
   match id_color_hash user_id with
   | 1 ->
@@ -195,10 +197,9 @@ let input_area timeline room =
   else noNode
 
 let view timeline room events =
+  Event.sort_reverse events ;
   let message_list =
-    events |> Event.sort_reverse
-    |. Belt.Array.map (message_view room)
-    |> Belt.List.fromArray
+    Belt.Array.map events (message_view room) |> Belt.List.fromArray
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in

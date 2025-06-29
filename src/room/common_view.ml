@@ -426,13 +426,10 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         noNode
     | One child_id ->
         (* Js.log "one" ; *)
-        let children =
-          Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap
-               (Event.find_or_fetch_event room timeline.timeline_window)
-          |> Event.sort
+        let events =
+          Event.get_children_sorted state room timeline.timeline_window
         in
-        let previous_child, next_child = Event.get_siblings children child_id in
+        let previous_child, next_child = Event.get_siblings events child_id in
         room##findEventById child_id
         |> Js.Undefined.toOption
         |. Belt.Option.map (fun e ->
@@ -446,17 +443,17 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         |. Belt.Option.getWithDefault noNode
     | All ->
         (* Js.log "all" ; *)
-        div
-          [classList [("mr-7 ml-10 md:ml-7", true); ("md:ml-14", large)]]
-          ( Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap
-               (Event.find_or_fetch_event room timeline.timeline_window)
-          |> Event.sort
-          |. Belt.Array.map (fun child ->
-                 (* comment_view child |> Vdom.map (eventMsg child) ) *)
-                 tree_of_cards ~model ~timeline ~room ~event:child
-                   ~is_indented:true ~on_click ~level:(level + 1) () )
-          |> Belt.List.fromArray )
+        let events =
+          Event.get_children_sorted state room timeline.timeline_window
+        in
+        let l =
+          Belt.Array.map events (fun child ->
+              (* comment_view child |> Vdom.map (eventMsg child) ) *)
+              tree_of_cards ~model ~timeline ~room ~event:child
+                ~is_indented:true ~on_click ~level:(level + 1) () )
+          |> Belt.List.fromArray
+        in
+        div [classList [("mr-7 ml-10 md:ml-7", true); ("md:ml-14", large)]] l
   in
   let thread_connector_classes =
     classList
