@@ -64,4 +64,6 @@ let run () =
     else App.start_debug_app container |. ignore
   else App.start_app container |. ignore
 
-let _ = Js.Global.setTimeout ~f:(fun _ -> run ()) 0
+let () =
+  let _ : Js.Global.timeoutId = Js.Global.setTimeout ~f:run 0 in
+  ()

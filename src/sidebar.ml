@@ -257,11 +257,9 @@ let maybe_focus_space model rooms =
   | Some room ->
       focus_space room rooms
 
-external array_sort : ('a -> 'a -> int) -> 'a array = "toSorted"
-[@@mel.send.pipe: 'a array]
-
-external array_sort_in_place : ('a -> 'a -> int) -> unit = "sort"
-[@@mel.send.pipe: 'a array]
+external array_sort : ('a -> 'a -> int) -> ('a array[@mel.this]) -> 'a array
+  = "toSorted"
+[@@mel.send]
 
 let sort ~with_space_first_child cmp rooms =
   let rec compare room1 room2 = cmp (get_room room1) (get_room room2)
@@ -745,7 +743,7 @@ let view route model =
             [ class'
                 ( "absolute top-1/2 right-2 translate-y-1/2 scale-[0.6] \
                    transform border-contrast-light dark:border-contrast-dark "
-                ^ if model.filter_name == "" then "hidden" else "visible" )
+                ^ if model.filter_name = "" then "hidden" else "visible" )
             ; title "Reset"
             ; Tea.Html.Events.onClick ResetFilterName ]
             [Icons.icon "close"] ]

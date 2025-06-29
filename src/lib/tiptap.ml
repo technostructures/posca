@@ -97,26 +97,28 @@ external toggle_ordered_list : chain -> chain = "toggleOrderedList" [@@mel.send]
 
 external toggle_task_list : chain -> chain = "toggleTaskList" [@@mel.send]
 
-external toggle_heading : heading_opt -> chain = "toggleHeading"
-[@@mel.send.pipe: chain]
+external toggle_heading : heading_opt -> (chain[@mel.this]) -> chain
+  = "toggleHeading"
+[@@mel.send]
 
 external set_horizontal_rule : chain -> chain = "setHorizontalRule" [@@mel.send]
 
-external sink_list_item : string -> chain = "sinkListItem"
-[@@mel.send.pipe: chain]
+external sink_list_item : string -> (chain[@mel.this]) -> chain = "sinkListItem"
+[@@mel.send]
 
-external lift_list_item : string -> chain = "liftListItem"
-[@@mel.send.pipe: chain]
+external lift_list_item : string -> (chain[@mel.this]) -> chain = "liftListItem"
+[@@mel.send]
 
 external undo : chain -> chain = "undo" [@@mel.send]
 
 external redo : chain -> chain = "redo" [@@mel.send]
 
-external extend_mark_range : string -> chain = "extendMarkRange"
-[@@mel.send.pipe: chain]
+external extend_mark_range : string -> (chain[@mel.this]) -> chain
+  = "extendMarkRange"
+[@@mel.send]
 
-external set_link : node_attributes -> chain = "setLink"
-[@@mel.send.pipe: chain]
+external set_link : node_attributes -> (chain[@mel.this]) -> chain = "setLink"
+[@@mel.send]
 
 external unset_link : chain -> chain = "unsetLink" [@@mel.send]
 
