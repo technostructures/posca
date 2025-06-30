@@ -163,15 +163,6 @@ let get_timeline model maybe_event =
   in
   Js.Dict.get model.timelines timeline_id
 
-let is_invited room =
-  let current_user_id = Matrix.Client.client##getUserId () in
-  let member = room##getMember current_user_id |> Js.Undefined.toOption in
-  match member with
-  | Some member when member##membership = "invite" ->
-      true
-  | _ ->
-      false
-
 let get_current_timeline model = get_timeline model model.current_event
 
 let log_timeline_window tw =
