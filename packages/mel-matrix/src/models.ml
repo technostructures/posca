@@ -88,11 +88,12 @@ and room =
   < accountData:
       account_data (* ; getLastActiveTimestamp: unit -> int [@mel.meth] *)
   ; getAccountData: string -> matrix_event Js.Undefined.t [@mel.meth]
+  ; getMyMembership: unit -> string [@mel.meth]
   ; getType: unit -> string Js.Undefined.t [@mel.meth]
   ; getThread: string -> thread Js.Nullable.t [@mel.meth]
   ; getThreads: unit -> thread array [@mel.meth]
   ; currentState: room_state
-  ; myUserId: Common.user_id Js.Nullable.t
+  ; myUserId: Common.user_id
   ; name: string
   ; relations: relations_container
   ; createThreadsTimelineSets: unit -> unit Js.Promise.t [@mel.meth]
@@ -117,8 +118,7 @@ and room =
         (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
   ; getCanonicalAlias: unit -> Common.room_alias Js.Nullable.t [@mel.meth]
   ; getAltAliases: unit -> Common.room_alias array [@mel.meth]
-  ; getMember: Common.user_id Js.nullable -> room_member Js.undefined
-        [@mel.meth] >
+  ; getMember: Common.user_id -> room_member Js.Nullable.t [@mel.meth] >
   Js.t
 
 and relations =
@@ -139,7 +139,7 @@ and room_state =
   Js.t
 
 and room_member =
-  < events: matrix_event Js.Dict.t
+  < events: < member: matrix_event Js.Undefined.t > Js.t
   ; membership: string
   ; name: string
   ; powerLevel: int
