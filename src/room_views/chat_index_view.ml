@@ -80,7 +80,11 @@ let reply_view event =
                 ; src url ]
                 []
           | None ->
-              noNode
+              Components.default_avatar
+                "mr-2 inline-block h-6 min-h-full w-6 rounded-full \
+                 border-[0.1em] border-dominant-soft-light object-cover \
+                 text-right select-none dark:border-dominant-soft-dark"
+                sender##name
         in
         let username_view =
           span
@@ -115,9 +119,13 @@ let message_view room event =
   let open Tea.Html.Attributes in
   let avatar_view =
     let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
+    let sender_object = event##sender |> Js.Nullable.toOption in
+    let sender_name =
+      match sender_object with Some e -> e##name | None -> "#"
+    in
     let image_tag =
       match
-        event##sender |> Js.Nullable.toOption
+        sender_object
         |. Belt.Option.flatMap (fun sender ->
                sender##getAvatarUrl homeserver_url 100 100 "scale"
                |> Js.Nullable.toOption )
@@ -131,7 +139,12 @@ let message_view room event =
             ; src url ]
             []
       | None ->
-          noNode
+          Components.default_avatar
+            "inline-block min-h-full rounded-full border-[0.1em] \
+             border-dominant-soft-light object-cover text-right select-none \
+             md:mr-2 dark:border-dominant-soft-dark mt-2 h-9 w-9 shrink-0 \
+             md:mr-4 md:h-10 md:w-10"
+            sender_name
     in
     div [class' "mt-2 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10"] [image_tag]
   in

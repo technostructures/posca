@@ -269,7 +269,11 @@ let view model room =
           ; src url ]
           []
     | None ->
-        noNode
+        Components.default_avatar
+          ( "mr-2 h-10 w-10 inline-block rounded-full border-2 \
+             border-dominant-soft-light object-cover \
+             dark:border-dominant-soft-dark font-bold" ^ classes )
+          room##name
   in
   let topic_view =
     let live_timeline = room##getLiveTimeline () in

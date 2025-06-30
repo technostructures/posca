@@ -202,7 +202,11 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
                 ; src url ]
                 []
           | None ->
-              noNode
+              Components.default_avatar
+                "h-10 min-h-full w-10 rounded-full border-2 \
+                 border-contrast-light object-cover select-none \
+                 dark:border-contrast-dark font-bold"
+                sender##name
         in
         div [class' "mr-2 h-10 w-10 shrink-0"] [img]
       in

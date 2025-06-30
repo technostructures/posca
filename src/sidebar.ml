@@ -597,14 +597,12 @@ let avatar_view ?(on_hover_hide = false) room =
             [img [class' ("min-h-full object-cover" ^ shape_inner); src url] []]
         ]
   | None ->
-      let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
-      div
-        [ class'
-            ( "mr-2 flex shrink-0 items-center justify-center border \
-               border-neutral-soft-dark/50 bg-dominant-soft-light uppercase \
-               select-none dark:border-neutral-soft-light/50 \
-               dark:bg-dominant-soft-dark " ^ shape_outer ) ]
-        [div [class' shape_inner] [text avatar_letter]]
+      Components.default_avatar ~rotate_text:(is_direct room)
+        ( "mr-2 flex shrink-0 items-center justify-center border \
+           border-neutral-soft-dark/50 bg-dominant-soft-light uppercase \
+           select-none dark:border-neutral-soft-light/50 \
+           dark:bg-dominant-soft-dark " ^ shape_outer )
+        room##name
 
 (* TODO: avatar for direct rooms *)
 

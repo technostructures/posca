@@ -9,6 +9,10 @@ let message_view_sender ?(additional_classes = "") room event =
   | Some sender ->
       let avatar_view =
         let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
+        let classes =
+          "h-10 min-h-full w-10 rounded-full border-2 border-contrast-light \
+           object-cover md:h-16 md:w-16 dark:border-contrast-dark"
+        in
         let img =
           match
             sender##getAvatarUrl homeserver_url 100 100 "scale"
@@ -23,7 +27,7 @@ let message_view_sender ?(additional_classes = "") room event =
                 ; src url ]
                 []
           | None ->
-              noNode
+              Components.default_avatar classes sender##rawDisplayName
         in
         div [class' "mr-2 h-10 w-10 shrink-0 md:h-16 md:w-16"] [img]
       in
