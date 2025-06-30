@@ -260,3 +260,20 @@ let event_triggers_unread_count event =
   else if event##getType () = "m.room.message" && not (event##isRedacted ())
   then true
   else false
+
+type membership = Ban | Invite | Join | Knock | Leave | Other
+
+let get_my_membership room =
+  match room##getMyMembership () with
+  | "ban" ->
+      Ban
+  | "invite" ->
+      Invite
+  | "join" ->
+      Join
+  | "knock" ->
+      Knock
+  | "leave" ->
+      Leave
+  | _ ->
+      Other
