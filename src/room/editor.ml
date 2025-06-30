@@ -334,7 +334,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       title' msg =
     button
       [ classList
-          [ ( "flex w-8 shrink-0 cursor-default cursor-pointer justify-center \
+          [ ( "flex w-8 shrink-0 cursor-pointer justify-center \
                border-dominant-light py-1 text-contrast-light \
                hover:text-contrast-light/50 disabled:text-neutral-soft-dark/20 \
                dark:border-dominant-dark dark:text-contrast-dark/50 \
