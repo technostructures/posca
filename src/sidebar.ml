@@ -380,18 +380,19 @@ let order model rooms =
   | Recent ->
       sort_recent rooms
 
+let is_invited room = Matrix.get_my_membership room = Invite
+
 let is_invited_to_any_room rooms =
   let rec check_invites = function
     | Room room ->
-        Room.is_invited room
+        is_invited room
     | Space (room, children) ->
-        Room.is_invited room || Belt.Array.some children check_invites
+        is_invited room || Belt.Array.some children check_invites
   in
   Belt.Array.some rooms check_invites
 
 let apply_filters model rooms =
-  if model.filter_invitations then
-    filter_tree Room.is_invited rooms |> order model
+  if model.filter_invitations then filter_tree is_invited rooms |> order model
   else if
     model.filter_space
     && not (model.filter_room || model.filter_direct || model.filter_favorites)
@@ -634,7 +635,7 @@ let rec room_view route = function
       let open Tea.Html in
       let open Tea.Html.Attributes in
       let invitation_badge =
-        if Room.is_invited room then
+        if is_invited room then
           div
             [ class'
                 "absolute right-0 bg-gradient-to-r from-transparent \
