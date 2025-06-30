@@ -81,6 +81,13 @@ let get_content model =
         Html (md, html)
       else Plain md
 
+let is_editor_content_empty model =
+  match get_content model with
+  | Html (md, _) ->
+      String.trim md = ""
+  | Plain md ->
+      String.trim md = ""
+
 let update model = function
   | ToggleEditor is_rich_text ->
       if is_rich_text then
@@ -327,7 +334,7 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       title' msg =
     button
       [ classList
-          [ ( "flex w-8 shrink-0 cursor-default cursor-pointer justify-center \
+          [ ( "flex w-8 shrink-0 cursor-pointer justify-center \
                border-dominant-light py-1 text-contrast-light \
                hover:text-contrast-light/50 disabled:text-neutral-soft-dark/20 \
                dark:border-dominant-dark dark:text-contrast-dark/50 \
@@ -536,5 +543,9 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     [ hide_button
     ; view_inner ~send_on_enter ~thin ~textarea_classes model
     ; button
-        [class' "ml-2"; type' "submit"; onClick send]
+        [ class'
+            "ml-2 cursor-pointer disabled:cursor-default disabled:opacity-50"
+        ; type' "submit"
+        ; onClick send
+        ; Attributes.disabled (is_editor_content_empty model) ]
         [Icons.icon ~class':"h-5 w-5" "send2"] ]
