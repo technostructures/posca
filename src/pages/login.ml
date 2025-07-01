@@ -42,6 +42,7 @@ let login_to_remote_server_cmd model =
 let save_cmd login_response =
   [ Tea.Ex.LocalStorage.setItem "access_token" login_response##access_token
   ; Tea.Ex.LocalStorage.setItem "user_id" login_response##user_id
+  ; Tea.Ex.LocalStorage.setItem "device_id" login_response##device_id
   ; Tea.Ex.LocalStorage.setItem "base_url" Matrix.Client.client##baseUrl
   ; Tea.Ex.LocalStorage.setItem "is_guest" "false"
     (* login_response##home_server *)
@@ -77,6 +78,10 @@ let update model = function
       ({model with waiting= true}, cmd)
   | LoggedIn (Ok res) ->
       let () = Js.log res in
+      Matrix.Client.set_client
+      @@ Matrix.Client.create_client_with_token ~base_url:res##home_server
+           ~user_id:res##user_id ~device_id:res##device_id res##access_token
+           false ;
       Matrix.Client.trigger_client_start () ;
       (init (), Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res])
   | LoggedIn (Error err) ->
