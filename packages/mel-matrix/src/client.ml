@@ -304,6 +304,7 @@ external get_http_uri_for_mxc :
 external create_client_params :
      < baseUrl: string
      ; userId: string Js.Undefined.t
+     ; deviceId: string Js.Undefined.t
      ; refreshToken: string Js.Undefined.t
      ; tokenRefreshFunction: Oidc.token_refresh_function Js.Undefined.t
      ; accessToken: string
