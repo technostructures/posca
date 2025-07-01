@@ -26,6 +26,9 @@ export default defineConfig({
       },
     },
   },
+  optimizeDeps: {
+    exclude: ["@matrix-org/matrix-sdk-crypto-wasm"]
+  },
   plugins: [
     melangePlugin({
       emitDir: "src",
