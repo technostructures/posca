@@ -38,6 +38,8 @@
     "@tiptap/extension-typography": "^2.2.4",
     "@tiptap/pm": "^2.2.4",
     "@tiptap/starter-kit": "^2.2.4",
+    "@matrix-org/olm": "3.2.15",
+    "bucklescript-tea": "^0.15.0",
     "bytesize-icons": "^1.4.0",
     "custom-media-element": "^1.4.2",
     "dompurify": "^3.1.0",
@@ -46,6 +48,10 @@
     "matrix-js-sdk": "^37.0.0",
     "media-chrome": "^4.4.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
-    "tiptap-markdown": "^0.8.10"
+    "tiptap-markdown": "^0.8.10",
+    "rollup-plugin-polyfill-node": "^0.12.0",
+    "tablecloth-bucklescript": "git+https://gitlab.com/imago-project/tablecloth.git#fork",
+    "tailwindcss": "^3.3.3",
+    "vite-plugin-node-polyfills": "^0.12.0"
   }
 }

@@ -41,6 +41,8 @@ type create_room_response =
 
 type store
 
+type crypto_store
+
 type indexed_db
 
 type local_storage
@@ -53,8 +55,14 @@ type indexed_db_store_opts =
   ; dbName: string
   ; workerFactory: unit -> indexed_db_worker }
 
+type indexed_db_crypto_store_opts = {indexedDB: indexed_db; dbName: string}
+
 external new_indexed_db_store : indexed_db_store_opts -> store
   = "IndexedDBStore"
+[@@mel.new] [@@mel.module "matrix-js-sdk"]
+
+external new_indexed_db_crypto_store :
+  indexed_db_crypto_store_opts -> crypto_store = "IndexedDBCryptoStore"
 [@@mel.new] [@@mel.module "matrix-js-sdk"]
 
 type client_config_part =
@@ -151,6 +159,7 @@ type client =
       -> < event_id: string > Js.t Js.Promise.t
         [@mel.meth]
   ; store: Store.t
+  ; initCrypto: unit -> unit Js.Promise.t [@mel.meth]
   ; getRoom: Common.room_id -> Models.room Js.Nullable.t
         [@mel.meth]
         (* ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t *)
@@ -267,8 +276,12 @@ external once :
 [@@mel.send]
 
 external create_client :
-  < baseUrl: string ; timelineSupport: bool ; store: store > Js.t -> client
-  = "createClient"
+     < baseUrl: string
+     ; timelineSupport: bool
+     ; store: store
+     ; crypto_store: crypto_store Js.Undefined.t >
+     Js.t
+  -> client = "createClient"
 [@@mel.module "matrix-js-sdk"]
 
 external get_http_uri_for_mxc :
@@ -291,7 +304,9 @@ external create_client_params :
      ; tokenRefreshFunction: Oidc.token_refresh_function Js.Undefined.t
      ; accessToken: string
      ; timelineSupport: bool
-     ; store: store >
+     ; store: store
+     ; cryptoStore: crypto_store Js.Undefined.t
+     (* ; deviceId: device_id  *) >
      Js.t
   -> client = "createClient"
 [@@mel.module "matrix-js-sdk"]

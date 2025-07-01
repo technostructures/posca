@@ -208,6 +208,9 @@ let filter_displayable events =
       with
       | false, false, false, "m.room.message" ->
           true
+      | false, false, false, "m.room.encrypted" ->
+          Js.log "Marked m.room.encrypted as displayable :o" ;
+          true
       | _ ->
           false )
 

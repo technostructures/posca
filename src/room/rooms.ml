@@ -198,6 +198,15 @@ let update model = function
                  , Room.GotEvent
                      (event, to_start_of_timeline, removed, data, is_current) )
               )
+        | Some event_room, "m.room.encrypted" ->
+            Js.log "Got msgtype m.room.encrypted" ;
+            let is_current = model.current_room = Room event_room in
+            Tea.Cmd.msg
+              (RoomMsg
+                 ( event_room
+                 , Room.GotEvent
+                     (event, to_start_of_timeline, removed, data, is_current) )
+              )
         | _ ->
             Tea.Cmd.none
       in

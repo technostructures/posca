@@ -211,6 +211,7 @@ let save_cmd guest_params =
   ; Tea.Ex.LocalStorage.setItem "user_id" guest_params.user_id
   ; Tea.Ex.LocalStorage.setItem "base_url" Matrix.Client.default_server
   ; Tea.Ex.LocalStorage.setItem "is_guest" "true"
+  ; Tea.Ex.LocalStorage.setItem "device_id" guest_params.device_id
     (* login_response##home_server *)
     (* can't do that because synapse strips the port from the homeserver url *)
   ]
@@ -261,12 +262,15 @@ let update = function
       create_oidc_client ~issuer ~client_id ~device_id ~id_token_claims
         ~base_url ~user_id ~refresh_token ~access_token ~is_guest ;
       Tea.Cmd.none
-  | RestoredSession (Ok {access_token; user_id; base_url; is_guest; _}) ->
+  | RestoredSession
+      (* (Ok {access_token; user_id; base_url; maybe_device_id; is_guest; _}) -> *)
+      (Ok {access_token; user_id; base_url; is_guest; _}) ->
       let () = Js.log "restored access token" in
       Matrix.Client.set_client
       @@ Matrix.Client.create_client_with_token ~base_url ~user_id access_token
            is_guest ;
       Matrix.Client.client##setGuest is_guest ;
+      (* maybe_device_id?? *)
       Matrix.Client.trigger_client_start () ;
       Tea.Cmd.none
   | RestoredSession (Error err) ->

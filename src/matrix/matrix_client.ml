@@ -35,19 +35,33 @@ let new_store db_name =
     ; dbName= db_name
     ; workerFactory= (fun () -> new_indexed_db_worker ()) }
 
+let new_crypto_store =
+  Matrix_sdk.Client.new_indexed_db_crypto_store
+    {indexedDB= window_indexed_db; dbName= "posca:crypto"}
+  |> Js.Undefined.return
+
 let create_client is_guest =
   let _ = Js.log default_server in
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
+  let crypto_store = new_crypto_store in
   Matrix_sdk.Client.create_client
-    [%mel.obj {baseUrl= default_server; store; timelineSupport= true}]
+    [%mel.obj
+      {baseUrl= default_server; store; crypto_store; timelineSupport= true}]
 
+(* FIXME: what should crypto store be here? *)
 let create_client_to_server server =
   let _ = Js.log server in
   let store = new_store "posca:logged-in" in
+  let crypto_store = new_crypto_store in
   let s =
     Matrix_sdk.Client.create_client
-      [%mel.obj {baseUrl= server; store; timelineSupport= true}]
+      (* [%mel.obj
+        { baseUrl= server
+        ; store
+        ; crypto_store= Js.undefined
+        ; timelineSupport= true }] *)
+      [%mel.obj {baseUrl= server; store; crypto_store; timelineSupport= true}]
   in
   Js.log s ; s
 
@@ -55,24 +69,38 @@ let create_client_with_token ?(base_url = default_server) ?user_id
     ?refresh_token ?token_refresh_function access_token is_guest =
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
+  let crypto_store = if is_guest then Js.undefined else new_crypto_store in
   let login_map =
     [%mel.obj
       { baseUrl= base_url
       ; accessToken= access_token
-      ; userId= Js.Undefined.fromOption user_id
+      ; userId=
+          Js.Undefined.fromOption user_id
+          (* ; deviceId= Js.Undefined.fromOption device_id *)
+          (* ; deviceId= Js.Undefined.fromOption maybe_device_id *)
       ; refreshToken= Js.Undefined.fromOption refresh_token
       ; tokenRefreshFunction= Js.Undefined.fromOption token_refresh_function
       ; timelineSupport= true
-      ; store }]
+      ; store
+      ; cryptoStore= crypto_store }]
   in
   Matrix_sdk.Client.create_client_params login_map
 
 (* external start_client : client -> unit = "startClient" [@@mel.send] *)
 
+let setup_crypto () =
+  let set_olm_options =
+    [%mel.raw {|window.OLM_OPTIONS = undefined|}] |> ignore
+  in
+  let locate_file () = Matrix_sdk.Olm.olm_wasm_path in
+  set_olm_options ;
+  Matrix_sdk.Olm.init [%mel.obj {locateFile= locate_file}]
+  |> Js.Promise.then_ (fun _ -> client##initCrypto ())
+
 let start_client () =
   client##setMaxListeners 500 ;
   let threadSupport = not @@ client##isGuest () in
-  client##store##startup ()
+  Js.Promise.all [|setup_crypto (); client##store##startup ()|]
   |> Js.Promise.then_ (fun _ ->
          Js.log "START CLIENT" ;
          client##startClient {threadSupport} )
