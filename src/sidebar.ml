@@ -529,8 +529,15 @@ let equal_to_room room (route : Router.route) =
   | _ ->
       false
 
-let header_dropdown () =
+let header_dropdown model =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
+    let sort_text, sort_icon =
+      match model.sort_order with
+      | Alphabetical ->
+          (T.sort_by_recent (), "alphabetical")
+      | Recent ->
+          (T.sort_by_alphabetical (), "recent")
+    in
     Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
       ~items:
         [ Components.button_link
@@ -538,7 +545,8 @@ let header_dropdown () =
             ~icon:"plus" (T.new_room ())
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, None))
-            ~icon:"plus" (T.new_space ()) ]
+            ~icon:"plus" (T.new_space ())
+        ; Components.button_link ~msg:ToggleOrder ~icon:sort_icon sort_text ]
       ~button_icon:"ellipsis-vertical" ~button_label:(T.more ())
   else Tea.Html.noNode
 
@@ -848,26 +856,6 @@ let view route model =
                                  dark:hover:text-contrast-dark/50" ]
                             [text room##name] ] ] ) ] ]
     in
-    let sort_button () =
-      let tooltip, icon =
-        match model.sort_order with
-        | Alphabetical ->
-            (T.sort_by_recent (), "alphabetical")
-        | Recent ->
-            (T.sort_by_alphabetical (), "recent")
-      in
-      div
-        [class' "flex items-center"]
-        [ button
-            [ Tea.Html.Events.onClick toggleOrder
-            ; Icons.aria_label tooltip
-            ; title tooltip
-            ; class'
-                "fill-contrast-light stroke-contrast-light \
-                 hover:text-contrast-light/50 dark:fill-contrast-dark \
-                 dark:stroke-contrast-dark dark:hover:text-contrast-dark/50" ]
-            [Icons.icon ~class':"inline-block h-8! w-8! cursor-pointer" icon] ]
-    in
     let has_active_filters =
       Belt.List.some
         [ model.filter_space
@@ -914,7 +902,7 @@ let view route model =
                chrome:after:right-5" ]
           [ div
               [class' "flex h-12 items-center justify-between duration-500"]
-              [filter_name_field; header_dropdown ()]
+              [filter_name_field; header_dropdown model]
           ; div
               [ class'
                   "relative flex flex-row overflow-y-auto justify-between pr-2 \
@@ -943,8 +931,7 @@ let view route model =
                     (*     model.filter_microblogging *)
                     (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
                     (*     model.filter_media ] *)
-                  ; reset_button ]
-              ; sort_button () ]
+                  ; reset_button ] ]
           ; focused_space_bar () ] ]
   in
   let header_content () =
