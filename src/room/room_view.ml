@@ -114,6 +114,30 @@ let delete_message_modal confirm_delete_message =
     ~body':(T.delete_message_confirm ())
     ?confirm_msg:msg ~confirm_text:(T.delete ()) ()
 
+let invite_user_modal model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
+  modal ~room_modal:Room_modals.InviteUser ~title':(T.invite_user ())
+    [ input'
+        [ type' "text"
+        ; placeholder (T.enter_user_id ())
+        ; value model.invite_user_id
+        ; onInput setInviteUserId
+        ; class' "m-4 p-2 border rounded" ]
+        []
+    ; div
+        [class' "flex justify-around mb-4"]
+        [ button
+            [ class' "border px-4 py-2 rounded"
+            ; onClick (closeModal Room_modals.InviteUser) ]
+            [text (T.cancel ())]
+        ; button
+            [ class' "border px-4 py-2 rounded"
+            ; onClick sendInvite
+            ; disabled (model.invite_user_id = "") ]
+            [text (T.invite ())] ] ]
+
 let events_for_index room timeline_window =
   match timeline_window##getEvents () with
   | [||] ->
@@ -345,6 +369,8 @@ let view model room =
         [ Components.button_link
             ~msg:(showModal SelectNewDisplay)
             ~icon:"eye" (T.change_display ())
+        ; Components.button_link ~msg:(showModal InviteUser) ~icon:"plus"
+            (T.invite_user ())
         ; Components.button_link
             ~msg:(showModal ConfirmLeaveRoom)
             ~icon:"sign-out" (T.leave_room ()) ]
@@ -435,5 +461,6 @@ let view model room =
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message
       ; coming_soon_modal
+      ; invite_user_modal model
       ; room_header ]
     @ content )
