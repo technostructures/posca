@@ -23,6 +23,9 @@ type msg =
   | CloseModal of Room_modals.modal
   | RedactMessage of Matrix.matrix_event
   | RedactedMessage of (< event_id: string > Js.t, string) result
+  | SetInviteUserId of string
+  | SendInvite
+  | InviteSent of (unit, string) result
 [@@deriving accessors]
 
 type model =
@@ -32,7 +35,8 @@ type model =
   ; timelines: Timeline.model Js.Dict.t
   ; current_thread: string option (* TODO: current_event may be enough *)
   ; current_event: Matrix.matrix_event option
-  ; confirm_delete_message: Matrix.matrix_event option }
+  ; confirm_delete_message: Matrix.matrix_event option
+  ; invite_user_id: string }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -107,6 +111,12 @@ let msg_to_string = function
       "RedactMessage"
   | RedactedMessage _ ->
       "RedactedMessage"
+  | SetInviteUserId _ ->
+      "SetInviteUserId"
+  | SendInvite ->
+      "SendInvite"
+  | InviteSent _ ->
+      "InviteSent"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -219,7 +229,8 @@ let init room maybe_event_id =
     ; current_room= false
     ; current_thread= None
     ; current_event= None
-    ; confirm_delete_message= None }
+    ; confirm_delete_message= None
+    ; invite_user_id= "" }
   , init_room_cmd room maybe_event_id )
 
 let change_display_cmd display room =
@@ -465,4 +476,21 @@ let update (room : Matrix.room) model = function
   | RedactedMessage (Error err) ->
       let () = Js.log err in
       (* TODO: show an error message *)
+      (model, Tea.Cmd.none)
+  | SetInviteUserId user_id ->
+      ({model with invite_user_id= user_id}, Tea.Cmd.none)
+  | SendInvite ->
+      let cmd =
+        if model.invite_user_id = "" then Tea.Cmd.none
+        else
+          Matrix.Client.client##invite room##roomId model.invite_user_id None
+          |. Tea_promise.result inviteSent
+      in
+      ({model with invite_user_id= ""}, cmd)
+  | InviteSent (Ok _res) ->
+      (* TODO: Show success message *)
+      (model, Tea.Cmd.msg (CloseModal InviteUser))
+  | InviteSent (Error err) ->
+      (* TODO: Show error message *)
+      let () = Js.log ("Invite failed: " ^ err) in
       (model, Tea.Cmd.none)

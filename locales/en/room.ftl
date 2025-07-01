@@ -73,3 +73,8 @@ new-post = New post
 message-deleted = Message deleted
 
 more = More
+
+invite-user = Invite user
+enter-user-id = Enter user ID
+cancel = Cancel
+invite = Invite
