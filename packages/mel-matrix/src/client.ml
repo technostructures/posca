@@ -94,6 +94,7 @@ type client =
   ; getHomeserverUrl: unit -> string [@mel.meth]
   ; getAccessToken: unit -> access_token [@mel.meth]
   ; getDomain: unit -> string [@mel.meth]
+  ; initRustCrypto: unit -> unit Js.Promise.t [@mel.meth]
   ; startClient: start_client_opts -> unit Js.Promise.t [@mel.meth]
   ; stopClient: unit -> unit [@mel.meth]
   ; removeAllListeners: unit -> unit [@mel.meth]

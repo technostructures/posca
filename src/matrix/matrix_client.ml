@@ -74,6 +74,10 @@ let start_client () =
   let threadSupport = not @@ client##isGuest () in
   client##store##startup ()
   |> Js.Promise.then_ (fun _ ->
+         (* @TODO: provide a pickle key to encrypt crypto store *)
+         if not @@ client##isGuest () then client##initRustCrypto ()
+         else Js.Promise.resolve () )
+  |> Js.Promise.then_ (fun _ ->
          Js.log "START CLIENT" ;
          client##startClient {threadSupport} )
 
