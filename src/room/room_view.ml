@@ -15,6 +15,33 @@ let display_to_icon = function
       "video"
 (* "upload" *)
 
+let topic_view room =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let live_timeline = room##getLiveTimeline () in
+  let live_state = live_timeline##getState "f" in
+  match live_state |> Js.Undefined.toOption with
+  | None ->
+      noNode
+  | Some state -> (
+      let topic_events = state##getStateEvents "m.room.topic" in
+      match Belt.Array.get topic_events 0 with
+      | None ->
+          noNode
+      | Some topic_event -> (
+          let topic_content = topic_event##getContent () in
+          let parsed_content =
+            Matrix_sdk.Content_helpers.parse_topic_content topic_content
+          in
+          let classes =
+            "text-contrast-light/50 italic dark:text-contrast-dark/50"
+          in
+          match parsed_content##html |> Js.Undefined.toOption with
+          | None ->
+              div [class' classes] [text parsed_content##text]
+          | Some s ->
+              div [class' classes; Vdom.prop "innerHTML" s] [] ) )
+
 let modal ~room_modal ~title' content' =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -113,6 +140,27 @@ let delete_message_modal confirm_delete_message =
   confirm_modal ~room_modal:ConfirmDeleteMessage ~title':(T.delete_message ())
     ~body':(T.delete_message_confirm ())
     ?confirm_msg:msg ~confirm_text:(T.delete ()) ()
+
+let room_settings_modal (_model : Room.model) (room : Matrix.room) =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let content' =
+    [ div
+        [class' "m-4"]
+        [ div
+            [class' "mb-2"]
+            [ strong [class' "font-semibold"] [text "Room Name: "]
+            ; span [class' "ml-1"] [text room##name] ]
+        ; div
+            [class' "mb-2"]
+            [ strong [class' "font-semibold"] [text "Room ID: "]
+            ; span [class' "ml-1"] [text room##roomId] ]
+        ; div
+            [class' "mb-2"]
+            [strong [class' "font-semibold"] [text "Topic: "]; topic_view room]
+        ] ]
+  in
+  modal ~room_modal:RoomSettingsModal ~title':"Room Info & Settings" content'
 
 let events_for_index room timeline_window =
   match timeline_window##getEvents () with
@@ -271,35 +319,13 @@ let view model room =
     | None ->
         noNode
   in
-  let topic_view =
-    let live_timeline = room##getLiveTimeline () in
-    let live_state = live_timeline##getState "f" in
-    match live_state |> Js.Undefined.toOption with
-    | None ->
-        noNode
-    | Some state -> (
-        let topic_events = state##getStateEvents "m.room.topic" in
-        match Belt.Array.get topic_events 0 with
-        | None ->
-            noNode
-        | Some topic_event -> (
-            let topic_content = topic_event##getContent () in
-            let parsed_content =
-              Matrix_sdk.Content_helpers.parse_topic_content topic_content
-            in
-            let classes =
-              "text-contrast-light/50 italic dark:text-contrast-dark/50"
-            in
-            match parsed_content##html |> Js.Undefined.toOption with
-            | None ->
-                div [class' classes] [text parsed_content##text]
-            | Some s ->
-                div [class' classes; Vdom.prop "innerHTML" s] [] ) )
-  in
   let room_dropdown =
     Components.ClickDropdown.element "mr-2 font-light"
       ~items:
         [ Components.button_link
+            ~msg:(showModal RoomSettingsModal)
+            ~icon:"info" "Room Info & Settings"
+        ; Components.button_link
             ~msg:(showModal SelectNewDisplay)
             ~icon:"eye" (T.change_display ())
         ; Components.button_link
@@ -375,7 +401,7 @@ let view model room =
                          transition-all duration-500 ease-in-out \
                          peer-checked:max-h-96 peer-checked:whitespace-normal"
                     ]
-                    [topic_view] ] ] ]
+                    [topic_view room] ] ] ]
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
@@ -385,6 +411,7 @@ let view model room =
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message
       ; coming_soon_modal
+      ; room_settings_modal model room
       ; room_header ]
     @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
     )
