@@ -158,8 +158,17 @@ type client =
       -> Models.event_content
       -> < event_id: string > Js.t Js.Promise.t
         [@mel.meth]
-  ; store: Store.t
-  ; initCrypto: unit -> unit Js.Promise.t [@mel.meth]
+  ; store:
+      Store.t
+      (* initRustCrypto(
+    args?: {
+        cryptoDatabasePrefix?: string;
+        storageKey?: Uint8Array<ArrayBufferLike>;
+        storagePassword?: string;
+        useIndexedDB?: boolean;
+    },
+): Promise<void> *)
+  ; initRustCrypto: unit -> unit Js.Promise.t [@mel.meth]
   ; getRoom: Common.room_id -> Models.room Js.Nullable.t
         [@mel.meth]
         (* ; resolveRoomAlias: Common.room_id -> < room_id: string > Js.t Js.Promise.t *)
@@ -278,7 +287,7 @@ external once :
 external create_client :
      < baseUrl: string
      ; timelineSupport: bool
-     ; store: store
+     ; store: store (* ; deviceId: string option  *)
      ; crypto_store: crypto_store Js.Undefined.t >
      Js.t
   -> client = "createClient"

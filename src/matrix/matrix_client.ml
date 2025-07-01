@@ -95,7 +95,7 @@ let setup_crypto () =
   let locate_file () = Matrix_sdk.Olm.olm_wasm_path in
   set_olm_options ;
   Matrix_sdk.Olm.init [%mel.obj {locateFile= locate_file}]
-  |> Js.Promise.then_ (fun _ -> client##initCrypto ())
+  |> Js.Promise.then_ (fun _ -> client##initRustCrypto ())
 
 let start_client () =
   client##setMaxListeners 500 ;

@@ -265,7 +265,9 @@ let update model = function
       let base_url = Matrix.Client.client##baseUrl in
       Matrix.Client.set_client
       @@ Matrix.Client.create_client_with_token ~base_url ~user_id:res##user_id
-           res##access_token false ;
+           (* ~device_id:res##device_id res##access_token false ; *)
+           res##access_token
+           false ;
       Matrix.Client.trigger_client_start () ;
       (init (), Tea.Cmd.batch [Tea.Cmd.msg (GoTo Index); save_cmd res base_url])
   | AttemptedAuth (Error err) -> (
