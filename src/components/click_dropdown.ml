@@ -190,8 +190,9 @@ let element ?button_text ?button_icon classes ~button_label ~items =
         ; (match button_text with Some t -> text t | None -> noNode) ]
     ; ul
         [ class'
-            "click-dropdown__menu text-contrast-light dark:text-contrast-dark \
-             border-contrast-light dark:border-contrast-dark absolute z-1000 \
-             mr-6 hidden w-auto overflow-hidden rounded-xl border-2 \
-             bg-dominant-soft-light dark:bg-dominant-soft-dark" ]
+            "click-dropdown__menu absolute z-1000 mr-6 hidden w-auto \
+             overflow-hidden rounded-xl border-2 border-contrast-light \
+             bg-dominant-soft-light text-contrast-light \
+             dark:border-contrast-dark dark:bg-dominant-soft-dark \
+             dark:text-contrast-dark" ]
         (Belt.List.map items item_view) ]

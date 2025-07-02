@@ -254,7 +254,7 @@ let view model =
           , true ) ] ]
     [ div
         [ id "overlay"
-        ; class' "h-full left-0 w-full top-0 fixed opacity-1 hidden z-500" ]
+        ; class' "fixed top-0 left-0 z-500 hidden h-full w-full opacity-1" ]
         []
     ; prompt_view ()
     ; Header.view model.header |> Vdom.map headerMsg
