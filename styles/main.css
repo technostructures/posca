@@ -108,7 +108,6 @@
   &::before {
     content: "";
     position: fixed;
-    top: 60;
     width: 100%;
     height: 20px;
     background: linear-gradient(
