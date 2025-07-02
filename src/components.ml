@@ -40,7 +40,9 @@ let button_link ?unique ?msg ?route ?icon ?image ?(icon_only = false)
   let link_inner =
     match (icon, image) with
     | Some icon, _ ->
-        [Icons.icon icon; link_text]
+        [ Icons.icon ~class':"stroke-contrast-light dark:stroke-contrast-dark"
+            icon
+        ; link_text ]
     | _, Some image ->
         [image; link_text]
     | _ ->

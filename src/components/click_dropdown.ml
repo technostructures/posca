@@ -75,39 +75,8 @@ let set_position reference_element floating_element =
          position floating_element coord ;
          Js.Promise.resolve () )
   |> ignore
-(* let is_below_scrollable_ancestor items_list = *)
-(*   let items_list_bottom = *)
-(*     Webapi.Dom.Element.getBoundingClientRect items_list *)
-(*     |> Webapi.Dom.DomRect.bottom *)
-(*   in *)
-(*   let scrollable_ancestor_bottom = *)
-(*     Webapi.Dom.Element.closest ".overflow-y-scroll" items_list *)
-(*     |. Belt.Option.getWithDefault *)
-(*          (Webapi.Dom.Document.documentElement Webapi.Dom.document) *)
-(*     |> Webapi.Dom.Element.getBoundingClientRect |> Webapi.Dom.DomRect.bottom *)
-(*   in *)
-(*   items_list_bottom > scrollable_ancestor_bottom *)
-(* in *)
-(* let set_position_downwards items_list = *)
-(*   Webapi.Dom.Element.classList items_list *)
-(*   |> Webapi.Dom.DomTokenList.remove "bottom-0" ; *)
-(*   Webapi.Dom.Element.classList items_list *)
-(*   |> Webapi.Dom.DomTokenList.add "top-0" *)
-(* in *)
-(* let set_position_upwards items_list = *)
-(*   Webapi.Dom.Element.classList items_list *)
-(*   |> Webapi.Dom.DomTokenList.remove "top-0" ; *)
-(*   Webapi.Dom.Element.classList items_list *)
-(*   |> Webapi.Dom.DomTokenList.add "bottom-0" *)
-(* in *)
-(* let items_list = dropdown_items_list dropdown in *)
-(* set_position_downwards items_list ; *)
-(* if is_below_scrollable_ancestor items_list then *)
-(*   set_position_upwards items_list *)
 
 let currently_open : Dom.element option ref = ref None
-
-let dropdown_key : int ref = ref 0
 
 let show element =
   Webapi.Dom.Element.classList element |> Webapi.Dom.DomTokenList.add "block!"
@@ -124,15 +93,26 @@ let remove element =
            (Webapi.Dom.Element.asNode parent)
          |> ignore )
 
+let show_overlay () =
+  Webapi.Dom.document
+  |> Webapi.Dom.Document.getElementById "overlay"
+  |. Belt.Option.forEach (fun overlay -> show overlay)
+
+let hide_overlay () =
+  Webapi.Dom.document
+  |> Webapi.Dom.Document.getElementById "overlay"
+  |. Belt.Option.forEach (fun overlay -> hide overlay)
+
 let open_dropdown dropdown =
   let reference_element = dropdown_button dropdown in
   let origal_floating_element = dropdown_items_list dropdown in
   let floating_element = clone_to_body origal_floating_element in
   show floating_element ;
   set_position reference_element floating_element ;
+  show_overlay () ;
   floating_element
 
-let close_dropdown dropdown_list = remove dropdown_list
+let close_dropdown dropdown_list = remove dropdown_list ; hide_overlay ()
 
 let toggle_clicked_dropdown clicked_dropdown =
   match !currently_open with
@@ -211,7 +191,7 @@ let element ?button_text ?button_icon classes ~button_label ~items =
     ; ul
         [ class'
             "click-dropdown__menu text-contrast-light dark:text-contrast-dark \
-             border-contrast-light dark:border-contrast-dark absolute z-99999 \
+             border-contrast-light dark:border-contrast-dark absolute z-1000 \
              mr-6 hidden w-auto overflow-hidden rounded-xl border-2 \
              bg-dominant-soft-light dark:bg-dominant-soft-dark" ]
         (Belt.List.map items item_view) ]
