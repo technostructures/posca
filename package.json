@@ -31,6 +31,7 @@
     "vite-plugin-svg-icons-next": "^2.0.1"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.7.2",
     "@tiptap/core": "^2.2.4",
     "@tiptap/extension-link": "^2.2.4",
     "@tiptap/extension-task-item": "^2.2.4",
