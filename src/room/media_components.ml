@@ -68,7 +68,8 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
            [--media-control-hover-background:--alpha(var(--color-neutral-dark)/70%)] "
         ^ classes )
       (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
-    ; Vdom.attribute "" "gesturesdisabled" "true" ]
+    ; Vdom.attribute "" "gesturesdisabled" "true"
+    ; Vdom.attribute "" "lang" !Locale.get ]
     [ Vdom.fullnode "" "matrix-video" "" ""
         [ class' media_classes
         ; controls false
@@ -133,7 +134,8 @@ let audio_to_html ?(allow_direct_links = true) ?(classes = "")
     [ class' classes
       (* ; style "--media-background-color" "var(--color-dominant-dark)" *)
     ; Vdom.attribute "" "gesturesdisabled" "true"
-    ; Vdom.attribute "" "audio" "true" ]
+    ; Vdom.attribute "" "audio" "true"
+    ; Vdom.attribute "" "lang" !Locale.get ]
     [ Vdom.fullnode "" "matrix-audio" "" ""
         [ class' ""
         ; controls false
@@ -146,17 +148,21 @@ let audio_to_html ?(allow_direct_links = true) ?(classes = "")
         []
     ; (if controls_enabled then controls_view () else Tea.Html.noNode) ]
 
-external media_chrome : string = "media-chrome" [@@mel.module]
+external import_media_chrome : unit = "media-chrome" [@@mel.module]
 
-external media_chrome_matrix_video : string
+external import_media_chrome_matrix_video : unit
   = "../lib/media_chrome_matrix_video.js"
 [@@mel.module]
 
-external media_chrome_matrix_audio : string
+external import_media_chrome_matrix_audio : unit
   = "../lib/media_chrome_matrix_audio.js"
 [@@mel.module]
 
+external import_media_chrome_lang_fr : unit = "media-chrome/lang/fr.js"
+[@@mel.module]
+
 let () =
-  Js.log media_chrome ;
-  Js.log media_chrome_matrix_video ;
-  Js.log media_chrome_matrix_audio
+  import_media_chrome ;
+  import_media_chrome_matrix_video ;
+  import_media_chrome_matrix_audio ;
+  import_media_chrome_lang_fr

@@ -10,6 +10,7 @@ type error =
   | NeedsEmail
   | UnknownError
   | NoError
+  | RegistrationDisabled
 
 type step =
   | HomeserverConfig
@@ -278,6 +279,9 @@ let update model = function
           ({model with step= Credentials; error= EmailInUse}, Tea.Cmd.none)
       | Some "M_INVALID_USERNAME" ->
           ({model with step= Credentials; error= InvalidUsername}, Tea.Cmd.none)
+      | Some "M_FORBIDDEN" ->
+          ( {model with step= Credentials; error= RegistrationDisabled}
+          , Tea.Cmd.none )
       | Some _ ->
           ({model with step= Credentials; error= UnknownError}, Tea.Cmd.none)
       | None ->
@@ -302,23 +306,23 @@ let view model =
     | NoError ->
         noNode
     | HomeserverError ->
-        div [class' "my-4 font-bold"] [text "Homeserver error"]
+        div [class' "my-4 font-bold"] [text (T.homeserver_error ())]
     | UsernameInUse ->
-        div [class' "my-4 font-bold"] [text "Username already in use"]
+        div [class' "my-4 font-bold"] [text (T.username_in_use ())]
     | InvalidUsername ->
-        div [class' "my-4 font-bold"] [text "Invalid username"]
+        div [class' "my-4 font-bold"] [text (T.invalid_username ())]
     | PasswordEmpty ->
-        div [class' "my-4 font-bold"] [text "No password specified"]
+        div [class' "my-4 font-bold"] [text (T.password_empty ())]
     | PasswordsDontMatch ->
-        div [class' "my-4 font-bold"] [text "Passwords don't match"]
+        div [class' "my-4 font-bold"] [text (T.passwords_dont_match ())]
     | EmailInUse ->
-        div [class' "my-4 font-bold"] [text "Email already in use"]
+        div [class' "my-4 font-bold"] [text (T.email_in_use ())]
     | NeedsEmail ->
-        div
-          [class' "my-4 font-bold"]
-          [text "You need to specify an email address"]
+        div [class' "my-4 font-bold"] [text (T.email_required ())]
+    | RegistrationDisabled ->
+        div [class' "my-4 font-bold"] [text (T.registration_disabled ())]
     | UnknownError ->
-        div [class' "my-4 font-bold"] [text "Unknown error"]
+        div [class' "my-4 font-bold"] [text (T.unknown_error ())]
   in
   let step_view = function
     | HomeserverConfig ->
@@ -326,12 +330,13 @@ let view model =
           [onSubmit submitHomeserver]
           [ fieldset
               [class' "grid"]
-              [ label [for' "homeserver-field"; class' "p-2"] [text "Homeserver"]
+              [ label
+                  [for' "homeserver-field"; class' "p-2"]
+                  [text (T.homeserver ())]
               ; input'
                   [ type' "text"
                   ; class'
-                      "mb-4 rounded-lg bg-dominant-light \
-                       bg-dominant-soft-light p-1 outline-hidden \
+                      "mb-4 rounded-lg bg-dominant-light p-1 outline-hidden \
                        dark:bg-dominant-dark"
                   ; id "homeserver-field"
                   ; onInput saveHomeserver
@@ -346,23 +351,23 @@ let view model =
                            bg-dominant-soft-light px-8 py-2 \
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
-                      [text (T.signup_submit ())] ] ] ]
+                      [text (T.register ())] ] ] ]
     | Credentials | InteractiveStart ->
         Tea.Html.form ~unique:"register-credentials"
           [onSubmit submitCredentials]
           [ div []
-              [ text "Homeserver: "
+              [ text (T.homeserver_prefix ())
               ; text model.homeserver
               ; text " ("
               ; a
                   [onClick goBackToHomeserver; class' "cursor-pointer underline"]
-                  [text "change"]
+                  [text (T.change ())]
               ; text ")" ]
           ; fieldset
               [class' "grid"]
               [ label
                   [for' "username-field"; class' "p-2"]
-                  [text (T.signup_username_label ())]
+                  [text (T.username ())]
               ; input'
                   [ type' "text"
                   ; class'
@@ -374,7 +379,7 @@ let view model =
                   []
               ; label
                   [for' "password-field"; class' "p-2"]
-                  [text (T.signup_password_label ())]
+                  [text (T.password ())]
               ; input'
                   [ type' "password"
                   ; class'
@@ -386,7 +391,7 @@ let view model =
                   []
               ; label
                   [for' "password-confirm-field"; class' "p-2"]
-                  [text "Confirm password"]
+                  [text (T.confirm_password ())]
               ; input'
                   [ type' "password"
                   ; class'
@@ -399,7 +404,9 @@ let view model =
               ; ( if model.needs_email then
                     div
                       [class' "grid"]
-                      [ label [for' "email-field"; class' "p-2"] [text "Email"]
+                      [ label
+                          [for' "email-field"; class' "p-2"]
+                          [text (T.email ())]
                       ; input'
                           [ type' "text"
                           ; class'
@@ -419,7 +426,7 @@ let view model =
                            bg-dominant-soft-light px-8 py-2 \
                            hover:bg-dominant-light dark:bg-dominant-soft-dark \
                            dark:hover:bg-dominant-dark" ]
-                      [text (T.signup_submit ())] ] ] ]
+                      [text (T.register ())] ] ] ]
     | Recaptcha ->
         let recaptcha_params =
           get_params_recaptcha (Belt.Option.getUnsafe model.iauth) ()
@@ -475,7 +482,7 @@ let view model =
     [ div
         [ class'
             "cut-corners-borders mx-auto border-contrast-light \
-             bg-dominant-light p-10 dark:bg-dominant-soft-dark \
+             bg-dominant-soft-light p-10 dark:bg-dominant-soft-dark \
              dark:cut-corners-borders-dark" ]
         [ h1 [class' "mb-5 text-center text-2xl font-bold"] [text "Register"]
         ; error_view model.error

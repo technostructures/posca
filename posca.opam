@@ -17,5 +17,5 @@ depends: [
 ]
 dev-repo: "git+https://gitlab.com/technostructures/posca/posca.git"
 pin-depends: [
-  [ "melange-tea.dev" "git+https://gitlab.com/technostructures/lib/melange-tea.git#fbb29050ec1d9983f020ffe88130060abdca03a8" ]
+  [ "melange-tea.dev" "git+https://gitlab.com/technostructures/lib/melange-tea.git#b16e7d4b9d96fe8dea195c7d70a76fab909a9321" ]
 ]

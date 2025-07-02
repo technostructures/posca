@@ -8,6 +8,8 @@ let id_color_hash id =
   in
   (char_code_sum mod 8) + 1
 
+(* Tailwind includes classes based on if it finds them in our code
+   so we have to explicitly write full classes names here *)
 let username_color user_id =
   match id_color_hash user_id with
   | 1 ->
@@ -102,7 +104,7 @@ let message_content room event =
     | Some event_id -> (
       match room##findEventById event_id |> Js.Undefined.toOption with
       | None ->
-          div [] [text "Reply not found"]
+          div [] [text (T.reply_not_found ())]
       | Some event ->
           reply_view event )
   in
@@ -143,12 +145,16 @@ let message_view room event =
           [text sender##rawDisplayName]
   in
   (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
+  let state = Event.get_state event in
+  let is_focused = match state.show_children with All -> true | _ -> false in
   let content_view =
     div
-      [ class'
-          "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
-           hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
-           md:dark:group-hover:bg-dominant-soft-dark" ]
+      [ classList
+          [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
+          ; ( "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
+               hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
+               md:dark:group-hover:bg-dominant-soft-dark"
+            , true ) ] ]
       [message_content room event]
   in
   let user_time_view =
@@ -161,7 +167,7 @@ let message_view room event =
   in
   let dropdown_view =
     div
-      [class' "flex-shrink-0"]
+      [class' "shrink-0"]
       [ Common_view.message_actions_dropdown room event
           "mt-2 group-hover:visible md:invisible" ]
   in
@@ -191,19 +197,24 @@ let input_area timeline room =
   else noNode
 
 let view timeline room events =
+  Event.sort_reverse events ;
   let message_list =
-    events |> Event.sort_reverse
-    |. Belt.Array.map (message_view room)
-    |> Belt.List.fromArray
+    Belt.Array.map events (message_view room) |> Belt.List.fromArray
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
   [ div
-      ~unique:(room##roomId ^ "chat")
-      [ id "message-list"
-      ; class'
-          "gradient-fade-to-b grow overflow-x-hidden overflow-y-scroll pb-2 \
-           pl-4"
-      ; Scroll.on_scroll scrolled ]
-      message_list
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button room##roomId timeline.scroll `Down
+          goToLive "right-8 bottom-8"
+      ; div
+          ~unique:(room##roomId ^ "chat")
+          ( class'
+              "gradient-fade-to-b absolute h-full w-full grow \
+               overflow-x-hidden overflow-y-scroll pb-2 pl-4"
+          :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
+          )
+          ( [Common_view.start_timeline_spinner timeline]
+          @ message_list
+          @ [Common_view.end_timeline_spinner timeline] ) ]
   ; input_area timeline room ]

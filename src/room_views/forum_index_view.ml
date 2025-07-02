@@ -26,6 +26,10 @@ let send_box timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
+  let is_message_or_title_empty =
+    Editor.is_editor_content_empty timeline.send_editor
+    || String.trim timeline.new_post_title = ""
+  in
   (* Js.log model.new_message; *)
   (* let (thread_title, thread_body) = match parse_post_content model.new_message with *)
   (* | None -> Js.log "NOT"; ("", "") *)
@@ -37,8 +41,8 @@ let send_box timeline room =
       ; class' "m-t-2 relative bottom-0 flex max-h-3/4 shrink-0 p-4" ]
       [ button
           [ class' "absolute top-3 right-3"
-          ; Icons.aria_label "Close"
-          ; title "Close"
+          ; Icons.aria_label (T.close ())
+          ; title (T.close ())
           ; onClick hideSendBox ]
           [Icons.icon "close"]
       ; div
@@ -63,7 +67,11 @@ let send_box timeline room =
           ; Editor.view_inner ~border:true timeline.send_editor
             |> Vdom.map editorMsg ]
       ; button
-          [class' "ml-4"; type' "submit"; onClick (editorMsg Send)]
+          [ class'
+              "ml-4 cursor-pointer disabled:cursor-default disabled:opacity-50"
+          ; type' "submit"
+          ; onClick (editorMsg Send)
+          ; Attributes.disabled is_message_or_title_empty ]
           [Icons.icon ~class':"h-5 w-5" "send2"] ]
   else noNode
 
@@ -76,19 +84,16 @@ let get_latest_reply thread_root =
   |. Belt.Option.getWithDefault thread_root
 
 let sort_threads_by_latest_reply threads =
-  let () =
-    Belt.SortArray.stableSortInPlaceBy threads (fun t1 t2 ->
-        let e1 = t1 |> fst |> get_latest_reply in
-        let e2 = t2 |> fst |> get_latest_reply in
-        let _ = e1 = e2 in
-        (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
-        (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
-        (* e1_time < e2_time *)
-        (* let e1_time = e1.event##getDate () in *)
-        (* let e2_time = e2.event##getDate () in *)
-        [%raw {|e2.getDate() - e1.getDate()|}] )
-  in
-  threads
+  Belt.SortArray.stableSortInPlaceBy threads (fun t1 t2 ->
+      let e1 = t1 |> fst |> get_latest_reply in
+      let e2 = t2 |> fst |> get_latest_reply in
+      let _ = e1 = e2 in
+      (* let e1_time = e1.event##getDate () |> Js.Date.getTime in *)
+      (* let e2_time = e2.event##getDate () |> Js.Date.getTime in *)
+      (* e1_time < e2_time *)
+      (* let e1_time = e1.event##getDate () in *)
+      (* let e2_time = e2.event##getDate () in *)
+      [%raw {|e2.getDate() - e1.getDate()|}] )
 
 let thread_preview room ((event : Matrix.matrix_event), post_title) =
   let event_id = event##getId () in
@@ -132,33 +137,31 @@ let view timeline room (events : Matrix.matrix_event array) =
   (* Js.log events; *)
   (* Js.log @@ (events |> filter_posts); *)
   let thread_list =
-    events |> filter_posts |> sort_threads_by_latest_reply
-    |. Belt.Array.map (thread_preview room)
-    |> Belt.List.fromArray
+    let events = filter_posts events in
+    sort_threads_by_latest_reply events ;
+    Belt.Array.map events (thread_preview room) |> Belt.List.fromArray
   in
   [ div
-      ~unique:(room##roomId ^ "forum")
-      [class' "flex grow flex-wrap overflow-y-auto"; Scroll.on_scroll scrolled]
-      [ table
-          [class' "mx-8 h-max w-full"]
-          [ thead
-              [class' "sticky top-0 left-0"]
-              [ tr []
-                  [ th
-                      [class' "w-full"]
-                      [ Components.button_link ~msg:ShowSendBox
-                          ~classes:
-                            "mt-8 mb-4 w-fit cursor-pointer rounded-lg border \
-                             border-2 border-contrast-light bg-dominant-light \
-                             px-8 py-2 text-contrast-light shadow \
-                             hover:bg-dominant-soft-light hover:shadow-md \
-                             dark:border-contrast-dark dark:bg-dominant-dark \
-                             dark:text-contrast-dark \
-                             dark:hover:bg-dominant-soft-dark"
-                          "New thread" ]
-                  ; th [class' "whitespace-nowrap"] []
-                  ; th [class' "whitespace-nowrap"] []
-                  ; th [class' "whitespace-nowrap"] []
-                  ; th [class' "whitespace-nowrap"] [] ] ]
-          ; tbody [] thread_list ] ]
+      [class' "flex flex-col items-center p-4"]
+      [ Components.button_link ~msg:ShowSendBox
+          ~classes:
+            "mt-8 mb-4 w-fit cursor-pointer rounded-lg border border-2 \
+             border-contrast-light bg-dominant-light px-8 py-2 \
+             text-contrast-light shadow hover:bg-dominant-soft-light \
+             hover:shadow-md dark:border-contrast-dark dark:bg-dominant-dark \
+             dark:text-contrast-dark dark:hover:bg-dominant-soft-dark"
+          (T.new_thread ()) ]
+  ; div
+      [class' "relative h-full"]
+      [ Common_view.go_to_live_button room##roomId timeline.scroll `Up goToLive
+          "top-8 right-8"
+      ; div
+          ~unique:(room##roomId ^ "forum")
+          ( class'
+              "absolute h-full w-full grow overflow-x-hidden overflow-y-scroll"
+          :: Scroll.scrolled_element_props room##roomId timeline.scroll scrolled
+          )
+          [ Common_view.end_timeline_spinner timeline
+          ; table [class' "mx-8 h-max w-full"] [tbody [] thread_list]
+          ; Common_view.start_timeline_spinner timeline ] ]
   ; send_box timeline room ]

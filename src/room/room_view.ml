@@ -80,8 +80,8 @@ let display_modal model room =
         let msg = ChangeDisplay (display_to_identifier_string display) in
         let text =
           if default_display = display then
-            "display as " ^ display_to_string display ^ " (default)"
-          else "display as " ^ display_to_string display
+            T.display_as_default {display_type= display_to_string display}
+          else T.display_as {display_type= display_to_string display}
         in
         li
           [class' classes]
@@ -89,22 +89,18 @@ let display_modal model room =
               ~icon:(display_to_icon display) text ] )
   in
   let content' = [ul [class' ""] other_buttons] in
-  modal ~room_modal:SelectNewDisplay ~title':"Change display" content'
+  modal ~room_modal:SelectNewDisplay ~title':(T.change_display ()) content'
 
 let coming_soon_modal =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let content' =
-    [ p
-        [class' "m-4"]
-        [text "This feature is not implemented yet, try again later!"] ]
-  in
-  modal ~room_modal:ComingSoon ~title':"Coming soon" content'
+  let content' = [p [class' "m-4"] [text (T.coming_soon_message ())]] in
+  modal ~room_modal:ComingSoon ~title':(T.coming_soon ()) content'
 
 let leave_room_modal room =
-  confirm_modal ~room_modal:ConfirmLeaveRoom ~title':"Leave room"
-    ~body':("Are you sure you want to leave " ^ room##name ^ " ?")
-    ~confirm_msg:leaveRoom ~confirm_text:"Leave" ()
+  confirm_modal ~room_modal:ConfirmLeaveRoom ~title':(T.leave_room ())
+    ~body':(T.leave_room_confirm {room= room##name})
+    ~confirm_msg:leaveRoom ~confirm_text:(T.leave ()) ()
 
 let delete_message_modal confirm_delete_message =
   let msg =
@@ -114,20 +110,28 @@ let delete_message_modal confirm_delete_message =
     | Some event ->
         Some (redactMessage event)
   in
-  confirm_modal ~room_modal:ConfirmDeleteMessage ~title':"Delete message"
-    ~body':"Are you sure you want to delete this message ?" ?confirm_msg:msg
-    ~confirm_text:"Delete" ()
+  confirm_modal ~room_modal:ConfirmDeleteMessage ~title':(T.delete_message ())
+    ~body':(T.delete_message_confirm ())
+    ?confirm_msg:msg ~confirm_text:(T.delete ()) ()
+
+let events_for_index room timeline_window =
+  match timeline_window##getEvents () with
+  | [||] ->
+      (room##getLiveTimeline ())##getEvents ()
+  | e ->
+      e
 
 let dispatch_display_index (model : Room.model) timeline room =
   let events =
-    timeline.Timeline.timeline_window##getEvents ()
+    events_for_index room timeline.Timeline.timeline_window
     |> Timeline.filter_displayable
   in
+  (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
   match model.display with
   | Matrix.Chat ->
       Chat_index_view.view timeline room events
   | Media ->
-      Media_index_view.view room events
+      Media_index_view.view timeline room events
   | Microblogging ->
       Microblogging_index_view.view timeline room events
   | Forum ->
@@ -247,6 +251,63 @@ let dispatch_display (model : Room.model) =
   | None ->
       dispatch_display_index model
 
+let invited_view room =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let btn_classes =
+    "cursor-pointer rounded-lg border-2 bg-contrast-light px-4 py-2 font-bold \
+     text-dominant-soft-light shadow hover:bg-dominant-light \
+     hover:text-contrast-light hover:shadow-md dark:bg-contrast-dark \
+     dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+     dark:hover:text-contrast-dark"
+  in
+  let invite_sender =
+    room##getMember room##myUserId
+    |> Js.Nullable.toOption
+    |. Belt.Option.flatMap (fun room_member ->
+           Js.Undefined.toOption room_member##events##member )
+    |. Belt.Option.map (fun member_event -> member_event##getSender ())
+    |. Belt.Option.flatMap (fun sender_id ->
+           room##getMember sender_id |> Js.Nullable.toOption )
+  in
+  let inviter_section =
+    match invite_sender with
+    | None ->
+        noNode
+    | Some member ->
+        div []
+          [ p
+              [class' "text-center"]
+              [text (T.invited_by () ^ " "); span [class' "font-bold"] []]
+          ; div
+              [class' "flex flex-row items-center"]
+              [ Common_view.avatar_view member
+              ; div []
+                  [ div [class' "text-xl font-bold"] [text member##name]
+                  ; div
+                      [ class'
+                          "text-base text-contrast-light/50 italic \
+                           dark:text-contrast-dark/50" ]
+                      [text member##userId] ] ] ]
+  in
+  div
+    [class' "flex h-full items-center justify-center py-16"]
+    [ div
+        [ class'
+            "mx-4 flex max-w-md flex-col gap-8 overflow-hidden rounded-xl \
+             border-2 border-contrast-light bg-dominant-soft-light p-4 \
+             dark:border-contrast-dark dark:bg-dominant-soft-dark" ]
+        [ h3
+            [class' "text-center text-xl font-bold"]
+            [text (T.room_invitation ())]
+        ; inviter_section
+        ; div
+            [class' "flex justify-around"]
+            [ Components.button_link ~msg:JoinRoom ~classes:btn_classes
+                (T.join_room ())
+            ; Components.button_link ~msg:LeaveRoom ~classes:btn_classes
+                (T.decline ()) ] ] ]
+
 let view model room =
   (* let () = Js.log model.events in *)
   let open Tea.Html in
@@ -284,7 +345,8 @@ let view model room =
               Matrix_sdk.Content_helpers.parse_topic_content topic_content
             in
             let classes =
-              "text-contrast-light/50 italic dark:text-contrast-dark/50"
+              "overflow-hidden text-ellipsis text-contrast-light/50 italic \
+               dark:text-contrast-dark/50"
             in
             match parsed_content##html |> Js.Undefined.toOption with
             | None ->
@@ -297,10 +359,10 @@ let view model room =
       ~items:
         [ Components.button_link
             ~msg:(showModal SelectNewDisplay)
-            ~icon:"eye" "Change display"
+            ~icon:"eye" (T.change_display ())
         ; Components.button_link
             ~msg:(showModal ConfirmLeaveRoom)
-            ~icon:"sign-out" "Leave room" ]
+            ~icon:"sign-out" (T.leave_room ()) ]
       ~button_icon:"room-menu" ~button_label:"More"
   in
   let spinner_view =
@@ -310,7 +372,7 @@ let view model room =
           [ id "room-loading-spinner"
           ; class'
               "h-32 w-32 animate-spin rounded-full border-8 \
-               border-contrast-light !border-b-beware-orange \
+               border-contrast-light border-b-beware-orange! \
                dark:border-contrast-dark" ]
           [] ]
   in
@@ -320,7 +382,9 @@ let view model room =
   let display_if_loaded display_callback =
     (* Js.log maybe_timeline; *)
     match maybe_timeline with
-    | Some ({status= Loaded; id; _} as timeline) ->
+    (* | Some ({status= Loaded; id; _} as timeline) -> *)
+    | Some ({id; timeline_window; _} as timeline)
+      when events_for_index room timeline_window |> Belt.Array.length != 0 ->
         display_callback timeline
         |> List.map (fun v -> Vdom.map (timelineMsg id) v)
     | _ ->
@@ -334,7 +398,7 @@ let view model room =
              pt-4 pb-2 dark:border-dominant-soft-dark" ]
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
-            "arrow-left" "Back to room"
+            "arrow-left" (T.back_to_room ())
         ; avatar_view "h-7 w-7"
         ; div
             [class' "w-full"]
@@ -373,12 +437,16 @@ let view model room =
   in
   (* Js.log events ; *)
   (* Js.log model.timelines; *)
-  div ~unique:"chat"
+  let content =
+    if Matrix.get_my_membership room = Invite then [invited_view room]
+    else
+      display_if_loaded (fun timeline -> dispatch_display model timeline room)
+  in
+  div ~unique:room##roomId
     [class' "relative flex h-full flex-col"]
     ( [ display_modal model room
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message
       ; coming_soon_modal
       ; room_header ]
-    @ display_if_loaded (fun timeline -> dispatch_display model timeline room)
-    )
+    @ content )

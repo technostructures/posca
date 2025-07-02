@@ -9,19 +9,25 @@ let pills_after_view room root_event =
     ; Common_view.likes_count_view ~invert_colors:true room root_event ]
 
 let comments_part_view model room timeline root_event =
+  let events =
+    Event.get_children_sorted
+      (Event.get_state root_event)
+      room timeline.timeline_window
+  in
   let message_list =
-    Belt.Set.String.toArray (Event.get_state root_event).children
-    |. Belt.Array.keepMap (fun child_id ->
-           room##findEventById child_id |> Js.Undefined.toOption )
-    |> Event.sort
-    |. Belt.Array.map (fun event ->
-           Common_view.tree_of_cards ~large:false ~timeline ~model ~room ~event
-             ~on_click:(fun room event ->
-               goTo @@ Room (Id room##roomId, Some (event##getId ())) )
-             () )
+    Belt.Array.map events (fun event ->
+        Common_view.tree_of_cards ~large:false ~timeline ~model ~room ~event
+          ~on_click:(fun room event ->
+            goTo @@ Room (Id room##roomId, Some (event##getId ())) )
+          () )
     |> Belt.List.fromArray
   in
-  div [class' ""] message_list
+  div
+    ( class' ""
+    :: Scroll.scrolled_element_props
+         (room##roomId ^ root_event##getId ())
+         timeline.scroll scrolled )
+    message_list
 
 let sender_before_view room root_event =
   let sender_before_custom_layout room event ~avatar_view ~user_name_view

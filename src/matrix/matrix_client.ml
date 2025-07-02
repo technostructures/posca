@@ -26,7 +26,7 @@ let default_server = Config.matrix_url
 
 external new_indexed_db_worker : unit -> Matrix_sdk.Client.indexed_db_worker
   = "default"
-[@@mel.new] [@@mel.module "../store_worker.ml?worker"]
+[@@mel.new] [@@mel.module "../store_worker.js?worker"]
 
 let new_store db_name =
   Matrix_sdk.Client.new_indexed_db_store

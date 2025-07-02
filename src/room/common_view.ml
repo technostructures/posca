@@ -37,7 +37,7 @@ let message_body ?(should_remove_title = false) event =
         [ class'
             "flex flex-row items-center text-contrast-light/50 \
              dark:text-contrast-dark/50" ]
-        [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
+        [Icons.icon "trash"; span [class' "ml-2"] [text (T.message_deleted ())]]
   | Text {body; formatted_body} -> (
     match Js.Undefined.toOption formatted_body with
     | None ->
@@ -136,7 +136,7 @@ let time_view room event link_classes time_classes =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   Router.link ~key:event_id goTo
-    ~props:[class' link_classes; title (T.chat_message_date {date})]
+    ~props:[class' link_classes; title (T.message_date {date})]
     (Room (Id room##roomId, Some event_id))
     [ time
         [class' time_classes; Vdom.prop "datetime" iso_date]
@@ -156,20 +156,20 @@ let message_actions_dropdown_content room event classes =
       Components.ClickDropdown.element ("font-light " ^ classes)
         ~items:
           [ ( if is_self then
-                Components.button_link ~icon:"edit" "Edit"
+                Components.button_link ~icon:"edit" (T.edit ())
                   ~msg:(ShowModal ComingSoon)
               else noNode )
-          ; Components.button_link ~icon:"share" "Share"
+          ; Components.button_link ~icon:"share" (T.share ())
               ~msg:(ShowModal ComingSoon)
           ; ( if may_redact then
-                Components.button_link ~icon:"delete" "Delete"
+                Components.button_link ~icon:"delete" (T.delete ())
                   ~msg:(selectForRedaction event)
               else noNode )
           ; ( if not is_self then
-                Components.button_link ~icon:"report" "Report"
+                Components.button_link ~icon:"report" (T.report ())
                   ~msg:(ShowModal ComingSoon)
               else noNode ) ]
-        ~button_icon:"room-menu" ~button_label:"More"
+        ~button_icon:"room-menu" ~button_label:(T.more ())
 
 let message_actions_dropdown room event classes =
   match Matrix_event.parse_message event with
@@ -177,6 +177,28 @@ let message_actions_dropdown room event classes =
       Tea.Html.noNode
   | Text _ | Image _ | Video _ | Audio _ ->
       message_actions_dropdown_content room event classes
+
+let avatar_view member =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
+  let img =
+    match
+      member##getAvatarUrl homeserver_url 100 100 "scale"
+      |> Js.Nullable.toOption
+    with
+    | Some url ->
+        img
+          [ class'
+              "h-10 min-h-full w-10 rounded-full border-2 \
+               border-contrast-light object-cover select-none \
+               dark:border-contrast-dark"
+          ; src url ]
+          []
+    | None ->
+        noNode
+  in
+  div [class' "mr-2 h-10 w-10 shrink-0"] [img]
 
 let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
     event =
@@ -186,26 +208,7 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
   | Some sender ->
       let open Tea.Html in
       let open Tea.Html.Attributes in
-      let avatar_view =
-        let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-        let img =
-          match
-            sender##getAvatarUrl homeserver_url 100 100 "scale"
-            |> Js.Nullable.toOption
-          with
-          | Some url ->
-              img
-                [ class'
-                    "h-10 min-h-full w-10 rounded-full border-2 \
-                     border-contrast-light object-cover select-none \
-                     dark:border-contrast-dark"
-                ; src url ]
-                []
-          | None ->
-              noNode
-        in
-        div [class' "mr-2 h-10 w-10 shrink-0"] [img]
-      in
+      let avatar_view = avatar_view sender in
       let user_name_view =
         div [class' "flex-auto text-xl font-bold"] [text sender##rawDisplayName]
       in
@@ -356,7 +359,7 @@ let thread_buttons ?(additional_classes = "") room current_event =
     | Some parent_id ->
         Components.rpill_button ~icon_only:true
           (goTo @@ Room (Id room##roomId, Some parent_id))
-          "chevron-top" "Collapse one level"
+          "chevron-top" (T.collapse_one_level ())
     | None ->
         noNode
   in
@@ -426,13 +429,10 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         noNode
     | One child_id ->
         (* Js.log "one" ; *)
-        let children =
-          Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap
-               (Event.find_or_fetch_event room timeline.timeline_window)
-          |> Event.sort
+        let events =
+          Event.get_children_sorted state room timeline.timeline_window
         in
-        let previous_child, next_child = Event.get_siblings children child_id in
+        let previous_child, next_child = Event.get_siblings events child_id in
         room##findEventById child_id
         |> Js.Undefined.toOption
         |. Belt.Option.map (fun e ->
@@ -446,17 +446,17 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         |. Belt.Option.getWithDefault noNode
     | All ->
         (* Js.log "all" ; *)
-        div
-          [classList [("mr-7 ml-10 md:ml-7", true); ("md:ml-14", large)]]
-          ( Belt.Set.String.toArray state.children
-          |. Belt.Array.keepMap
-               (Event.find_or_fetch_event room timeline.timeline_window)
-          |> Event.sort
-          |. Belt.Array.map (fun child ->
-                 (* comment_view child |> Vdom.map (eventMsg child) ) *)
-                 tree_of_cards ~model ~timeline ~room ~event:child
-                   ~is_indented:true ~on_click ~level:(level + 1) () )
-          |> Belt.List.fromArray )
+        let events =
+          Event.get_children_sorted state room timeline.timeline_window
+        in
+        let l =
+          Belt.Array.map events (fun child ->
+              (* comment_view child |> Vdom.map (eventMsg child) ) *)
+              tree_of_cards ~model ~timeline ~room ~event:child
+                ~is_indented:true ~on_click ~level:(level + 1) () )
+          |> Belt.List.fromArray
+        in
+        div [classList [("mr-7 ml-10 md:ml-7", true); ("md:ml-14", large)]] l
   in
   let thread_connector_classes =
     classList
@@ -467,8 +467,8 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         , level = 0 && shows_children
           && Belt.Set.String.size state.children != 0 )
       ; ( "thread-arrows before:absolute before:left-[31px] before:mt-8 \
-           before:h-0 before:w-0 before:border-y-[8px] before:border-l-[8px] \
-           before:border-y-[transparent] before:border-l-contrast-light \
+           before:h-0 before:w-0 before:border-y-8 before:border-l-8 \
+           before:border-y-transparent before:border-l-contrast-light \
            dark:before:border-l-contrast-dark"
         , is_indented )
       ; ("my-5 block", level != 0) ]
@@ -484,3 +484,59 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
                 ~on_click ()
             ; right ]
         ; replies_view ] ]
+
+let go_to_live_button unique scroll direction msg classes =
+  let open Tea.Html in
+  (* let open Tea.Html.Attributes in *)
+  let button ~icon () =
+    Components.button_link ~unique:(unique ^ "go-to-live") ~icon ~icon_only:true
+      ~msg
+      ~classes:
+        ( "absolute z-20 h-8! w-8! justify-center rounded-full border \
+           border-dominant-dark bg-dominant-light p-0! \
+           dark:border-dominant-light dark:bg-dominant-dark " ^ classes )
+      "Go to live"
+  in
+  match (direction, scroll) with
+  | `Up, Scroll.Top ->
+      noNode
+  | `Up, _ ->
+      button ~icon:"arrow-top" ()
+  | `Down, Bottom ->
+      noNode
+  | `Down, _ ->
+      button ~icon:"arrow-bottom" ()
+
+let spinner ?(classes = "") () =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [class' ("flex w-full place-content-center items-center py-2 " ^ classes)]
+    [ span
+        [ id "room-loading-spinner"
+        ; class'
+            "h-8 w-8 animate-spin rounded-full border-4 border-contrast-light \
+             border-b-beware-orange! dark:border-contrast-dark" ]
+        [] ]
+
+let start_timeline_spinner ?(classes = "") timeline =
+  let open Tea.Html in
+  (* let open Tea.Html.Attributes in *)
+  match timeline.paginating with
+  | Backwards ->
+      spinner ~classes ()
+  | _ ->
+      noNode
+(* spinner ~classes () *)
+
+let end_timeline_spinner ?(classes = "") timeline =
+  let open Tea.Html in
+  (* let open Tea.Html.Attributes in *)
+  match (timeline.status, timeline.paginating) with
+  | Loading, _ ->
+      spinner ~classes ()
+  | _, Forwards ->
+      spinner ~classes ()
+  | _ ->
+      noNode
+(* spinner ~classes () *)
