@@ -534,9 +534,9 @@ let header_dropdown model =
     let sort_text, sort_icon =
       match model.sort_order with
       | Alphabetical ->
-          (T.sort_by_recent (), "alphabetical")
+          (T.sort_by_recent (), "recent")
       | Recent ->
-          (T.sort_by_alphabetical (), "recent")
+          (T.sort_by_alphabetical (), "alphabetical")
     in
     Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
       ~items:
