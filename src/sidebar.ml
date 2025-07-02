@@ -880,10 +880,10 @@ let view route model =
       if is_invited_to_any_room model.rooms then
         div
           [ class'
-              "flex absolute translate-x-[27px] translate-y-1 \
-               bg-contrast-light dark:bg-contrast-dark h-2 w-2 rounded-full \
-               text-xs text-dominant-light dark:text-dominant-dark font-bold \
-               text-center justify-center items-center" ]
+              "absolute flex h-2 w-2 translate-x-[27px] translate-y-1 \
+               items-center justify-center rounded-full bg-contrast-light \
+               text-center text-xs font-bold text-dominant-light \
+               dark:bg-contrast-dark dark:text-dominant-dark" ]
           [text ""]
       else noNode
     in
