@@ -7,19 +7,19 @@ external compute_position :
   = "computePosition"
 [@@mel.module "@floating-ui/dom"]
 
-let first_child_unsafe element =
+let first_child element =
   Webapi.Dom.Element.asNode element
-  |> Webapi.Dom.Node.firstChild |> Belt.Option.getUnsafe
-  |> Webapi.Dom.Element.ofNode |> Belt.Option.getUnsafe
+  |> Webapi.Dom.Node.firstChild
+  |. Belt.Option.flatMap Webapi.Dom.Element.ofNode
 
-let dropdown_button dropdown = first_child_unsafe dropdown
+let dropdown_button dropdown = first_child dropdown |> Belt.Option.getUnsafe
 
-let last_child_unsafe element =
+let last_child element =
   Webapi.Dom.Element.asNode element
-  |> Webapi.Dom.Node.lastChild |> Belt.Option.getUnsafe
-  |> Webapi.Dom.Element.ofNode |> Belt.Option.getUnsafe
+  |> Webapi.Dom.Node.lastChild
+  |. Belt.Option.flatMap Webapi.Dom.Element.ofNode
 
-let dropdown_items_list dropdown = last_child_unsafe dropdown
+let dropdown_items_list dropdown = last_child dropdown |> Belt.Option.getUnsafe
 
 let position element {x; y} =
   Webapi.Dom.HtmlElement.ofElement element
@@ -33,16 +33,23 @@ let position element {x; y} =
 let clone_to_body element =
   let open Webapi.Dom in
   let clone = Element.cloneNodeDeep element in
-  Belt.List.forEach2
-    (Element.children element |> HtmlCollection.toArray |> Belt.List.fromArray)
-    (Element.children clone |> HtmlCollection.toArray |> Belt.List.fromArray)
-    (fun e c ->
-      let e2 = first_child_unsafe e in
-      let c2 = first_child_unsafe c in
-      Element.addEventListener "click"
-        (fun _ ->
-          Element.asHtmlElement e2 |. Belt.Option.forEach HtmlElement.click )
-        c2 ) ;
+  let element_list_items =
+    Element.children element |> HtmlCollection.toArray |> Belt.List.fromArray
+  in
+  let clone_list_items =
+    Element.children clone |> HtmlCollection.toArray |> Belt.List.fromArray
+  in
+  Belt.List.forEach2 element_list_items clone_list_items
+    (fun element_li clone_li ->
+      match (first_child element_li, first_child clone_li) with
+      | Some element_link, Some clone_link ->
+          Element.addEventListener "click"
+            (fun _ ->
+              Element.asHtmlElement element_link
+              |. Belt.Option.forEach HtmlElement.click )
+            clone_link
+      | _ ->
+          () ) ;
   (* Element.parentElement element *)
   (* |. Belt.Option.forEach (fun e -> *)
   (*        Element.appendChild (Document.createElement "ul" document) e ) ; *)
