@@ -252,7 +252,11 @@ let view model =
         ; ( "flex h-screen flex-col bg-dominant-light text-contrast-light \
              dark:bg-dominant-dark dark:text-contrast-dark"
           , true ) ] ]
-    [ prompt_view ()
+    [ div
+        [ id "overlay"
+        ; class' "fixed top-0 left-0 z-500 hidden h-full w-full opacity-1" ]
+        []
+    ; prompt_view ()
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
