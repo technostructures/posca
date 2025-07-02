@@ -747,8 +747,8 @@ let room_list_view route model =
     [ ul
         [ id "sidebar-list"
         ; class'
-            "sidebar-list sidebar-group-list h-full border-r-[3px] \
-             border-r-contrast-light dark:border-r-4 \
+            "sidebar-list overflow-y-auto sidebar-group-list h-full \
+             border-r-[3px] border-r-contrast-light dark:border-r-4 \
              dark:border-r-contrast-dark" ]
         (tree |. Belt.Array.map (room_view route) |> Belt.List.fromArray) ]
 
