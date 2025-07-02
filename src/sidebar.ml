@@ -646,8 +646,8 @@ let rec room_view route = function
         if is_invited room then
           div
             [ class'
-                "absolute py-2 px-3 right-0 bg-gradient-to-r from-transparent \
-                 to-dominant-light dark:to-dominant-dark to-20%" ]
+                "absolute right-0 bg-gradient-to-r from-transparent \
+                 to-dominant-light to-20% px-3 py-2 dark:to-dominant-dark" ]
             [Icons.icon ~class':"h-7 w-7" "filter-invites"]
         else noNode
       in
@@ -905,8 +905,8 @@ let view route model =
               [filter_name_field; header_dropdown model]
           ; div
               [ class'
-                  "relative flex flex-row overflow-y-auto justify-between pr-2 \
-                   pl-1 sidebar-horizontal-scroll-shadows" ]
+                  "relative flex sidebar-horizontal-scroll-shadows flex-row \
+                   justify-between overflow-y-auto pr-2 pl-1" ]
               [ div
                   [class' "flex h-10 items-center"]
                   [ filter_checkbox (T.filter_space ()) ~icon:"filter-space"
