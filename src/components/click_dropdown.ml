@@ -1,4 +1,6 @@
-type floating_options = {strategy: string}
+type middleware
+
+type floating_options = {strategy: string; middleware: middleware array}
 
 type position = {x: int; y: int}
 
@@ -6,6 +8,13 @@ external compute_position :
   Dom.element -> Dom.element -> floating_options -> position Js.Promise.t
   = "computePosition"
 [@@mel.module "@floating-ui/dom"]
+
+type middleware_options = {padding: int}
+
+external shift : middleware_options -> middleware = "shift"
+[@@mel.module "@floating-ui/dom"]
+
+external flip : unit -> middleware = "flip" [@@mel.module "@floating-ui/dom"]
 
 let first_child element =
   Webapi.Dom.Element.asNode element
@@ -60,7 +69,8 @@ let clone_to_body element =
   clone
 
 let set_position reference_element floating_element =
-  compute_position reference_element floating_element {strategy= "absolute"}
+  compute_position reference_element floating_element
+    {strategy= "absolute"; middleware= [|flip (); shift {padding= 14}|]}
   |> Js.Promise.then_ (fun coord ->
          position floating_element coord ;
          Js.Promise.resolve () )
@@ -106,6 +116,14 @@ let hide element =
   Webapi.Dom.Element.classList element
   |> Webapi.Dom.DomTokenList.remove "block!"
 
+let remove element =
+  Webapi.Dom.Element.parentElement element
+  |. Belt.Option.forEach (fun parent ->
+         Webapi.Dom.Node.removeChild
+           (Webapi.Dom.Element.asNode element)
+           (Webapi.Dom.Element.asNode parent)
+         |> ignore )
+
 let open_dropdown dropdown =
   let reference_element = dropdown_button dropdown in
   let origal_floating_element = dropdown_items_list dropdown in
@@ -114,7 +132,7 @@ let open_dropdown dropdown =
   set_position reference_element floating_element ;
   floating_element
 
-let close_dropdown dropdown_list = hide dropdown_list
+let close_dropdown dropdown_list = remove dropdown_list
 
 let toggle_clicked_dropdown clicked_dropdown =
   match !currently_open with
