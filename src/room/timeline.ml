@@ -18,6 +18,7 @@ type msg =
   | EventMsg of Matrix.matrix_event * Event.msg
   | ShowSendBox
   | HideSendBox
+  | ReplyBoxUpdate of Matrix.matrix_event
   | SelectForRedaction of Matrix.matrix_event
   | ShowModal of Room_modals.modal
   | CloseModal of Room_modals.modal
@@ -69,6 +70,8 @@ let msg_to_string = function
       "EditorMsg"
   | SelectForRedaction _ ->
       "SelectForRedaction"
+  | ReplyBoxUpdate _ ->
+      "ReplyBoxUpdate"
 
 let init_scroll_position display current_event =
   match current_event with
@@ -116,6 +119,7 @@ type model =
   ; scroll: Scroll.scroll_type
   ; status: status
   ; current_event: Matrix.matrix_event option
+  ; current_reply_box: string option
   ; paginating: paginating }
 
 let init ?(events = [||]) display id current_event timeline_window =
@@ -128,6 +132,7 @@ let init ?(events = [||]) display id current_event timeline_window =
     ; scroll= init_scroll_position display current_event
     ; status= (if events = [||] then Loading else Loaded)
     ; current_event
+    ; current_reply_box= None
     ; paginating= No }
   in
   (model, Tea.Cmd.none)
@@ -393,7 +398,7 @@ let update room display model = function
   (* ({model with events}, Tea.Cmd.map (eventMsg event) cmd) *)
   | ShowSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Show in
-      ({model with send_editor}, Tea.Cmd.none)
+      ({model with send_editor; current_reply_box= None}, Tea.Cmd.none)
   | HideSendBox ->
       let send_editor, _cmd = Editor.update model.send_editor Hide in
       ({model with send_editor}, Tea.Cmd.none)
@@ -427,3 +432,11 @@ let update room display model = function
         Editor.update model.send_editor editor_msg
       in
       ({model with send_editor}, Tea.Cmd.map editorMsg editor_cmd)
+  | ReplyBoxUpdate event ->
+      let event_id = Some (event##getId ()) in
+      let send_editor, _cmd = Editor.update model.send_editor Hide in
+      Js.log2 "Clicked on reply button" event_id ;
+      if event_id <> model.current_reply_box then
+        ( {model with current_reply_box= Some (event##getId ()); send_editor}
+        , Tea.Cmd.none )
+      else ({model with current_reply_box= None; send_editor}, Tea.Cmd.none)
