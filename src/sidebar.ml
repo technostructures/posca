@@ -15,7 +15,8 @@ type model =
   ; filter_chat: bool
   ; filter_forum: bool
   ; filter_microblogging: bool
-  ; filter_media: bool }
+  ; filter_media: bool
+  ; filter_invitations: bool }
 
 type msg =
   | ToggleMenu
@@ -30,6 +31,7 @@ type msg =
   | ToggleFilterForum
   | ToggleFilterMicroblogging
   | ToggleFilterMedia
+  | ToggleFilterInvitations
   | ResetFilters
   | ResetFilterName
   | GoTo of Router.route
@@ -58,7 +60,8 @@ let init () =
   ; filter_chat= false
   ; filter_forum= false
   ; filter_microblogging= false
-  ; filter_media= false }
+  ; filter_media= false
+  ; filter_invitations= false }
 
 let get_parents room =
   let room_state = room##currentState in
@@ -377,8 +380,20 @@ let order model rooms =
   | Recent ->
       sort_recent rooms
 
+let is_invited room = Matrix.get_my_membership room = Invite
+
+let is_invited_to_any_room rooms =
+  let rec check_invites = function
+    | Room room ->
+        is_invited room
+    | Space (room, children) ->
+        is_invited room || Belt.Array.some children check_invites
+  in
+  Belt.Array.some rooms check_invites
+
 let apply_filters model rooms =
-  if
+  if model.filter_invitations then filter_tree is_invited rooms |> order model
+  else if
     model.filter_space
     && not (model.filter_room || model.filter_direct || model.filter_favorites)
   then
@@ -399,7 +414,8 @@ let reset_filters model =
   ; filter_forum= false
   ; filter_microblogging= false
   ; filter_media= false
-  ; filter_room= false }
+  ; filter_room= false
+  ; filter_invitations= false }
 
 let reset_filter_name model = {model with filter_name= ""}
 
@@ -478,6 +494,12 @@ let update model = function
       let model = {model with filter_media= not model.filter_media} in
       let rooms = get_rooms () |> apply_filters model in
       ({model with rooms}, Tea.Cmd.none)
+  | ToggleFilterInvitations ->
+      let model =
+        {model with filter_invitations= not model.filter_invitations}
+      in
+      let rooms = get_rooms () |> apply_filters model in
+      ({model with rooms}, Tea.Cmd.none)
   | ResetFilters ->
       let updated_model = reset_filters model in
       let rooms = get_rooms () |> apply_filters updated_model in
@@ -507,8 +529,15 @@ let equal_to_room room (route : Router.route) =
   | _ ->
       false
 
-let header_dropdown () =
+let header_dropdown model =
   if Auth.is_logged_in () && not (Auth.is_guest ()) then
+    let sort_text, sort_icon =
+      match model.sort_order with
+      | Alphabetical ->
+          (T.sort_by_recent (), "alphabetical")
+      | Recent ->
+          (T.sort_by_alphabetical (), "recent")
+    in
     Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
       ~items:
         [ Components.button_link
@@ -516,7 +545,8 @@ let header_dropdown () =
             ~icon:"plus" (T.new_room ())
         ; Components.button_link
             ~route:(goTo, Router.CreateRoom (Space, None))
-            ~icon:"plus" (T.new_space ()) ]
+            ~icon:"plus" (T.new_space ())
+        ; Components.button_link ~msg:ToggleOrder ~icon:sort_icon sort_text ]
       ~button_icon:"ellipsis-vertical" ~button_label:(T.more ())
   else Tea.Html.noNode
 
@@ -612,6 +642,15 @@ let rec room_view route = function
   | Room room ->
       let open Tea.Html in
       let open Tea.Html.Attributes in
+      let invitation_badge =
+        if is_invited room then
+          div
+            [ class'
+                "absolute right-0 bg-gradient-to-r from-transparent \
+                 to-dominant-light to-20% px-3 py-2 dark:to-dominant-dark" ]
+            [Icons.icon ~class':"h-7 w-7" "filter-invites"]
+        else noNode
+      in
       li ~unique:room##roomId
         [ classList
             [ ( "-mr-[3px] h-10 border-r-[3px] border-r-contrast-light \
@@ -641,7 +680,8 @@ let rec room_view route = function
                        after:absolute after:inset-0 after:content-['']" ]
                 goTo
                 (Room (Id room##roomId, None))
-                [text room##name] ]
+                [text room##name]
+            ; invitation_badge ]
           (* ; chat_dropdown room ] *)
         ; ( if equal_to_room room route then
               div
@@ -816,32 +856,13 @@ let view route model =
                                  dark:hover:text-contrast-dark/50" ]
                             [text room##name] ] ] ) ] ]
     in
-    let sort_button () =
-      let tooltip, icon =
-        match model.sort_order with
-        | Alphabetical ->
-            (T.sort_by_recent (), "alphabetical")
-        | Recent ->
-            (T.sort_by_alphabetical (), "recent")
-      in
-      div
-        [class' "flex items-center"]
-        [ button
-            [ Tea.Html.Events.onClick toggleOrder
-            ; Icons.aria_label tooltip
-            ; title tooltip
-            ; class'
-                "fill-contrast-light stroke-contrast-light \
-                 hover:text-contrast-light/50 dark:fill-contrast-dark \
-                 dark:stroke-contrast-dark dark:hover:text-contrast-dark/50" ]
-            [Icons.icon ~class':"inline-block h-8! w-8! cursor-pointer" icon] ]
-    in
     let has_active_filters =
       Belt.List.some
         [ model.filter_space
         ; model.filter_room
         ; model.filter_direct
-        ; model.filter_favorites ]
+        ; model.filter_favorites
+        ; model.filter_invitations ]
         Fun.id
     in
     let reset_button =
@@ -854,6 +875,17 @@ let view route model =
         ; title (T.reset ())
         ; Tea.Html.Events.onClick ResetFilters ]
         [Icons.icon "reset"]
+    in
+    let notification_badge =
+      if is_invited_to_any_room model.rooms then
+        div
+          [ class'
+              "flex absolute translate-x-[27px] translate-y-1 \
+               bg-contrast-light dark:bg-contrast-dark h-2 w-2 rounded-full \
+               text-xs text-dominant-light dark:text-dominant-dark font-bold \
+               text-center justify-center items-center" ]
+          [text ""]
+      else noNode
     in
     div
       [ class'
@@ -870,9 +902,11 @@ let view route model =
                chrome:after:right-5" ]
           [ div
               [class' "flex h-12 items-center justify-between duration-500"]
-              [filter_name_field; header_dropdown ()]
+              [filter_name_field; header_dropdown model]
           ; div
-              [class' "relative flex flex-row justify-between pr-2 pl-1"]
+              [ class'
+                  "relative flex sidebar-horizontal-scroll-shadows flex-row \
+                   justify-between overflow-y-auto pr-2 pl-1" ]
               [ div
                   [class' "flex h-10 items-center"]
                   [ filter_checkbox (T.filter_space ()) ~icon:"filter-space"
@@ -884,6 +918,11 @@ let view route model =
                   ; filter_checkbox (T.filter_favourite ())
                       ~icon:"filter-favourite" model.filter_favorites
                       toggleFilterFavorites
+                  ; div []
+                      [ notification_badge
+                      ; filter_checkbox "Filter invitations"
+                          ~icon:"filter-invites" model.filter_invitations
+                          toggleFilterInvitations ]
                     (* ; filter_checkbox "Filter chats" ~classes:"bg-room-chat" *)
                     (*     model.filter_chat *)
                     (* ; filter_checkbox "Filter forums" ~classes:"bg-room-forum" *)
@@ -892,8 +931,7 @@ let view route model =
                     (*     model.filter_microblogging *)
                     (* ; filter_checkbox "Filter media" ~classes:"bg-room-media" *)
                     (*     model.filter_media ] *)
-                  ; reset_button ]
-              ; sort_button () ]
+                  ; reset_button ] ]
           ; focused_space_bar () ] ]
   in
   let header_content () =
@@ -903,7 +941,7 @@ let view route model =
     [ classList
         [ ("w-full md:w-64", model.show_menu)
         ; ("z-10 w-0", Bool.not model.show_menu)
-        ; ( "absolute z-9999 flex h-full shrink-0 flex-row overflow-hidden \
+        ; ( "absolute z-100 flex h-full shrink-0 flex-row overflow-hidden \
              bg-dominant-light transition-[width] duration-500 \
              dark:bg-dominant-dark"
           , true ) ] ]

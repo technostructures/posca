@@ -19,7 +19,7 @@ type matrix_event =
       (* ; event : event *)
       (* should not be used *)
   ; forwardLooking: bool
-  ; sender: Room_member.t Js.Nullable.t
+  ; sender: room_member Js.Nullable.t
   ; status: string Js.Nullable.t
   ; target: string Js.Nullable.t
   ; getStatus: unit -> string
@@ -88,6 +88,7 @@ and room =
   < accountData:
       account_data (* ; getLastActiveTimestamp: unit -> int [@mel.meth] *)
   ; getAccountData: string -> matrix_event Js.Undefined.t [@mel.meth]
+  ; getMyMembership: unit -> string [@mel.meth]
   ; getType: unit -> string Js.Undefined.t [@mel.meth]
   ; getThread: string -> thread Js.Nullable.t [@mel.meth]
   ; getThreads: unit -> thread array [@mel.meth]
@@ -116,7 +117,8 @@ and room =
         [@mel.meth]
         (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
   ; getCanonicalAlias: unit -> Common.room_alias Js.Nullable.t [@mel.meth]
-  ; getAltAliases: unit -> Common.room_alias array [@mel.meth] >
+  ; getAltAliases: unit -> Common.room_alias array [@mel.meth]
+  ; getMember: Common.user_id -> room_member Js.Nullable.t [@mel.meth] >
   Js.t
 
 and relations =
@@ -134,4 +136,20 @@ and relations_container =
 and room_state =
   < getStateEvents: string -> matrix_event array [@mel.meth]
   ; maySendRedactionForEvent: matrix_event -> string -> bool [@mel.meth] >
+  Js.t
+
+and room_member =
+  < events: < member: matrix_event Js.Undefined.t > Js.t
+  ; membership: string
+  ; name: string
+  ; powerLevel: int
+  ; powerLevelNorm: int
+  ; rawDisplayName: string
+  ; getAvatarUrl: string -> int -> int -> string -> string Js.Nullable.t
+        [@mel.meth]
+        (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
+  ; roomId: Common.room_id
+  ; typing: bool
+  ; user: string Js.Null.t
+  ; userId: Common.user_id >
   Js.t
