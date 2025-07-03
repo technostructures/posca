@@ -133,7 +133,8 @@ let message_view room event =
       | Some url ->
           img
             [ class'
-                "inline-block min-h-full rounded-full border-[0.1em] \
+                "mt-2 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10 inline-block \
+                 min-h-full rounded-full border-[0.1em] \
                  border-dominant-soft-light object-cover text-right \
                  select-none md:mr-2 dark:border-dominant-soft-dark"
             ; src url ]

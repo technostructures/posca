@@ -29,7 +29,9 @@ let message_view_sender ?(additional_classes = "") room event =
           | None ->
               Components.default_avatar classes sender##rawDisplayName
         in
-        div [class' "mr-2 h-10 w-10 shrink-0 md:h-16 md:w-16"] [img]
+        div
+          [class' "mr-2 h-10 w-10 shrink-0 md:h-16 md:w-16 font-bold font-large"]
+          [img]
       in
       let user_name_view =
         div

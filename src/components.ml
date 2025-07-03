@@ -237,7 +237,7 @@ end
 let first_codepoint s =
   match Js.String.codePointAt ~index:0 s with
   | Some n ->
-      Js.String.fromCodePoint n
+      Js.String.fromCodePoint n |> Js.String.toUpperCase
   | None ->
       "#"
 
@@ -249,7 +249,7 @@ let default_avatar ?(rotate_text = false) classes avatar_name =
     [class' classes]
     [ div
         [ class'
-            ( "flex items-center justify-center h-full w-full text-sm \
-               font-medium "
-            ^ if rotate_text then "-rotate-45" else "" ) ]
+            ( "flex items-center justify-center h-full w-full text-sm "
+            ^ if rotate_text then "-rotate-45" else "" )
+        ; draggable "true" ]
         [text avatar_letter] ]
