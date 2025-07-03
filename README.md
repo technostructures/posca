@@ -8,7 +8,7 @@ Posca is an experimental social network based on Matrix.
 
 For a description of the project, see [our introduction](https://technostructures.org/en/projects/posca/).
 
-Specifications can be found in [the wiki](https://gitlab.com/technostructures/posca/posca/-/wikis/Home).
+Specifications can be found in [the wiki](https://gitlab.com/technostructures/posca/posca/-/wikis/Specifications).
 
 ## Features
 
