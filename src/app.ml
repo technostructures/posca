@@ -157,6 +157,10 @@ let update model = function
       ({model with content}, Tea.Cmd.map contentMsg content_cmd)
   | AuthMsg (GoTo route) ->
       update_route_and_navigate model route
+  | AuthMsg Logout ->
+      let model = {model with sidebar= {model.sidebar with show_menu= false}} in
+      let auth_cmd = Auth.update Logout in
+      (model, Tea.Cmd.map authMsg auth_cmd)
   | AuthMsg auth_msg ->
       let auth_cmd = Auth.update auth_msg in
       (model, Tea.Cmd.map authMsg auth_cmd)
@@ -252,7 +256,11 @@ let view model =
         ; ( "flex h-screen flex-col bg-dominant-light text-contrast-light \
              dark:bg-dominant-dark dark:text-contrast-dark"
           , true ) ] ]
-    [ prompt_view ()
+    [ div
+        [ id "overlay"
+        ; class' "fixed top-0 left-0 z-500 hidden h-full w-full opacity-1" ]
+        []
+    ; prompt_view ()
     ; Header.view model.header |> Vdom.map headerMsg
     ; main
         [ class'
