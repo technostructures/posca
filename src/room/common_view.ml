@@ -282,7 +282,7 @@ let message_card_reply_box event state =
         ~close_button:false state.Event.reply_editor
       |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
 
-let message_card ?(large = true) ~room ~event ?(is_indented = false)
+let message_card ?(large = true) ~timeline ~room ~event ?(is_indented = false)
     ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -301,8 +301,8 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
           [message_body event] ]
   in
   let reply_box =
-    if room##maySendMessage () && state.reply_editor.state != Closed then
-      message_card_reply_box event state
+    if room##maySendMessage () && timeline.current_reply_box = Some event_id
+    then message_card_reply_box event state
     else noNode
   in
   div
@@ -334,8 +334,8 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             ; div
                 [ classList
                     [("flex flex-row justify-end gap-8", true); ("", large)] ]
-                [replies_count_view room event; likes_count_view room event] ]
-        ]
+                [ replies_count_view ~msg:(ReplyBoxUpdate event) room event
+                ; likes_count_view room event ] ] ]
     ; reply_box ]
 
 let thread_buttons ?(additional_classes = "") room current_event =
@@ -481,8 +481,8 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         [ div
             [class' "flex flex-row items-stretch"]
             [ left
-            ; message_card ~large ~room ~event ~is_indented ~left ~right
-                ~on_click ()
+            ; message_card ~timeline ~large ~room ~event ~is_indented ~left
+                ~right ~on_click ()
             ; right ]
         ; replies_view ] ]
 
