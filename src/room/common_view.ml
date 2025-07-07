@@ -103,7 +103,7 @@ let all_replies_count_view ?(invert_colors = false) room event =
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
     (reply_count event) false None
 
-let all_replies_count_view_thread ?(invert_colors = false) event =
+let all_replies_count_view_thread ?(invert_colors = false) room event =
   let event_id = event##getId () in
   let maybe_thread = event##getThread () |> Js.Undefined.toOption in
   let reply_count =
@@ -111,8 +111,9 @@ let all_replies_count_view_thread ?(invert_colors = false) event =
     |. Belt.Option.map (fun thread -> thread##length)
     |. Belt.Option.getWithDefault 0
   in
+  let msg = Some (goTo (Room (Id room##roomId, Some event_id))) in
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
-    reply_count false None
+    reply_count false msg
 
 let likes_count_view ?(invert_colors = false) room event =
   let event_id = event##getId () in
