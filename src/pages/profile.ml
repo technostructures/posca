@@ -126,17 +126,17 @@ let view model =
   let open Tea.Html.Events in
   let display_name_section =
     div
-      [class' "grid"]
-      [ label [for' "displayName-field"; class' "p-2"] [text "Display Name"]
+      [class' "grid gap-4"]
+      [ label [for' "displayName-field"; class' ""] [text "Display Name"]
       ; input'
-          [ class' "bg-dominant-light p-2 dark:bg-dominant-dark"
+          [ class' "bg-dominant-light p-2 text-xl dark:bg-dominant-dark"
           ; id "displayName-field"
           ; type' "text"
           ; value display_name_value
           ; onInput setDisplayName ]
           []
       ; div
-          [class' "flex justify-end gap-2"]
+          [class' "flex gap-4"]
           [ button
               [ class'
                   "hover:bg-contrast-medium dark:hover:bg-contrast-soft-dark \
@@ -177,50 +177,53 @@ let view model =
       match effective_avatar_url file with
       | Some url ->
           img
-            [src url; onClick triggerAvatarFileInput; class' "max-h-48 max-w-48"]
+            [ src url (* ; onClick triggerAvatarFileInput *)
+            ; class'
+                "mr-2 inline-block h-48 w-48 rounded-full border-2 \
+                 border-contrast-light object-cover dark:border-contrast-dark"
+            ]
             []
       | None ->
           noNode
     in
     div
-      [class' "grid"]
-      [ label [for' "avatar-upload-field"; class' "p-2"] [text "Avatar"]
+      [class' "grid gap-4"]
+      [ (* label [for' "avatar-upload-field"] [text "Avatar"]; *)
+        div [class' "place-self-center p-2"] [avatar_preview model.current_file]
+      ; input'
+          [ type' "file"
+          ; class' "hidden"
+          ; accept "image/*"
+          ; id "avatar_upload_input"
+          ; onCB ~key:"avatar_upload_input_change" "change" (fun event ->
+                match Html.files (Webapi.Dom.Event.target event) with
+                | [|file|] ->
+                    Some (PreviewAvatarUpload file)
+                | _ ->
+                    None ) ]
+          []
       ; div
-          [class' "flex items-center gap-4"]
-          [ div [class' "p-2"] [avatar_preview model.current_file]
-          ; input'
-              [ type' "file"
-              ; class' "hidden"
-              ; accept "image/*"
-              ; id "avatar_upload_input"
-              ; onCB ~key:"avatar_upload_input_change" "change" (fun event ->
-                    match Html.files (Webapi.Dom.Event.target event) with
-                    | [|file|] ->
-                        Some (PreviewAvatarUpload file)
-                    | _ ->
-                        None ) ]
-              []
-          ; button
+          [class' "flex flex-row gap-2"]
+          [ button
               [ class'
-                  "hover:bg-contrast-medium dark:hover:bg-contrast-soft-dark \
-                   cursor-pointer rounded-lg border-2 bg-contrast-light px-4 \
+                  "cursor-pointer rounded-lg border-2 bg-contrast-light px-4 \
                    py-2 font-bold text-dominant-soft-light shadow \
-                   hover:text-dominant-light hover:shadow-md \
-                   dark:bg-contrast-dark dark:text-dominant-soft-dark \
-                   dark:hover:text-dominant-dark"
+                   hover:bg-dominant-light hover:text-contrast-light \
+                   hover:shadow-md dark:bg-contrast-dark \
+                   dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
+                   dark:hover:text-contrast-dark"
               ; onClick triggerAvatarFileInput ]
               [text "Choose File"]
           ; ( if model.current_file |> Belt.Option.isSome then
                 button
                   [ class'
-                      "hover:bg-contrast-medium \
-                       dark:hover:bg-contrast-soft-dark cursor-pointer \
-                       rounded-lg border-2 bg-contrast-light px-4 py-2 \
-                       font-bold text-dominant-soft-light shadow \
-                       hover:text-dominant-light hover:shadow-md \
-                       disabled:cursor-not-allowed disabled:opacity-50 \
-                       dark:bg-contrast-dark dark:text-dominant-soft-dark \
-                       dark:hover:text-dominant-dark"
+                      "cursor-pointer rounded-lg border-2 bg-contrast-light \
+                       px-4 py-2 font-bold text-dominant-soft-light shadow \
+                       hover:bg-dominant-light hover:text-contrast-light \
+                       hover:shadow-md dark:bg-contrast-dark \
+                       dark:text-dominant-soft-dark \
+                       dark:hover:bg-dominant-dark \
+                       dark:hover:text-contrast-dark"
                   ; onClick SaveAvatarUpload
                   ; disabled model.uploading ]
                   [text (if model.uploading then "Uploading..." else "Upload")]
@@ -230,8 +233,7 @@ let view model =
                   [ class'
                       "cursor-pointer rounded-lg border-2 bg-dominant-light \
                        px-4 py-2 font-bold shadow hover:bg-dominant-soft-light \
-                       hover:shadow-md disabled:cursor-not-allowed \
-                       disabled:opacity-50 dark:bg-dominant-soft-dark \
+                       hover:shadow-md dark:bg-dominant-soft-dark \
                        dark:hover:bg-dominant-dark"
                   ; onClick CancelAvatarUpload ]
                   [text "Cancel"]
@@ -241,13 +243,15 @@ let view model =
     [class' "grid h-full place-content-center"]
     [ div
         [ class'
-            "cut-corners-borders mx-auto border-contrast-light \
-             bg-dominant-soft-light p-10 dark:bg-dominant-soft-dark \
-             dark:cut-corners-borders-dark" ]
+            "mx-auto rounded-xl border-2 border-contrast-light \
+             bg-dominant-soft-light p-8 text-contrast-light \
+             dark:border-contrast-dark dark:bg-dominant-soft-dark \
+             dark:text-contrast-dark" ]
         [ h1
             [ class'
                 "mb-5 text-center text-2xl font-bold text-contrast-light \
                  dark:text-contrast-dark" ]
             [text "Profile"]
-        ; display_name_section
-        ; avatar_upload_section ] ]
+        ; div
+            [class' "grid gap-8 "]
+            [avatar_upload_section; display_name_section] ] ]
