@@ -25,6 +25,7 @@ type msg =
   | SavePostTitle of string
   | GoToLive
   | EditorMsg of Editor.msg
+  | ReplyScroll of Matrix.matrix_event
 [@@deriving accessors]
 
 type status = Loading | Loaded
@@ -72,6 +73,8 @@ let msg_to_string = function
       "SelectForRedaction"
   | ReplyBoxUpdate _ ->
       "ReplyBoxUpdate"
+  | ReplyScroll _ ->
+      "ReplyScroll"
 
 let init_scroll_position display current_event =
   match current_event with
@@ -440,3 +443,7 @@ let update room display model = function
         ( {model with current_reply_box= Some (event##getId ()); send_editor}
         , Tea.Cmd.none )
       else ({model with current_reply_box= None; send_editor}, Tea.Cmd.none)
+  | ReplyScroll event ->
+      let event_id = event##getId () in
+      Js.log ("SCROLLING:   " ^ event##getType ()) ;
+      (model, scroll_to_event_cmd event_id)

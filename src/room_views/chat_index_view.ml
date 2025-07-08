@@ -90,7 +90,8 @@ let reply_view event =
         div [class' ""] [avatar_view; username_view]
   in
   div
-    [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
+    [ class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id
+    ; ReplyScroll event |> Tea.Html.Events.onClick ]
     [sender_view; div [] [Common_view.message_body event]]
 
 let message_content room event =
