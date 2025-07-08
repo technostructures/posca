@@ -99,7 +99,7 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
         ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
     (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
     [ div
-        [class' "group flex grow flex-col md:flex-row"]
+        [class' "group flex grow flex-col p-4 md:p-0 md:flex-row"]
         [ div
             [class' "md:pr-5"] (* flex flex-col justify-between *)
             [ message_view_sender room event
