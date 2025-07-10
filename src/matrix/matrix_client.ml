@@ -97,6 +97,8 @@ let stop_client () = client##stopClient ()
 
 let remove_all_listeners () = client##removeAllListeners ()
 
+let clear_stores () = client##clearStores ()
+
 let clear_store () = client##store##backend##clearDatabase ()
 
 let destroy_store () = client##store##destroy ()

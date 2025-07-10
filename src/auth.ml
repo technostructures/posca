@@ -339,6 +339,7 @@ let update = function
       Matrix.Client.stop_client () ;
       Matrix.Client.remove_all_listeners () ;
       Matrix.Client.clear_store () ;
+      Matrix.Client.clear_stores () ;
       (* Matrix.Client.destroy_store () ; *)
       Tea.Cmd.batch
         [remove_storage_cmd; register_guest_cmd (); Tea.Cmd.msg @@ GoTo Index]
