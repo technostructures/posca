@@ -91,6 +91,7 @@ type client =
   < credentials: < userId: user_id > Js.t
   ; baseUrl: string
   ; clientRunning: bool
+  ; clearStores: unit -> unit [@mel.meth]
   ; getHomeserverUrl: unit -> string [@mel.meth]
   ; getAccessToken: unit -> access_token [@mel.meth]
   ; getDomain: unit -> string [@mel.meth]
