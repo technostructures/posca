@@ -93,6 +93,110 @@ let reply_view event =
     [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
     [sender_view; div [] [Common_view.message_body event]]
 
+let reply_message_view room event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let username_view =
+    match event##sender |> Js.Nullable.toOption with
+    | None ->
+        Tea.Html.noNode
+    | Some sender ->
+        span
+          [class' @@ "mx-2 font-bold md:ml-0 " ^ username_color sender##userId]
+          [text sender##rawDisplayName]
+  in
+  let dropdown_view =
+    div
+      [class' "shrink-0"]
+      [ Common_view.message_actions_dropdown room event
+          "group-hover:visible md:invisible" ]
+  in
+  let user_time_view =
+    div
+      [class' "flex items-center justify-between"]
+      [ username_view
+      ; Common_view.time_view room event "ml-auto text-right md:text-left"
+          "px-1 font-light italic group-hover:visible max-md:text-xs \
+           md:invisible"
+      ; dropdown_view ]
+  in
+  let content_view =
+    div
+      [ class'
+          "overflow-wrap-anywhere w-full rounded-lg break-words hyphens-auto \
+           md:py-1" ]
+      [Common_view.message_body event]
+  in
+  div
+    ~unique:(event##getId ())
+    [ class'
+        "group mr-2 block flex flex-row border-t-2 border-dominant-soft-light \
+         md:mr-4 md:border-0 dark:border-dominant-soft-dark/50"
+    ; id (event##getId ()) ]
+    [ div
+        [class' "w-full min-w-0"]
+        [user_time_view; div [class' " flex w-full flex-row"] [content_view]] ]
+
+let reply_tree event ~room ~timeline =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  match event##getThread () |> Js.Undefined.toOption with
+  | None ->
+      Tea.Html.noNode
+  | Some thread ->
+      let state = Event.get_state event in
+      let reply_count = string_of_int thread##length in
+      let reply_text = if thread##length == 1 then "reply" else "replies" in
+      let get_replies =
+        Event.get_children_sorted state room timeline.timeline_window
+      in
+      let () =
+        Belt.Array.forEach get_replies (fun reply_event ->
+            let () = Js.log ("reply event", reply_event) in
+            () )
+      in
+      let sender_list =
+        let sender_name =
+          Belt.Array.map get_replies (fun reply_event ->
+              match reply_event##sender |> Js.Nullable.toOption with
+              | None ->
+                  ("Unknown", "")
+              | Some sender ->
+                  (sender##rawDisplayName, sender##userId) )
+        in
+        let deduplicate_senders =
+          Belt.Array.reduce sender_name [||] (fun acc (name, userId) ->
+              if
+                Belt.Array.some acc (fun (existing_name, _) ->
+                    existing_name = name )
+              then acc
+              else Belt.Array.concat acc [|(name, userId)|] )
+        in
+        let sender_view =
+          Belt.Array.map deduplicate_senders (fun (name, userId) ->
+              span
+                [class' @@ "mr-2 font-bold " ^ username_color userId]
+                [text name] )
+        in
+        div [] (Belt.List.fromArray sender_view)
+      in
+      let replies_view =
+        div
+          [class' "mt-2 space-y-1"]
+          ( Belt.Array.map get_replies (fun reply_event ->
+                reply_message_view room reply_event )
+          |> Belt.List.fromArray )
+      in
+      div
+        [class' "p-2 text-contrast-light/70 dark:text-contrast-dark/70"]
+        [ div
+            [class' "flex flex-row pb-2 gap-2"]
+            [ span [class' "border px-2 rounded-sm"] [text reply_count]
+            ; span [] [text (reply_text ^ " from ")]
+            ; sender_list
+            ; div [class' "h-3 w-3 border-r-2 border-b-2 rotate-45 mt-1"] [] ]
+        ; replies_view ]
+
 let message_content room event =
   let open Tea.Html in
   (* Js.log event ; *)
@@ -110,7 +214,7 @@ let message_content room event =
   in
   div [] [reply; own_body]
 
-let message_view room event =
+let message_view room event ~timeline =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view =
@@ -155,7 +259,7 @@ let message_view room event =
                hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
                md:dark:group-hover:bg-dominant-soft-dark"
             , true ) ] ]
-      [message_content room event]
+      [message_content room event; reply_tree event ~room ~timeline]
   in
   let user_time_view =
     div
@@ -199,7 +303,7 @@ let input_area timeline room =
 let view timeline room events =
   Event.sort_reverse events ;
   let message_list =
-    Belt.Array.map events (message_view room) |> Belt.List.fromArray
+    Belt.Array.map events (message_view room ~timeline) |> Belt.List.fromArray
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
