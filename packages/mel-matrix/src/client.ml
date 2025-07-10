@@ -285,12 +285,15 @@ external get_http_uri_for_mxc :
   -> string = "getHttpUriForMxc"
 [@@mel.module "matrix-js-sdk"]
 
+type crypto_callbacks
+
 external create_client_params :
      < baseUrl: string
      ; userId: string Js.Undefined.t
      ; deviceId: string Js.Undefined.t
      ; refreshToken: string Js.Undefined.t
      ; tokenRefreshFunction: Oidc.token_refresh_function Js.Undefined.t
+     ; cryptoCallbacks: crypto_callbacks
      ; accessToken: string
      ; timelineSupport: bool
      ; store: store >
