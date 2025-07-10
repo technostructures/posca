@@ -28,17 +28,37 @@ export const cryptoCallbacks: CryptoCallbacks = {
 export async function initCrypto() {
   const client: MatrixClient = window.matrixc;
 
+  console.log("init");
   await client.initRustCrypto();
 
-  client.getCrypto().bootstrapSecretStorage({
+  const crypto = client.getCrypto();
+
+  console.log("bootstrapSecretStorage");
+  crypto.bootstrapSecretStorage({
     // createSecretStorageKey: async () => {
     //   return storageKey;
     // },
   });
 
-  client.getCrypto().bootstrapCrossSigning({
+  console.log("bootstrapCrossSigning");
+  crypto.bootstrapCrossSigning({
     // authUploadDeviceSigningKeys: async (makeRequest) => {
     //   return makeRequest(authDict);
     // },
-  });
+  })
+
+  try {
+    console.log("restoreKeyBackup from cache");
+    await crypto.restoreKeyBackup({
+      // progressCallback: this.progressCallback
+    });
+  } catch (e) {
+    console.log(e);
+
+    console.log("restoreKeyBackup from secret storage");
+    await crypto.loadSessionBackupPrivateKeyFromSecretStorage();
+    await crypto.restoreKeyBackup({
+      // progressCallback: this.progressCallback
+    });
+  }
 }
