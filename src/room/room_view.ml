@@ -275,13 +275,30 @@ let invited_view room =
     | None ->
         noNode
     | Some member ->
+        let avatar_view =
+          let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
+          let img =
+            let url =
+              member##getAvatarUrl homeserver_url 100 100 "scale"
+              |> Js.Nullable.toOption
+            in
+            let classes =
+              "h-10 min-h-full w-10 rounded-full border-2 \
+               border-contrast-light object-cover select-none \
+               dark:border-contrast-dark"
+            in
+            Components.default_avatar classes member##rawDisplayName
+              ~avatar_size:Large ~url
+          in
+          div [class' "mr-2 h-10 w-10 shrink-0"] [img]
+        in
         div []
           [ p
               [class' "text-center"]
               [text (T.invited_by () ^ " "); span [class' "font-bold"] []]
           ; div
               [class' "flex flex-row items-center"]
-              [ Common_view.avatar_view member
+              [ avatar_view
               ; div []
                   [ div [class' "text-xl font-bold"] [text member##name]
                   ; div
@@ -312,16 +329,16 @@ let view model room =
   (* let () = Js.log model.events in *)
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let avatar_view classes =
-    (* JULES TODO REMOVE THIS*)
+  let avatar_view size =
     let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
     let url =
       room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
     in
-    Components.default_avatar
+    let classes =
       "mr-2  inline-block rounded-full border-2 border-dominant-soft-light \
        object-cover dark:border-dominant-soft-dark font-large font-bold "
-      room##name ~url ~avatar_size:classes
+    in
+    Components.default_avatar classes room##name ~url ~avatar_size:size
   in
   let topic_view =
     let live_timeline = room##getLiveTimeline () in
