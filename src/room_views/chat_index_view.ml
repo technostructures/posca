@@ -67,29 +67,20 @@ let reply_view event =
     | Some sender ->
         let avatar_view =
           let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-          match
+          let classes =
+            " text-right dark:border-dominant-soft-dark select-none \
+             inline-block mr-2 "
+          in
+          let url =
             sender##getAvatarUrl homeserver_url 100 100 "scale"
             |> Js.Nullable.toOption
-          with
-          | Some url ->
-              img
-                [ class'
-                    "mr-2 inline-block h-6 min-h-full w-6 rounded-full \
-                     border-[0.1em] border-dominant-soft-light object-cover \
-                     text-right select-none dark:border-dominant-soft-dark"
-                ; src url ]
-                []
-          | None ->
-              Components.default_avatar
-                "mr-2 inline-block h-6 min-h-full w-6 rounded-full \
-                 border-[0.1em] border-dominant-soft-light object-cover \
-                 text-right select-none dark:border-dominant-soft-dark"
-                sender##name
+          in
+          Components.default_avatar classes sender##name ~url ~avatar_size:Small
         in
         let username_view =
           span
             [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
-            [text sender##rawDisplayName]
+            [text sender##name]
         in
         div [class' ""] [avatar_view; username_view]
   in
@@ -124,30 +115,20 @@ let message_view room event =
       match sender_object with Some e -> e##name | None -> "#"
     in
     let image_tag =
-      match
+      let url =
         sender_object
         |. Belt.Option.flatMap (fun sender ->
                sender##getAvatarUrl homeserver_url 100 100 "scale"
                |> Js.Nullable.toOption )
-      with
-      | Some url ->
-          img
-            [ class'
-                "mt-2 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10 inline-block \
-                 min-h-full rounded-full border-[0.1em] \
-                 border-dominant-soft-light object-cover text-right \
-                 select-none md:mr-2 dark:border-dominant-soft-dark"
-            ; src url ]
-            []
-      | None ->
-          Components.default_avatar
-            "inline-block min-h-full rounded-full border-[0.1em] \
-             border-dominant-soft-light object-cover text-right select-none \
-             md:mr-2 dark:border-dominant-soft-dark mt-2 h-9 w-9 shrink-0 \
-             md:mr-4 md:h-10 md:w-10"
-            sender_name
+      in
+      let classes =
+        " text-right border-[0.1em] dark:border-dominant-soft-dark mt-2 "
+      in
+      Components.default_avatar classes sender_name ~url ~avatar_size:Large
     in
-    div [class' "mt-2 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10"] [image_tag]
+    div
+      [class' "mt-2shrink-0 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10"]
+      [image_tag]
   in
   let username_view =
     match event##sender |> Js.Nullable.toOption with

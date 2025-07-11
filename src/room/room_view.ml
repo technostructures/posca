@@ -313,24 +313,15 @@ let view model room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view classes =
+    (* JULES TODO REMOVE THIS*)
     let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-    match
+    let url =
       room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
-    with
-    | Some url ->
-        img
-          [ class'
-              ( "mr-2 inline-block rounded-full border-2 \
-                 border-dominant-soft-light object-cover \
-                 dark:border-dominant-soft-dark " ^ classes )
-          ; src url ]
-          []
-    | None ->
-        Components.default_avatar
-          ( "mr-2 h-10 w-10 inline-block rounded-full border-2 \
-             border-dominant-soft-light object-cover \
-             dark:border-dominant-soft-dark font-large font-bold" ^ classes )
-          room##name
+    in
+    Components.default_avatar
+      "mr-2  inline-block rounded-full border-2 border-dominant-soft-light \
+       object-cover dark:border-dominant-soft-dark font-large font-bold "
+      room##name ~url ~avatar_size:classes
   in
   let topic_view =
     let live_timeline = room##getLiveTimeline () in
@@ -403,7 +394,7 @@ let view model room =
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
             "arrow-left" (T.back_to_room ())
-        ; avatar_view "h-7 w-7"
+        ; avatar_view Medium
         ; div
             [class' "w-full"]
             [ h3
@@ -426,7 +417,7 @@ let view model room =
                      dark:text-contrast-dark" ]
                 [ div
                     [class' "inline-block text-4xl font-bold "]
-                    [avatar_view "h-10 w-10"; text room##name]
+                    [avatar_view Large; text room##name]
                 ; room_dropdown ]
             ; label
                 [class' "relative"]

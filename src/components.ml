@@ -107,21 +107,50 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
 let first_codepoint s =
   match Js.String.codePointAt ~index:0 s with
   | Some n ->
-      Js.String.fromCodePoint n |> Js.String.toUpperCase
+      Js.String.fromCodePoint n
   | None ->
       "#"
 
-let default_avatar ?(rotate_text = false) classes avatar_name =
+type avatar_size = Small | Medium | Large | ExtraLarge
+
+let default_avatar ?(rotate_text = false) ~url ~avatar_size classes avatar_name
+    =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  let avatar_size, letter_size =
+    match avatar_size with
+    | Small ->
+        (" h-6 w-6 ", " text-sm ")
+    | Medium when not rotate_text ->
+        (" h-8 w-8 ", " text-lg ")
+    | Medium ->
+        (" h-6 w-6 ", " text-base ")
+    | Large ->
+        (" h-10 w-10 ", " text-lg ")
+    | ExtraLarge ->
+        ("h-10 w-10", "text-2xl")
+  in
   let avatar_letter = first_codepoint avatar_name in
-  div
-    [class' classes]
-    [ div
+  match url with
+  | Some url ->
+      img
         [ class'
-            ( "flex items-center justify-center h-full w-full text-sm "
-            ^ if rotate_text then "-rotate-45" else "" )
-        ; draggable "true" ]
-        [text avatar_letter] ]
+            ( classes ^ " object-cover \n               rounded-full "
+            ^ avatar_size )
+        ; src url ]
+        []
+  | None ->
+      div
+        [ class'
+            ( classes
+            ^ " rounded-full bg-dominant-soft-light dark:bg-dominant-soft-dark "
+            ^ avatar_size ) ]
+        [ div
+            [ class'
+                ( "flex items-center font-bold select-none rounded-full \
+                   rounded-full uppercase justify-center h-full w-full \
+                   aspect-square " ^ letter_size
+                ^ if rotate_text then "-rotate-45" else "" ) ]
+            [text avatar_letter] ]
 
 module ClickDropdown = Click_dropdown

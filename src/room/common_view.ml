@@ -183,20 +183,14 @@ let avatar_view member =
   let open Tea.Html.Attributes in
   let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
   let img =
-    match
+    let url =
       member##getAvatarUrl homeserver_url 100 100 "scale"
       |> Js.Nullable.toOption
-    with
-    | Some url ->
-        img
-          [ class'
-              "h-10 min-h-full w-10 rounded-full border-2 \
-               border-contrast-light object-cover select-none \
-               dark:border-contrast-dark"
-          ; src url ]
-          []
-    | None ->
-        noNode
+    in
+    Components.default_avatar
+      " border-2 border-contrast-light object-cover select-none \
+       dark:border-contrast-dark "
+      member##name ~avatar_size:Large ~url
   in
   div [class' "mr-2 h-10 w-10 shrink-0"] [img]
 
@@ -211,26 +205,17 @@ let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
       let avatar_view =
         let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
         let img =
-          match
+          let url =
             sender##getAvatarUrl homeserver_url 100 100 "scale"
             |> Js.Nullable.toOption
-          with
-          | Some url ->
-              img
-                [ class'
-                    "h-10 min-h-full w-10 rounded-full border-2 \
-                     border-contrast-light object-cover select-none \
-                     dark:border-contrast-dark"
-                ; src url ]
-                []
-          | None ->
-              Components.default_avatar
-                "h-10 min-h-full w-10 rounded-full border-2 \
-                 border-contrast-light object-cover select-none \
-                 dark:border-contrast-dark font-bold"
-                sender##name
+          in
+          let classes =
+            " min-h-full border-2 rounded-full border-2 border-contrast-light \
+             object-cover select-none dark:border-contrast-dark font-bold "
+          in
+          Components.default_avatar classes sender##name ~url ~avatar_size:Large
         in
-        div [class' "mr-2 h-10 w-10 shrink-0"] [img]
+        div [class' "mr-2 shrink-0"] [img]
       in
       let user_name_view =
         div [class' "flex-auto text-xl font-bold"] [text sender##rawDisplayName]
