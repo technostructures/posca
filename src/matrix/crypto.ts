@@ -11,14 +11,18 @@ export const cryptoCallbacks: CryptoCallbacks = {
     const key = keyInfos[defaultKeyId];
     console.assert(defaultKeyId && key);
 
-    let recoveryKeyInput = prompt("recovery key:");
-    let recoveryKey: Uint8Array;
+    let recoveryKeyStr = sessionStorage.getItem("recoveryKey");
+    if (!recoveryKeyStr) {
+      let recoveryKeyStr = prompt("recovery key:");
+      sessionStorage.setItem("recoveryKey", recoveryKeyStr);
+    }
 
+    let recoveryKey = null;
     const hasPassphrase = key.passphrase?.salt && key.passphrase?.iterations;
     if (hasPassphrase)
-      recoveryKey = await deriveRecoveryKeyFromPassphrase(recoveryKeyInput, key.passphrase.salt, key.passphrase.iterations);
+      recoveryKey = await deriveRecoveryKeyFromPassphrase(recoveryKeyStr, key.passphrase.salt, key.passphrase.iterations);
     else
-      recoveryKey = decodeRecoveryKey(recoveryKeyInput);
+      recoveryKey = decodeRecoveryKey(recoveryKeyStr);
     console.log(recoveryKey);
 
     return [defaultKeyId, recoveryKey];
