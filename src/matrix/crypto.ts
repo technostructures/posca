@@ -3,19 +3,23 @@ import { deriveRecoveryKeyFromPassphrase, decodeRecoveryKey, type CryptoCallback
 
 export const cryptoCallbacks: CryptoCallbacks = {
   getSecretStorageKey: async ({ keys: keyInfos }) => {
+    console.log("getSecretStorageKey");
+
     const client: MatrixClient = window.matrixc;
 
     console.log(keyInfos);
 
     const defaultKeyId = await client.secretStorage.getDefaultKeyId();
     const key = keyInfos[defaultKeyId];
-    console.assert(defaultKeyId && key);
+
+    if (!defaultKeyId || !key)
+      return null;
 
     let recoveryKeyStr = sessionStorage.getItem("recoveryKey");
     let recoveryKey: Uint8Array;
     if (!recoveryKeyStr) {
-      let recoveryKeyStr = prompt("recovery key:");
-      sessionStorage.setItem("recoveryKey", recoveryKeyStr);
+      recoveryKeyStr = prompt("recovery key:");
+      // sessionStorage.setItem("recoveryKey", recoveryKeyStr);
     }
 
     const hasPassphrase = key.passphrase?.salt && key.passphrase?.iterations;
@@ -37,18 +41,48 @@ export async function initCrypto() {
 
   const crypto = client.getCrypto();
 
+  // if (await client.secretStorage.hasKey())
+  // await crypto.resetKeyBackup();
+
+  const setupNewSecretStorage = false;
+  const setupNewKeyBackup = false;
+  const setupNewCrossSigning = false;
+
   console.log("bootstrapSecretStorage");
   crypto.bootstrapSecretStorage({
-    // createSecretStorageKey: async () => {
-    //   return storageKey;
-    // },
+    createSecretStorageKey: async () => {
+      console.log("createSecretStorageKey");
+
+      const recoveryKey = await crypto.createRecoveryKeyFromPassphrase();
+
+      console.log("save this recovery key: " + recoveryKey.encodedPrivateKey)
+
+      // return null;
+      return recoveryKey;
+    },
+    setupNewSecretStorage: setupNewSecretStorage,
+    setupNewKeyBackup: setupNewKeyBackup,
   });
 
   console.log("bootstrapCrossSigning");
   crypto.bootstrapCrossSigning({
-    // authUploadDeviceSigningKeys: async (makeRequest) => {
-    //   return makeRequest(authDict);
-    // },
+    authUploadDeviceSigningKeys: async (makeRequest) => {
+      console.log("authUploadDeviceSigningKeys");
+
+      const password = prompt("Password:");
+
+      const authDict = {
+        type: "m.login.password",
+        identifier: {
+          type: "m.id.user",
+          user: client.getUserId(),
+        },
+        password: password,
+      }
+
+      return makeRequest(authDict);
+    },
+    setupNewCrossSigning: setupNewCrossSigning,
   })
 
   try {
