@@ -33,6 +33,13 @@ export const cryptoCallbacks: CryptoCallbacks = {
   }
 }
 
+// crypto initialization
+//
+// test if user has cross signing keys
+// https://github.com/element-hq/element-web/blob/8bb1b22d466e47e5830d008d2012d0038ed0dfd8/src/components/structures/MatrixChat.tsx#L386
+// create cross signing keys: bootstrapCrossSigning with proper callback
+// https://github.com/element-hq/element-web/blob/8bb1b22d466e47e5830d008d2012d0038ed0dfd8/src/CreateCrossSigning.ts#L28
+// check key backup and create if none
 export async function initCrypto() {
   const client: MatrixClient = window.matrixc;
 
@@ -42,7 +49,13 @@ export async function initCrypto() {
   const crypto = client.getCrypto();
 
   // if (await client.secretStorage.hasKey())
+  // if (client.secretStorage.checkKey(key, keyInfo))
   // await crypto.resetKeyBackup();
+  // await crypto.userHasCrossSigningKeys()
+  // const currentKeyBackup = await cryptoApi.checkKeyBackupAndEnable();
+  // if (currentKeyBackup === null) {
+  //     await cryptoApi.resetKeyBackup();
+  // }
 
   const setupNewSecretStorage = false;
   const setupNewKeyBackup = false;
