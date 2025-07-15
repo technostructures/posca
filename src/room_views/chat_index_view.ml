@@ -148,7 +148,8 @@ let reply_tree event ~room ~timeline =
       let reply_count = string_of_int thread##length in
       let reply_text = if thread##length == 1 then "reply" else "replies" in
       let get_replies =
-        Event.get_children_sorted state room timeline.timeline_window
+        Event.get_children_sorted ~reverse:true state room
+          timeline.timeline_window
       in
       let sender_list =
         let sender_name =
