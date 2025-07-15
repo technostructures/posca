@@ -1,3 +1,11 @@
+from = de 
+
+et = et 
+
+replies = réponses 
+
+reply = réponse
+
 decline = Refuser
 
 join-room = Rejoindre le salon

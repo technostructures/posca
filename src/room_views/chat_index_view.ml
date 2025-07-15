@@ -149,7 +149,9 @@ let reply_tree event ~room ~timeline =
   | Some thread ->
       let state = Event.get_state event in
       let reply_count = string_of_int thread##length in
-      let reply_text = if thread##length == 1 then "reply" else "replies" in
+      let reply_text =
+        if thread##length == 1 then T.reply () else T.replies ()
+      in
       let get_replies =
         Event.get_children_sorted ~reverse:true state room
           timeline.timeline_window
@@ -159,7 +161,7 @@ let reply_tree event ~room ~timeline =
           Belt.Array.map get_replies (fun reply_event ->
               match reply_event##sender |> Js.Nullable.toOption with
               | None ->
-                  ("Unknown", "")
+                  (T.unknown_user (), "")
               | Some sender ->
                   (sender##rawDisplayName, sender##userId) )
         in
@@ -181,7 +183,7 @@ let reply_tree event ~room ~timeline =
               let prefix =
                 if i = 0 then ""
                 else if i = Belt.Array.length deduplicate_senders - 1 then
-                  " and "
+                  " " ^ T.et () ^ " "
                 else ", "
               in
               span []
@@ -209,7 +211,7 @@ let reply_tree event ~room ~timeline =
             [ span
                 [class' "max-h-7 rounded-sm border px-2 mr-2"]
                 [text reply_count]
-            ; span [] [text (reply_text ^ " from ")]
+            ; span [] [text (reply_text ^ " " ^ T.from () ^ " ")]
             ; sender_list ]
         ; input'
             [ type' "checkbox"

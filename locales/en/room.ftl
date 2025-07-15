@@ -1,3 +1,11 @@
+from = from
+
+et = and
+
+replies = replies
+
+reply = reply
+
 decline = Decline
 
 join-room = Join room
