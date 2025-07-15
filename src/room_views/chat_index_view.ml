@@ -189,21 +189,21 @@ let reply_tree event ~room ~timeline =
       in
       div
         [ class'
-            "grid grid-rows-[auto_1fr] grid-cols-[auto_1fr] gap-2 p-2 \
+            "grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] gap-2 p-2 \
              text-contrast-light/70 dark:text-contrast-dark/70" ]
         [ div
-            [class' "row-start-1 w-1/2 flex flex-row pb-2 gap-2 w-auto"]
-            [ span [class' "border px-2 rounded-sm max-h-7"] [text reply_count]
+            [class' "row-start-1 flex w-1/2 w-auto flex-row gap-2 pb-2"]
+            [ span [class' "max-h-7 rounded-sm border px-2"] [text reply_count]
             ; span [] [text (reply_text ^ " from ")]
             ; sender_list ]
         ; input'
             [ type' "checkbox"
             ; class'
-                "row-start-1 right-0 peer appearance-none cursor-pointer h-3 \
-                 w-3 border-r-2 border-b-2 transition duration-150 ease-in \
-                 -rotate-45 checked:rotate-45 mt-2" ]
+                "peer right-0 row-start-1 mt-2 h-3 w-3 rotate-45 \
+                 cursor-pointer appearance-none border-r-2 border-b-2 \
+                 transition duration-150 ease-in checked:rotate-45" ]
             []
-        ; div [class' "hidden peer-checked:block col-span-2 "] [replies_view] ]
+        ; div [class' "col-span-2 hidden peer-checked:block "] [replies_view] ]
 
 let message_content room event =
   let open Tea.Html in
