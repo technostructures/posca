@@ -45,7 +45,7 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
         - [x] Order by last message
         - [x] Focus on a single space
         - [x] Filter by name
-        - [x] Filter by space/room/direct/favourite
+        - [x] Filter by space/room/direct/favourite/invite
         - [ ] Filter by room type
         - [ ] Filter invitations
         - [ ] Show unread messages
@@ -65,25 +65,25 @@ Specifications can be found in [the wiki](https://gitlab.com/technostructures/po
     - [x] Authenticated media
     - [x] Deleting messages
     - [x] Leaving rooms
-    - [ ] Uploading
+    - [x] Accepting invites
+    - [x] Updating profile (display name, avatar)
     - [ ] Editing messages
+    - [ ] E2EE
+    - [ ] Sending invites
+    - [ ] Uploading
     - [ ] Browsing room directories
     - [ ] Joining rooms
-    - [ ] Sending invites
-    - [ ] Accepting invites
-    - [ ] E2EE
-    - [ ] Sending reactions
-    - [ ] Showing reactions
-    - [ ] Sending mentions
-    - [ ] Showing mentions
-    - [ ] Knocks
     - [ ] Member list
     - [ ] Room settings
-    - [ ] Profile settings
     - [ ] Notifications
+    - [ ] Showing mentions
+    - [ ] Sending mentions
+    - [ ] Showing reactions
+    - [ ] Sending reactions
+    - [ ] Read receipts
     - [ ] Search
     - [ ] Sliding sync
-    - [ ] Read receipts
+    - [ ] Knocks
 - [x] PWA
 - [ ] Shareable links
 - [ ] Integration with kazarma
@@ -144,7 +144,7 @@ JavaScript dependencies
 - `make format`: format
 - `npm run sort_tailwind_classes`: sort Tailwind classes inside views (you should format afterwards)
 
-### HTTPS
+### HTTPS/OIDC
 
 It can be useful to have an HTTPS setup, for instance to use OIDC authentication.
 It's easy using [Caddy](https://caddyserver.com/docs/install) and [traefik.me](https://traefik.me/) with the provided Caddyfile.
@@ -158,12 +158,15 @@ npm run devs
 
 Then, open [https://posca.traefik.me](https://posca.traefik.me).
 
+OIDC is still always disabled in dev environment, if you want to enable it, also set the environment variable `VITE_ENABLE_OIDC`, eg. `VITE_ENABLE_OIDC=1 npm run devs`.
+
 ## Thanks
 
 Posca leverages the following open-source dependencies – thanks to them!
 
 - [bytesize-icons](https://github.com/danklammer/bytesize-icons)
 - [DOMPurify](https://github.com/cure53/DOMPurify)
+- [Floating UI](https://floating-ui.com)
 - [Fuse.js](https://www.fusejs.io)
 - [javascript-time-ago](https://gitlab.com/catamphetamine/javascript-time-ago)
 - [markdown-it](https://github.com/markdown-it/markdown-it)
