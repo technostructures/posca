@@ -176,7 +176,7 @@ let reply_tree event ~room ~timeline =
                 [class' @@ "mr-2 font-bold " ^ username_color userId]
                 [text name] )
         in
-        div [] (Belt.List.fromArray sender_view)
+        span [] (Belt.List.fromArray sender_view)
       in
       let replies_view =
         div
@@ -189,9 +189,11 @@ let reply_tree event ~room ~timeline =
         [ class'
             "grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] gap-2 pt-2 md:px-2 \
              text-contrast-light/70 dark:text-contrast-dark/70" ]
-        [ div
-            [class' "row-start-1 flex w-1/2 w-auto flex-row gap-2"]
-            [ span [class' "max-h-7 rounded-sm border px-2"] [text reply_count]
+        [ p
+            [class' "row-start-1 w-auto "]
+            [ span
+                [class' "max-h-7 rounded-sm border px-2 mr-2"]
+                [text reply_count]
             ; span [] [text (reply_text ^ " from ")]
             ; sender_list ]
         ; input'
