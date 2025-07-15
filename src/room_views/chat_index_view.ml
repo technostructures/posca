@@ -115,7 +115,8 @@ let reply_message_view room event =
     div
       [class' "flex items-center justify-between"]
       [ username_view
-      ; Common_view.time_view room event "ml-auto text-right md:text-left"
+      ; Common_view.time_view room event
+          "pointer-events-none ml-auto text-right md:text-left"
           "px-1 font-light italic group-hover/replies:visible max-md:text-xs \
            md:invisible"
       ; dropdown_view ]
