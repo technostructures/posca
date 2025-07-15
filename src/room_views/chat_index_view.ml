@@ -187,10 +187,10 @@ let reply_tree event ~room ~timeline =
       in
       div
         [ class'
-            "grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] gap-2 p-2 \
+            "grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] gap-2 pt-2 md:px-2 \
              text-contrast-light/70 dark:text-contrast-dark/70" ]
         [ div
-            [class' "row-start-1 flex w-1/2 w-auto flex-row gap-2 pb-2"]
+            [class' "row-start-1 flex w-1/2 w-auto flex-row gap-2"]
             [ span [class' "max-h-7 rounded-sm border px-2"] [text reply_count]
             ; span [] [text (reply_text ^ " from ")]
             ; sender_list ]
@@ -263,7 +263,7 @@ let message_view room event ~timeline =
           [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
           ; ( "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
                hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
-               md:dark:group-hover:bg-dominant-soft-dark"
+               md:dark:group-hover:bg-dominant-soft-dark md:w-9/10"
             , true ) ] ]
       [message_content room event; reply_tree event ~room ~timeline]
   in
@@ -277,7 +277,7 @@ let message_view room event ~timeline =
   in
   let dropdown_view =
     div
-      [class' "shrink-0"]
+      [class' "shrink-0 absolute right-0 -top-2"]
       [ Common_view.message_actions_dropdown room event
           "mt-2 group-hover:visible md:invisible" ]
   in
@@ -292,8 +292,9 @@ let message_view room event ~timeline =
     ; div
         [class' "w-full min-w-0"]
         [ user_time_view
-        ; div [class' " flex w-full flex-row"] [content_view; dropdown_view] ]
-    ]
+        ; div
+            [class' "relative flex w-full flex-row"]
+            [content_view; dropdown_view] ] ]
 
 let input_area timeline room =
   let open Tea.Html in
