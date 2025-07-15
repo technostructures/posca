@@ -173,9 +173,22 @@ let reply_tree event ~room ~timeline =
         in
         let sender_view =
           Belt.Array.map deduplicate_senders (fun (name, userId) ->
-              span
-                [class' @@ "mr-2 font-bold " ^ username_color userId]
-                [text name] )
+              let i =
+                Belt.Array.getIndexBy deduplicate_senders (fun (n, _) ->
+                    n = name )
+                |. Belt.Option.getWithDefault 0
+              in
+              let prefix =
+                if i = 0 then ""
+                else if i = Belt.Array.length deduplicate_senders - 1 then
+                  " and "
+                else ", "
+              in
+              span []
+                [ text prefix
+                ; span
+                    [class' @@ "font-bold " ^ username_color userId]
+                    [text name] ] )
         in
         span [] (Belt.List.fromArray sender_view)
       in
