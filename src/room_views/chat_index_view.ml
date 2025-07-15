@@ -109,14 +109,14 @@ let reply_message_view room event =
     div
       [class' "shrink-0"]
       [ Common_view.message_actions_dropdown room event
-          "group-hover:visible md:invisible" ]
+          "group-hover/replies:visible md:invisible" ]
   in
   let user_time_view =
     div
       [class' "flex items-center justify-between"]
       [ username_view
       ; Common_view.time_view room event "ml-auto text-right md:text-left"
-          "px-1 font-light italic group-hover:visible max-md:text-xs \
+          "px-1 font-light italic group-hover/replies:visible max-md:text-xs \
            md:invisible"
       ; dropdown_view ]
   in
@@ -130,8 +130,10 @@ let reply_message_view room event =
   div
     ~unique:(event##getId ())
     [ class'
-        "group mr-2 block flex flex-row border-t-2 border-dominant-soft-light \
-         md:mr-4 md:border-0 dark:border-dominant-soft-dark/50"
+        "group/replies rounded-md p-2 block flex flex-row border-t-2 \
+         border-dominant-soft-light md:mr-4 md:border-0 \
+         dark:border-dominant-soft-dark/50 hover:bg-dominant-light \
+         dark:hover:bg-dominant-dark"
     ; id (event##getId ()) ]
     [ div
         [class' "w-full min-w-0"]
