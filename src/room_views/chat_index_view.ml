@@ -188,8 +188,9 @@ let reply_tree event ~room ~timeline =
       in
       div
         [ class'
-            "grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] gap-2 pt-2 md:px-2 \
-             text-contrast-light/70 dark:text-contrast-dark/70" ]
+            "max-h-[60vh] md:max-h-[50vh] grid grid-cols-[auto_1fr] \
+             grid-rows-[auto_1fr] gap-2 pt-2 md:px-2 text-contrast-light/70 \
+             dark:text-contrast-dark/70" ]
         [ p
             [class' "row-start-1 w-auto "]
             [ span
@@ -204,7 +205,9 @@ let reply_tree event ~room ~timeline =
                  cursor-pointer appearance-none border-r-2 border-b-2 \
                  transition duration-150 ease-in checked:rotate-45" ]
             []
-        ; div [class' "col-span-2 hidden peer-checked:block "] [replies_view] ]
+        ; div
+            [class' "col-span-2 overflow-y-scroll hidden peer-checked:block "]
+            [replies_view] ]
 
 let message_content room event =
   let open Tea.Html in
