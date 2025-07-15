@@ -188,14 +188,22 @@ let reply_tree event ~room ~timeline =
           |> Belt.List.fromArray )
       in
       div
-        [class' "p-2 text-contrast-light/70 dark:text-contrast-dark/70"]
+        [ class'
+            "grid grid-rows-[auto_1fr] grid-cols-[auto_1fr] gap-2 p-2 \
+             text-contrast-light/70 dark:text-contrast-dark/70" ]
         [ div
-            [class' "flex flex-row pb-2 gap-2"]
-            [ span [class' "border px-2 rounded-sm"] [text reply_count]
+            [class' "row-start-1 w-1/2 flex flex-row pb-2 gap-2 w-auto"]
+            [ span [class' "border px-2 rounded-sm max-h-7"] [text reply_count]
             ; span [] [text (reply_text ^ " from ")]
-            ; sender_list
-            ; div [class' "h-3 w-3 border-r-2 border-b-2 rotate-45 mt-1"] [] ]
-        ; replies_view ]
+            ; sender_list ]
+        ; input'
+            [ type' "checkbox"
+            ; class'
+                "row-start-1 right-0 peer appearance-none cursor-pointer h-3 \
+                 w-3 border-r-2 border-b-2 transition duration-150 ease-in \
+                 -rotate-45 checked:rotate-45 mt-2" ]
+            []
+        ; div [class' "hidden peer-checked:block col-span-2 "] [replies_view] ]
 
 let message_content room event =
   let open Tea.Html in
