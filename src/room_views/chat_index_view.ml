@@ -150,11 +150,6 @@ let reply_tree event ~room ~timeline =
       let get_replies =
         Event.get_children_sorted state room timeline.timeline_window
       in
-      let () =
-        Belt.Array.forEach get_replies (fun reply_event ->
-            let () = Js.log ("reply event", reply_event) in
-            () )
-      in
       let sender_list =
         let sender_name =
           Belt.Array.map get_replies (fun reply_event ->
@@ -199,7 +194,7 @@ let reply_tree event ~room ~timeline =
         ; input'
             [ type' "checkbox"
             ; class'
-                "peer right-0 row-start-1 mt-2 h-3 w-3 rotate-45 \
+                "peer right-0 row-start-1 mt-2 h-3 w-3 -rotate-45 \
                  cursor-pointer appearance-none border-r-2 border-b-2 \
                  transition duration-150 ease-in checked:rotate-45" ]
             []
