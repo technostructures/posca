@@ -66,25 +66,18 @@ export async function initCrypto() {
 
   const crypto = client.getCrypto();
 
-  //await crypto.resetKeyBackup();
+  // if (await client.secretStorage.hasKey())
+  // if (client.secretStorage.checkKey(key, keyInfo))
+  // await crypto.resetKeyBackup();
+  // await crypto.userHasCrossSigningKeys()
+  // const currentKeyBackup = await cryptoApi.checkKeyBackupAndEnable();
+  // if (currentKeyBackup === null) {
+  //     await cryptoApi.resetKeyBackup();
+  // }
 
-  let setupNewSecretStorage = false;
-  let setupNewKeyBackup = false;
-  let setupNewCrossSigning = false;
-
-  //if (await client.secretStorage.hasKey()) {
-  //  if (client.secretStorage.checkKey(key, keyInfo)) {
-  //    await crypto.resetKeyBackup();
-  //    await crypto.userHasCrossSigningKeys()
-  //    const currentKeyBackup = await crypto.checkKeyBackupAndEnable();
-  //    if (currentKeyBackup === null) {
-  //      await crypto.resetKeyBackup();
-  //      setupNewSecretStorage = true;
-  //      setupNewKeyBackup = true;
-  //      setupNewCrossSigning = true;
-  //    }
-  //  }
-  //}
+  const setupNewSecretStorage = false;
+  const setupNewKeyBackup = false;
+  const setupNewCrossSigning = false;
 
   console.log("bootstrapSecretStorage");
   crypto.bootstrapSecretStorage({
@@ -98,13 +91,12 @@ export async function initCrypto() {
       // return null;
       return recoveryKey;
     },
-    setupNewSecretStorage,
-    setupNewKeyBackup,
+    setupNewSecretStorage: setupNewSecretStorage,
+    setupNewKeyBackup: setupNewKeyBackup,
   });
 
   console.log("bootstrapCrossSigning");
   crypto.bootstrapCrossSigning({
-
     authUploadDeviceSigningKeys: async (makeRequest) => {
       console.log("authUploadDeviceSigningKeys");
 
@@ -119,28 +111,25 @@ export async function initCrypto() {
         password: password,
       }
 
-      console.log("authDict: ", authDict);
-
       return makeRequest(authDict);
     },
-    setupNewCrossSigning,
+    setupNewCrossSigning: setupNewCrossSigning,
   })
 
-  //try {
-  //  console.log("restoreKeyBackup from cache");
-  //  await crypto.restoreKeyBackup({
-  //    // progressCallback: this.progressCallback
-  //  });
-  //} catch (e) {
-  //  console.log(e);
+  try {
+    console.log("restoreKeyBackup from cache");
+    await crypto.restoreKeyBackup({
+      // progressCallback: this.progressCallback
+    });
+  } catch (e) {
+    console.log(e);
 
-  //  console.log("restoreKeyBackup from secret storage");
-  //  await crypto.loadSessionBackupPrivateKeyFromSecretStorage();
-  //  await crypto.restoreKeyBackup({
-  //    // progressCallback: this.progressCallback
-  //  });
-  //  await crypto.checkKeyBackupAndEnable();
-  //}
+    console.log("restoreKeyBackup from secret storage");
+    await crypto.loadSessionBackupPrivateKeyFromSecretStorage();
+    await crypto.restoreKeyBackup({
+      // progressCallback: this.progressCallback
+    });
+  }
 }
 
 const DB_NAME = "device_keys_db";
@@ -252,7 +241,7 @@ export class DeviceKeyManager {
     for (let i = 0; i < binaryString.length; i++) {
       dataArray[i] = binaryString.charCodeAt(i);
     }
-
+    
     const iv = dataArray.slice(0, 12);
     const encryptedData = dataArray.slice(12);
 
