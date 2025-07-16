@@ -1,5 +1,6 @@
 import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 import { deriveRecoveryKeyFromPassphrase, decodeRecoveryKey, type CryptoCallbacks } from "matrix-js-sdk/src/crypto-api";
+import { VerifierEvent, } from "matrix-js-sdk/src/crypto-api";
 
 declare global {
   interface Window {
@@ -130,6 +131,21 @@ export async function initCrypto() {
       // progressCallback: this.progressCallback
     });
   }
+
+  //if (confirm("Verify device ?")) {
+  //  const request = await crypto.requestDeviceVerification(window.matrixc.getUserId(), window.matrixc.getDeviceId());
+  //  const verifier = await request.startVerification("m.sas.v1");
+  //  verifier.on(VerifierEvent.ShowSas, (event) => {
+  //    console.log("ShowSas:", event);
+  //  });
+  //  verifier.on(VerifierEvent.ShowReciprocateQr, (event) => {
+  //    console.log("ShowReciprocateQr:", event);
+  //  });
+  //  verifier.on(VerifierEvent.Cancel, (event) => {
+  //    console.log("Cancel:", event);
+  //  });
+  //  await verifier.verify()
+  //}
 }
 
 const DB_NAME = "device_keys_db";
@@ -241,7 +257,7 @@ export class DeviceKeyManager {
     for (let i = 0; i < binaryString.length; i++) {
       dataArray[i] = binaryString.charCodeAt(i);
     }
-    
+
     const iv = dataArray.slice(0, 12);
     const encryptedData = dataArray.slice(12);
 
