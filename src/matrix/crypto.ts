@@ -66,25 +66,30 @@ export async function initCrypto() {
 
   const crypto = client.getCrypto();
 
-  //await crypto.resetKeyBackup();
-
   let setupNewSecretStorage = false;
   let setupNewKeyBackup = false;
   let setupNewCrossSigning = false;
 
-  //if (await client.secretStorage.hasKey()) {
-  //  if (client.secretStorage.checkKey(key, keyInfo)) {
-  //    await crypto.resetKeyBackup();
-  //    await crypto.userHasCrossSigningKeys()
-  //    const currentKeyBackup = await crypto.checkKeyBackupAndEnable();
-  //    if (currentKeyBackup === null) {
-  //      await crypto.resetKeyBackup();
-  //      setupNewSecretStorage = true;
-  //      setupNewKeyBackup = true;
-  //      setupNewCrossSigning = true;
-  //    }
-  //  }
-  //}
+  if (confirm("Reset account ?")) {
+    crypto.resetKeyBackup();
+    setupNewSecretStorage = true;
+    setupNewKeyBackup = true;
+    setupNewCrossSigning = true;
+  }
+
+  if (await client.secretStorage.hasKey()) {
+    if (client.secretStorage.checkKey(key, keyInfo)) {
+      await crypto.resetKeyBackup();
+      await crypto.userHasCrossSigningKeys()
+      const currentKeyBackup = await crypto.checkKeyBackupAndEnable();
+      if (currentKeyBackup === null) {
+        await crypto.resetKeyBackup();
+        setupNewSecretStorage = true;
+        setupNewKeyBackup = true;
+        setupNewCrossSigning = true;
+      }
+    }
+  }
 
   console.log("bootstrapSecretStorage");
   crypto.bootstrapSecretStorage({
@@ -126,21 +131,19 @@ export async function initCrypto() {
     setupNewCrossSigning,
   })
 
-  //try {
-  //  console.log("restoreKeyBackup from cache");
-  //  await crypto.restoreKeyBackup({
-  //    // progressCallback: this.progressCallback
-  //  });
-  //} catch (e) {
-  //  console.log(e);
-
-  //  console.log("restoreKeyBackup from secret storage");
-  //  await crypto.loadSessionBackupPrivateKeyFromSecretStorage();
-  //  await crypto.restoreKeyBackup({
-  //    // progressCallback: this.progressCallback
-  //  });
-  //  await crypto.checkKeyBackupAndEnable();
-  //}
+  const hasKeyBackup = (await crypto.checkKeyBackupAndEnable()) !== null;
+  if (hasKeyBackup) {
+    console.log("Key backup exists, restoring...");
+    await crypto.restoreKeyBackup({
+      // progressCallback: this.progressCallback
+    });
+  } else {
+    await crypto.loadSessionBackupPrivateKeyFromSecretStorage();
+    await crypto.restoreKeyBackup({
+      // progressCallback: this.progressCallback
+    });
+    await crypto.checkKeyBackupAndEnable();
+  }
 }
 
 const DB_NAME = "device_keys_db";
