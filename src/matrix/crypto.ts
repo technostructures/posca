@@ -67,18 +67,14 @@ export async function initCrypto() {
 
   const crypto = client.getCrypto();
 
-  // if (await client.secretStorage.hasKey())
-  // if (client.secretStorage.checkKey(key, keyInfo))
-  // await crypto.resetKeyBackup();
-  // await crypto.userHasCrossSigningKeys()
-  // const currentKeyBackup = await cryptoApi.checkKeyBackupAndEnable();
-  // if (currentKeyBackup === null) {
-  //     await cryptoApi.resetKeyBackup();
-  // }
+  let setupNewSecretStorage = false;
+  let setupNewKeyBackup = false;
+  let setupNewCrossSigning = false;
 
-  const setupNewSecretStorage = false;
-  const setupNewKeyBackup = false;
-  const setupNewCrossSigning = false;
+  // Reset key backups if necessary
+  if (await crypto.checkKeyBackupAndEnable() !== null) {
+    await crypto.resetKeyBackup();
+  }
 
   console.log("bootstrapSecretStorage");
   crypto.bootstrapSecretStorage({
