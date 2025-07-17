@@ -19,6 +19,8 @@ type msg =
   | ShowSendBox
   | HideSendBox
   | ReplyBoxUpdate of Matrix.matrix_event
+  | InitiateRichReply of Matrix.matrix_event
+  | CancelReply
   | SelectForRedaction of Matrix.matrix_event
   | ShowModal of Room_modals.modal
   | CloseModal of Room_modals.modal
@@ -72,6 +74,10 @@ let msg_to_string = function
       "SelectForRedaction"
   | ReplyBoxUpdate _ ->
       "ReplyBoxUpdate"
+  | InitiateRichReply _ ->
+      "InitiateRichReply"
+  | CancelReply ->
+      "CancelReply"
 
 let init_scroll_position display current_event =
   match current_event with
@@ -120,7 +126,8 @@ type model =
   ; status: status
   ; current_event: Matrix.matrix_event option
   ; current_reply_box: string option
-  ; paginating: paginating }
+  ; paginating: paginating
+  ; reply_target: Matrix.matrix_event option }
 
 let init ?(events = [||]) display id current_event timeline_window =
   (* Js.log "initing"; *)
@@ -133,7 +140,8 @@ let init ?(events = [||]) display id current_event timeline_window =
     ; status= (if events = [||] then Loading else Loaded)
     ; current_event
     ; current_reply_box= None
-    ; paginating= No }
+    ; paginating= No
+    ; reply_target= None }
   in
   (model, Tea.Cmd.none)
 
@@ -299,6 +307,25 @@ let send_threaded_message_cmd model room message =
        content )
     sentMessage
 
+let send_rich_reply_cmd message_body target_event room =
+  let room_id = room##roomId in
+  let target_id = target_event##getId () in
+  let relates_to = {Matrix_event.in_reply_to= {event_id= target_id}} in
+  let msgtype = "m.text" in
+  let content =
+    match message_body with
+    | Editor.Plain text ->
+        Matrix_event.rich_reply_message_content ~relates_to ~msgtype ~body:text
+          ()
+    | Html (text, html) ->
+        Matrix_event.rich_reply_message_content ~relates_to ~msgtype ~body:text
+          ~format:"org.matrix.custom.html" ~formatted_body:html ()
+  in
+  Tea_promise.result
+    (Matrix_event.RichReplyMessage.send_message Matrix.Client.client room_id
+       content )
+    sentMessage
+
 let send_message_cmd model room message_body =
   if model.id = "" then
     let message_body = maybe_add_post_title model message_body in
@@ -415,9 +442,16 @@ let update room display model = function
     | Plain "" | Html ("", _) ->
         (model, Tea.Cmd.none)
     | message_body ->
-        let cmd = send_message_cmd model room message_body in
+        let cmd =
+          match model.reply_target with
+          | Some target_event ->
+              send_rich_reply_cmd message_body target_event room
+          | None ->
+              send_message_cmd model room message_body
+        in
         let send_editor = Editor.after_send model.send_editor in
-        ({model with send_editor; new_post_title= ""}, cmd) )
+        ({model with send_editor; new_post_title= ""; reply_target= None}, cmd)
+    )
   | GoToLive ->
       let current_event_id =
         if display = Chat then None
@@ -440,3 +474,7 @@ let update room display model = function
         ( {model with current_reply_box= Some (event##getId ()); send_editor}
         , Tea.Cmd.none )
       else ({model with current_reply_box= None; send_editor}, Tea.Cmd.none)
+  | InitiateRichReply event ->
+      ({model with reply_target= Some event}, Tea.Cmd.none)
+  | CancelReply ->
+      ({model with reply_target= None}, Tea.Cmd.none)

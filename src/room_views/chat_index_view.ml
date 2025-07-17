@@ -52,6 +52,23 @@ let reply_border_color user_id =
   | _ ->
       ""
 
+let reply_sender_view event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  match event##sender |> Js.Nullable.toOption with
+  | None ->
+      Tea.Html.noNode
+  | Some sender ->
+      let avatar_view =
+        Components.Avatar.circle ~classes:"mr-2" ~size:Small (RoomMember sender)
+      in
+      let username_view =
+        span
+          [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
+          [text sender##name]
+      in
+      div [class' "flex flex-row items-center"] [avatar_view; username_view]
+
 let reply_view event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -60,25 +77,9 @@ let reply_view event =
     |. Belt.Option.map (fun sender -> sender##userId)
     |. Belt.Option.getWithDefault ""
   in
-  let sender_view =
-    match event##sender |> Js.Nullable.toOption with
-    | None ->
-        Tea.Html.noNode
-    | Some sender ->
-        let avatar_view =
-          Components.Avatar.circle ~classes:"mr-2" ~size:Small
-            (RoomMember sender)
-        in
-        let username_view =
-          span
-            [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
-            [text sender##name]
-        in
-        div [class' "flex flex-row items-center"] [avatar_view; username_view]
-  in
   div
     [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
-    [sender_view; div [] [Common_view.message_body event]]
+    [reply_sender_view event; div [] [Common_view.message_body event]]
 
 let message_content room event =
   let open Tea.Html in
@@ -97,7 +98,7 @@ let message_content room event =
   in
   div [] [reply; own_body]
 
-let message_view room event =
+let message_view room event ~timeline =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view =
@@ -124,39 +125,112 @@ let message_view room event =
     div
       [ classList
           [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
-          ; ( "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
-               hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
+          ; ( "overflow-wrap-anywhere w-full rounded-b-lg rounded-tl-lg px-2 \
+               break-words hyphens-auto md:py-2 \
+               md:group-hover:bg-dominant-soft-light \
                md:dark:group-hover:bg-dominant-soft-dark"
             , true ) ] ]
       [message_content room event]
   in
-  let user_time_view =
+  (* let user_time_view =
     div
       [class' "flex items-center justify-between"]
       [ username_view
       ; Common_view.time_view room event "ml-auto text-right md:text-left"
           "p-1 font-light italic group-hover:visible max-md:text-xs \
            md:invisible" ]
+  in *)
+  let time_view =
+    Common_view.time_view room event
+      "float-right ml-auto text-right md:text-left"
+      "p-1 font-light italic group-hover:visible max-md:text-xs md:invisible"
   in
-  let dropdown_view =
+  let message_action_bar =
+    let rich_reply_btn =
+      button
+        [Tea.Html.Events.onClick (InitiateRichReply event)]
+        [Icons.icon ~class':"h-5 w-5 cursor-pointer" "reply2"]
+    in
+    let thread_reply_btn ?msg event =
+      let msg =
+        match msg with Some msg -> msg | None -> eventMsg event ShowReplyBox
+      in
+      button
+        [Tea.Html.Events.onClick msg]
+        [Icons.icon ~class':"h-7 w-7 cursor-pointer" "thread-reply"]
+    in
     div
-      [class' "shrink-0"]
-      [ Common_view.message_actions_dropdown room event
-          "mt-2 group-hover:visible md:invisible" ]
+      [ class'
+          "md:opacity-0 flex flex-row w-fit gap-2 px-2 float-right \
+           rounded-t-lg md:bg-dominant-soft-light \
+           md:dark:bg-dominant-soft-dark items-center opacity-50 \
+           md:group-hover:opacity-100" ]
+      [ rich_reply_btn
+      ; thread_reply_btn ~msg:(ReplyBoxUpdate event) event
+      ; Common_view.message_actions_dropdown room event
+          "[&>*]:p-0 [&>*]:h-5 [&>*]:w-5" ]
+  in
+  let thread_reply_box =
+    let event_id = event##getId () in
+    let close_thread_reply_box ?msg event =
+      let msg =
+        match msg with Some msg -> msg | None -> eventMsg event HideReplyBox
+      in
+      button
+        [ class' "m-4 cursor-pointer float-left"
+        ; Icons.aria_label "Close"
+        ; title "Close"
+        ; Tea.Html.Events.onClick msg ]
+        [Icons.icon "close"]
+    in
+    if room##maySendMessage () && timeline.current_reply_box = Some event_id
+    then
+      div []
+        [ close_thread_reply_box ~msg:(ReplyBoxUpdate event) event
+        ; Editor.view state.Event.reply_editor ~close_button:false
+          |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
+    else noNode
   in
   div
     ~unique:(event##getId ())
+    []
+    [ div
+        [ class'
+            "group mr-2 block flex flex-row gap-1 border-t-2 \
+             border-dominant-soft-light pt-2 md:mt-2 md:mr-4 md:border-0 \
+             dark:border-dominant-soft-dark/50"
+        ; id (event##getId ()) ]
+        [ avatar_view
+        ; div
+            [class' "w-full min-w-0"]
+            [ div
+                [class' "flex items-center justify-between"]
+                [username_view; message_action_bar]
+            ; div [class' "relative flex w-full flex-row"] [content_view]
+            ; time_view ] ]
+    ; thread_reply_box ]
+
+let reply_context_view target_event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  (* Js.log target_event; *)
+  let user_id =
+    target_event##sender |> Js.Nullable.toOption
+    |. Belt.Option.map (fun sender -> sender##userId)
+    |. Belt.Option.getWithDefault ""
+  in
+  div
     [ class'
-        "group mr-2 block flex flex-row gap-1 border-t-2 \
-         border-dominant-soft-light py-2 md:mt-2 md:mr-4 md:border-0 \
-         dark:border-dominant-soft-dark/50"
-    ; id (event##getId ()) ]
-    [ avatar_view
-    ; div
-        [class' "w-full min-w-0"]
-        [ user_time_view
-        ; div [class' " flex w-full flex-row"] [content_view; dropdown_view] ]
-    ]
+      @@ "mx-4 mr-10 border-l-4 pl-4 opacity-60 bg-dominant-soft-light \
+          dark:bg-dominant-soft-dark p-2 " ^ reply_border_color user_id ]
+    [ button
+        [ class' "float-right m-4 cursor-pointer"
+        ; Icons.aria_label "Close"
+        ; title "Close"
+        ; Tea.Html.Events.onClick CancelReply ]
+        [Icons.icon "close"]
+    ; reply_sender_view target_event
+    ; div [] [Common_view.message_body ~truncate:true target_event] ]
 
 let input_area timeline room =
   let open Tea.Html in
@@ -164,7 +238,12 @@ let input_area timeline room =
   if room##maySendMessage () then
     div
       [class' "gradient-fade-to-t mx-2"]
-      [ Editor.view ~close_button:false ~send_on_enter:true ~thin:true
+      [ ( match timeline.reply_target with
+        | Some target ->
+            reply_context_view target
+        | None ->
+            noNode )
+      ; Editor.view ~close_button:false ~send_on_enter:true ~thin:true
           timeline.send_editor
         |> Vdom.map editorMsg ]
   else noNode
@@ -172,7 +251,7 @@ let input_area timeline room =
 let view timeline room events =
   Event.sort_reverse events ;
   let message_list =
-    Belt.Array.map events (message_view room) |> Belt.List.fromArray
+    Belt.Array.map events (message_view ~timeline room) |> Belt.List.fromArray
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
