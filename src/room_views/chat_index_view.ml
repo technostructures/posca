@@ -122,8 +122,9 @@ let message_view room event =
     div
       [ classList
           [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
-          ; ( "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
-               hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
+          ; ( "overflow-wrap-anywhere w-full rounded-t-lg rounded-bl-lg px-2 \
+               break-words hyphens-auto md:py-2 \
+               md:group-hover:bg-dominant-soft-light \
                md:dark:group-hover:bg-dominant-soft-dark"
             , true ) ] ]
       [message_content room event]
@@ -138,23 +139,36 @@ let message_view room event =
   in
   let dropdown_view =
     div
-      [class' "shrink-0"]
+      [class' "shrink-0 absolute right-0 -top-2"]
       [ Common_view.message_actions_dropdown room event
           "mt-2 group-hover:visible md:invisible" ]
+  in
+  let reply_bar =
+    let rich_reply_btn = Icons.icon ~class':"h-5 w-5 " "reply2" in
+    let thread_reply_btn = Icons.icon ~class':"h-7 w-7 " "thread-reply" in
+    div
+      [ class'
+          "md:opacity-0 flex flex-row gap-2 w-fit px-2 float-right \
+           rounded-b-lg md:bg-dominant-soft-light \
+           md:dark:bg-dominant-soft-dark items-center opacity-50 \
+           md:group-hover:opacity-100 cursor-pointer" ]
+      [rich_reply_btn; thread_reply_btn]
   in
   div
     ~unique:(event##getId ())
     [ class'
         "group mr-2 block flex flex-row gap-1 border-t-2 \
-         border-dominant-soft-light py-2 md:mt-2 md:mr-4 md:border-0 \
+         border-dominant-soft-light pt-2 md:mt-2 md:mr-4 md:border-0 \
          dark:border-dominant-soft-dark/50"
     ; id (event##getId ()) ]
     [ avatar_view
     ; div
         [class' "w-full min-w-0"]
         [ user_time_view
-        ; div [class' " flex w-full flex-row"] [content_view; dropdown_view] ]
-    ]
+        ; div
+            [class' "relative flex w-full flex-row"]
+            [content_view; dropdown_view]
+        ; reply_bar ] ]
 
 let input_area timeline room =
   let open Tea.Html in
