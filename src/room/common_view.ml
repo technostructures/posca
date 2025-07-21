@@ -16,7 +16,14 @@ type transition_event =
   | NoUpdate
   | ProfileUpdate of string
   | AvatarUpdate of string
-  | UsernameUpdate of string * string
+  | UsernameUpdate of
+      string * string * string (*global name, previous username, new username*)
+
+let get_user_id_local_part name = 
+   let regexp = [%re "/@(.*):[^:]*/"] in
+   match Js.String.match_ ~regexp name with 
+   | Some [|_;Some username|] -> username 
+   |_ -> name
 
 let get_transition (member_event : Matrix_event.member_event) =
   let current_membership = member_event.content.membership in
@@ -27,18 +34,21 @@ let get_transition (member_event : Matrix_event.member_event) =
     | None ->
         ""
   in
+  let sender_name = get_user_id_local_part member_event.sender
+  in
+  let receiver_name = get_user_id_local_part member_event.state_key
+  in
   match current_membership with
   | "invite" -> (
-      let invited = member_event.state_key in
-      match prev_membership with
-      | "leave" | "knock" | "" ->
-          Invite (member_event.sender, invited)
-      | _ ->
-          NoUpdate )
+    match prev_membership with
+    | "leave" | "knock" | "" ->
+        Invite (sender_name, receiver_name)
+    | _ ->
+        NoUpdate )
   | "join" -> (
     match prev_membership with
     | "invite" | "leave" ->
-        Join member_event.state_key
+        Join receiver_name
     | "join" ->
         let username = member_event.content.displayname in
         let prev_username =
@@ -47,7 +57,9 @@ let get_transition (member_event : Matrix_event.member_event) =
         in
         if
           username <> prev_username && username <> None && prev_username <> None
-        then UsernameUpdate (member_event.state_key, Option.get username)
+        then
+          UsernameUpdate
+            (receiver_name, Option.get prev_username, Option.get username)
         else
           let avatar =
             let temp_avatar =
@@ -62,10 +74,8 @@ let get_transition (member_event : Matrix_event.member_event) =
             in
             if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
           in
-          if avatar <> prev_avatar then AvatarUpdate member_event.state_key
+          if avatar <> prev_avatar then AvatarUpdate receiver_name 
           else NoUpdate
-        (*ProfileUpdate member_event.state_key*)
-        (*TODO*)
     | _ ->
         NoUpdate )
   | "leave" -> (
@@ -74,11 +84,10 @@ let get_transition (member_event : Matrix_event.member_event) =
         if member_event.state_key = member_event.sender then InviteReject
         else InviteWithdrawal
     | "join" ->
-        if member_event.state_key = member_event.sender then
-          Left member_event.state_key
-        else Kick (member_event.sender, member_event.state_key)
+        if member_event.state_key = member_event.sender then Left receiver_name
+        else Kick (sender_name, receiver_name)
     | "ban" ->
-        Unban (member_event.sender, member_event.state_key)
+        Unban (sender_name, receiver_name)
     | "knock" ->
         NoUpdate
     | _ ->
@@ -86,12 +95,16 @@ let get_transition (member_event : Matrix_event.member_event) =
   | "ban" -> (
     match prev_membership with
     | "invite" | "join" | "leave" | "knock" ->
-        Ban (member_event.sender, member_event.state_key)
+        Ban
+          ( sender_name
+          , Option.value member_event.content.displayname
+              ~default:member_event.state_key )
     | _ ->
         NoUpdate )
   | "knock" -> (
     match prev_membership with
     | "invite" | "leave" ->
+        (*leaving full username here since it's potentially someone that was never in the room from a diferent homeserver*)
         Knock member_event.state_key
     | _ ->
         NoUpdate )
@@ -184,75 +197,14 @@ let message_body ?(should_remove_title = false) event =
         noNode
     | ProfileUpdate s ->
         div [] [text (s ^ " updated their profile")]
-    | UsernameUpdate (s, new_username) ->
-        div [] [text (s ^ " updated their username to " ^ new_username)]
+    | UsernameUpdate (s, previous_username, new_username) ->
+        div []
+          [ text
+              ( s ^ " updated their username from " ^ previous_username ^ " to "
+              ^ new_username ) ]
     | AvatarUpdate s ->
-        div [] [text (s ^ "updated their avatar")] )
+        div [] [text (s ^ " updated their avatar")] )
 
-(*
-      Js.log ("current state: " ^ member_event.content.membership ^ "," ^ prev_membership);
-      match (current_membership, prev_membership) with
-      (* Initial State *)
-      | "join", "" ->
-          div [] [text "joined the room"]
-      | "invite", "" ->
-          div [] [text ("invited " ^ member_event.state_key)]
-      | "leave", "" ->
-          div [] [text "left the room"]
-      | "ban", "" ->
-          div [] [text ("banned " ^ member_event.state_key)]
-      | "knock", "" ->
-          div [] [text ""]
-      (* From "ban" *)
-      | "leave", "ban" ->
-          div [] [text ("unbanned " ^ member_event.state_key)]
-      | "ban", "ban" ->
-          noNode
-      (* From "invite" *)
-      | "invite", "invite" ->
-          noNode
-      | "join", "invite" ->
-          div [] [text "joined the room"]
-      | "leave", "invite" ->
-          if member_event.state_key = member_event.sender then
-            div [] [text "rejected the invite"]
-          else div [] [text ("revoked the invite of " ^ member_event.state_key)]
-      | "ban", "invite" ->
-          div [] [text ("banned " ^  member_event.state_key)]
-      | "knock", "invite" ->
-          div [] [text "knocked again"]
-      (* From "join" *)
-      | "join", "join" ->
-          (* TODO: what changed *)
-          div [] [text "updated their profile"]
-      | "leave", "join" ->
-          if member_event.sender = member_event.state_key then div [] [text "left the room"]
-          else div [] [text " kicked"]
-      | "ban", "join" ->
-          div [] [text ("kicked and banned " ^ member_event.state_key)]
-      (* Re-entries *)
-      | "invite", "leave" ->
-          div [] [text "was invited again"]
-      | "join", "leave" ->
-          div [] [text "joined the room"]
-      | "leave", "leave" ->
-          noNode
-      | "ban", "leave" ->
-          div [] [text ("unbanned " ^ member_event.state_key)]
-      | "knock", "leave" ->
-          div [] [text "is knocking"]
-      (* From "knock" *)
-      | "invite", "knock" ->
-          div [] [text "knock accepted"]
-      | "leave", "knock" ->
-          if member_event.state_key = member_event.sender then
-            div [] [text "retracted the knock"]
-          else div [] [text ("denied the knock of " ^ member_event.state_key)]
-      | "ban", "knock" ->
-          div [] [text "was banned"]
-      (* Fallback *)
-      | _ ->
-          div [] [text "unhandled member exception"] ) *)
 
 let replies_count_view ?(invert_colors = false) ?msg room event =
   let event_id = event##getId () in
