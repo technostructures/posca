@@ -97,66 +97,113 @@ let message_content room event =
   in
   div [] [reply; own_body]
 
-let message_view room event =
+let member_message_view room event =
+  (*TODO: PLACEHOLDER VIEW*)
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let avatar_view =
+  let username_span =
     match event##sender |> Js.Nullable.toOption with
-    | Some sender ->
-        Components.Avatar.circle ~classes:"mt-2 md:mr-4" ~size:Large
-          (RoomMember sender)
     | None ->
         noNode
-  in
-  let username_view =
-    match event##sender |> Js.Nullable.toOption with
-    | None ->
-        Tea.Html.noNode
     | Some sender ->
         span
-          [class' @@ "mx-2 font-bold md:ml-0 " ^ username_color sender##userId]
+          [ class'
+              ("italic text-xs font-medium " ^ username_color sender##userId) ]
           [text sender##rawDisplayName]
   in
-  (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
-  let state = Event.get_state event in
-  let is_focused = match state.show_children with All -> true | _ -> false in
   let content_view =
     div
-      [ classList
-          [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
-          ; ( "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
-               hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
-               md:dark:group-hover:bg-dominant-soft-dark"
-            , true ) ] ]
+      [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
       [message_content room event]
-  in
-  let user_time_view =
-    div
-      [class' "flex items-center justify-between"]
-      [ username_view
-      ; Common_view.time_view room event "ml-auto text-right md:text-left"
-          "p-1 font-light italic group-hover:visible max-md:text-xs \
-           md:invisible" ]
-  in
-  let dropdown_view =
-    div
-      [class' "shrink-0"]
-      [ Common_view.message_actions_dropdown room event
-          "mt-2 group-hover:visible md:invisible" ]
   in
   div
     ~unique:(event##getId ())
     [ class'
-        "group mr-2 block flex flex-row gap-1 border-t-2 \
-         border-dominant-soft-light py-2 md:mt-2 md:mr-4 md:border-0 \
-         dark:border-dominant-soft-dark/50"
+        "px-2 py-1 text-dim group hover:bg-dominant-soft-light/40 \
+         dark:hover:bg-dominant-soft-dark/40"
     ; id (event##getId ()) ]
-    [ avatar_view
-    ; div
-        [class' "w-full min-w-0"]
-        [ user_time_view
-        ; div [class' " flex w-full flex-row"] [content_view; dropdown_view] ]
-    ]
+    [ span
+        [class' "inline-flex flex-row items-baseline"]
+        [username_span; content_view] ]
+
+let message_view room event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  if event##getType () = "m.room.member" then member_message_view room event
+  else
+    let avatar_view =
+      let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
+      let image_tag =
+        match
+          event##sender |> Js.Nullable.toOption
+          |. Belt.Option.flatMap (fun sender ->
+                 sender##getAvatarUrl homeserver_url 100 100 "scale"
+                 |> Js.Nullable.toOption )
+        with
+        | Some url ->
+            img
+              [ class'
+                  "inline-block min-h-full rounded-full border-[0.1em] \
+                   border-dominant-soft-light object-cover text-right \
+                   select-none md:mr-2 dark:border-dominant-soft-dark"
+              ; src url ]
+              []
+        | None ->
+            noNode
+      in
+      div [class' "mt-2 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10"] [image_tag]
+    in
+    let username_view =
+      match event##sender |> Js.Nullable.toOption with
+      | None ->
+          Tea.Html.noNode
+      | Some sender ->
+          span
+            [class' @@ "mx-2 font-bold md:ml-0 " ^ username_color sender##userId]
+            [text sender##rawDisplayName]
+    in
+    (* div [class' "mr-[3%] w-[14%] p-1 text-right"] [avatar_view; username_view] *)
+    let state = Event.get_state event in
+    let is_focused =
+      match state.show_children with All -> true | _ -> false
+    in
+    let content_view =
+      div
+        [ classList
+            [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
+            ; ( "overflow-wrap-anywhere w-full rounded-lg px-2 break-words \
+                 hyphens-auto md:py-2 md:group-hover:bg-dominant-soft-light \
+                 md:dark:group-hover:bg-dominant-soft-dark"
+              , true ) ] ]
+        [message_content room event]
+    in
+    let user_time_view =
+      div
+        [class' "flex items-center justify-between"]
+        [ username_view
+        ; Common_view.time_view room event "ml-auto text-right md:text-left"
+            "p-1 font-light italic group-hover:visible max-md:text-xs \
+             md:invisible" ]
+    in
+    let dropdown_view =
+      div
+        [class' "shrink-0"]
+        [ Common_view.message_actions_dropdown room event
+            "mt-2 group-hover:visible md:invisible" ]
+    in
+    div
+      ~unique:(event##getId ())
+      [ class'
+          "group mr-2 block flex flex-row gap-1 border-t-2 \
+           border-dominant-soft-light py-2 md:mt-2 md:mr-4 md:border-0 \
+           dark:border-dominant-soft-dark/50"
+      ; id (event##getId ()) ]
+      [ avatar_view
+      ; div
+          [class' "w-full min-w-0"]
+          [ user_time_view
+          ; div [class' " flex w-full flex-row"] [content_view; dropdown_view]
+          ] ]
 
 let input_area timeline room =
   let open Tea.Html in

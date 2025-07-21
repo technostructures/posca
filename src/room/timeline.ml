@@ -213,6 +213,8 @@ let filter_displayable events =
       with
       | false, false, false, "m.room.message" ->
           true
+      | false, false, false, "m.room.member" ->
+          true
       | _ ->
           false )
 
