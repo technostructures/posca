@@ -65,6 +65,8 @@ let message_body ?(should_remove_title = false) event =
         video_content
   | Audio audio_content ->
       Media_components.audio_to_html ~classes:"max-w-full" audio_content
+  | StateEvent event ->
+      State_event.state_event_to_html event
 
 let replies_count_view ?(invert_colors = false) ?msg room event =
   let event_id = event##getId () in
@@ -174,7 +176,7 @@ let message_actions_dropdown_content room event classes =
 
 let message_actions_dropdown room event classes =
   match Matrix_event.parse_message event with
-  | Redacted ->
+  | Redacted | StateEvent _ ->
       Tea.Html.noNode
   | Text _ | Image _ | Video _ | Audio _ ->
       message_actions_dropdown_content room event classes
