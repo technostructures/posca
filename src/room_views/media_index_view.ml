@@ -44,6 +44,8 @@ let thread_preview room event =
       noNode
   | Text _ ->
       noNode
+  | StateEvent _ ->
+      noNode
   | Image image_params ->
       let event_id = event##getId () in
       let img_tag =
