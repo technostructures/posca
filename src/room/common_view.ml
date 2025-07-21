@@ -6,24 +6,26 @@ open Timeline
 type transition_event =
   | Join of string
   | Left of string
-  | InviteReject
-  | InviteWithdrawal
+  | InviteReject of string
+  | InviteWithdrawal of string * string
   | Unban of string * string
   | Kick of string * string
   | Ban of string * string
   | Knock of string
   | Invite of string * string
-  | NoUpdate
   | ProfileUpdate of string
   | AvatarUpdate of string
   | UsernameUpdate of
       string * string * string (*global name, previous username, new username*)
+  | NoUpdate
 
-let get_user_id_local_part name = 
-   let regexp = [%re "/@(.*):[^:]*/"] in
-   match Js.String.match_ ~regexp name with 
-   | Some [|_;Some username|] -> username 
-   |_ -> name
+let get_user_id_local_part name =
+  let regexp = [%re "/@(.*):[^:]*/"] in
+  match Js.String.match_ ~regexp name with
+  | Some [|_; Some username|] ->
+      username
+  | _ ->
+      name
 
 let get_transition (member_event : Matrix_event.member_event) =
   let current_membership = member_event.content.membership in
@@ -34,10 +36,8 @@ let get_transition (member_event : Matrix_event.member_event) =
     | None ->
         ""
   in
-  let sender_name = get_user_id_local_part member_event.sender
-  in
-  let receiver_name = get_user_id_local_part member_event.state_key
-  in
+  let sender_name = get_user_id_local_part member_event.sender in
+  let receiver_name = get_user_id_local_part member_event.state_key in
   match current_membership with
   | "invite" -> (
     match prev_membership with
@@ -74,15 +74,15 @@ let get_transition (member_event : Matrix_event.member_event) =
             in
             if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
           in
-          if avatar <> prev_avatar then AvatarUpdate receiver_name 
-          else NoUpdate
+          if avatar <> prev_avatar then AvatarUpdate receiver_name else NoUpdate
     | _ ->
         NoUpdate )
   | "leave" -> (
     match prev_membership with
-    | "leave" ->
-        if member_event.state_key = member_event.sender then InviteReject
-        else InviteWithdrawal
+    | "invite" ->
+        if member_event.state_key = member_event.sender then
+          InviteReject receiver_name
+        else InviteWithdrawal (sender_name, receiver_name)
     | "join" ->
         if member_event.state_key = member_event.sender then Left receiver_name
         else Kick (sender_name, receiver_name)
@@ -183,10 +183,10 @@ let message_body ?(should_remove_title = false) event =
         div [] [text (s1 ^ " kicked " ^ s2 ^ " from the room")]
     | Unban (s1, s2) ->
         div [] [text (s1 ^ " unbanned " ^ s2)]
-    | InviteReject ->
-        div [] [text "Invite was rejected"]
-    | InviteWithdrawal ->
-        div [] [text "Invite was withdrawn"]
+    | InviteReject s ->
+        div [] [text (s ^ " rejected the invitation to the room")]
+    | InviteWithdrawal (s1, s2) ->
+        div [] [text (s1 ^ " withdrew the invitation of " ^ s2)]
     | Join s ->
         div [] [text (s ^ " joined the room")]
     | Left s ->
@@ -204,7 +204,6 @@ let message_body ?(should_remove_title = false) event =
               ^ new_username ) ]
     | AvatarUpdate s ->
         div [] [text (s ^ " updated their avatar")] )
-
 
 let replies_count_view ?(invert_colors = false) ?msg room event =
   let event_id = event##getId () in
