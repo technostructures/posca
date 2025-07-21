@@ -101,16 +101,6 @@ let member_message_view room event =
   (*TODO: PLACEHOLDER VIEW*)
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let username_span =
-    match event##sender |> Js.Nullable.toOption with
-    | None ->
-        noNode
-    | Some sender ->
-        span
-          [ class'
-              ("italic text-xs font-medium " ^ username_color sender##userId) ]
-          [text sender##rawDisplayName]
-  in
   let content_view =
     div
       [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
@@ -124,7 +114,7 @@ let member_message_view room event =
     ; id (event##getId ()) ]
     [ span
         [class' "inline-flex flex-row items-baseline"]
-        [username_span; content_view] ]
+        [div [class' " md:mr-4 md:w-10"] []; content_view] ]
 
 let message_view room event =
   let open Tea.Html in

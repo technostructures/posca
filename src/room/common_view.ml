@@ -174,36 +174,63 @@ let message_body ?(should_remove_title = false) event =
   | Audio audio_content ->
       Media_components.audio_to_html ~classes:"max-w-full" audio_content
   | Member member_event -> (
-    match get_transition member_event with
-    | Invite (s1, s2) ->
-        div [] [text (s1 ^ " invited " ^ s2)]
-    | Ban (s1, s2) ->
-        div [] [text (s1 ^ " banned " ^ s2 ^ " from the room")]
-    | Kick (s1, s2) ->
-        div [] [text (s1 ^ " kicked " ^ s2 ^ " from the room")]
-    | Unban (s1, s2) ->
-        div [] [text (s1 ^ " unbanned " ^ s2)]
-    | InviteReject s ->
-        div [] [text (s ^ " rejected the invitation to the room")]
-    | InviteWithdrawal (s1, s2) ->
-        div [] [text (s1 ^ " withdrew the invitation of " ^ s2)]
-    | Join s ->
-        div [] [text (s ^ " joined the room")]
-    | Left s ->
-        div [] [text (s ^ " left the room")]
-    | Knock s ->
-        div [] [text (s ^ " knocked to join the room")]
-    | NoUpdate ->
-        noNode
-    | ProfileUpdate s ->
-        div [] [text (s ^ " updated their profile")]
-    | UsernameUpdate (s, previous_username, new_username) ->
-        div []
-          [ text
-              ( s ^ " updated their username from " ^ previous_username ^ " to "
-              ^ new_username ) ]
-    | AvatarUpdate s ->
-        div [] [text (s ^ " updated their avatar")] )
+      let username_view name = span [class' @@ " font-bold "] [text name] in
+      let classes = " italic " in
+      match get_transition member_event with
+      | Invite (s1, s2) ->
+          div
+            [class' classes]
+            [username_view s1; text " invited "; username_view s2]
+      | Ban (s1, s2) ->
+          div
+            [class' classes]
+            [ username_view s1
+            ; text " banned "
+            ; username_view s2
+            ; text " from the room" ]
+      | Kick (s1, s2) ->
+          div
+            [class' classes]
+            [ username_view s1
+            ; text " kicked "
+            ; username_view s2
+            ; text " from the room" ]
+      | Unban (s1, s2) ->
+          div
+            [class' classes]
+            [username_view s1; text " unbanned "; username_view s2]
+      | InviteReject s ->
+          div
+            [class' classes]
+            [username_view s; text " rejected the invitation to the room"]
+      | InviteWithdrawal (s1, s2) ->
+          div
+            [class' classes]
+            [ username_view s1
+            ; text " withdrew the invitation of "
+            ; username_view s2 ]
+      | Join s ->
+          div [class' classes] [username_view s; text " joined the room"]
+      | Left s ->
+          div [class' classes] [username_view s; text " left the room"]
+      | Knock s ->
+          div
+            [class' classes]
+            [username_view s; text " knocked to join the room"]
+      | NoUpdate ->
+          noNode
+      | ProfileUpdate s ->
+          div [class' classes] [username_view s; text " updated their profile"]
+      | UsernameUpdate (s, previous_username, new_username) ->
+          div
+            [class' classes]
+            [ username_view s
+            ; text " updated their username from "
+            ; username_view previous_username
+            ; text " to "
+            ; username_view new_username ]
+      | AvatarUpdate s ->
+          div [class' classes] [username_view s; text " updated their avatar"] )
 
 let replies_count_view ?(invert_colors = false) ?msg room event =
   let event_id = event##getId () in
