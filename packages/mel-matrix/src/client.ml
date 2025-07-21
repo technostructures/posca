@@ -330,6 +330,33 @@ module MakeEventAccessors (S : CustomEventContent) = struct
   external get_prev_content : Models.matrix_event -> S.t = "getPrevContent"
   [@@mel.send]
 
+  let get_prev_content_opt : Models.matrix_event -> S.t Js.Nullable.t =
+    [%mel.raw
+      {|
+    function (event) {
+      const pc = event.getUnsigned().prev_content;
+      if (!pc || Object.keys(pc).length === 0) {
+        return undefined;
+      } else {
+        return pc;
+      }
+    }
+   |}]
+
+  let get_reason_opt : Models.matrix_event -> string Js.Nullable.t =
+    [%mel.raw
+      {|
+      function (event) {
+      if (typeof event.content.reason === "string") {
+         return event.content.reason;
+      }
+      return null;
+      }
+      |}]
+
+  external get_state_key : Models.matrix_event -> string = "getStateKey"
+  [@@mel.send]
+
   external get_state_events : Models.room_state -> string -> event array
     = "getStateEvents"
   [@@mel.send]

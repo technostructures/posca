@@ -3,6 +3,76 @@ external sanitize : string -> string = "sanitize"
 
 open Timeline
 
+type transition_event =
+  | Join of string
+  | Left of string
+  | InviteReject
+  | InviteWithdrawal
+  | Unban of string * string
+  | Kick of string * string
+  | Ban of string * string
+  | Knock of string
+  | Invite of string * string
+  | NoUpdate
+  | ProfileUpdate of string
+
+let get_transition (member_event : Matrix_event.member_event) =
+  let current_membership = member_event.content.membership in
+  let prev_membership =
+    match member_event.prev_content with
+    | Some prev ->
+        prev.membership
+    | None ->
+        ""
+  in
+  match current_membership with
+  | "invite" -> (
+      let invited = member_event.state_key in
+      match prev_membership with
+      | "leave" | "knock" | "" ->
+          Invite (member_event.sender, invited)
+      | _ ->
+          NoUpdate )
+  | "join" -> (
+    match prev_membership with
+    | "invite" | "leave" ->
+        Join member_event.state_key
+    | "join" ->
+        NoUpdate
+        (*ProfileUpdate member_event.state_key*)
+        (*TODO*)
+    | _ ->
+        NoUpdate )
+  | "leave" -> (
+    match prev_membership with
+    | "leave" ->
+        if member_event.state_key = member_event.sender then InviteReject
+        else InviteWithdrawal
+    | "join" ->
+        if member_event.state_key = member_event.sender then
+          Left member_event.state_key
+        else Kick (member_event.sender, member_event.state_key)
+    | "ban" ->
+        Unban (member_event.sender, member_event.state_key)
+    | "knock" ->
+        NoUpdate
+    | _ ->
+        NoUpdate )
+  | "ban" -> (
+    match prev_membership with
+    | "invite" | "join" | "leave" | "knock" ->
+        Ban (member_event.sender, member_event.state_key)
+    | _ ->
+        NoUpdate )
+  | "knock" -> (
+    match prev_membership with
+    | "invite" | "leave" ->
+        Knock member_event.state_key
+    | _ ->
+        NoUpdate )
+  | _ ->
+      NoUpdate
+
 let message_body ?(should_remove_title = false) event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -65,6 +135,95 @@ let message_body ?(should_remove_title = false) event =
         video_content
   | Audio audio_content ->
       Media_components.audio_to_html ~classes:"max-w-full" audio_content
+  | Member member_event -> (
+    match get_transition member_event with
+    | Invite (s1, s2) ->
+        div [] [text (s1 ^ " invited " ^ s2)]
+    | Ban (s1, s2) ->
+        div [] [text (s1 ^ " banned " ^ s2 ^ " from the room")]
+    | Kick (s1, s2) ->
+        div [] [text (s1 ^ " kicked " ^ s2 ^ " from the room")]
+    | Unban (s1, s2) ->
+        div [] [text (s1 ^ " unbanned " ^ s2)]
+    | InviteReject ->
+        div [] [text "Invite was rejected"]
+    | InviteWithdrawal ->
+        div [] [text "Invite was withdrawn"]
+    | Join s ->
+        div [] [text (s ^ " joined the room")]
+    | Left s ->
+        div [] [text (s ^ " left the room")]
+    | Knock s ->
+        div [] [text (s ^ " knocked to join the room")]
+    | NoUpdate ->
+        noNode
+    | ProfileUpdate s ->
+        div [] [text (s ^ " updated their profile")] )
+
+(*
+      Js.log ("current state: " ^ member_event.content.membership ^ "," ^ prev_membership);
+      match (current_membership, prev_membership) with
+      (* Initial State *)
+      | "join", "" ->
+          div [] [text "joined the room"]
+      | "invite", "" ->
+          div [] [text ("invited " ^ member_event.state_key)]
+      | "leave", "" ->
+          div [] [text "left the room"]
+      | "ban", "" ->
+          div [] [text ("banned " ^ member_event.state_key)]
+      | "knock", "" ->
+          div [] [text ""]
+      (* From "ban" *)
+      | "leave", "ban" ->
+          div [] [text ("unbanned " ^ member_event.state_key)]
+      | "ban", "ban" ->
+          noNode
+      (* From "invite" *)
+      | "invite", "invite" ->
+          noNode
+      | "join", "invite" ->
+          div [] [text "joined the room"]
+      | "leave", "invite" ->
+          if member_event.state_key = member_event.sender then
+            div [] [text "rejected the invite"]
+          else div [] [text ("revoked the invite of " ^ member_event.state_key)]
+      | "ban", "invite" ->
+          div [] [text ("banned " ^  member_event.state_key)]
+      | "knock", "invite" ->
+          div [] [text "knocked again"]
+      (* From "join" *)
+      | "join", "join" ->
+          (* TODO: what changed *)
+          div [] [text "updated their profile"]
+      | "leave", "join" ->
+          if member_event.sender = member_event.state_key then div [] [text "left the room"]
+          else div [] [text " kicked"]
+      | "ban", "join" ->
+          div [] [text ("kicked and banned " ^ member_event.state_key)]
+      (* Re-entries *)
+      | "invite", "leave" ->
+          div [] [text "was invited again"]
+      | "join", "leave" ->
+          div [] [text "joined the room"]
+      | "leave", "leave" ->
+          noNode
+      | "ban", "leave" ->
+          div [] [text ("unbanned " ^ member_event.state_key)]
+      | "knock", "leave" ->
+          div [] [text "is knocking"]
+      (* From "knock" *)
+      | "invite", "knock" ->
+          div [] [text "knock accepted"]
+      | "leave", "knock" ->
+          if member_event.state_key = member_event.sender then
+            div [] [text "retracted the knock"]
+          else div [] [text ("denied the knock of " ^ member_event.state_key)]
+      | "ban", "knock" ->
+          div [] [text "was banned"]
+      (* Fallback *)
+      | _ ->
+          div [] [text "unhandled member exception"] ) *)
 
 let replies_count_view ?(invert_colors = false) ?msg room event =
   let event_id = event##getId () in
@@ -174,7 +333,7 @@ let message_actions_dropdown_content room event classes =
 
 let message_actions_dropdown room event classes =
   match Matrix_event.parse_message event with
-  | Redacted ->
+  | Redacted | Member _ ->
       Tea.Html.noNode
   | Text _ | Image _ | Video _ | Audio _ ->
       message_actions_dropdown_content room event classes
