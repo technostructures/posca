@@ -15,6 +15,8 @@ type transition_event =
   | Invite of string * string
   | NoUpdate
   | ProfileUpdate of string
+  | AvatarUpdate of string
+  | UsernameUpdate of string * string
 
 let get_transition (member_event : Matrix_event.member_event) =
   let current_membership = member_event.content.membership in
@@ -38,7 +40,30 @@ let get_transition (member_event : Matrix_event.member_event) =
     | "invite" | "leave" ->
         Join member_event.state_key
     | "join" ->
-        NoUpdate
+        let username = member_event.content.displayname in
+        let prev_username =
+          let prev_content = Option.get member_event.prev_content in
+          prev_content.displayname
+        in
+        if
+          username <> prev_username && username <> None && prev_username <> None
+        then UsernameUpdate (member_event.state_key, Option.get username)
+        else
+          let avatar =
+            let temp_avatar =
+              Option.value member_event.content.avatar_url ~default:"null"
+            in
+            if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
+          in
+          let prev_avatar =
+            let prev_content = Option.get member_event.prev_content in
+            let temp_avatar =
+              Option.value prev_content.avatar_url ~default:"null"
+            in
+            if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
+          in
+          if avatar <> prev_avatar then AvatarUpdate member_event.state_key
+          else NoUpdate
         (*ProfileUpdate member_event.state_key*)
         (*TODO*)
     | _ ->
@@ -158,7 +183,11 @@ let message_body ?(should_remove_title = false) event =
     | NoUpdate ->
         noNode
     | ProfileUpdate s ->
-        div [] [text (s ^ " updated their profile")] )
+        div [] [text (s ^ " updated their profile")]
+    | UsernameUpdate (s, new_username) ->
+        div [] [text (s ^ " updated their username to " ^ new_username)]
+    | AvatarUpdate s ->
+        div [] [text (s ^ "updated their avatar")] )
 
 (*
       Js.log ("current state: " ^ member_event.content.membership ^ "," ^ prev_membership);
