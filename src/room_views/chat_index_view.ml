@@ -52,6 +52,23 @@ let reply_border_color user_id =
   | _ ->
       ""
 
+let reply_sender_view event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  match event##sender |> Js.Nullable.toOption with
+  | None ->
+      Tea.Html.noNode
+  | Some sender ->
+      let avatar_view =
+        Components.Avatar.circle ~classes:"mr-2" ~size:Small sender
+      in
+      let username_view =
+        span
+          [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
+          [text sender##name]
+      in
+      div [class' "flex flex-row items-center"] [avatar_view; username_view]
+
 let reply_view event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -60,24 +77,9 @@ let reply_view event =
     |. Belt.Option.map (fun sender -> sender##userId)
     |. Belt.Option.getWithDefault ""
   in
-  let sender_view =
-    match event##sender |> Js.Nullable.toOption with
-    | None ->
-        Tea.Html.noNode
-    | Some sender ->
-        let avatar_view =
-          Components.Avatar.circle ~classes:"mr-2" ~size:Small sender
-        in
-        let username_view =
-          span
-            [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
-            [text sender##name]
-        in
-        div [class' "flex flex-row items-center"] [avatar_view; username_view]
-  in
   div
     [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
-    [sender_view; div [] [Common_view.message_body event]]
+    [reply_sender_view event; div [] [Common_view.message_body event]]
 
 let message_content room event =
   let open Tea.Html in
@@ -144,7 +146,11 @@ let message_view room event =
           "mt-2 group-hover:visible md:invisible" ]
   in
   let reply_bar =
-    let rich_reply_btn = Icons.icon ~class':"h-5 w-5 " "reply2" in
+    let rich_reply_btn =
+      button
+        [Tea.Html.Events.onClick (InitiateRichReply event)]
+        [Icons.icon ~class':"h-5 w-5 " "reply2"]
+    in
     let thread_reply_btn = Icons.icon ~class':"h-7 w-7 " "thread-reply" in
     div
       [ class'
@@ -170,13 +176,34 @@ let message_view room event =
             [content_view; dropdown_view]
         ; reply_bar ] ]
 
+let reply_context_view target_event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  (* Js.log target_event; *)
+  let user_id =
+    target_event##sender |> Js.Nullable.toOption
+    |. Belt.Option.map (fun sender -> sender##userId)
+    |. Belt.Option.getWithDefault ""
+  in
+  div
+    [ class'
+      @@ "mx-4 mr-10 border-l-4 pl-4 opacity-60 bg-dominant-soft-light \
+          dark:bg-dominant-soft-dark p-2 " ^ reply_border_color user_id ]
+    [ reply_sender_view target_event
+    ; div [] [Common_view.message_body target_event] ]
+
 let input_area timeline room =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   if room##maySendMessage () then
     div
       [class' "gradient-fade-to-t mx-2"]
-      [ Editor.view ~close_button:false ~send_on_enter:true ~thin:true
+      [ ( match timeline.reply_target with
+        | Some target ->
+            reply_context_view target
+        | None ->
+            noNode )
+      ; Editor.view ~close_button:false ~send_on_enter:true ~thin:true
           timeline.send_editor
         |> Vdom.map editorMsg ]
   else noNode

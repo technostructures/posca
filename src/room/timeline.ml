@@ -19,6 +19,7 @@ type msg =
   | ShowSendBox
   | HideSendBox
   | ReplyBoxUpdate of Matrix.matrix_event
+  | InitiateRichReply of Matrix.matrix_event
   | SelectForRedaction of Matrix.matrix_event
   | ShowModal of Room_modals.modal
   | CloseModal of Room_modals.modal
@@ -72,6 +73,8 @@ let msg_to_string = function
       "SelectForRedaction"
   | ReplyBoxUpdate _ ->
       "ReplyBoxUpdate"
+  | InitiateRichReply _ ->
+      "InitiateRichReply"
 
 let init_scroll_position display current_event =
   match current_event with
@@ -120,7 +123,8 @@ type model =
   ; status: status
   ; current_event: Matrix.matrix_event option
   ; current_reply_box: string option
-  ; paginating: paginating }
+  ; paginating: paginating
+  ; reply_target: Matrix.matrix_event option }
 
 let init ?(events = [||]) display id current_event timeline_window =
   (* Js.log "initing"; *)
@@ -133,7 +137,8 @@ let init ?(events = [||]) display id current_event timeline_window =
     ; status= (if events = [||] then Loading else Loaded)
     ; current_event
     ; current_reply_box= None
-    ; paginating= No }
+    ; paginating= No
+    ; reply_target= None }
   in
   (model, Tea.Cmd.none)
 
@@ -440,3 +445,5 @@ let update room display model = function
         ( {model with current_reply_box= Some (event##getId ()); send_editor}
         , Tea.Cmd.none )
       else ({model with current_reply_box= None; send_editor}, Tea.Cmd.none)
+  | InitiateRichReply event ->
+      ({model with reply_target= Some event}, Tea.Cmd.none)
