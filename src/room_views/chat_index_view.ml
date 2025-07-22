@@ -149,7 +149,7 @@ let message_view room event =
     let rich_reply_btn =
       button
         [Tea.Html.Events.onClick (InitiateRichReply event)]
-        [Icons.icon ~class':"h-5 w-5 " "reply2"]
+        [Icons.icon ~class':"h-5 w-5 cursor-pointer" "reply2"]
     in
     let thread_reply_btn = Icons.icon ~class':"h-7 w-7 " "thread-reply" in
     div
@@ -157,7 +157,7 @@ let message_view room event =
           "md:opacity-0 flex flex-row gap-2 w-fit px-2 float-right \
            rounded-b-lg md:bg-dominant-soft-light \
            md:dark:bg-dominant-soft-dark items-center opacity-50 \
-           md:group-hover:opacity-100 cursor-pointer" ]
+           md:group-hover:opacity-100" ]
       [rich_reply_btn; thread_reply_btn]
   in
   div
@@ -189,7 +189,13 @@ let reply_context_view target_event =
     [ class'
       @@ "mx-4 mr-10 border-l-4 pl-4 opacity-60 bg-dominant-soft-light \
           dark:bg-dominant-soft-dark p-2 " ^ reply_border_color user_id ]
-    [ reply_sender_view target_event
+    [ button
+        [ class' "float-right m-4 cursor-pointer"
+        ; Icons.aria_label "Close"
+        ; title "Close"
+        ; Tea.Html.Events.onClick CancelReply ]
+        [Icons.icon "close"]
+    ; reply_sender_view target_event
     ; div [] [Common_view.message_body target_event] ]
 
 let input_area timeline room =

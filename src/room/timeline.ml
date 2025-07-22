@@ -20,6 +20,7 @@ type msg =
   | HideSendBox
   | ReplyBoxUpdate of Matrix.matrix_event
   | InitiateRichReply of Matrix.matrix_event
+  | CancelReply
   | SelectForRedaction of Matrix.matrix_event
   | ShowModal of Room_modals.modal
   | CloseModal of Room_modals.modal
@@ -75,6 +76,8 @@ let msg_to_string = function
       "ReplyBoxUpdate"
   | InitiateRichReply _ ->
       "InitiateRichReply"
+  | CancelReply ->
+      "CancelReply"
 
 let init_scroll_position display current_event =
   match current_event with
@@ -447,3 +450,5 @@ let update room display model = function
       else ({model with current_reply_box= None; send_editor}, Tea.Cmd.none)
   | InitiateRichReply event ->
       ({model with reply_target= Some event}, Tea.Cmd.none)
+  | CancelReply ->
+      ({model with reply_target= None}, Tea.Cmd.none)
