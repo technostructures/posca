@@ -196,7 +196,7 @@ let reply_context_view target_event =
         ; Tea.Html.Events.onClick CancelReply ]
         [Icons.icon "close"]
     ; reply_sender_view target_event
-    ; div [] [Common_view.message_body target_event] ]
+    ; div [] [Common_view.message_body ~truncate:true target_event] ]
 
 let input_area timeline room =
   let open Tea.Html in

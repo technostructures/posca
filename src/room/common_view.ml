@@ -3,7 +3,7 @@ external sanitize : string -> string = "sanitize"
 
 open Timeline
 
-let message_body ?(should_remove_title = false) event =
+let message_body ?(should_remove_title = false) ?(truncate = false) event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let text_color =
@@ -42,7 +42,10 @@ let message_body ?(should_remove_title = false) event =
     match Js.Undefined.toOption formatted_body with
     | None ->
         let body =
-          if should_remove_title then Matrix.remove_title body else body
+          if should_remove_title then Matrix.remove_title body
+          else if truncate && String.length body > 50 then
+            String.sub body 0 47 ^ "..."
+          else body
         in
         div [prose_classes] [p [class' "whitespace-pre-wrap"] [text body]]
     | Some formatted_body ->
