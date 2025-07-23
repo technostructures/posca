@@ -450,7 +450,8 @@ let update room display model = function
               send_message_cmd model room message_body
         in
         let send_editor = Editor.after_send model.send_editor in
-        ({model with send_editor; new_post_title= ""}, cmd) )
+        ({model with send_editor; new_post_title= ""; reply_target= None}, cmd)
+    )
   | GoToLive ->
       let current_event_id =
         if display = Chat then None
