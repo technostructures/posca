@@ -52,6 +52,8 @@ let message_body ?(should_remove_title = false) ?(truncate = false) event =
         let formatted_body =
           if should_remove_title then
             Matrix.remove_title_formatted formatted_body
+          else if truncate && String.length formatted_body > 50 then
+            String.sub formatted_body 0 47 ^ "..."
           else formatted_body
         in
         div [prose_classes; Vdom.prop "innerHTML" @@ sanitize formatted_body] []
