@@ -307,6 +307,25 @@ let send_threaded_message_cmd model room message =
        content )
     sentMessage
 
+let send_rich_reply_cmd message_body target_event room =
+  let room_id = room##roomId in
+  let target_id = target_event##getId () in
+  let relates_to = {Matrix_event.in_reply_to= {event_id= target_id}} in
+  let msgtype = "m.text" in
+  let content =
+    match message_body with
+    | Editor.Plain text ->
+        Matrix_event.rich_reply_message_content ~relates_to ~msgtype ~body:text
+          ()
+    | Html (text, html) ->
+        Matrix_event.rich_reply_message_content ~relates_to ~msgtype ~body:text
+          ~format:"org.matrix.custom.html" ~formatted_body:html ()
+  in
+  Tea_promise.result
+    (Matrix_event.RichReplyMessage.send_message Matrix.Client.client room_id
+       content )
+    sentMessage
+
 let send_message_cmd model room message_body =
   if model.id = "" then
     let message_body = maybe_add_post_title model message_body in
@@ -423,7 +442,13 @@ let update room display model = function
     | Plain "" | Html ("", _) ->
         (model, Tea.Cmd.none)
     | message_body ->
-        let cmd = send_message_cmd model room message_body in
+        let cmd =
+          match model.reply_target with
+          | Some target_event ->
+              send_rich_reply_cmd message_body target_event room
+          | None ->
+              send_message_cmd model room message_body
+        in
         let send_editor = Editor.after_send model.send_editor in
         ({model with send_editor; new_post_title= ""}, cmd) )
   | GoToLive ->
