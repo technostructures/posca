@@ -66,28 +66,14 @@ let reply_view event =
         Tea.Html.noNode
     | Some sender ->
         let avatar_view =
-          let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-          match
-            sender##getAvatarUrl homeserver_url 100 100 "scale"
-            |> Js.Nullable.toOption
-          with
-          | Some url ->
-              img
-                [ class'
-                    "mr-2 inline-block h-6 min-h-full w-6 rounded-full \
-                     border-[0.1em] border-dominant-soft-light object-cover \
-                     text-right select-none dark:border-dominant-soft-dark"
-                ; src url ]
-                []
-          | None ->
-              noNode
+          Components.Avatar.circle ~classes:"mr-2" ~size:Small sender
         in
         let username_view =
           span
             [class' @@ "mr-2 font-bold " ^ username_color sender##userId]
-            [text sender##rawDisplayName]
+            [text sender##name]
         in
-        div [class' ""] [avatar_view; username_view]
+        div [class' "flex flex-row items-center"] [avatar_view; username_view]
   in
   div
     [class' @@ "mb-2 border-l-4 pl-4 opacity-60 hover:opacity-100 " ^ reply_border_color user_id]
@@ -114,26 +100,11 @@ let message_view room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view =
-    let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-    let image_tag =
-      match
-        event##sender |> Js.Nullable.toOption
-        |. Belt.Option.flatMap (fun sender ->
-               sender##getAvatarUrl homeserver_url 100 100 "scale"
-               |> Js.Nullable.toOption )
-      with
-      | Some url ->
-          img
-            [ class'
-                "inline-block min-h-full rounded-full border-[0.1em] \
-                 border-dominant-soft-light object-cover text-right \
-                 select-none md:mr-2 dark:border-dominant-soft-dark"
-            ; src url ]
-            []
-      | None ->
-          noNode
-    in
-    div [class' "mt-2 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10"] [image_tag]
+    match event##sender |> Js.Nullable.toOption with
+    | Some sender ->
+        Components.Avatar.circle ~classes:"mt-2 md:mr-4" ~size:Large sender
+    | None ->
+        noNode
   in
   let username_view =
     match event##sender |> Js.Nullable.toOption with
