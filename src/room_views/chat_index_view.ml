@@ -124,28 +124,27 @@ let message_view room event =
     div
       [ classList
           [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
-          ; ( "overflow-wrap-anywhere w-full rounded-t-lg rounded-bl-lg px-2 \
+          ; ( "overflow-wrap-anywhere w-full rounded-b-lg rounded-tl-lg px-2 \
                break-words hyphens-auto md:py-2 \
                md:group-hover:bg-dominant-soft-light \
                md:dark:group-hover:bg-dominant-soft-dark"
             , true ) ] ]
       [message_content room event]
   in
-  let user_time_view =
+  (* let user_time_view =
     div
       [class' "flex items-center justify-between"]
       [ username_view
       ; Common_view.time_view room event "ml-auto text-right md:text-left"
           "p-1 font-light italic group-hover:visible max-md:text-xs \
            md:invisible" ]
+  in *)
+  let time_view =
+    Common_view.time_view room event
+      "float-right ml-auto text-right md:text-left"
+      "p-1 font-light italic group-hover:visible max-md:text-xs md:invisible"
   in
-  let dropdown_view =
-    div
-      [class' "shrink-0 absolute right-0 -top-2"]
-      [ Common_view.message_actions_dropdown room event
-          "mt-2 group-hover:visible md:invisible" ]
-  in
-  let reply_bar =
+  let message_action_bar =
     let rich_reply_btn =
       button
         [Tea.Html.Events.onClick (InitiateRichReply event)]
@@ -154,11 +153,14 @@ let message_view room event =
     let thread_reply_btn = Icons.icon ~class':"h-7 w-7 " "thread-reply" in
     div
       [ class'
-          "md:opacity-0 flex flex-row gap-2 w-fit px-2 float-right \
-           rounded-b-lg md:bg-dominant-soft-light \
+          "md:opacity-0 flex flex-row w-fit gap-2 px-2 float-right \
+           rounded-t-lg md:bg-dominant-soft-light \
            md:dark:bg-dominant-soft-dark items-center opacity-50 \
            md:group-hover:opacity-100" ]
-      [rich_reply_btn; thread_reply_btn]
+      [ rich_reply_btn
+      ; thread_reply_btn
+      ; Common_view.message_actions_dropdown room event
+          "[&>*]:p-0 [&>*]:h-5 [&>*]:w-5" ]
   in
   div
     ~unique:(event##getId ())
@@ -170,11 +172,11 @@ let message_view room event =
     [ avatar_view
     ; div
         [class' "w-full min-w-0"]
-        [ user_time_view
-        ; div
-            [class' "relative flex w-full flex-row"]
-            [content_view; dropdown_view]
-        ; reply_bar ] ]
+        [ div
+            [class' "flex items-center justify-between"]
+            [username_view; message_action_bar]
+        ; div [class' "relative flex w-full flex-row"] [content_view]
+        ; time_view ] ]
 
 let reply_context_view target_event =
   let open Tea.Html in
