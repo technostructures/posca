@@ -44,22 +44,23 @@ module AudioMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = audio_content
 end)
 
-type member_content =
+type state_event_content =
   { membership: string
   ; displayname: string option [@mel.optional]
   ; avatar_url: string option [@mel.optional]
   ; reason: string option }
 [@@deriving jsProperties]
 
-type member_event =
-  { content: member_content
-  ; prev_content: member_content option [@mel.optional]
+type state_event =
+  { content: state_event_content
+  ; prev_content: state_event_content option [@mel.optional]
+  ; message_type: string
   ; sender: string
   ; state_key: string }
 [@@deriving jsProperties]
 
-module MemberMessage = Matrix_sdk.Client.MakeEventAccessors (struct
-  type t = member_content
+module StateEventMessage = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = state_event_content
 end)
 
 (* TODO: uncomment and implement all message types *)
@@ -69,7 +70,7 @@ type message =
   | Image of image_content
   | Video of video_content
   | Audio of audio_content
-  | Member of member_event
+  | StateEvent of state_event
 (* | Emote of body *)
 (* | Notice of body *)
 (* | File of ... *)
@@ -77,12 +78,13 @@ type message =
 
 let parse_message event =
   if event##getType () = "m.room.member" then
-    Member
-      { content= MemberMessage.get_content event
+    StateEvent
+      { content= StateEventMessage.get_content event
       ; prev_content=
-          MemberMessage.get_prev_content_opt event |> Js.Nullable.toOption
+          StateEventMessage.get_prev_content_opt event |> Js.Nullable.toOption
       ; sender= event##getSender ()
-      ; state_key= MemberMessage.get_state_key event }
+      ; message_type= event##getType ()
+      ; state_key= StateEventMessage.get_state_key event }
   else if event##isRedacted () then Redacted
   else
     let content = event##getContent () in
