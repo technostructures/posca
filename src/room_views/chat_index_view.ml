@@ -97,7 +97,7 @@ let message_content room event =
   in
   div [] [reply; own_body]
 
-let member_message_view room event =
+let state_event_view room event =
   (*TODO: PLACEHOLDER VIEW*)
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -119,7 +119,7 @@ let member_message_view room event =
 let message_view room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  if event##getType () = "m.room.member" then member_message_view room event
+  if Matrix_event.is_state_event event then state_event_view room event
   else
     let avatar_view =
       let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
