@@ -60,6 +60,7 @@ type state_event_content =
   ; alias: string option [@mel.optional]
   ; guest_access: string option [@mel.optional]
   ; history_visibility: string option [@mel.optional]
+  ; pinned: string array option [@mel.optional]
   ; reason: string option }
 [@@deriving jsProperties]
 
@@ -82,6 +83,7 @@ let is_state_event event =
   | "m.room.create"
   | "m.room.history_visibility"
   | "m.room.guest_access"
+  | "m.room.pinned_events"
   | "m.room.canonical_alias" ->
       true
   | _ ->

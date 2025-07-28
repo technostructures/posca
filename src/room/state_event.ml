@@ -21,6 +21,7 @@ type transition_event =
   | CreateRoom of string
   | HistoryVisibilityUpdate of string * string option
   | GuestAccessupdate of string * string
+  | PinnedUpdate of string
   | NoUpdate
 
 let get_user_id_local_part name =
@@ -31,6 +32,14 @@ let get_user_id_local_part name =
   | _ ->
       name
 
+let get_displayame_from_id user_id =
+  let user = Matrix.Client.client##getUser user_id |> Js.Nullable.toOption in
+  match user with
+  | Some user ->
+      user##displayName
+  | _ ->
+      get_user_id_local_part user_id
+
 let get_member_transition (member_event : Matrix_event.state_event) =
   let current_membership = member_event.content.membership in
   let prev_membership =
@@ -40,8 +49,8 @@ let get_member_transition (member_event : Matrix_event.state_event) =
     | None ->
         ""
   in
-  let sender_name = get_user_id_local_part member_event.sender in
-  let receiver_name = get_user_id_local_part member_event.state_key in
+  let sender_name = get_displayame_from_id member_event.sender in
+  let receiver_name = get_displayame_from_id member_event.state_key in
   match current_membership with
   | "invite" -> (
     match prev_membership with
@@ -99,10 +108,7 @@ let get_member_transition (member_event : Matrix_event.state_event) =
   | "ban" -> (
     match prev_membership with
     | "invite" | "join" | "leave" | "knock" ->
-        Ban
-          ( sender_name
-          , Option.value member_event.content.displayname
-              ~default:member_event.state_key )
+        Ban (sender_name, get_displayame_from_id member_event.state_key)
     | _ ->
         NoUpdate )
   | "knock" -> (
@@ -249,11 +255,12 @@ let member_event_to_html event =
             " updated guest access rules"
       in
       div [class' classes] [username_view s; text string]
+  | PinnedUpdate s ->
+      div [class' classes] [username_view s; text " updated the pinned messages"]
 
 let state_event_to_html (event : Matrix_event.state_event) =
-  (*TODO: get displayname from sender id*)
   let open Tea.Html in
-  let sender_name = get_user_id_local_part event.sender in
+  let sender_name = get_displayame_from_id event.sender in
   match event.message_type with
   | "m.room.member" ->
       get_member_transition event |> member_event_to_html
@@ -287,5 +294,7 @@ let state_event_to_html (event : Matrix_event.state_event) =
   | "m.room.history_visibility" ->
       HistoryVisibilityUpdate (sender_name, event.content.history_visibility)
       |> member_event_to_html
+  | "m.room.pinned_events" ->
+      PinnedUpdate sender_name |> member_event_to_html
   | _ ->
       noNode
