@@ -48,6 +48,14 @@ type state_event_content =
   { membership: string
   ; displayname: string option [@mel.optional]
   ; avatar_url: string option [@mel.optional]
+  ; topic: string option [@mel.optional]
+  ; name: string option [@mel.optional]
+  ; url: string option [@mel.optional]
+  ; allow: string option [@mel.optional]
+  ; join_rule: string option [@mel.optional]
+  ; alias: string option [@mel.optional]
+  ; guest_access: string option [@mel.optional]
+  ; history_visibility: string option [@mel.optional]
   ; reason: string option }
 [@@deriving jsProperties]
 
@@ -58,6 +66,22 @@ type state_event =
   ; sender: string
   ; state_key: string }
 [@@deriving jsProperties]
+
+let is_state_event event =
+  match event##getType () with
+  | "m.room.member"
+  | "m.room.topic"
+  | "m.room.name"
+  | "m.room.avatar"
+  | "m.room.join_rules"
+  | "m.room.encryption"
+  | "m.room.create"
+  | "m.room.history_visibility"
+  | "m.room.guest_access"
+  | "m.room.canonical_alias" ->
+      true
+  | _ ->
+      false
 
 module StateEventMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = state_event_content
@@ -77,7 +101,7 @@ type message =
 (* | Location of ... *)
 
 let parse_message event =
-  if event##getType () = "m.room.member" then
+  if is_state_event event then
     StateEvent
       { content= StateEventMessage.get_content event
       ; prev_content=

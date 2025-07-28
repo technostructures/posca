@@ -213,7 +213,7 @@ let filter_displayable events =
       with
       | false, false, false, "m.room.message" ->
           true
-      | false, false, false, "m.room.member" ->
+      | false, false, false, _ when Matrix_event.is_state_event event ->
           true
       | _ ->
           false )

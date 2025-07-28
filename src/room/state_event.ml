@@ -12,10 +12,16 @@ type transition_event =
   | AvatarUpdate of string
   | UsernameUpdate of
       string * string * string (*global name, previous username, new username*)
+  | TopicUpdate of string * string
+  | RoomNameUpdate of string * string
+  | RoomAvatarUpdate of string
+  | JoinRulesUpdate of string * string
+  | AliasUpdate of string * string option
+  | EncryptionUpdate of string
+  | CreateRoom of string
+  | HistoryVisibilityUpdate of string * string option
+  | GuestAccessupdate of string * string
   | NoUpdate
-
-let is_state_event event =
-  match event##getType () with "m.room.member" -> true | _ -> false
 
 let get_user_id_local_part name =
   let regexp = [%re "/@(.*):[^:]*/"] in
@@ -109,12 +115,12 @@ let get_member_transition (member_event : Matrix_event.state_event) =
   | _ ->
       NoUpdate
 
-let member_event_to_html member_event =
+let member_event_to_html event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let username_view name = span [class' @@ " font-bold "] [text name] in
   let classes = " italic " in
-  match get_member_transition member_event with
+  match event with
   | Invite (s1, s2) ->
       div [class' classes] [username_view s1; text " invited "; username_view s2]
   | Ban (s1, s2) ->
@@ -163,11 +169,123 @@ let member_event_to_html member_event =
         ; username_view new_username ]
   | AvatarUpdate s ->
       div [class' classes] [username_view s; text " updated their avatar"]
+  | TopicUpdate (s, topic) ->
+      div
+        [class' classes]
+        [username_view s; text (" updated the topic to \"" ^ topic ^ "\"")]
+  | RoomNameUpdate (s, new_name) ->
+      div
+        [class' classes]
+        [ username_view s
+        ; text (" updated the room name to \"" ^ new_name ^ "\"") ]
+  | RoomAvatarUpdate s ->
+      div [class' classes] [username_view s; text " updated the room's avatar"]
+  | JoinRulesUpdate (s, rule) ->
+      let rules_text =
+        match rule with
+        | "public" ->
+            "public"
+        | "invite" ->
+            "invite only"
+        | "knock" ->
+            "ask to join"
+        | "restricted" ->
+            "" (*TODO*)
+        | "knock_restricted" ->
+            "ask to join"
+        | "private" ->
+            "private"
+        | _ ->
+            ""
+      in
+      div
+        [class' classes]
+        [username_view s; text (" changed the room to " ^ rules_text)]
+  | AliasUpdate (s, alias_opt) -> (
+    match alias_opt with
+    | Some alias ->
+        div
+          [class' classes]
+          [ username_view s
+          ; text " set the main address of the room to "
+          ; text alias ]
+    | _ ->
+        div
+          [class' classes]
+          [username_view s; text " removed the main address of the room"] )
+  | EncryptionUpdate s ->
+      div
+        [class' classes]
+        [username_view s; text " updated the room's encryption settings"]
+  | CreateRoom s ->
+      div [class' classes] [username_view s; text " created this room"]
+  | HistoryVisibilityUpdate (s, visibility_opt) ->
+      let visibility =
+        match visibility_opt with
+        | Some "invited" ->
+            "all room members, from the point they were invited"
+        | Some "joined" ->
+            "all room members, from the point they joined"
+        | Some "shared" ->
+            "all room members"
+        | Some "world_readable" ->
+            "anyone"
+        | _ ->
+            ""
+      in
+      div
+        [class' classes]
+        [ username_view s
+        ; text " set future history to be visible to "
+        ; text visibility ]
+  | GuestAccessupdate (s, accessibility) ->
+      let string =
+        match accessibility with
+        | "can_join" ->
+            " enabled guest access"
+        | "forbidden" ->
+            " disabled guest access"
+        | _ ->
+            " updated guest access rules"
+      in
+      div [class' classes] [username_view s; text string]
 
 let state_event_to_html (event : Matrix_event.state_event) =
+  (*TODO: get displayname from sender id*)
   let open Tea.Html in
+  let sender_name = get_user_id_local_part event.sender in
   match event.message_type with
   | "m.room.member" ->
-      member_event_to_html event
+      get_member_transition event |> member_event_to_html
+  | "m.room.topic" ->
+      let new_topic =
+        Option.value event.content.topic ~default:"undefined_topic"
+      in
+      TopicUpdate (sender_name, new_topic) |> member_event_to_html
+  | "m.room.name" ->
+      let new_name =
+        Option.value event.content.name ~default:"undefined_name"
+      in
+      RoomNameUpdate (sender_name, new_name) |> member_event_to_html
+  | "m.room.avatar" ->
+      RoomAvatarUpdate sender_name |> member_event_to_html
+  | "m.room.join_rules" ->
+      let rule = Option.value event.content.join_rule ~default:"" in
+      JoinRulesUpdate (sender_name, rule) |> member_event_to_html
+  | "m.room.canonical_alias" ->
+      AliasUpdate (sender_name, event.content.alias) |> member_event_to_html
+  | "m.room.encryption" ->
+      EncryptionUpdate sender_name |> member_event_to_html
+  | "m.room.create" ->
+      CreateRoom sender_name |> member_event_to_html
+  | "m.room.guest_access" -> (
+    match event.content.guest_access with
+    | Some access ->
+        GuestAccessupdate (sender_name, access) |> member_event_to_html
+    | _ ->
+        noNode )
+  | "m.room.history_visibility" ->
+      HistoryVisibilityUpdate (sender_name, event.content.history_visibility)
+      |> member_event_to_html
   | _ ->
       noNode
