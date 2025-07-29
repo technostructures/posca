@@ -2,30 +2,17 @@ open Timeline
 open Tea.Html
 open Tea.Html.Attributes
 
-let message_view_sender ?(additional_classes = "") room event =
+let message_view_sender ?(additional_classes = "") ~is_focused room event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
       Tea.Html.noNode
   | Some sender ->
       let avatar_view =
-        let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-        let img =
-          match
-            sender##getAvatarUrl homeserver_url 100 100 "scale"
-            |> Js.Nullable.toOption
-          with
-          | Some url ->
-              img
-                [ class'
-                    "h-10 min-h-full w-10 rounded-full border-2 \
-                     border-contrast-light object-cover md:h-16 md:w-16 \
-                     dark:border-contrast-dark"
-                ; src url ]
-                []
-          | None ->
-              noNode
+        let classes =
+          if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
+          else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
         in
-        div [class' "mr-2 h-10 w-10 shrink-0 md:h-16 md:w-16"] [img]
+        Components.Avatar.circle ~classes ~size:ExtraLarge sender
       in
       let user_name_view =
         div
@@ -102,7 +89,7 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
         [class' "group flex grow flex-col md:flex-row"]
         [ div
             [class' "md:pr-5"] (* flex flex-col justify-between *)
-            [ message_view_sender room event
+            [ message_view_sender ~is_focused room event
             ; div
                 [class' "hidden md:block"]
                 [ Common_view.likes_count_view ~invert_colors:true room event

@@ -42,7 +42,7 @@ let sender_before_view room root_event =
   in
   div
     [class' "flex w-full p-4 lg:hidden "]
-    [ Common_view.message_card_sender room root_event
+    [ Common_view.message_card_sender ~is_focused:true room root_event
         ~layout:sender_before_custom_layout ]
 
 let media_thread_view model room timeline root_event current_event media_tag =
