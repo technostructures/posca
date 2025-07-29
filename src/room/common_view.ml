@@ -179,37 +179,23 @@ let message_actions_dropdown room event classes =
   | Text _ | Image _ | Video _ | Audio _ ->
       message_actions_dropdown_content room event classes
 
-let avatar_view member =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-  let img =
-    match
-      member##getAvatarUrl homeserver_url 100 100 "scale"
-      |> Js.Nullable.toOption
-    with
-    | Some url ->
-        img
-          [ class'
-              "h-10 min-h-full w-10 rounded-full border-2 \
-               border-contrast-light object-cover select-none \
-               dark:border-contrast-dark"
-          ; src url ]
-          []
-    | None ->
-        noNode
-  in
-  div [class' "mr-2 h-10 w-10 shrink-0"] [img]
-
-let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
-    event =
+let message_card_sender ?(large = true) ?(is_focused = false)
+    ?(additional_classes = "") ~layout room event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
       Tea.Html.noNode
   | Some sender ->
       let open Tea.Html in
       let open Tea.Html.Attributes in
-      let avatar_view = avatar_view sender in
+      let avatar_view =
+        let bg_classes =
+          if is_focused then
+            "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
+          else "!bg-dominant-light dark:!bg-dominant-dark"
+        in
+        Components.Avatar.circle ~classes:("mr-2 " ^ bg_classes) ~size:Large
+          sender
+      in
       let user_name_view =
         div [class' "flex-auto text-xl font-bold"] [text sender##rawDisplayName]
       in
@@ -293,6 +279,8 @@ let message_card ?(large = true) ~timeline ~room ~event ?(is_indented = false)
   let is_focused = match state.show_children with All -> true | _ -> false in
   (* Js.log is_focused ; *)
   let message_body_view =
+    (* Components.Avatar.testing_view *)
+    (*   (event##sender |> Js.Nullable.toOption |> Belt.Option.getExn) *)
     div
       [class' "w-full"]
       [ a ~key:event_id
@@ -323,7 +311,8 @@ let message_card ?(large = true) ~timeline ~room ~event ?(is_indented = false)
         (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
             [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
-            [message_card_sender ~large room event ~layout:sender_default_layout]
+            [ message_card_sender ~large ~is_focused room event
+                ~layout:sender_default_layout ]
         ; div
             [classList [("flex flex-col justify-end gap-8", true); ("", large)]]
             [ div

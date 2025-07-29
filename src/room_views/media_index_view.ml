@@ -3,11 +3,13 @@ open Tea.Html
 open Tea.Html.Attributes
 
 let sender_before_view room event =
-  Common_view.message_card_sender ~layout:Common_view.sender_media_layout
+  Common_view.message_card_sender ~is_focused:true
+    ~layout:Common_view.sender_media_layout
     ~additional_classes:"flex p-2 md:hidden" room event
 
 let sender_over_view room event =
-  Common_view.message_card_sender ~layout:Common_view.sender_media_layout
+  Common_view.message_card_sender ~is_focused:true
+    ~layout:Common_view.sender_media_layout
     ~additional_classes:
       "message-sender absolute top-0 left-0 hidden w-full bg-dominant-light/85 \
        p-2 opacity-0 backdrop-blur-xs transition-opacity duration-300 \
