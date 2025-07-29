@@ -69,9 +69,7 @@ let diamond ?(classes = "") ~size room_or_user =
     ~classes_first_level:
       ( "relative mr-3 ml-1 rotate-45 rounded-xs " ^ classes ^ " "
       ^ size_classes ~rotated:true size )
-    ~classes_second_level:
-      "absolute top-1/2 left-1/2 !h-[150%] !w-[150%] translate-x-1/2 \
-       -translate-y-1/2 -rotate-45"
+    ~classes_second_level:"absolute !h-[150%] !w-[150%] -rotate-45"
     (inner_part room_or_user)
 
 let testing_view sender =
