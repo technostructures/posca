@@ -40,6 +40,31 @@ let get_displayame_from_id user_id =
   | _ ->
       get_user_id_local_part user_id
 
+let get_update_type (member_event : Matrix_event.state_event) =
+  let username = member_event.content.displayname in
+  let prev_username =
+    let prev_content = Option.get member_event.prev_content in
+    prev_content.displayname
+  in
+  if username <> prev_username && username <> None && prev_username <> None then
+    UsernameUpdate
+      ( get_displayame_from_id member_event.state_key
+      , Option.get prev_username
+      , Option.get username )
+  else
+    let avatar =
+      let temp_avatar =
+        Option.value member_event.content.avatar_url ~default:"null"
+      in
+      if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
+    in
+    let prev_avatar =
+      let prev_content = Option.get member_event.prev_content in
+      let temp_avatar = Option.value prev_content.avatar_url ~default:"null" in
+      if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
+    in
+    if avatar <> prev_avatar then AvatarUpdate else NoUpdate
+
 let get_member_transition (member_event : Matrix_event.state_event) =
   let current_membership = member_event.content.membership in
   let prev_membership =
@@ -62,31 +87,7 @@ let get_member_transition (member_event : Matrix_event.state_event) =
     | "invite" | "leave" ->
         Join
     | "join" ->
-        let username = member_event.content.displayname in
-        let prev_username =
-          let prev_content = Option.get member_event.prev_content in
-          prev_content.displayname
-        in
-        if
-          username <> prev_username && username <> None && prev_username <> None
-        then
-          UsernameUpdate
-            (receiver_name, Option.get prev_username, Option.get username)
-        else
-          let avatar =
-            let temp_avatar =
-              Option.value member_event.content.avatar_url ~default:"null"
-            in
-            if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
-          in
-          let prev_avatar =
-            let prev_content = Option.get member_event.prev_content in
-            let temp_avatar =
-              Option.value prev_content.avatar_url ~default:"null"
-            in
-            if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
-          in
-          if avatar <> prev_avatar then AvatarUpdate else NoUpdate
+        get_update_type member_event
     | _ ->
         NoUpdate )
   | "leave" -> (
