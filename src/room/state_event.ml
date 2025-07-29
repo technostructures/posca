@@ -1,27 +1,27 @@
 type transition_event =
-  | Join of string
-  | Left of string
-  | InviteReject of string
-  | InviteWithdrawal of string * string
-  | Unban of string * string
-  | Kick of string * string
-  | Ban of string * string
-  | Knock of string
-  | Invite of string * string
-  | ProfileUpdate of string
-  | AvatarUpdate of string
+  | Join
+  | Left
+  | InviteReject
+  | InviteWithdrawal of string
+  | Unban of string
+  | Kick of string
+  | Ban of string
+  | Knock
+  | Invite of string
+  | ProfileUpdate
+  | AvatarUpdate
   | UsernameUpdate of
       string * string * string (*global name, previous username, new username*)
-  | TopicUpdate of string * string
-  | RoomNameUpdate of string * string
-  | RoomAvatarUpdate of string
-  | JoinRulesUpdate of string * string
-  | AliasUpdate of string * string option
-  | EncryptionUpdate of string
-  | CreateRoom of string
-  | HistoryVisibilityUpdate of string * string option
-  | GuestAccessupdate of string * string
-  | PinnedUpdate of string
+  | TopicUpdate of string
+  | RoomNameUpdate of string
+  | RoomAvatarUpdate
+  | JoinRulesUpdate of string
+  | AliasUpdate of string option
+  | EncryptionUpdate
+  | CreateRoom
+  | HistoryVisibilityUpdate of string option
+  | GuestAccessupdate of string
+  | PinnedUpdate
   | NoUpdate
 
 let get_user_id_local_part name =
@@ -49,19 +49,18 @@ let get_member_transition (member_event : Matrix_event.state_event) =
     | None ->
         ""
   in
-  let sender_name = get_displayame_from_id member_event.sender in
   let receiver_name = get_displayame_from_id member_event.state_key in
   match current_membership with
   | "invite" -> (
     match prev_membership with
     | "leave" | "knock" | "" ->
-        Invite (sender_name, receiver_name)
+        Invite receiver_name
     | _ ->
         NoUpdate )
   | "join" -> (
     match prev_membership with
     | "invite" | "leave" ->
-        Join receiver_name
+        Join
     | "join" ->
         let username = member_event.content.displayname in
         let prev_username =
@@ -87,20 +86,19 @@ let get_member_transition (member_event : Matrix_event.state_event) =
             in
             if Js.eqNull temp_avatar Js.null then "null" else temp_avatar
           in
-          if avatar <> prev_avatar then AvatarUpdate receiver_name else NoUpdate
+          if avatar <> prev_avatar then AvatarUpdate else NoUpdate
     | _ ->
         NoUpdate )
   | "leave" -> (
     match prev_membership with
     | "invite" ->
-        if member_event.state_key = member_event.sender then
-          InviteReject receiver_name
-        else InviteWithdrawal (sender_name, receiver_name)
+        if member_event.state_key = member_event.sender then InviteReject
+        else InviteWithdrawal receiver_name
     | "join" ->
-        if member_event.state_key = member_event.sender then Left receiver_name
-        else Kick (sender_name, receiver_name)
+        if member_event.state_key = member_event.sender then Left
+        else Kick receiver_name
     | "ban" ->
-        Unban (sender_name, receiver_name)
+        Unban receiver_name
     | "knock" ->
         NoUpdate
     | _ ->
@@ -108,63 +106,81 @@ let get_member_transition (member_event : Matrix_event.state_event) =
   | "ban" -> (
     match prev_membership with
     | "invite" | "join" | "leave" | "knock" ->
-        Ban (sender_name, get_displayame_from_id member_event.state_key)
+        Ban (get_displayame_from_id member_event.state_key)
     | _ ->
         NoUpdate )
   | "knock" -> (
     match prev_membership with
     | "invite" | "leave" ->
         (*leaving full username here since it's potentially someone that was never in the room from a diferent homeserver*)
-        Knock member_event.state_key
+        Knock
     | _ ->
         NoUpdate )
   | _ ->
       NoUpdate
 
-let member_event_to_html event =
+let member_event_to_html (state_event : Matrix_event.state_event) event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let username_view name = span [class' @@ " font-bold "] [text name] in
   let classes = " italic " in
+  let sender_displayname = get_displayame_from_id state_event.sender in
   match event with
-  | Invite (s1, s2) ->
-      div [class' classes] [username_view s1; text " invited "; username_view s2]
-  | Ban (s1, s2) ->
+  | Invite receiver ->
       div
         [class' classes]
-        [ username_view s1
+        [ username_view sender_displayname
+        ; text " invited "
+        ; username_view receiver ]
+  | Ban receiver ->
+      div
+        [class' classes]
+        [ username_view sender_displayname
         ; text " banned "
-        ; username_view s2
+        ; username_view receiver
         ; text " from the room" ]
-  | Kick (s1, s2) ->
+  | Kick receiver ->
       div
         [class' classes]
-        [ username_view s1
+        [ username_view sender_displayname
         ; text " kicked "
-        ; username_view s2
+        ; username_view receiver
         ; text " from the room" ]
-  | Unban (s1, s2) ->
+  | Unban receiver ->
       div
         [class' classes]
-        [username_view s1; text " unbanned "; username_view s2]
-  | InviteReject s ->
+        [ username_view sender_displayname
+        ; text " unbanned "
+        ; username_view receiver ]
+  | InviteReject ->
       div
         [class' classes]
-        [username_view s; text " rejected the invitation to the room"]
-  | InviteWithdrawal (s1, s2) ->
+        [ username_view sender_displayname
+        ; text " rejected the invitation to the room" ]
+  | InviteWithdrawal receiver ->
       div
         [class' classes]
-        [username_view s1; text " withdrew the invitation of "; username_view s2]
-  | Join s ->
-      div [class' classes] [username_view s; text " joined the room"]
-  | Left s ->
-      div [class' classes] [username_view s; text " left the room"]
-  | Knock s ->
-      div [class' classes] [username_view s; text " knocked to join the room"]
+        [ username_view sender_displayname
+        ; text " withdrew the invitation of "
+        ; username_view receiver ]
+  | Join ->
+      div
+        [class' classes]
+        [username_view sender_displayname; text " joined the room"]
+  | Left ->
+      div
+        [class' classes]
+        [username_view sender_displayname; text " left the room"]
+  | Knock ->
+      div
+        [class' classes]
+        [username_view sender_displayname; text " knocked to join the room"]
   | NoUpdate ->
       noNode
-  | ProfileUpdate s ->
-      div [class' classes] [username_view s; text " updated their profile"]
+  | ProfileUpdate ->
+      div
+        [class' classes]
+        [username_view sender_displayname; text " updated their profile"]
   | UsernameUpdate (s, previous_username, new_username) ->
       div
         [class' classes]
@@ -173,20 +189,25 @@ let member_event_to_html event =
         ; username_view previous_username
         ; text " to "
         ; username_view new_username ]
-  | AvatarUpdate s ->
-      div [class' classes] [username_view s; text " updated their avatar"]
-  | TopicUpdate (s, topic) ->
+  | AvatarUpdate ->
       div
         [class' classes]
-        [username_view s; text (" updated the topic to \"" ^ topic ^ "\"")]
-  | RoomNameUpdate (s, new_name) ->
+        [username_view sender_displayname; text " updated their avatar"]
+  | TopicUpdate topic ->
       div
         [class' classes]
-        [ username_view s
+        [ username_view sender_displayname
+        ; text (" updated the topic to \"" ^ topic ^ "\"") ]
+  | RoomNameUpdate new_name ->
+      div
+        [class' classes]
+        [ username_view sender_displayname
         ; text (" updated the room name to \"" ^ new_name ^ "\"") ]
-  | RoomAvatarUpdate s ->
-      div [class' classes] [username_view s; text " updated the room's avatar"]
-  | JoinRulesUpdate (s, rule) ->
+  | RoomAvatarUpdate ->
+      div
+        [class' classes]
+        [username_view sender_displayname; text " updated the room's avatar"]
+  | JoinRulesUpdate rule ->
       let rules_text =
         match rule with
         | "public" ->
@@ -206,26 +227,31 @@ let member_event_to_html event =
       in
       div
         [class' classes]
-        [username_view s; text (" changed the room to " ^ rules_text)]
-  | AliasUpdate (s, alias_opt) -> (
+        [ username_view sender_displayname
+        ; text (" changed the room to " ^ rules_text) ]
+  | AliasUpdate alias_opt -> (
     match alias_opt with
     | Some alias ->
         div
           [class' classes]
-          [ username_view s
+          [ username_view sender_displayname
           ; text " set the main address of the room to "
           ; text alias ]
     | _ ->
         div
           [class' classes]
-          [username_view s; text " removed the main address of the room"] )
-  | EncryptionUpdate s ->
+          [ username_view sender_displayname
+          ; text " removed the main address of the room" ] )
+  | EncryptionUpdate ->
       div
         [class' classes]
-        [username_view s; text " updated the room's encryption settings"]
-  | CreateRoom s ->
-      div [class' classes] [username_view s; text " created this room"]
-  | HistoryVisibilityUpdate (s, visibility_opt) ->
+        [ username_view sender_displayname
+        ; text " updated the room's encryption settings" ]
+  | CreateRoom ->
+      div
+        [class' classes]
+        [username_view sender_displayname; text " created this room"]
+  | HistoryVisibilityUpdate visibility_opt ->
       let visibility =
         match visibility_opt with
         | Some "invited" ->
@@ -241,10 +267,10 @@ let member_event_to_html event =
       in
       div
         [class' classes]
-        [ username_view s
+        [ username_view sender_displayname
         ; text " set future history to be visible to "
         ; text visibility ]
-  | GuestAccessupdate (s, accessibility) ->
+  | GuestAccessupdate accessibility ->
       let string =
         match accessibility with
         | "can_join" ->
@@ -254,47 +280,48 @@ let member_event_to_html event =
         | _ ->
             " updated guest access rules"
       in
-      div [class' classes] [username_view s; text string]
-  | PinnedUpdate s ->
-      div [class' classes] [username_view s; text " updated the pinned messages"]
+      div [class' classes] [username_view sender_displayname; text string]
+  | PinnedUpdate ->
+      div
+        [class' classes]
+        [username_view sender_displayname; text " updated the pinned messages"]
 
 let state_event_to_html (event : Matrix_event.state_event) =
   let open Tea.Html in
-  let sender_name = get_displayame_from_id event.sender in
   match event.message_type with
   | "m.room.member" ->
-      get_member_transition event |> member_event_to_html
+      get_member_transition event |> member_event_to_html event
   | "m.room.topic" ->
       let new_topic =
         Option.value event.content.topic ~default:"undefined_topic"
       in
-      TopicUpdate (sender_name, new_topic) |> member_event_to_html
+      TopicUpdate new_topic |> member_event_to_html event
   | "m.room.name" ->
       let new_name =
         Option.value event.content.name ~default:"undefined_name"
       in
-      RoomNameUpdate (sender_name, new_name) |> member_event_to_html
+      RoomNameUpdate new_name |> member_event_to_html event
   | "m.room.avatar" ->
-      RoomAvatarUpdate sender_name |> member_event_to_html
+      RoomAvatarUpdate |> member_event_to_html event
   | "m.room.join_rules" ->
       let rule = Option.value event.content.join_rule ~default:"" in
-      JoinRulesUpdate (sender_name, rule) |> member_event_to_html
+      JoinRulesUpdate rule |> member_event_to_html event
   | "m.room.canonical_alias" ->
-      AliasUpdate (sender_name, event.content.alias) |> member_event_to_html
+      AliasUpdate event.content.alias |> member_event_to_html event
   | "m.room.encryption" ->
-      EncryptionUpdate sender_name |> member_event_to_html
+      EncryptionUpdate |> member_event_to_html event
   | "m.room.create" ->
-      CreateRoom sender_name |> member_event_to_html
+      CreateRoom |> member_event_to_html event
   | "m.room.guest_access" -> (
     match event.content.guest_access with
     | Some access ->
-        GuestAccessupdate (sender_name, access) |> member_event_to_html
+        GuestAccessupdate access |> member_event_to_html event
     | _ ->
         noNode )
   | "m.room.history_visibility" ->
-      HistoryVisibilityUpdate (sender_name, event.content.history_visibility)
-      |> member_event_to_html
+      HistoryVisibilityUpdate event.content.history_visibility
+      |> member_event_to_html event
   | "m.room.pinned_events" ->
-      PinnedUpdate sender_name |> member_event_to_html
+      PinnedUpdate |> member_event_to_html event
   | _ ->
       noNode
