@@ -98,7 +98,7 @@ let message_content room event =
   in
   div [] [reply; own_body]
 
-let message_view room event =
+let message_view room event ~timeline =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view =
@@ -150,7 +150,21 @@ let message_view room event =
         [Tea.Html.Events.onClick (InitiateRichReply event)]
         [Icons.icon ~class':"h-5 w-5 cursor-pointer" "reply2"]
     in
-    let thread_reply_btn = Icons.icon ~class':"h-7 w-7 " "thread-reply" in
+    let thread_reply_btn ?msg event =
+      let state = Event.get_state event in
+      let msg =
+        match msg with
+        | Some msg ->
+            msg
+        | None ->
+            if state.reply_editor.state != Closed then
+              eventMsg event HideReplyBox
+            else eventMsg event ShowReplyBox
+      in
+      button
+        [Tea.Html.Events.onClick msg]
+        [Icons.icon ~class':"h-7 w-7 cursor-pointer" "thread-reply"]
+    in
     div
       [ class'
           "md:opacity-0 flex flex-row w-fit gap-2 px-2 float-right \
@@ -158,25 +172,34 @@ let message_view room event =
            md:dark:bg-dominant-soft-dark items-center opacity-50 \
            md:group-hover:opacity-100" ]
       [ rich_reply_btn
-      ; thread_reply_btn
+      ; thread_reply_btn ~msg:(ReplyBoxUpdate event) event
       ; Common_view.message_actions_dropdown room event
           "[&>*]:p-0 [&>*]:h-5 [&>*]:w-5" ]
   in
+  let thread_reply_box =
+    let event_id = event##getId () in
+    if room##maySendMessage () && timeline.current_reply_box = Some event_id
+    then Common_view.message_card_reply_box event state
+    else noNode
+  in
   div
     ~unique:(event##getId ())
-    [ class'
-        "group mr-2 block flex flex-row gap-1 border-t-2 \
-         border-dominant-soft-light pt-2 md:mt-2 md:mr-4 md:border-0 \
-         dark:border-dominant-soft-dark/50"
-    ; id (event##getId ()) ]
-    [ avatar_view
-    ; div
-        [class' "w-full min-w-0"]
-        [ div
-            [class' "flex items-center justify-between"]
-            [username_view; message_action_bar]
-        ; div [class' "relative flex w-full flex-row"] [content_view]
-        ; time_view ] ]
+    []
+    [ div
+        [ class'
+            "group mr-2 block flex flex-row gap-1 border-t-2 \
+             border-dominant-soft-light pt-2 md:mt-2 md:mr-4 md:border-0 \
+             dark:border-dominant-soft-dark/50"
+        ; id (event##getId ()) ]
+        [ avatar_view
+        ; div
+            [class' "w-full min-w-0"]
+            [ div
+                [class' "flex items-center justify-between"]
+                [username_view; message_action_bar]
+            ; div [class' "relative flex w-full flex-row"] [content_view]
+            ; time_view ] ]
+    ; thread_reply_box ]
 
 let reply_context_view target_event =
   let open Tea.Html in
@@ -219,7 +242,7 @@ let input_area timeline room =
 let view timeline room events =
   Event.sort_reverse events ;
   let message_list =
-    Belt.Array.map events (message_view room) |> Belt.List.fromArray
+    Belt.Array.map events (message_view ~timeline room) |> Belt.List.fromArray
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in
