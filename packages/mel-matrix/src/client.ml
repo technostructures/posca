@@ -289,7 +289,7 @@ external create_client :
 
 external get_http_uri_for_mxc :
      string
-  -> ?mxc:string
+  -> ?mxc:Common.mxc_url
   -> ?width:int Js.Undefined.t
   -> ?height:int Js.Undefined.t
   -> ?resize_method:string Js.Undefined.t

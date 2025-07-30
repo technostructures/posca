@@ -92,18 +92,6 @@ let update model = function
       (model, Tea.Cmd.none)
 
 let view model =
-  let original_avatar_mxc_opt =
-    Matrix.current_user ()
-    |. Belt.Option.flatMap (function user ->
-           user##avatarUrl |> Js.Undefined.toOption )
-  in
-  let original_avatar_url_opt =
-    match original_avatar_mxc_opt with
-    | Some mxc ->
-        Some (avatar_url_from_mxc mxc)
-    | None ->
-        None
-  in
   let original_display_name =
     match Matrix.current_user_name Matrix.Client.client with
     | Some name ->
@@ -160,31 +148,13 @@ let view model =
               ; onClick CancelDisplayName ]
               [text "Cancel"] ] ]
   in
-  let avatar_upload_section =
-    let effective_avatar_url = function
-      | Some file ->
-          if Js.String.startsWith ~prefix:"image/" (file_type file) then
-            Some (Webapi.Url.createObjectURL file)
-          else original_avatar_url_opt
-      | None -> (
-        match model.avatar_url with
-        | Some url ->
-            Some url
-        | None ->
-            original_avatar_url_opt )
-    in
-    let avatar_preview file =
-      match effective_avatar_url file with
-      | Some url ->
-          img
-            [ src url (* ; onClick triggerAvatarFileInput *)
-            ; class'
-                "mr-2 inline-block h-48 w-48 rounded-full border-2 \
-                 border-contrast-light object-cover dark:border-contrast-dark"
-            ]
-            []
-      | None ->
-          noNode
+  let avatar_upload_section current_user =
+    let avatar_preview maybe_file =
+      let url = Belt.Option.map maybe_file Webapi.Url.createObjectURL in
+      Components.Avatar.circle
+        ~classes:
+          "!h-48 !w-48 !bg-dominant-light !text-9xl dark:!bg-dominant-dark"
+        ~size:ExtraLarge ?url (User current_user)
     in
     div
       [class' "grid gap-4"]
@@ -239,19 +209,23 @@ let view model =
                   [text "Cancel"]
               else noNode ) ] ]
   in
-  div ~unique:"profile"
-    [class' "grid h-full place-content-center"]
-    [ div
-        [ class'
-            "mx-auto rounded-xl border-2 border-contrast-light \
-             bg-dominant-soft-light p-8 text-contrast-light \
-             dark:border-contrast-dark dark:bg-dominant-soft-dark \
-             dark:text-contrast-dark" ]
-        [ h1
+  match Matrix.current_user () with
+  | None ->
+      noNode
+  | Some current_user ->
+      div ~unique:"profile"
+        [class' "grid h-full place-content-center"]
+        [ div
             [ class'
-                "mb-5 text-center text-2xl font-bold text-contrast-light \
+                "mx-auto rounded-xl border-2 border-contrast-light \
+                 bg-dominant-soft-light p-8 text-contrast-light \
+                 dark:border-contrast-dark dark:bg-dominant-soft-dark \
                  dark:text-contrast-dark" ]
-            [text "Profile"]
-        ; div
-            [class' "grid gap-8 "]
-            [avatar_upload_section; display_name_section] ] ]
+            [ h1
+                [ class'
+                    "mb-5 text-center text-2xl font-bold text-contrast-light \
+                     dark:text-contrast-dark" ]
+                [text "Profile"]
+            ; div
+                [class' "grid gap-8 "]
+                [avatar_upload_section current_user; display_name_section] ] ]

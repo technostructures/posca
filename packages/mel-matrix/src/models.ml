@@ -116,6 +116,7 @@ and room =
   ; getAvatarUrl: string -> int -> int -> string -> string Js.Nullable.t
         [@mel.meth]
         (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
+  ; getMxcAvatarUrl: unit -> Common.mxc_url Js.Nullable.t [@mel.meth]
   ; getCanonicalAlias: unit -> Common.room_alias Js.Nullable.t [@mel.meth]
   ; getAltAliases: unit -> Common.room_alias array [@mel.meth]
   ; getMember: Common.user_id -> room_member Js.Nullable.t [@mel.meth] >
@@ -148,6 +149,7 @@ and room_member =
   ; getAvatarUrl: string -> int -> int -> string -> string Js.Nullable.t
         [@mel.meth]
         (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
+  ; getMxcAvatarUrl: unit -> Common.mxc_url Js.Undefined.t [@mel.meth]
   ; roomId: Common.room_id
   ; typing: bool
   ; user: string Js.Null.t

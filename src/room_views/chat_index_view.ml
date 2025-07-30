@@ -66,7 +66,8 @@ let reply_view event =
         Tea.Html.noNode
     | Some sender ->
         let avatar_view =
-          Components.Avatar.circle ~classes:"mr-2" ~size:Small sender
+          Components.Avatar.circle ~classes:"mr-2" ~size:Small
+            (RoomMember sender)
         in
         let username_view =
           span
@@ -102,7 +103,8 @@ let message_view room event =
   let avatar_view =
     match event##sender |> Js.Nullable.toOption with
     | Some sender ->
-        Components.Avatar.circle ~classes:"mt-2 md:mr-4" ~size:Large sender
+        Components.Avatar.circle ~classes:"mt-2 md:mr-4" ~size:Large
+          (RoomMember sender)
     | None ->
         noNode
   in

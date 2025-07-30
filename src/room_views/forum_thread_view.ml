@@ -12,7 +12,7 @@ let message_view_sender ?(additional_classes = "") ~is_focused room event =
           if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
           else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
         in
-        Components.Avatar.circle ~classes ~size:ExtraLarge sender
+        Components.Avatar.circle ~classes ~size:ExtraLarge (RoomMember sender)
       in
       let user_name_view =
         div
