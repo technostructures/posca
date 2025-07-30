@@ -1,6 +1,6 @@
 type user_id = string
 
-type upload_response = < content_uri: string > Js.t
+type upload_response = < content_uri: Common.mxc_url > Js.t
 
 type sync_state =
   [`CATCHUP | `ERROR | `PREPARED | `RECONNECTING | `STOPPED | `SYNCING]
@@ -180,7 +180,7 @@ type client =
         [@mel.meth]
   ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth]
   ; setDisplayName: string -> unit Js.Promise.t [@mel.meth]
-  ; setAvatarUrl: string -> unit Js.Promise.t [@mel.meth] >
+  ; setAvatarUrl: Common.mxc_url -> unit Js.Promise.t [@mel.meth] >
   Js.t
 
 (* external matrixcs : client = "matrixcs"   *)

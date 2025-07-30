@@ -1,7 +1,6 @@
 type model =
   { current_file: Webapi.File.t option
   ; new_display_name: string option
-  ; avatar_url: string option
   ; uploading: bool }
 
 type msg =
@@ -12,26 +11,15 @@ type msg =
   | PreviewAvatarUpload of Webapi.File.t
   | CancelAvatarUpload
   | SaveAvatarUpload
-  | AvatarUploaded of (string, string) result
-  | SetAvatarUrl of string
+  | AvatarUploaded of (Matrix_sdk.Common.mxc_url, string) result
+  | SetAvatarUrl of Matrix_sdk.Common.mxc_url
   | AvatarUrlSet of (unit, string) result
   | TriggerAvatarFileInput
 [@@deriving accessors]
 
-let init () =
-  { current_file= None
-  ; new_display_name= None
-  ; avatar_url= None
-  ; uploading= false }
+let init () = {current_file= None; new_display_name= None; uploading= false}
 
 external file_type : Webapi.File.t -> string = "type" [@@mel.get]
-
-let avatar_url_from_mxc avatar_mxc =
-  let homeserver_url = Matrix_client.client##getHomeserverUrl () in
-  Matrix_sdk.Client.get_http_uri_for_mxc homeserver_url ~mxc:avatar_mxc
-    ~width:(Js.Undefined.return 100) ~height:(Js.Undefined.return 100)
-    ~resize_method:(Js.Undefined.return "scale")
-    ~allow_direct_links:true ()
 
 let update model = function
   | SetDisplayName name ->
@@ -64,22 +52,21 @@ let update model = function
         | None ->
             Tea.Cmd.none
       in
-      ({model with current_file= model.current_file; uploading= true}, cmd)
-  | AvatarUploaded (Ok mxc) ->
-      let () = Js.Console.log ("Avatar uploaded successfully: " ^ mxc) in
+      ({model with uploading= true}, cmd)
+  | AvatarUploaded (Ok mxc_url) ->
+      let () = Js.Console.log2 "Avatar uploaded successfully: " mxc_url in
       ( {model with current_file= None; uploading= false}
-      , Tea.Cmd.msg (SetAvatarUrl mxc) )
+      , Tea.Cmd.msg (SetAvatarUrl mxc_url) )
   | AvatarUploaded (Error error) ->
       let () = Js.Console.error ("Avatar upload failed: " ^ error) in
-      ({model with uploading= false}, Tea.Cmd.none)
-  | SetAvatarUrl mxc ->
-      let url = avatar_url_from_mxc mxc in
+      ({model with current_file= None; uploading= false}, Tea.Cmd.none)
+  | SetAvatarUrl mxc_url ->
       let cmd =
-        Matrix_client.client##setAvatarUrl url
+        Matrix_client.client##setAvatarUrl mxc_url
         |. Tea_promise.result avatarUrlSet
       in
-      ({model with avatar_url= Some url}, cmd)
-  | AvatarUrlSet (Ok _) ->
+      (model, cmd)
+  | AvatarUrlSet (Ok ()) ->
       (model, Tea_cmd.none)
   | AvatarUrlSet (Error _) ->
       (model, Tea_cmd.none)
