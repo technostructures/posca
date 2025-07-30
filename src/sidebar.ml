@@ -602,10 +602,10 @@ let avatar_view ?(on_hover_hide = false) room =
     let on_hover_hide = if on_hover_hide then "group-hover:hidden" else "" in
     Components.Avatar.square
       ~classes:(classes ^ " " ^ on_hover_hide)
-      ~size:Medium room
+      ~size:Medium (Room room)
   else if is_direct room then
-    Components.Avatar.diamond ~classes ~size:Medium room
-  else Components.Avatar.circle ~classes ~size:Medium room
+    Components.Avatar.diamond ~classes ~size:Medium (Room room)
+  else Components.Avatar.circle ~classes ~size:Medium (Room room)
 
 let rec room_view route = function
   | Room room ->

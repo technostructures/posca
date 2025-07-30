@@ -84,29 +84,12 @@ let view model =
           T.not_connected ()
     in
     let icon, image =
-      let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-      match
-        Matrix.current_user ()
-        |. Belt.Option.flatMap (function user ->
-               user##avatarUrl |> Js.Undefined.toOption )
-        |. Belt.Option.flatMap (function avatar_url ->
-               Some
-                 (Matrix_sdk.Client.get_http_uri_for_mxc homeserver_url
-                    ~mxc:avatar_url ~width:(Js.Undefined.return 100)
-                    ~height:(Js.Undefined.return 100)
-                    ~resize_method:(Js.Undefined.return "scale")
-                    ~allow_direct_links:true () ) )
-      with
-      | Some url ->
+      match Matrix.current_user () with
+      | Some user ->
           ( None
           , Some
-              (img
-                 [ class'
-                     "mr-2 inline-block h-6 w-6 rounded-full border-2 \
-                      border-contrast-light text-right select-none \
-                      dark:border-contrast-dark"
-                 ; src url ]
-                 [] ) )
+              (Components.Avatar.circle ~classes:"mr-2" ~size:Small (User user))
+          )
       | None ->
           (Some "user", None)
     in
