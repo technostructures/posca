@@ -84,27 +84,30 @@ let message_content room event =
   let open Tea.Html in
   (* Js.log event ; *)
   let own_body = Common_view.message_body event in
-  let reply =
-    match event##replyEventId |> Js.Undefined.toOption with
-    | None ->
-        noNode
-    | Some event_id -> (
-      match room##findEventById event_id |> Js.Undefined.toOption with
+  if own_body = noNode then noNode
+  else
+    let reply =
+      match event##replyEventId |> Js.Undefined.toOption with
       | None ->
-          div [] [text (T.reply_not_found ())]
-      | Some event ->
-          reply_view event )
-  in
-  div [] [reply; own_body]
+          noNode
+      | Some event_id -> (
+        match room##findEventById event_id |> Js.Undefined.toOption with
+        | None ->
+            div [] [text (T.reply_not_found ())]
+        | Some event ->
+            reply_view event )
+    in
+    div [] [reply; own_body]
 
 let state_event_view room event =
   (*TODO: PLACEHOLDER VIEW*)
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  let content = message_content room event in
   let content_view =
     div
       [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
-      [message_content room event]
+      [content]
   in
   div
     ~unique:(event##getId ())
