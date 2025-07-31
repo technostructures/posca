@@ -1,75 +1,50 @@
 type model =
-  { current_file: Webapi.File.t option
-  ; new_display_name: string option
-  ; uploading: bool }
+  {file: Webapi.File.t option; display_name: string option; uploading: bool}
 
 type msg =
   | SetDisplayName of string
+  | ResetDisplayName
   | SaveDisplayName
-  | DisplayNameSet of (unit, string) result
-  | CancelDisplayName
-  | PreviewAvatarUpload of Webapi.File.t
-  | CancelAvatarUpload
-  | SaveAvatarUpload
-  | AvatarUploaded of (Matrix_sdk.Common.mxc_url, string) result
-  | SetAvatarUrl of Matrix_sdk.Common.mxc_url
-  | AvatarUrlSet of (unit, string) result
+  | SavedDisplayName of (unit, string) result
   | TriggerAvatarFileInput
+  | LoadAvatar of Webapi.File.t
+  | ResetAvatar
+  | SaveAvatar
+  | SavedAvatar of (unit, string) result
 [@@deriving accessors]
 
-let init () = {current_file= None; new_display_name= None; uploading= false}
+let init () = {file= None; display_name= None; uploading= false}
 
 external file_type : Webapi.File.t -> string = "type" [@@mel.get]
 
+let current_display_name () =
+  Matrix.current_user_name () |. Belt.Option.getWithDefault ""
+
 let update model = function
-  | SetDisplayName name ->
-      ({model with new_display_name= Some name}, Tea.Cmd.none)
-  | SaveDisplayName ->
-      let name = match model.new_display_name with Some n -> n | None -> "" in
-      Js.Console.log ("Setting display name to: " ^ name) ;
-      let cmd =
-        Matrix_client.client##setDisplayName name
-        |. Tea_promise.result displayNameSet
+  | SetDisplayName display_name ->
+      let display_name =
+        if display_name <> current_display_name () then Some display_name
+        else None
       in
-      (model, cmd)
-  | DisplayNameSet (Ok ()) ->
-      Js.Console.log "Display name set successfully" ;
-      (model, Tea.Cmd.none)
-  | DisplayNameSet (Error error) ->
-      Js.Console.error ("Failed to set display name: " ^ error) ;
-      (model, Tea.Cmd.none)
-  | CancelDisplayName ->
-      ({model with new_display_name= None}, Tea.Cmd.none)
-  | PreviewAvatarUpload file ->
-      ({model with current_file= Some file}, Tea.Cmd.none)
-  | CancelAvatarUpload ->
-      ({model with current_file= None}, Tea.Cmd.none)
-  | SaveAvatarUpload ->
+      ({model with display_name}, Tea.Cmd.none)
+  | ResetDisplayName ->
+      ({model with display_name= None}, Tea.Cmd.none)
+  | SaveDisplayName ->
       let cmd =
-        match model.current_file with
-        | Some file ->
-            Matrix.upload_file file |. Tea_promise.result avatarUploaded
+        match model.display_name with
+        | Some display_name ->
+            Matrix_client.client##setDisplayName display_name
+            |. Tea_promise.result savedDisplayName
         | None ->
             Tea.Cmd.none
       in
-      ({model with uploading= true}, cmd)
-  | AvatarUploaded (Ok mxc_url) ->
-      let () = Js.Console.log2 "Avatar uploaded successfully: " mxc_url in
-      ( {model with current_file= None; uploading= false}
-      , Tea.Cmd.msg (SetAvatarUrl mxc_url) )
-  | AvatarUploaded (Error error) ->
-      let () = Js.Console.error ("Avatar upload failed: " ^ error) in
-      ({model with current_file= None; uploading= false}, Tea.Cmd.none)
-  | SetAvatarUrl mxc_url ->
-      let cmd =
-        Matrix_client.client##setAvatarUrl mxc_url
-        |. Tea_promise.result avatarUrlSet
-      in
       (model, cmd)
-  | AvatarUrlSet (Ok ()) ->
-      (model, Tea_cmd.none)
-  | AvatarUrlSet (Error _) ->
-      (model, Tea_cmd.none)
+  | SavedDisplayName (Ok ()) ->
+      (model, Tea.Cmd.none)
+  | SavedDisplayName (Error error) ->
+      Js.Console.error2 "Failed to set display name: " error ;
+      (* TODO: show error *)
+      (model, Tea.Cmd.none)
   | TriggerAvatarFileInput ->
       let () =
         Html.get_element_by_id "avatar_upload_input"
@@ -77,86 +52,111 @@ let update model = function
         |. Belt.Option.forEach (fun input -> Webapi.Dom.HtmlElement.click input)
       in
       (model, Tea.Cmd.none)
+  | LoadAvatar file ->
+      ({model with file= Some file}, Tea.Cmd.none)
+  | ResetAvatar ->
+      ({model with file= None}, Tea.Cmd.none)
+  | SaveAvatar ->
+      let cmd =
+        match model.file with
+        | Some file ->
+            Matrix.upload_file file
+            |> Js.Promise.then_ (fun mxc_url ->
+                   Matrix_client.client##setAvatarUrl mxc_url )
+            |. Tea_promise.result savedAvatar
+        | None ->
+            Tea.Cmd.none
+      in
+      ({model with uploading= true}, cmd)
+  | SavedAvatar (Ok ()) ->
+      ({model with file= None; uploading= false}, Tea.Cmd.none)
+  | SavedAvatar (Error error) ->
+      Js.Console.error2 "Failed to set avatar: " error ;
+      (* TODO: show error *)
+      ({model with file= None; uploading= false}, Tea.Cmd.none)
 
-let view model =
-  let original_display_name =
-    match Matrix.current_user_name Matrix.Client.client with
-    | Some name ->
-        name
-    | None ->
-        ""
-  in
-  let display_name_value =
-    match model.new_display_name with
-    | None ->
-        original_display_name
-    | Some name ->
-        name
-  in
-  let is_display_name_changed =
-    not (String.equal display_name_value original_display_name)
-  in
+let avatar_upload_form model current_user =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
-  let display_name_section =
-    div
-      [class' "grid gap-4"]
-      [ label [for' "displayName-field"; class' ""] [text "Display Name"]
-      ; input'
-          [ class' "bg-dominant-light p-2 text-xl dark:bg-dominant-dark"
-          ; id "displayName-field"
-          ; type' "text"
-          ; value display_name_value
-          ; onInput setDisplayName ]
-          []
-      ; div
-          [class' "flex gap-4"]
-          [ Components.Button.primary ~on_click:SaveDisplayName
-              ~is_disabled:(not is_display_name_changed)
-              (text "Save")
-          ; Components.Button.secondary ~on_click:CancelDisplayName
-              ~is_disabled:(not is_display_name_changed)
-              (text "Cancel") ] ]
+  let avatar_preview =
+    let url = Belt.Option.map model.file Webapi.Url.createObjectURL in
+    Components.Avatar.circle
+      ~classes:"!h-48 !w-48 !bg-dominant-light !text-9xl dark:!bg-dominant-dark"
+      ~size:ExtraLarge ?url (User current_user)
   in
-  let avatar_upload_section current_user =
-    let avatar_preview maybe_file =
-      let url = Belt.Option.map maybe_file Webapi.Url.createObjectURL in
-      Components.Avatar.circle
-        ~classes:
-          "!h-48 !w-48 !bg-dominant-light !text-9xl dark:!bg-dominant-dark"
-        ~size:ExtraLarge ?url (User current_user)
-    in
-    div
-      [class' "grid gap-4"]
-      [ (* label [for' "avatar-upload-field"] [text "Avatar"]; *)
-        div [class' "place-self-center p-2"] [avatar_preview model.current_file]
-      ; input'
-          [ type' "file"
-          ; class' "hidden"
-          ; accept "image/*"
-          ; id "avatar_upload_input"
-          ; onCB ~key:"avatar_upload_input_change" "change" (fun event ->
-                match Html.files (Webapi.Dom.Event.target event) with
-                | [|file|] ->
-                    Some (PreviewAvatarUpload file)
-                | _ ->
-                    None ) ]
-          []
-      ; div
-          [class' "flex flex-row gap-2"]
-          [ Components.Button.primary ~on_click:triggerAvatarFileInput
-              (text "Choose File")
-          ; ( if model.current_file |> Belt.Option.isSome then
-                Components.Button.secondary ~on_click:SaveAvatarUpload
-                  ~is_disabled:model.uploading
-                  (text (if model.uploading then "Uploading..." else "Upload"))
-              else noNode )
-          ; ( if model.current_file |> Belt.Option.isSome then
-                Components.Button.secondary ~on_click:CancelAvatarUpload
-                  (text "Cancel")
-              else noNode ) ] ]
+  let file_input =
+    input'
+      [ type' "file"
+      ; class' "hidden"
+      ; accept "image/*"
+      ; id "avatar_upload_input"
+      ; onCB ~key:"avatar_upload_input_change" "change" (fun event ->
+            match Html.files (Webapi.Dom.Event.target event) with
+            | [|file|] ->
+                Some (LoadAvatar file)
+            | _ ->
+                None ) ]
+      []
   in
+  let browse_button =
+    Components.Button.primary ~on_click:triggerAvatarFileInput
+      (text "Choose File")
+  in
+  let save_button =
+    if Belt.Option.isSome model.file then
+      Components.Button.secondary ~on_click:SaveAvatar
+        ~is_disabled:model.uploading
+        (text (if model.uploading then "Uploading..." else "Upload"))
+    else noNode
+  in
+  let cancel_button =
+    if Belt.Option.isSome model.file then
+      Components.Button.secondary ~on_click:ResetAvatar (text "Cancel")
+    else noNode
+  in
+  div
+    [class' "grid gap-4"]
+    [ div [class' "place-self-center p-2"] [avatar_preview]
+    ; file_input
+    ; div
+        [class' "flex flex-row gap-2"]
+        [browse_button; save_button; cancel_button] ]
+
+let display_name_form model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
+  let text_input =
+    input'
+      [ class' "bg-dominant-light p-2 text-xl dark:bg-dominant-dark"
+      ; id "display-name"
+      ; type' "text"
+      ; value
+        @@ Belt.Option.getWithDefault model.display_name
+        @@ current_display_name ()
+      ; onInput setDisplayName ]
+      []
+  in
+  let save_button =
+    Components.Button.primary ~on_click:SaveDisplayName
+      ~is_disabled:(Belt.Option.isNone model.display_name)
+      (text "Save")
+  in
+  let cancel_button =
+    Components.Button.secondary ~on_click:ResetDisplayName
+      ~is_disabled:(Belt.Option.isNone model.display_name)
+      (text "Cancel")
+  in
+  div
+    [class' "grid gap-4"]
+    [ label [for' "display-name"; class' ""] [text "Display Name"]
+    ; text_input
+    ; div [class' "flex gap-4"] [save_button; cancel_button] ]
+
+let view model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
   match Matrix.current_user () with
   | None ->
       noNode
@@ -176,4 +176,5 @@ let view model =
                 [text "Profile"]
             ; div
                 [class' "grid gap-8 "]
-                [avatar_upload_section current_user; display_name_section] ] ]
+                [avatar_upload_form model current_user; display_name_form model]
+            ] ]
