@@ -194,7 +194,7 @@ let message_card_sender ?(large = true) ?(is_focused = false)
           else "!bg-dominant-light dark:!bg-dominant-dark"
         in
         Components.Avatar.circle ~classes:("mr-2 " ^ bg_classes) ~size:Large
-          sender
+          (RoomMember sender)
       in
       let user_name_view =
         div [class' "flex-auto text-xl font-bold"] [text sender##rawDisplayName]

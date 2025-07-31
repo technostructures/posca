@@ -1,25 +1,62 @@
 type size = Small | Medium | Large | ExtraLarge
 
-let avatar_url room_or_user =
-  let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-  room_or_user##getAvatarUrl homeserver_url 100 100 "scale"
-  |> Js.Nullable.toOption
+type with_avatar =
+  | User of Matrix.user
+  | Room of Matrix.room
+  | RoomMember of Matrix.room_member
 
-let placeholder_letter room_or_user =
-  match Js.String.codePointAt ~index:0 room_or_user##name with
+let name = function
+  | User user ->
+      user##displayName |> Js.Undefined.toOption
+      |. Belt.Option.getWithDefault "#"
+  | Room room ->
+      room##name
+  | RoomMember member ->
+      member##name
+
+let avatar_url_mxc = function
+  | User user ->
+      user##avatarUrl |> Js.Undefined.toOption
+  | Room room ->
+      room##getMxcAvatarUrl () |> Js.Nullable.toOption
+  | RoomMember member ->
+      member##getMxcAvatarUrl () |> Js.Undefined.toOption
+
+let avatar_url ?url with_avatar =
+  match url with
+  | Some "" ->
+      None
+  | Some u ->
+      Some u
+  | None ->
+      avatar_url_mxc with_avatar
+      |. Belt.Option.keep (fun url -> url <> "")
+      |. Belt.Option.map (fun mxc ->
+             let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
+             Matrix_sdk.Client.get_http_uri_for_mxc homeserver_url ~mxc
+               ~width:(Js.Undefined.return 100)
+               ~height:(Js.Undefined.return 100)
+               ~resize_method:(Js.Undefined.return "scale")
+               ~allow_direct_links:true () )
+
+let placeholder_letter with_avatar =
+  let name = name with_avatar in
+  match Js.String.codePointAt ~index:0 name with
   | Some n ->
       Js.String.fromCodePoint n
   | None ->
       "#"
 
-let inner_part room_or_user =
+let inner_part ?url with_avatar =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  match avatar_url room_or_user with
+  match avatar_url ?url with_avatar with
   | Some url ->
-      img [class' "min-h-full object-cover"; src url] []
+      img [class' "min-h-full min-w-full object-cover"; src url] []
   | None ->
-      div [class' "uppercase"] [text @@ placeholder_letter room_or_user]
+      div
+        [class' "uppercase select-none"]
+        [text @@ placeholder_letter with_avatar]
 
 let structure ~classes_first_level ?(classes_second_level = "") inner_part =
   let open Tea.Html in
@@ -54,23 +91,23 @@ let size_classes ?(rotated = false) size =
   | ExtraLarge, true ->
       "h-14 w-14 text-4xl"
 
-let circle ?(classes = "") ~size room_or_user =
+let circle ?(classes = "") ~size ?url with_avatar =
   structure
     ~classes_first_level:("rounded-full " ^ classes ^ " " ^ size_classes size)
-    (inner_part room_or_user)
+    (inner_part ?url with_avatar)
 
-let square ?(classes = "") ~size room_or_user =
+let square ?(classes = "") ~size ?url with_avatar =
   structure
     ~classes_first_level:(classes ^ " " ^ size_classes size)
-    (inner_part room_or_user)
+    (inner_part ?url with_avatar)
 
-let diamond ?(classes = "") ~size room_or_user =
+let diamond ?(classes = "") ~size ?url with_avatar =
   structure
     ~classes_first_level:
       ( "relative mr-3 ml-1 rotate-45 rounded-xs " ^ classes ^ " "
       ^ size_classes ~rotated:true size )
     ~classes_second_level:"absolute !h-[150%] !w-[150%] -rotate-45"
-    (inner_part room_or_user)
+    (inner_part ?url with_avatar)
 
 let testing_view sender =
   let open Tea.Html in

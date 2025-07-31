@@ -281,7 +281,8 @@ let invited_view room =
               [text (T.invited_by () ^ " "); span [class' "font-bold"] []]
           ; div
               [class' "flex flex-row items-center"]
-              [ Components.Avatar.circle ~classes:"mr-2" ~size:Medium member
+              [ Components.Avatar.circle ~classes:"mr-2" ~size:Medium
+                  (RoomMember member)
               ; div []
                   [ div [class' "text-xl font-bold"] [text member##name]
                   ; div
@@ -383,7 +384,7 @@ let view model room =
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
             "arrow-left" (T.back_to_room ())
-        ; Components.Avatar.circle ~classes:"mr-2" ~size:Medium room
+        ; Components.Avatar.circle ~classes:"mr-2" ~size:Medium (Room room)
         ; div
             [class' "w-full"]
             [ h3
@@ -406,7 +407,8 @@ let view model room =
                      dark:text-contrast-dark" ]
                 [ div
                     [class' "flex flex-row text-4xl font-bold "]
-                    [ Components.Avatar.circle ~classes:"mr-2" ~size:Large room
+                    [ Components.Avatar.circle ~classes:"mr-2" ~size:Large
+                        (Room room)
                     ; text room##name ]
                 ; room_dropdown ]
             ; label

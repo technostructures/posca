@@ -10,7 +10,9 @@ module TextMessage = Matrix_sdk.Client.MakeEventAccessors (struct
 end)
 
 type image_content =
-  {body: string; formatted_body: string Js.Undefined.t; url: string}
+  { body: string
+  ; formatted_body: string Js.Undefined.t
+  ; url: Matrix_sdk.Common.mxc_url }
 
 module ImageMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = image_content
@@ -24,13 +26,13 @@ type video_info =
   ; mimetype: string
   ; size: int
   ; thumbnail_info: thumbnail_info
-  ; thumbnail_url: string
+  ; thumbnail_url: Matrix_sdk.Common.mxc_url
   ; w: int }
 
 type video_content =
   { body: string
   ; formatted_body: string Js.Undefined.t
-  ; url: string
+  ; url: Matrix_sdk.Common.mxc_url
   ; info: video_info }
 
 module VideoMessage = Matrix_sdk.Client.MakeEventAccessors (struct
@@ -38,7 +40,9 @@ module VideoMessage = Matrix_sdk.Client.MakeEventAccessors (struct
 end)
 
 type audio_content =
-  {body: string; formatted_body: string Js.Undefined.t; url: string}
+  { body: string
+  ; formatted_body: string Js.Undefined.t
+  ; url: Matrix_sdk.Common.mxc_url }
 
 module AudioMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = audio_content
