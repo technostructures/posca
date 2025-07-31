@@ -29,7 +29,7 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
   let click_prop =
     match on_click with
     | `PlayPause ->
-        Tea.Html.Events.onCB "click" ~key:video_content.url (fun _ev ->
+        Tea.Html.Events.onCB "click" ~key:video_content.body (fun _ev ->
             let () =
               [%raw
                 {|_ev.target.paused ? _ev.target.play() : _ev.target.pause()|}]
@@ -83,13 +83,13 @@ let video_to_html ?(allow_direct_links = true) ?(classes = "")
         ; Vdom.attribute "" "slot" "media"
         ; click_prop
         ; ( if play_on_hover then
-              Tea.Html.Events.onCB "mouseenter" ~key:video_content.url
+              Tea.Html.Events.onCB "mouseenter" ~key:video_content.body
                 (fun _ev ->
                   let () = [%raw {|_ev.target.play()|}] in
                   None )
             else noProp )
         ; ( if play_on_hover then
-              Tea.Html.Events.onCB "mouseleave" ~key:video_content.url
+              Tea.Html.Events.onCB "mouseleave" ~key:video_content.body
                 (fun _ev ->
                   let () = [%raw {|_ev.target.pause()|}] in
                   None )

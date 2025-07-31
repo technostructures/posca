@@ -1,1 +1,4 @@
-type t = < avatarUrl: string Js.Undefined.t ; displayName: string > Js.t
+type t =
+  < avatarUrl: Common.mxc_url Js.Undefined.t
+  ; displayName: string Js.Undefined.t >
+  Js.t

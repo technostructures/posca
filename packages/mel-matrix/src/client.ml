@@ -1,5 +1,7 @@
 type user_id = string
 
+type upload_response = < content_uri: Common.mxc_url > Js.t
+
 type sync_state =
   [`CATCHUP | `ERROR | `PREPARED | `RECONNECTING | `STOPPED | `SYNCING]
 [@@deriving jsConverter]
@@ -152,6 +154,9 @@ type client =
       -> Models.event_content
       -> < event_id: string > Js.t Js.Promise.t
         [@mel.meth]
+  ; uploadContent:
+      Webapi.File.t -> string Js.Dict.t -> upload_response Js.Promise.t
+        [@mel.meth]
   ; store: Store.t
   ; getRoom: Common.room_id -> Models.room Js.Nullable.t
         [@mel.meth]
@@ -173,7 +178,9 @@ type client =
   ; paginateEventTimeline:
       Models.event_timeline -> paginate_opts -> bool Js.Promise.t
         [@mel.meth]
-  ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth] >
+  ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth]
+  ; setDisplayName: string -> unit Js.Promise.t [@mel.meth]
+  ; setAvatarUrl: Common.mxc_url -> unit Js.Promise.t [@mel.meth] >
   Js.t
 
 (* external matrixcs : client = "matrixcs"   *)
@@ -282,7 +289,7 @@ external create_client :
 
 external get_http_uri_for_mxc :
      string
-  -> ?mxc:string
+  -> ?mxc:Common.mxc_url
   -> ?width:int Js.Undefined.t
   -> ?height:int Js.Undefined.t
   -> ?resize_method:string Js.Undefined.t
