@@ -29,6 +29,6 @@ let secondary ?(classes = "") ~on_click ?is_disabled inside =
   in
   structure ~classes ~on_click ?is_disabled inside
 
-(* let destructive ?(classes="") ~on_click ?is_disabled inside = *)
-(*     let classes = "" ^ classes in *)
-(*     structure ~classes ~on_click ?is_disabled inside *)
+let destructive ?(classes = "") ~on_click ?is_disabled inside =
+  let classes = "" ^ classes in
+  structure ~classes ~on_click ?is_disabled inside

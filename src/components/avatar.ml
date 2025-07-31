@@ -28,6 +28,7 @@ let avatar_url ?url with_avatar =
       Some u
   | None ->
       avatar_url_mxc with_avatar
+      |. Belt.Option.keep (fun url -> url <> "")
       |. Belt.Option.map (fun mxc ->
              let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
              Matrix_sdk.Client.get_http_uri_for_mxc homeserver_url ~mxc

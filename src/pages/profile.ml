@@ -1,5 +1,8 @@
 type model =
-  {file: Webapi.File.t option; display_name: string option; uploading: bool}
+  { file: Webapi.File.t option
+  ; display_name: string option
+  ; uploading: bool
+  ; removing: bool }
 
 type msg =
   | SetDisplayName of string
@@ -8,17 +11,25 @@ type msg =
   | SavedDisplayName of (unit, string) result
   | TriggerAvatarFileInput
   | LoadAvatar of Webapi.File.t
+  | RemoveAvatar
   | ResetAvatar
   | SaveAvatar
   | SavedAvatar of (unit, string) result
 [@@deriving accessors]
 
-let init () = {file= None; display_name= None; uploading= false}
+let init () = {file= None; display_name= None; uploading= false; removing= false}
 
 external file_type : Webapi.File.t -> string = "type" [@@mel.get]
 
 let current_display_name () =
   Matrix.current_user_name () |. Belt.Option.getWithDefault ""
+
+let avatar_url user =
+  match user##avatarUrl |> Js.Undefined.toOption with
+  | None | Some "" ->
+      None
+  | Some url ->
+      Some url
 
 let update model = function
   | SetDisplayName display_name ->
@@ -54,6 +65,11 @@ let update model = function
       (model, Tea.Cmd.none)
   | LoadAvatar file ->
       ({model with file= Some file}, Tea.Cmd.none)
+  | RemoveAvatar ->
+      let cmd =
+        Matrix_client.client##setAvatarUrl "" |. Tea_promise.result savedAvatar
+      in
+      ({model with removing= true}, cmd)
   | ResetAvatar ->
       ({model with file= None}, Tea.Cmd.none)
   | SaveAvatar ->
@@ -69,11 +85,11 @@ let update model = function
       in
       ({model with uploading= true}, cmd)
   | SavedAvatar (Ok ()) ->
-      ({model with file= None; uploading= false}, Tea.Cmd.none)
+      ({model with file= None; uploading= false; removing= false}, Tea.Cmd.none)
   | SavedAvatar (Error error) ->
       Js.Console.error2 "Failed to set avatar: " error ;
       (* TODO: show error *)
-      ({model with file= None; uploading= false}, Tea.Cmd.none)
+      ({model with file= None; uploading= false; removing= false}, Tea.Cmd.none)
 
 let avatar_upload_form model current_user =
   let open Tea.Html in
@@ -115,13 +131,22 @@ let avatar_upload_form model current_user =
       Components.Button.secondary ~on_click:ResetAvatar (text "Cancel")
     else noNode
   in
+  let remove_button =
+    if
+      Belt.Option.isNone model.file
+      && Belt.Option.isSome (avatar_url current_user)
+    then
+      Components.Button.destructive ~on_click:RemoveAvatar
+        (text (if model.removing then "Removing..." else "Remove"))
+    else noNode
+  in
   div
     [class' "grid gap-4"]
     [ div [class' "place-self-center p-2"] [avatar_preview]
     ; file_input
     ; div
         [class' "flex flex-row gap-2"]
-        [browse_button; save_button; cancel_button] ]
+        [browse_button; remove_button; save_button; cancel_button] ]
 
 let display_name_form model =
   let open Tea.Html in
