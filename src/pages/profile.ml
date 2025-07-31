@@ -77,7 +77,7 @@ let update model = function
       (* TODO: show error *)
       ({display_name= None; avatar= Nothing; saving= false}, Tea.Cmd.none)
 
-let avatar_upload_form model current_user =
+let avatar_upload_section model current_user =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -126,7 +126,7 @@ let avatar_upload_form model current_user =
     ; file_input
     ; div [class' "flex flex-row gap-2"] [browse_button; remove_button] ]
 
-let display_name_form model =
+let display_name_section model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
@@ -148,6 +148,7 @@ let display_name_form model =
 let view model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
   match Matrix.current_user () with
   | None ->
       noNode
@@ -157,7 +158,7 @@ let view model =
         || (Belt.Option.isNone model.display_name && model.avatar = Nothing)
       in
       let save_button =
-        Components.Button.primary ~on_click:Save ~is_disabled:disable_buttons
+        Components.Button.primary ~submit:true ~is_disabled:disable_buttons
           (if model.saving then text "Saving..." else text "Save")
       in
       let reset_button =
@@ -166,8 +167,9 @@ let view model =
       in
       div ~unique:"profile"
         [class' "grid h-full place-content-center"]
-        [ div
-            [ class'
+        [ Tea.Html.form
+            [ onSubmit Save
+            ; class'
                 "mx-auto rounded-xl border-2 border-contrast-light \
                  bg-dominant-soft-light p-8 text-contrast-light \
                  dark:border-contrast-dark dark:bg-dominant-soft-dark \
@@ -179,5 +181,6 @@ let view model =
                 [text "Profile"]
             ; div
                 [class' "grid gap-8 "]
-                [avatar_upload_form model current_user; display_name_form model]
+                [ avatar_upload_section model current_user
+                ; display_name_section model ]
             ; div [] [save_button; reset_button] ] ]
