@@ -1,23 +1,18 @@
-type model =
-  { file: Webapi.File.t option
-  ; display_name: string option
-  ; uploading: bool
-  ; removing: bool }
+type avatar_action = Nothing | Upload of Webapi.File.t | Remove
+
+type model = {avatar: avatar_action; display_name: string option; saving: bool}
 
 type msg =
   | SetDisplayName of string
-  | ResetDisplayName
-  | SaveDisplayName
-  | SavedDisplayName of (unit, string) result
   | TriggerAvatarFileInput
   | LoadAvatar of Webapi.File.t
   | RemoveAvatar
-  | ResetAvatar
-  | SaveAvatar
-  | SavedAvatar of (unit, string) result
+  | Reset
+  | Save
+  | Saved of (unit * unit, string) result
 [@@deriving accessors]
 
-let init () = {file= None; display_name= None; uploading= false; removing= false}
+let init () = {avatar= Nothing; display_name= None; saving= false}
 
 external file_type : Webapi.File.t -> string = "type" [@@mel.get]
 
@@ -38,24 +33,6 @@ let update model = function
         else None
       in
       ({model with display_name}, Tea.Cmd.none)
-  | ResetDisplayName ->
-      ({model with display_name= None}, Tea.Cmd.none)
-  | SaveDisplayName ->
-      let cmd =
-        match model.display_name with
-        | Some display_name ->
-            Matrix_client.client##setDisplayName display_name
-            |. Tea_promise.result savedDisplayName
-        | None ->
-            Tea.Cmd.none
-      in
-      (model, cmd)
-  | SavedDisplayName (Ok ()) ->
-      (model, Tea.Cmd.none)
-  | SavedDisplayName (Error error) ->
-      Js.Console.error2 "Failed to set display name: " error ;
-      (* TODO: show error *)
-      (model, Tea.Cmd.none)
   | TriggerAvatarFileInput ->
       let () =
         Html.get_element_by_id "avatar_upload_input"
@@ -64,39 +41,56 @@ let update model = function
       in
       (model, Tea.Cmd.none)
   | LoadAvatar file ->
-      ({model with file= Some file}, Tea.Cmd.none)
+      ({model with avatar= Upload file}, Tea.Cmd.none)
   | RemoveAvatar ->
-      let cmd =
-        Matrix_client.client##setAvatarUrl "" |. Tea_promise.result savedAvatar
+      ({model with avatar= Remove}, Tea.Cmd.none)
+  | Reset ->
+      ({model with avatar= Nothing; display_name= None}, Tea.Cmd.none)
+  | Save ->
+      let display_name_promise =
+        match model.display_name with
+        | Some display_name ->
+            Matrix_client.client##setDisplayName display_name
+        | None ->
+            Js.Promise.resolve ()
       in
-      ({model with removing= true}, cmd)
-  | ResetAvatar ->
-      ({model with file= None}, Tea.Cmd.none)
-  | SaveAvatar ->
-      let cmd =
-        match model.file with
-        | Some file ->
+      let avatar_promise =
+        match model.avatar with
+        | Upload file ->
             Matrix.upload_file file
             |> Js.Promise.then_ (fun mxc_url ->
                    Matrix_client.client##setAvatarUrl mxc_url )
-            |. Tea_promise.result savedAvatar
-        | None ->
-            Tea.Cmd.none
+        | Remove ->
+            Matrix_client.client##setAvatarUrl ""
+        | Nothing ->
+            Js.Promise.resolve ()
       in
-      ({model with uploading= true}, cmd)
-  | SavedAvatar (Ok ()) ->
-      ({model with file= None; uploading= false; removing= false}, Tea.Cmd.none)
-  | SavedAvatar (Error error) ->
-      Js.Console.error2 "Failed to set avatar: " error ;
+      let cmd =
+        Js.Promise.all2 (display_name_promise, avatar_promise)
+        |. Tea_promise.result saved
+      in
+      ({model with saving= true}, cmd)
+  | Saved (Ok ((), ())) ->
+      ({display_name= None; avatar= Nothing; saving= false}, Tea.Cmd.none)
+  | Saved (Error error) ->
+      Js.Console.error2 "Failed to save: " error ;
       (* TODO: show error *)
-      ({model with file= None; uploading= false; removing= false}, Tea.Cmd.none)
+      ({display_name= None; avatar= Nothing; saving= false}, Tea.Cmd.none)
 
 let avatar_upload_form model current_user =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
   let avatar_preview =
-    let url = Belt.Option.map model.file Webapi.Url.createObjectURL in
+    let url =
+      match model.avatar with
+      | Upload file ->
+          Some (Webapi.Url.createObjectURL file)
+      | Remove ->
+          Some ""
+      | Nothing ->
+          None
+    in
     Components.Avatar.circle
       ~classes:"!h-48 !w-48 !bg-dominant-light !text-9xl dark:!bg-dominant-dark"
       ~size:ExtraLarge ?url (User current_user)
@@ -119,34 +113,18 @@ let avatar_upload_form model current_user =
     Components.Button.primary ~on_click:triggerAvatarFileInput
       (text "Choose File")
   in
-  let save_button =
-    if Belt.Option.isSome model.file then
-      Components.Button.secondary ~on_click:SaveAvatar
-        ~is_disabled:model.uploading
-        (text (if model.uploading then "Uploading..." else "Upload"))
-    else noNode
-  in
-  let cancel_button =
-    if Belt.Option.isSome model.file then
-      Components.Button.secondary ~on_click:ResetAvatar (text "Cancel")
-    else noNode
-  in
   let remove_button =
     if
-      Belt.Option.isNone model.file
+      (match model.avatar with Nothing -> true | _ -> false)
       && Belt.Option.isSome (avatar_url current_user)
-    then
-      Components.Button.destructive ~on_click:RemoveAvatar
-        (text (if model.removing then "Removing..." else "Remove"))
+    then Components.Button.destructive ~on_click:RemoveAvatar (text "Remove")
     else noNode
   in
   div
     [class' "grid gap-4"]
     [ div [class' "place-self-center p-2"] [avatar_preview]
     ; file_input
-    ; div
-        [class' "flex flex-row gap-2"]
-        [browse_button; remove_button; save_button; cancel_button] ]
+    ; div [class' "flex flex-row gap-2"] [browse_button; remove_button] ]
 
 let display_name_form model =
   let open Tea.Html in
@@ -163,21 +141,9 @@ let display_name_form model =
       ; onInput setDisplayName ]
       []
   in
-  let save_button =
-    Components.Button.primary ~on_click:SaveDisplayName
-      ~is_disabled:(Belt.Option.isNone model.display_name)
-      (text "Save")
-  in
-  let cancel_button =
-    Components.Button.secondary ~on_click:ResetDisplayName
-      ~is_disabled:(Belt.Option.isNone model.display_name)
-      (text "Cancel")
-  in
   div
     [class' "grid gap-4"]
-    [ label [for' "display-name"; class' ""] [text "Display Name"]
-    ; text_input
-    ; div [class' "flex gap-4"] [save_button; cancel_button] ]
+    [label [for' "display-name"; class' ""] [text "Display Name"]; text_input]
 
 let view model =
   let open Tea.Html in
@@ -186,6 +152,18 @@ let view model =
   | None ->
       noNode
   | Some current_user ->
+      let disable_buttons =
+        model.saving = true
+        || (Belt.Option.isNone model.display_name && model.avatar = Nothing)
+      in
+      let save_button =
+        Components.Button.primary ~on_click:Save ~is_disabled:disable_buttons
+          (if model.saving then text "Saving..." else text "Save")
+      in
+      let reset_button =
+        Components.Button.secondary ~on_click:Reset ~is_disabled:disable_buttons
+          (text "Cancel")
+      in
       div ~unique:"profile"
         [class' "grid h-full place-content-center"]
         [ div
@@ -202,4 +180,4 @@ let view model =
             ; div
                 [class' "grid gap-8 "]
                 [avatar_upload_form model current_user; display_name_form model]
-            ] ]
+            ; div [] [save_button; reset_button] ] ]

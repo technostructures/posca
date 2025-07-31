@@ -24,6 +24,8 @@ let avatar_url_mxc = function
 
 let avatar_url ?url with_avatar =
   match url with
+  | Some "" ->
+      None
   | Some u ->
       Some u
   | None ->
