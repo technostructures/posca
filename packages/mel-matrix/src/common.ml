@@ -6,4 +6,4 @@ type user_id = string
 
 type event_id = string
 
-type mxc_url
+type mxc_url = string
