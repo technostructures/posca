@@ -112,28 +112,12 @@ let view model =
           []
       ; div
           [class' "flex gap-4"]
-          [ button
-              [ class'
-                  "hover:bg-contrast-medium dark:hover:bg-contrast-soft-dark \
-                   cursor-pointer rounded-lg border-2 bg-contrast-light px-4 \
-                   py-2 font-bold text-dominant-soft-light shadow \
-                   hover:text-dominant-light hover:shadow-md \
-                   disabled:cursor-not-allowed disabled:opacity-50 \
-                   dark:bg-contrast-dark dark:text-dominant-soft-dark \
-                   dark:hover:text-dominant-dark"
-              ; onClick SaveDisplayName
-              ; disabled (not is_display_name_changed) ]
-              [text "Save"]
-          ; button
-              [ class'
-                  "cursor-pointer rounded-lg border-2 bg-dominant-light px-4 \
-                   py-2 font-bold shadow hover:bg-dominant-soft-light \
-                   hover:shadow-md disabled:cursor-not-allowed \
-                   disabled:opacity-50 dark:bg-dominant-soft-dark \
-                   dark:hover:bg-dominant-dark"
-              ; disabled (not is_display_name_changed)
-              ; onClick CancelDisplayName ]
-              [text "Cancel"] ] ]
+          [ Components.Button.primary ~on_click:SaveDisplayName
+              ~is_disabled:(not is_display_name_changed)
+              (text "Save")
+          ; Components.Button.secondary ~on_click:CancelDisplayName
+              ~is_disabled:(not is_display_name_changed)
+              (text "Cancel") ] ]
   in
   let avatar_upload_section current_user =
     let avatar_preview maybe_file =
@@ -161,39 +145,16 @@ let view model =
           []
       ; div
           [class' "flex flex-row gap-2"]
-          [ button
-              [ class'
-                  "cursor-pointer rounded-lg border-2 bg-contrast-light px-4 \
-                   py-2 font-bold text-dominant-soft-light shadow \
-                   hover:bg-dominant-light hover:text-contrast-light \
-                   hover:shadow-md dark:bg-contrast-dark \
-                   dark:text-dominant-soft-dark dark:hover:bg-dominant-dark \
-                   dark:hover:text-contrast-dark"
-              ; onClick triggerAvatarFileInput ]
-              [text "Choose File"]
+          [ Components.Button.primary ~on_click:triggerAvatarFileInput
+              (text "Choose File")
           ; ( if model.current_file |> Belt.Option.isSome then
-                button
-                  [ class'
-                      "cursor-pointer rounded-lg border-2 bg-contrast-light \
-                       px-4 py-2 font-bold text-dominant-soft-light shadow \
-                       hover:bg-dominant-light hover:text-contrast-light \
-                       hover:shadow-md dark:bg-contrast-dark \
-                       dark:text-dominant-soft-dark \
-                       dark:hover:bg-dominant-dark \
-                       dark:hover:text-contrast-dark"
-                  ; onClick SaveAvatarUpload
-                  ; disabled model.uploading ]
-                  [text (if model.uploading then "Uploading..." else "Upload")]
+                Components.Button.secondary ~on_click:SaveAvatarUpload
+                  ~is_disabled:model.uploading
+                  (text (if model.uploading then "Uploading..." else "Upload"))
               else noNode )
           ; ( if model.current_file |> Belt.Option.isSome then
-                button
-                  [ class'
-                      "cursor-pointer rounded-lg border-2 bg-dominant-light \
-                       px-4 py-2 font-bold shadow hover:bg-dominant-soft-light \
-                       hover:shadow-md dark:bg-dominant-soft-dark \
-                       dark:hover:bg-dominant-dark"
-                  ; onClick CancelAvatarUpload ]
-                  [text "Cancel"]
+                Components.Button.secondary ~on_click:CancelAvatarUpload
+                  (text "Cancel")
               else noNode ) ] ]
   in
   match Matrix.current_user () with
