@@ -202,7 +202,7 @@ let current_user () =
   |. Belt.Option.flatMap (fun user_id ->
          Client.client##getUser user_id |> Js.Nullable.toOption )
 
-let current_user_name _client =
+let current_user_name () =
   current_user ()
   |. Belt.Option.flatMap (function user ->
          user##displayName |> Js.Undefined.toOption )

@@ -77,7 +77,7 @@ let view model =
   in
   let profile_button =
     let username =
-      match Matrix.current_user_name Matrix.Client.client with
+      match Matrix.current_user_name () with
       | Some name ->
           name
       | None ->
