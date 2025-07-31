@@ -3,7 +3,7 @@ let structure ~classes ?on_click ~submit ?is_disabled inside =
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
   let on_click = match on_click with Some o -> onClick o | None -> noProp in
-  let submit_type = if submit then type' "submit" else noProp in
+  let type_prop = if submit then "submit" else "button" in
   let disabled =
     match is_disabled with Some d -> disabled d | None -> noProp
   in
@@ -13,7 +13,7 @@ let structure ~classes ?on_click ~submit ?is_disabled inside =
            disabled:cursor-default disabled:opacity-50 " ^ classes )
     ; on_click
     ; disabled
-    ; submit_type ]
+    ; type' type_prop ]
     [inside]
 
 let primary ?(classes = "") ?on_click ?(submit = false) ?is_disabled inside =
