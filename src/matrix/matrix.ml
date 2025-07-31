@@ -20,6 +20,10 @@ type sync_state = Matrix_sdk.Client.sync_state
 
 type room = Matrix_sdk.Models.room
 
+type room_member = Matrix_sdk.Models.room_member
+
+type user = Matrix_sdk.User.t
+
 type matrix_event = Matrix_sdk.Models.matrix_event
 
 type event_content = Matrix_sdk.Models.event_content
@@ -198,8 +202,10 @@ let current_user () =
   |. Belt.Option.flatMap (fun user_id ->
          Client.client##getUser user_id |> Js.Nullable.toOption )
 
-let current_user_name _client =
-  current_user () |. Belt.Option.map (function user -> user##displayName)
+let current_user_name () =
+  current_user ()
+  |. Belt.Option.flatMap (function user ->
+         user##displayName |> Js.Undefined.toOption )
 
 (* TODO: refacto those 2 functions *)
 
@@ -277,3 +283,7 @@ let get_my_membership room =
       Leave
   | _ ->
       Other
+
+let upload_file file =
+  Client.client##uploadContent file (Js.Dict.empty ())
+  |> Js.Promise.then_ (fun res -> Js.Promise.resolve res##content_uri)

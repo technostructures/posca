@@ -103,7 +103,7 @@ let all_replies_count_view ?(invert_colors = false) room event =
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
     (reply_count event) false None
 
-let all_replies_count_view_thread ?(invert_colors = false) event =
+let all_replies_count_view_thread ?(invert_colors = false) room event =
   let event_id = event##getId () in
   let maybe_thread = event##getThread () |> Js.Undefined.toOption in
   let reply_count =
@@ -111,8 +111,9 @@ let all_replies_count_view_thread ?(invert_colors = false) event =
     |. Belt.Option.map (fun thread -> thread##length)
     |. Belt.Option.getWithDefault 0
   in
+  let msg = Some (goTo (Room (Id room##roomId, Some event_id))) in
   Components.message_pill ~invert_colors ("replies" ^ event_id) "reply2"
-    reply_count false None
+    reply_count false msg
 
 let likes_count_view ?(invert_colors = false) room event =
   let event_id = event##getId () in
@@ -178,37 +179,23 @@ let message_actions_dropdown room event classes =
   | Text _ | Image _ | Video _ | Audio _ ->
       message_actions_dropdown_content room event classes
 
-let avatar_view member =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-  let img =
-    match
-      member##getAvatarUrl homeserver_url 100 100 "scale"
-      |> Js.Nullable.toOption
-    with
-    | Some url ->
-        img
-          [ class'
-              "h-10 min-h-full w-10 rounded-full border-2 \
-               border-contrast-light object-cover select-none \
-               dark:border-contrast-dark"
-          ; src url ]
-          []
-    | None ->
-        noNode
-  in
-  div [class' "mr-2 h-10 w-10 shrink-0"] [img]
-
-let message_card_sender ?(large = true) ?(additional_classes = "") ~layout room
-    event =
+let message_card_sender ?(large = true) ?(is_focused = false)
+    ?(additional_classes = "") ~layout room event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
       Tea.Html.noNode
   | Some sender ->
       let open Tea.Html in
       let open Tea.Html.Attributes in
-      let avatar_view = avatar_view sender in
+      let avatar_view =
+        let bg_classes =
+          if is_focused then
+            "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
+          else "!bg-dominant-light dark:!bg-dominant-dark"
+        in
+        Components.Avatar.circle ~classes:("mr-2 " ^ bg_classes) ~size:Large
+          (RoomMember sender)
+      in
       let user_name_view =
         div [class' "flex-auto text-xl font-bold"] [text sender##rawDisplayName]
       in
@@ -281,7 +268,7 @@ let message_card_reply_box event state =
         ~close_button:false state.Event.reply_editor
       |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
 
-let message_card ?(large = true) ~room ~event ?(is_indented = false)
+let message_card ?(large = true) ~timeline ~room ~event ?(is_indented = false)
     ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -292,6 +279,8 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
   let is_focused = match state.show_children with All -> true | _ -> false in
   (* Js.log is_focused ; *)
   let message_body_view =
+    (* Components.Avatar.testing_view *)
+    (*   (event##sender |> Js.Nullable.toOption |> Belt.Option.getExn) *)
     div
       [class' "w-full"]
       [ a ~key:event_id
@@ -300,8 +289,8 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
           [message_body event] ]
   in
   let reply_box =
-    if room##maySendMessage () && state.reply_editor.state != Closed then
-      message_card_reply_box event state
+    if room##maySendMessage () && timeline.current_reply_box = Some event_id
+    then message_card_reply_box event state
     else noNode
   in
   div
@@ -322,7 +311,8 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
         (* [class' "min-w-full rounded-2xl bg-dominant-soft-dark"] *)
         [ div
             [classList [("flex grow flex-col pb-2 ", true); ("", large)]]
-            [message_card_sender ~large room event ~layout:sender_default_layout]
+            [ message_card_sender ~large ~is_focused room event
+                ~layout:sender_default_layout ]
         ; div
             [classList [("flex flex-col justify-end gap-8", true); ("", large)]]
             [ div
@@ -333,8 +323,8 @@ let message_card ?(large = true) ~room ~event ?(is_indented = false)
             ; div
                 [ classList
                     [("flex flex-row justify-end gap-8", true); ("", large)] ]
-                [replies_count_view room event; likes_count_view room event] ]
-        ]
+                [ replies_count_view ~msg:(ReplyBoxUpdate event) room event
+                ; likes_count_view room event ] ] ]
     ; reply_box ]
 
 let thread_buttons ?(additional_classes = "") room current_event =
@@ -480,8 +470,8 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         [ div
             [class' "flex flex-row items-stretch"]
             [ left
-            ; message_card ~large ~room ~event ~is_indented ~left ~right
-                ~on_click ()
+            ; message_card ~timeline ~large ~room ~event ~is_indented ~left
+                ~right ~on_click ()
             ; right ]
         ; replies_view ] ]
 

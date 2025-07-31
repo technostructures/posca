@@ -597,46 +597,15 @@ let room_type_border_left room =
       "border-l-room-media-light dark:border-l-room-media-dark"
 
 let avatar_view ?(on_hover_hide = false) room =
-  let open Tea.Html in
-  let open Tea.Html.Attributes in
-  (* rounded-full h-8 w-8 *)
-  let shape_outer, shape_between, shape_inner =
-    if room##getType () |> Js.Undefined.toOption = Some "m.space" then
-      let on_hover_classes =
-        if on_hover_hide then "group-hover:hidden" else ""
-      in
-      ("h-8 w-8 rounded-xs " ^ on_hover_classes, "", "")
-    else if is_direct room then
-      ( "mr-3 ml-1 h-6 w-6 rotate-45 rounded-xs"
-      , "relative top-1/2 left-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2"
-      , "-rotate-45" )
-    else ("h-8 w-8 rounded-full", "", "")
-  in
-  let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-  match
-    room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
-  with
-  | Some url ->
-      div
-        [ class'
-            ( "mr-2 inline-block overflow-hidden border \
-               border-neutral-soft-dark dark:border-neutral-soft-light/50 "
-            ^ shape_outer ) ]
-        [ div
-            [class' ("h-full object-cover" ^ shape_between)]
-            [img [class' ("min-h-full object-cover" ^ shape_inner); src url] []]
-        ]
-  | None ->
-      let avatar_letter = room##name |. Js.String.slice ~start:0 ~end_:1 in
-      div
-        [ class'
-            ( "mr-2 flex shrink-0 items-center justify-center border \
-               border-neutral-soft-dark/50 bg-dominant-soft-light uppercase \
-               select-none dark:border-neutral-soft-light/50 \
-               dark:bg-dominant-soft-dark " ^ shape_outer ) ]
-        [div [class' shape_inner] [text avatar_letter]]
-
-(* TODO: avatar for direct rooms *)
+  let classes = "mr-2" in
+  if room##getType () |> Js.Undefined.toOption = Some "m.space" then
+    let on_hover_hide = if on_hover_hide then "group-hover:hidden" else "" in
+    Components.Avatar.square
+      ~classes:(classes ^ " " ^ on_hover_hide)
+      ~size:Medium (Room room)
+  else if is_direct room then
+    Components.Avatar.diamond ~classes ~size:Medium (Room room)
+  else Components.Avatar.circle ~classes ~size:Medium (Room room)
 
 let rec room_view route = function
   | Room room ->

@@ -281,7 +281,8 @@ let invited_view room =
               [text (T.invited_by () ^ " "); span [class' "font-bold"] []]
           ; div
               [class' "flex flex-row items-center"]
-              [ Common_view.avatar_view member
+              [ Components.Avatar.circle ~classes:"mr-2" ~size:Medium
+                  (RoomMember member)
               ; div []
                   [ div [class' "text-xl font-bold"] [text member##name]
                   ; div
@@ -312,22 +313,6 @@ let view model room =
   (* let () = Js.log model.events in *)
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let avatar_view classes =
-    let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-    match
-      room##getAvatarUrl homeserver_url 100 100 "scale" |> Js.Nullable.toOption
-    with
-    | Some url ->
-        img
-          [ class'
-              ( "mr-2 inline-block rounded-full border-2 \
-                 border-dominant-soft-light object-cover \
-                 dark:border-dominant-soft-dark " ^ classes )
-          ; src url ]
-          []
-    | None ->
-        noNode
-  in
   let topic_view =
     let live_timeline = room##getLiveTimeline () in
     let live_state = live_timeline##getState "f" in
@@ -399,7 +384,7 @@ let view model room =
         [ Components.rpill_button ~icon_only:true
             (goTo (Room (Id room##roomId, None)))
             "arrow-left" (T.back_to_room ())
-        ; avatar_view "h-7 w-7"
+        ; Components.Avatar.circle ~classes:"mr-2" ~size:Medium (Room room)
         ; div
             [class' "w-full"]
             [ h3
@@ -421,8 +406,10 @@ let view model room =
                     "mb-2 flex flex-row justify-between text-contrast-light \
                      dark:text-contrast-dark" ]
                 [ div
-                    [class' "inline-block text-4xl font-bold "]
-                    [avatar_view "h-10 w-10"; text room##name]
+                    [class' "flex flex-row text-4xl font-bold "]
+                    [ Components.Avatar.circle ~classes:"mr-2" ~size:Large
+                        (Room room)
+                    ; text room##name ]
                 ; room_dropdown ]
             ; label
                 [class' "relative"]

@@ -40,7 +40,7 @@ let view timeline room events =
               []
           ; div
               [class' "mx-auto max-w-(--breakpoint-md) pt-4"]
-              [ Common_view.message_card ~room ~event
+              [ Common_view.message_card ~timeline ~room ~event
                   ~on_click:(fun room event ->
                     goTo @@ Room (Id room##roomId, Some (event##getId ())) )
                   () ] ] )

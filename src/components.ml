@@ -105,3 +105,5 @@ let message_pill ?(invert_colors = false) identifier icon amount is_on
         content
 
 module ClickDropdown = Click_dropdown
+module Avatar = Avatar
+module Button = Button
