@@ -151,15 +151,8 @@ let message_view room event ~timeline =
         [Icons.icon ~class':"h-5 w-5 cursor-pointer" "reply2"]
     in
     let thread_reply_btn ?msg event =
-      let state = Event.get_state event in
       let msg =
-        match msg with
-        | Some msg ->
-            msg
-        | None ->
-            if state.reply_editor.state != Closed then
-              eventMsg event HideReplyBox
-            else eventMsg event ShowReplyBox
+        match msg with Some msg -> msg | None -> eventMsg event ShowReplyBox
       in
       button
         [Tea.Html.Events.onClick msg]
@@ -178,8 +171,23 @@ let message_view room event ~timeline =
   in
   let thread_reply_box =
     let event_id = event##getId () in
+    let close_thread_reply_box ?msg event =
+      let msg =
+        match msg with Some msg -> msg | None -> eventMsg event HideReplyBox
+      in
+      button
+        [ class' "m-4 cursor-pointer float-left"
+        ; Icons.aria_label "Close"
+        ; title "Close"
+        ; Tea.Html.Events.onClick msg ]
+        [Icons.icon "close"]
+    in
     if room##maySendMessage () && timeline.current_reply_box = Some event_id
-    then Common_view.message_card_reply_box event state
+    then
+      div []
+        [ close_thread_reply_box ~msg:(ReplyBoxUpdate event) event
+        ; Editor.view state.Event.reply_editor ~close_button:false
+          |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
     else noNode
   in
   div
