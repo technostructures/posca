@@ -1,3 +1,6 @@
+external sanitize : string -> string = "sanitize"
+[@@mel.module "dompurify"] [@@mel.scope "default"]
+
 type transition_event =
   | Join
   | Left
@@ -12,16 +15,16 @@ type transition_event =
   | AvatarUpdate
   | UsernameUpdate of
       string * string * string (*global name, previous username, new username*)
-  | TopicUpdate of string
-  | RoomNameUpdate of string
-  | RoomAvatarUpdate
-  | JoinRulesUpdate of string
-  | AliasUpdate of string option
-  | EncryptionUpdate
+  | Topic of string
+  | RoomName of string
+  | RoomAvatar
+  | JoinRules of string
+  | CanonicalAlias of string option
+  | Encryption
   | CreateRoom
-  | HistoryVisibilityUpdate of string option
-  | GuestAccessupdate of string
-  | PinnedUpdate
+  | HistoryVisibility of string option
+  | GuestAccess of string
+  | Pinned
   | NoUpdate
 
 let get_user_id_local_part name =
@@ -123,92 +126,120 @@ let get_member_transition (member_event : Matrix_event.state_event) =
 let member_event_to_html (state_event : Matrix_event.state_event) event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let username_view name = span [class' @@ " font-bold "] [text name] in
+  (*let username_view name = span [class' @@ " font-bold "] [text name] in*)
+  let username_html name =
+    "<b>" ^ name ^ "</b>"
+    (*username_view name |> Vdom.renderToHtmlString*)
+  in
   let classes = " italic " in
   let sender_displayname = get_displayame_from_id state_event.sender in
+  let sender_html = username_html sender_displayname in
   match event with
-  | Invite receiver ->
+  | Invite state_key_user ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text " invited "
-        ; username_view receiver ]
-  | Ban receiver ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.invite_state_event
+               { sender= sender_html
+               ; state_key_user= username_html state_key_user } ]
+        []
+  | Ban state_key_user ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text " banned "
-        ; username_view receiver
-        ; text " from the room" ]
-  | Kick receiver ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.ban_state_event
+               { sender= sender_html
+               ; state_key_user= username_html state_key_user } ]
+        []
+  | Kick state_key_user ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text " kicked "
-        ; username_view receiver
-        ; text " from the room" ]
-  | Unban receiver ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.kick_state_event
+               { sender= sender_html
+               ; state_key_user= username_html state_key_user } ]
+        []
+  | Unban state_key_user ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text " unbanned "
-        ; username_view receiver ]
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.unban_state_event
+               { sender= sender_html
+               ; state_key_user= username_html state_key_user } ]
+        []
   | InviteReject ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text " rejected the invitation to the room" ]
-  | InviteWithdrawal receiver ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.invite_reject_state_event {sender= sender_html} ]
+        []
+  | InviteWithdrawal state_key_user ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text " withdrew the invitation of "
-        ; username_view receiver ]
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.invite_withdrawal_state_event
+               { sender= sender_html
+               ; state_key_user= username_html state_key_user } ]
+        []
   | Join ->
       div
-        [class' classes]
-        [username_view sender_displayname; text " joined the room"]
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.join_state_event {sender= sender_html} ]
+        []
   | Left ->
       div
-        [class' classes]
-        [username_view sender_displayname; text " left the room"]
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.left_state_event {sender= sender_html} ]
+        []
   | Knock ->
       div
-        [class' classes]
-        [username_view sender_displayname; text " knocked to join the room"]
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.knock_state_event {sender= sender_html} ]
+        []
   | NoUpdate ->
       noNode
   | ProfileUpdate ->
       div
-        [class' classes]
-        [username_view sender_displayname; text " updated their profile"]
-  | UsernameUpdate (s, previous_username, new_username) ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.profile_update_state_event {sender= sender_html} ]
+        []
+  | UsernameUpdate (_s, previous_username, new_username) ->
       div
-        [class' classes]
-        [ username_view s
-        ; text " updated their username from "
-        ; username_view previous_username
-        ; text " to "
-        ; username_view new_username ]
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.username_update_state_event
+               {sender= sender_html; previous_username; new_username} ]
+        []
   | AvatarUpdate ->
       div
-        [class' classes]
-        [username_view sender_displayname; text " updated their avatar"]
-  | TopicUpdate topic ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.avatar_update_state_event {sender= sender_html} ]
+        []
+  | Topic topic ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text (" updated the topic to \"" ^ topic ^ "\"") ]
-  | RoomNameUpdate new_name ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.topic_update_state_event {sender= sender_html; topic} ]
+        []
+  | RoomName new_name ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text (" updated the room name to \"" ^ new_name ^ "\"") ]
-  | RoomAvatarUpdate ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.room_name_update_state_event
+               {sender= sender_html; room_name= new_name} ]
+        []
+  | RoomAvatar ->
       div
-        [class' classes]
-        [username_view sender_displayname; text " updated the room's avatar"]
-  | JoinRulesUpdate rule ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.room_avatar_update_state_event {sender= sender_html} ]
+        []
+  | JoinRules rule ->
       let rules_text =
         match rule with
         | "public" ->
@@ -227,32 +258,38 @@ let member_event_to_html (state_event : Matrix_event.state_event) event =
             ""
       in
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text (" changed the room to " ^ rules_text) ]
-  | AliasUpdate alias_opt -> (
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.join_rules_update_state_event
+               {sender= sender_html; join_rule= rules_text} ]
+        []
+  | CanonicalAlias alias_opt -> (
     match alias_opt with
     | Some alias ->
         div
-          [class' classes]
-          [ username_view sender_displayname
-          ; text " set the main address of the room to "
-          ; text alias ]
+          [ class' classes
+          ; Vdom.prop "innerHTML" @@ sanitize
+            @@ T.alias_set_state_event {sender= sender_html; alias} ]
+          []
     | _ ->
         div
-          [class' classes]
-          [ username_view sender_displayname
-          ; text " removed the main address of the room" ] )
-  | EncryptionUpdate ->
+          [ class' classes
+          ; Vdom.prop "innerHTML" @@ sanitize
+            @@ T.alias_removed_state_event {sender= sender_html} ]
+          [] )
+  | Encryption ->
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text " updated the room's encryption settings" ]
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.encryption_update_state_event {sender= sender_html} ]
+        []
   | CreateRoom ->
       div
-        [class' classes]
-        [username_view sender_displayname; text " created this room"]
-  | HistoryVisibilityUpdate visibility_opt ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.create_room_state_event {sender= sender_html} ]
+        []
+  | HistoryVisibility visibility_opt ->
       let visibility =
         match visibility_opt with
         | Some "invited" ->
@@ -267,25 +304,40 @@ let member_event_to_html (state_event : Matrix_event.state_event) event =
             ""
       in
       div
-        [class' classes]
-        [ username_view sender_displayname
-        ; text " set future history to be visible to "
-        ; text visibility ]
-  | GuestAccessupdate accessibility ->
-      let string =
-        match accessibility with
-        | "can_join" ->
-            " enabled guest access"
-        | "forbidden" ->
-            " disabled guest access"
-        | _ ->
-            " updated guest access rules"
-      in
-      div [class' classes] [username_view sender_displayname; text string]
-  | PinnedUpdate ->
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.history_visibility_update_state_event
+               {sender= sender_html; visibility} ]
+        []
+  | GuestAccess accessibility -> (
+    match accessibility with
+    | "can_join" ->
+        div
+          [ class' classes
+          ; Vdom.prop "innerHTML" @@ sanitize
+            @@ T.guest_access_update_state_event_enabled {sender= sender_html}
+          ]
+          []
+    | "forbidden" ->
+        div
+          [ class' classes
+          ; Vdom.prop "innerHTML" @@ sanitize
+            @@ T.guest_access_update_state_event_disabled {sender= sender_html}
+          ]
+          []
+    | _ ->
+        div
+          [ class' classes
+          ; Vdom.prop "innerHTML" @@ sanitize
+            @@ T.guest_access_update_state_event_updated {sender= sender_html}
+          ]
+          [] )
+  | Pinned ->
       div
-        [class' classes]
-        [username_view sender_displayname; text " updated the pinned messages"]
+        [ class' classes
+        ; Vdom.prop "innerHTML" @@ sanitize
+          @@ T.pinned_update_state_event {sender= sender_html} ]
+        []
 
 let state_event_to_html (event : Matrix_event.state_event) =
   let open Tea.Html in
@@ -296,33 +348,33 @@ let state_event_to_html (event : Matrix_event.state_event) =
       let new_topic =
         Option.value event.content.topic ~default:"undefined_topic"
       in
-      TopicUpdate new_topic |> member_event_to_html event
+      Topic new_topic |> member_event_to_html event
   | "m.room.name" ->
       let new_name =
         Option.value event.content.name ~default:"undefined_name"
       in
-      RoomNameUpdate new_name |> member_event_to_html event
+      RoomName new_name |> member_event_to_html event
   | "m.room.avatar" ->
-      RoomAvatarUpdate |> member_event_to_html event
+      RoomAvatar |> member_event_to_html event
   | "m.room.join_rules" ->
       let rule = Option.value event.content.join_rule ~default:"" in
-      JoinRulesUpdate rule |> member_event_to_html event
+      JoinRules rule |> member_event_to_html event
   | "m.room.canonical_alias" ->
-      AliasUpdate event.content.alias |> member_event_to_html event
+      CanonicalAlias event.content.alias |> member_event_to_html event
   | "m.room.encryption" ->
-      EncryptionUpdate |> member_event_to_html event
+      Encryption |> member_event_to_html event
   | "m.room.create" ->
       CreateRoom |> member_event_to_html event
   | "m.room.guest_access" -> (
     match event.content.guest_access with
     | Some access ->
-        GuestAccessupdate access |> member_event_to_html event
+        GuestAccess access |> member_event_to_html event
     | _ ->
         noNode )
   | "m.room.history_visibility" ->
-      HistoryVisibilityUpdate event.content.history_visibility
+      HistoryVisibility event.content.history_visibility
       |> member_event_to_html event
   | "m.room.pinned_events" ->
-      PinnedUpdate |> member_event_to_html event
+      Pinned |> member_event_to_html event
   | _ ->
       noNode
