@@ -1,4 +1,4 @@
-set-a-link = "Set a link URL"
+set-a-link = Set a link URL
 
 undo-tooltip = Undo (Ctrl+Z)
 

@@ -1,4 +1,4 @@
-set-a-link = "Indiquer l'URL du lien"
+set-a-link = Indiquer l'URL du lien
 
 undo-tooltip = Annuler (Ctrl+Z)
 
