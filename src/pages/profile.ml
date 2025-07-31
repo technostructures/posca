@@ -124,7 +124,8 @@ let avatar_upload_section model current_user =
     [class' "grid gap-4"]
     [ div [class' "place-self-center p-2"] [avatar_preview]
     ; file_input
-    ; div [class' "flex flex-row gap-2"] [browse_button; remove_button] ]
+    ; div [class' "flex flex-row justify-around"] [browse_button; remove_button]
+    ]
 
 let display_name_section model =
   let open Tea.Html in
@@ -183,4 +184,6 @@ let view model =
                 [class' "grid gap-8 "]
                 [ avatar_upload_section model current_user
                 ; display_name_section model ]
-            ; div [] [save_button; reset_button] ] ]
+            ; div
+                [class' "mt-8 flex flex-row justify-around"]
+                [save_button; reset_button] ] ]
