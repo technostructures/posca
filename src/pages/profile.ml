@@ -111,13 +111,14 @@ let avatar_upload_section model current_user =
   in
   let browse_button =
     Components.Button.primary ~on_click:triggerAvatarFileInput
-      (text "Choose File")
+      (text @@ T.browse ())
   in
   let remove_button =
     if
       (match model.avatar with Nothing -> true | _ -> false)
       && Belt.Option.isSome (avatar_url current_user)
-    then Components.Button.destructive ~on_click:RemoveAvatar (text "Remove")
+    then
+      Components.Button.destructive ~on_click:RemoveAvatar (text @@ T.remove ())
     else noNode
   in
   div
@@ -144,7 +145,8 @@ let display_name_section model =
   in
   div
     [class' "grid gap-4"]
-    [label [for' "display-name"; class' ""] [text "Display Name"]; text_input]
+    [ label [for' "display-name"; class' ""] [text @@ T.display_name ()]
+    ; text_input ]
 
 let view model =
   let open Tea.Html in
@@ -160,11 +162,11 @@ let view model =
       in
       let save_button =
         Components.Button.primary ~submit:true ~is_disabled:disable_buttons
-          (if model.saving then text "Saving..." else text "Save")
+          (if model.saving then text @@ T.saving () else text @@ T.save ())
       in
       let reset_button =
         Components.Button.secondary ~on_click:Reset ~is_disabled:disable_buttons
-          (text "Cancel")
+          (text @@ T.cancel ())
       in
       div ~unique:"profile"
         [class' "grid h-full place-content-center"]
@@ -179,7 +181,7 @@ let view model =
                 [ class'
                     "mb-5 text-center text-2xl font-bold text-contrast-light \
                      dark:text-contrast-dark" ]
-                [text "Profile"]
+                [text @@ T.profile ()]
             ; div
                 [class' "grid gap-8 "]
                 [ avatar_upload_section model current_user
