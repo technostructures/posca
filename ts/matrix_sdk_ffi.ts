@@ -33154,7 +33154,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
      * Aborts an existing OIDC login operation that might have been cancelled,
      * failed etc.
      */
-async public abortOidcAuth(authorizationData: OAuthAuthorizationDataInterface, asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async abortOidcAuth(authorizationData: OAuthAuthorizationDataInterface, asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33188,7 +33188,7 @@ async public abortOidcAuth(authorizationData: OAuthAuthorizationDataInterface, a
      *
      * It will be returned as a JSON string.
      */
-async public accountData(eventType: string, asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
+async accountData(eventType: string, asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33216,7 +33216,7 @@ async public accountData(eventType: string, asyncOpts_?: { signal: AbortSignal }
     }
     }
     
-async public accountUrl(action: AccountManagementAction | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
+async accountUrl(action: AccountManagementAction | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33253,7 +33253,7 @@ async public accountUrl(action: AccountManagementAction | undefined, asyncOpts_?
      * If `.well-known` or `/versions` is unreachable, it will simply move
      * potential sliding sync versions aside. No error will be reported.
      */
-async public availableSlidingSyncVersions(asyncOpts_?: { signal: AbortSignal }): Promise<Array<SlidingSyncVersion>> {
+async availableSlidingSyncVersions(asyncOpts_?: { signal: AbortSignal }): Promise<Array<SlidingSyncVersion>> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33285,7 +33285,7 @@ async public availableSlidingSyncVersions(asyncOpts_?: { signal: AbortSignal }):
      * Sends a request to retrieve the avatar URL. Will fill the cache used by
      * [`Self::cached_avatar_url`] on success.
      */
-async public avatarUrl(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
+async avatarUrl(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33320,7 +33320,7 @@ async public avatarUrl(asyncOpts_?: { signal: AbortSignal }): Promise<string | u
      * **Note: this function will loop endlessly until either it finds the room
      * or an externally set timeout happens.**
      */
-async public awaitRoomRemoteEcho(roomId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomInterface> /*throws*/ {
+async awaitRoomRemoteEcho(roomId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33351,7 +33351,7 @@ async public awaitRoomRemoteEcho(roomId: string, asyncOpts_?: { signal: AbortSig
     /**
      * Retrieves an avatar cached from a previous call to [`Self::avatar_url`].
      */
-async public cachedAvatarUrl(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
+async cachedAvatarUrl(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33410,7 +33410,7 @@ public canDeactivateAccount(): boolean {
      * - This will empty the media cache according to the current media
      * retention policy.
      */
-async public clearCaches(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async clearCaches(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33438,7 +33438,7 @@ async public clearCaches(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*
     }
     }
     
-async public createRoom(request: CreateRoomParameters, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async createRoom(request: CreateRoomParameters, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33471,7 +33471,7 @@ async public createRoom(request: CreateRoomParameters, asyncOpts_?: { signal: Ab
      * This is an implementation of the custom_login https://docs.rs/matrix-sdk/latest/matrix_sdk/matrix_auth/struct.MatrixAuth.html#method.login_custom
      * For more information on logging in with JWT: https://element-hq.github.io/synapse/latest/jwt.html
      */
-async public customLoginWithJwt(jwt: string, initialDeviceName: string | undefined, deviceId: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async customLoginWithJwt(jwt: string, initialDeviceName: string | undefined, deviceId: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33511,7 +33511,7 @@ async public customLoginWithJwt(jwt: string, initialDeviceName: string | undefin
      * always fail and the same request needs to be made but this time with
      * some `auth_data` provided.
      */
-async public deactivateAccount(authData: AuthData | undefined, eraseData: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async deactivateAccount(authData: AuthData | undefined, eraseData: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33542,7 +33542,7 @@ async public deactivateAccount(authData: AuthData | undefined, eraseData: boolea
     /**
      * Deletes a pusher of given pusher ids
      */
-async public deletePusher(identifiers: PusherIdentifiers, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async deletePusher(identifiers: PusherIdentifiers, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33582,7 +33582,7 @@ public deviceId(): string /*throws*/ {
     ));
     }
     
-async public displayName(asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async displayName(asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33619,7 +33619,7 @@ async public displayName(asyncOpts_?: { signal: AbortSignal }): Promise<string> 
      * This can be controlled for individual rooms, using
      * [`Room::enable_send_queue`].
      */
-async public enableAllSendQueues(enable: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async enableAllSendQueues(enable: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33660,7 +33660,7 @@ public encryption(): EncryptionInterface {
     /**
      * Fetch the media preview configuration from the server.
      */
-async public fetchMediaPreviewConfig(asyncOpts_?: { signal: AbortSignal }): Promise<MediaPreviewConfig | undefined> /*throws*/ {
+async fetchMediaPreviewConfig(asyncOpts_?: { signal: AbortSignal }): Promise<MediaPreviewConfig | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33705,7 +33705,7 @@ public getDmRoom(userId: string): RoomInterface | undefined /*throws*/ {
      * Get the invite request avatars display policy
      * currently stored in the cache.
      */
-async public getInviteAvatarsDisplayPolicy(asyncOpts_?: { signal: AbortSignal }): Promise<InviteAvatars | undefined> /*throws*/ {
+async getInviteAvatarsDisplayPolicy(asyncOpts_?: { signal: AbortSignal }): Promise<InviteAvatars | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33733,7 +33733,7 @@ async public getInviteAvatarsDisplayPolicy(asyncOpts_?: { signal: AbortSignal })
     }
     }
     
-async public getMediaContent(mediaSource: MediaSourceInterface, asyncOpts_?: { signal: AbortSignal }): Promise<ArrayBuffer> /*throws*/ {
+async getMediaContent(mediaSource: MediaSourceInterface, asyncOpts_?: { signal: AbortSignal }): Promise<ArrayBuffer> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33761,7 +33761,7 @@ async public getMediaContent(mediaSource: MediaSourceInterface, asyncOpts_?: { s
     }
     }
     
-async public getMediaFile(mediaSource: MediaSourceInterface, filename: string | undefined, mimeType: string, useCache: boolean, tempDir: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<MediaFileHandleInterface> /*throws*/ {
+async getMediaFile(mediaSource: MediaSourceInterface, filename: string | undefined, mimeType: string, useCache: boolean, tempDir: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<MediaFileHandleInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33793,7 +33793,7 @@ async public getMediaFile(mediaSource: MediaSourceInterface, filename: string | 
      * Get the media previews timeline display policy
      * currently stored in the cache.
      */
-async public getMediaPreviewDisplayPolicy(asyncOpts_?: { signal: AbortSignal }): Promise<MediaPreviews | undefined> /*throws*/ {
+async getMediaPreviewDisplayPolicy(asyncOpts_?: { signal: AbortSignal }): Promise<MediaPreviews | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33821,7 +33821,7 @@ async public getMediaPreviewDisplayPolicy(asyncOpts_?: { signal: AbortSignal }):
     }
     }
     
-async public getMediaThumbnail(mediaSource: MediaSourceInterface, width: /*u64*/bigint, height: /*u64*/bigint, asyncOpts_?: { signal: AbortSignal }): Promise<ArrayBuffer> /*throws*/ {
+async getMediaThumbnail(mediaSource: MediaSourceInterface, width: /*u64*/bigint, height: /*u64*/bigint, asyncOpts_?: { signal: AbortSignal }): Promise<ArrayBuffer> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33849,7 +33849,7 @@ async public getMediaThumbnail(mediaSource: MediaSourceInterface, width: /*u64*/
     }
     }
     
-async public getNotificationSettings(asyncOpts_?: { signal: AbortSignal }): Promise<NotificationSettingsInterface> {
+async getNotificationSettings(asyncOpts_?: { signal: AbortSignal }): Promise<NotificationSettingsInterface> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33877,7 +33877,7 @@ async public getNotificationSettings(asyncOpts_?: { signal: AbortSignal }): Prom
     }
     }
     
-async public getProfile(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<UserProfile> /*throws*/ {
+async getProfile(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<UserProfile> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33905,7 +33905,7 @@ async public getProfile(userId: string, asyncOpts_?: { signal: AbortSignal }): P
     }
     }
     
-async public getRecentlyVisitedRooms(asyncOpts_?: { signal: AbortSignal }): Promise<Array<string>> /*throws*/ {
+async getRecentlyVisitedRooms(asyncOpts_?: { signal: AbortSignal }): Promise<Array<string>> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33962,7 +33962,7 @@ public getRoom(roomId: string): RoomInterface | undefined /*throws*/ {
     /**
      * Given a room alias, get the preview of a room, to interact with it.
      */
-async public getRoomPreviewFromRoomAlias(roomAlias: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomPreviewInterface> /*throws*/ {
+async getRoomPreviewFromRoomAlias(roomAlias: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomPreviewInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -33997,7 +33997,7 @@ async public getRoomPreviewFromRoomAlias(roomAlias: string, asyncOpts_?: { signa
      * about the room and can resolve it, and that may appear as a `via`
      * parameter in e.g. a permalink URL. This list can be empty.
      */
-async public getRoomPreviewFromRoomId(roomId: string, viaServers: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<RoomPreviewInterface> /*throws*/ {
+async getRoomPreviewFromRoomId(roomId: string, viaServers: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<RoomPreviewInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34025,7 +34025,7 @@ async public getRoomPreviewFromRoomId(roomId: string, viaServers: Array<string>,
     }
     }
     
-async public getSessionVerificationController(asyncOpts_?: { signal: AbortSignal }): Promise<SessionVerificationControllerInterface> /*throws*/ {
+async getSessionVerificationController(asyncOpts_?: { signal: AbortSignal }): Promise<SessionVerificationControllerInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34057,7 +34057,7 @@ async public getSessionVerificationController(asyncOpts_?: { signal: AbortSignal
      * Allows generic GET requests to be made through the SDKs internal HTTP
      * client
      */
-async public getUrl(url: string, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async getUrl(url: string, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34101,7 +34101,7 @@ public homeserver(): string {
     /**
      * Information about login options for the client's homeserver.
      */
-async public homeserverLoginDetails(asyncOpts_?: { signal: AbortSignal }): Promise<HomeserverLoginDetailsInterface> {
+async homeserverLoginDetails(asyncOpts_?: { signal: AbortSignal }): Promise<HomeserverLoginDetailsInterface> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34129,7 +34129,7 @@ async public homeserverLoginDetails(asyncOpts_?: { signal: AbortSignal }): Promi
     }
     }
     
-async public ignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async ignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34157,7 +34157,7 @@ async public ignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }): P
     }
     }
     
-async public ignoredUsers(asyncOpts_?: { signal: AbortSignal }): Promise<Array<string>> /*throws*/ {
+async ignoredUsers(asyncOpts_?: { signal: AbortSignal }): Promise<Array<string>> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34188,7 +34188,7 @@ async public ignoredUsers(asyncOpts_?: { signal: AbortSignal }): Promise<Array<s
     /**
      * Checks if the server supports the report room API.
      */
-async public isReportRoomApiSupported(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async isReportRoomApiSupported(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34225,7 +34225,7 @@ async public isReportRoomApiSupported(asyncOpts_?: { signal: AbortSignal }): Pro
      * status code).
      * - An `Err` otherwise.
      */
-async public isRoomAliasAvailable(alias: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async isRoomAliasAvailable(alias: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34260,7 +34260,7 @@ async public isRoomAliasAvailable(alias: string, asyncOpts_?: { signal: AbortSig
      * Otherwise use `join_room_by_id_or_alias` so you can pass a list of
      * server names for the homeserver to find the room.
      */
-async public joinRoomById(roomId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomInterface> /*throws*/ {
+async joinRoomById(roomId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34296,7 +34296,7 @@ async public joinRoomById(roomId: string, asyncOpts_?: { signal: AbortSignal }):
      * come from a permalink's `via` parameters, or from resolving a room's
      * alias into an ID.
      */
-async public joinRoomByIdOrAlias(roomIdOrAlias: string, serverNames: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<RoomInterface> /*throws*/ {
+async joinRoomByIdOrAlias(roomIdOrAlias: string, serverNames: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<RoomInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34327,7 +34327,7 @@ async public joinRoomByIdOrAlias(roomIdOrAlias: string, serverNames: Array<strin
     /**
      * Knock on a room to join it using its ID or alias.
      */
-async public knock(roomIdOrAlias: string, reason: string | undefined, serverNames: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<RoomInterface> /*throws*/ {
+async knock(roomIdOrAlias: string, reason: string | undefined, serverNames: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<RoomInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34358,7 +34358,7 @@ async public knock(roomIdOrAlias: string, reason: string | undefined, serverName
     /**
      * Login using a username and password.
      */
-async public login(username: string, password: string, initialDeviceName: string | undefined, deviceId: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async login(username: string, password: string, initialDeviceName: string | undefined, deviceId: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34389,7 +34389,7 @@ async public login(username: string, password: string, initialDeviceName: string
     /**
      * Login using an email and password.
      */
-async public loginWithEmail(email: string, password: string, initialDeviceName: string | undefined, deviceId: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async loginWithEmail(email: string, password: string, initialDeviceName: string | undefined, deviceId: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34420,7 +34420,7 @@ async public loginWithEmail(email: string, password: string, initialDeviceName: 
     /**
      * Completes the OIDC login process.
      */
-async public loginWithOidcCallback(callbackUrl: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async loginWithOidcCallback(callbackUrl: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34451,7 +34451,7 @@ async public loginWithOidcCallback(callbackUrl: string, asyncOpts_?: { signal: A
     /**
      * Log the current user out.
      */
-async public logout(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async logout(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34479,7 +34479,7 @@ async public logout(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throw
     }
     }
     
-async public notificationClient(processSetup: NotificationProcessSetup, asyncOpts_?: { signal: AbortSignal }): Promise<NotificationClientInterface> /*throws*/ {
+async notificationClient(processSetup: NotificationProcessSetup, asyncOpts_?: { signal: AbortSignal }): Promise<NotificationClientInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34548,7 +34548,7 @@ public observeRoomAccountDataEvent(roomId: string, eventType: RoomAccountDataEve
     ));
     }
     
-async public removeAvatar(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async removeAvatar(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34583,7 +34583,7 @@ async public removeAvatar(asyncOpts_?: { signal: AbortSignal }): Promise<void> /
      * features), it's possible to have a stale entry in the cache. This
      * functions makes it possible to force reset it.
      */
-async public resetServerCapabilities(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async resetServerCapabilities(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34615,7 +34615,7 @@ async public resetServerCapabilities(asyncOpts_?: { signal: AbortSignal }): Prom
      * Resolves the given room alias to a room ID (and a list of servers), if
      * possible.
      */
-async public resolveRoomAlias(roomAlias: string, asyncOpts_?: { signal: AbortSignal }): Promise<ResolvedRoomAlias | undefined> /*throws*/ {
+async resolveRoomAlias(roomAlias: string, asyncOpts_?: { signal: AbortSignal }): Promise<ResolvedRoomAlias | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34651,7 +34651,7 @@ async public resolveRoomAlias(roomAlias: string, asyncOpts_?: { signal: AbortSig
      * If you want to control the amount of rooms to reloads, check
      * [`Client::restore_session_with`].
      */
-async public restoreSession(session: Session, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async restoreSession(session: Session, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34684,7 +34684,7 @@ async public restoreSession(session: Session, asyncOpts_?: { signal: AbortSignal
      *
      * It reloads a set of rooms controlled by [`RoomLoadSettings`].
      */
-async public restoreSessionWith(session: Session, roomLoadSettings: RoomLoadSettings, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async restoreSessionWith(session: Session, roomLoadSettings: RoomLoadSettings, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34715,7 +34715,7 @@ async public restoreSessionWith(session: Session, roomLoadSettings: RoomLoadSett
     /**
      * Checks if a room alias exists in the current homeserver.
      */
-async public roomAliasExists(roomAlias: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async roomAliasExists(roomAlias: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34763,7 +34763,7 @@ public rooms(): Array<RoomInterface> {
     ));
     }
     
-async public searchUsers(searchTerm: string, limit: /*u64*/bigint, asyncOpts_?: { signal: AbortSignal }): Promise<SearchUsersResults> /*throws*/ {
+async searchUsers(searchTerm: string, limit: /*u64*/bigint, asyncOpts_?: { signal: AbortSignal }): Promise<SearchUsersResults> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34831,7 +34831,7 @@ public session(): Session /*throws*/ {
      *
      * It should be supplied as a JSON string.
      */
-async public setAccountData(eventType: string, content: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setAccountData(eventType: string, content: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34876,7 +34876,7 @@ public setDelegate(delegate: ClientDelegate | undefined): TaskHandleInterface | 
     ));
     }
     
-async public setDisplayName(name: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setDisplayName(name: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34907,7 +34907,7 @@ async public setDisplayName(name: string, asyncOpts_?: { signal: AbortSignal }):
     /**
      * Set the invite request avatars display policy
      */
-async public setInviteAvatarsDisplayPolicy(policy: InviteAvatars, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setInviteAvatarsDisplayPolicy(policy: InviteAvatars, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34938,7 +34938,7 @@ async public setInviteAvatarsDisplayPolicy(policy: InviteAvatars, asyncOpts_?: {
     /**
      * Set the media previews timeline display policy
      */
-async public setMediaPreviewDisplayPolicy(policy: MediaPreviews, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setMediaPreviewDisplayPolicy(policy: MediaPreviews, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -34969,7 +34969,7 @@ async public setMediaPreviewDisplayPolicy(policy: MediaPreviews, asyncOpts_?: { 
     /**
      * Set the media retention policy.
      */
-async public setMediaRetentionPolicy(policy: MediaRetentionPolicy, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setMediaRetentionPolicy(policy: MediaRetentionPolicy, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35000,7 +35000,7 @@ async public setMediaRetentionPolicy(policy: MediaRetentionPolicy, asyncOpts_?: 
     /**
      * Registers a pusher with given parameters
      */
-async public setPusher(identifiers: PusherIdentifiers, kind: PusherKind, appDisplayName: string, deviceDisplayName: string, profileTag: string | undefined, lang: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setPusher(identifiers: PusherIdentifiers, kind: PusherKind, appDisplayName: string, deviceDisplayName: string, profileTag: string | undefined, lang: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35032,7 +35032,7 @@ async public setPusher(identifiers: PusherIdentifiers, kind: PusherKind, appDisp
      * Sets the [UnableToDecryptDelegate] which will inform about UTDs.
      * Returns an error if the delegate was already set.
      */
-async public setUtdDelegate(utdDelegate: UnableToDecryptDelegate, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setUtdDelegate(utdDelegate: UnableToDecryptDelegate, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35076,7 +35076,7 @@ public slidingSyncVersion(): SlidingSyncVersion {
     /**
      * Returns a handler to start the SSO login process.
      */
-async public startSsoLogin(redirectUrl: string, idpId: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<SsoHandlerInterface> /*throws*/ {
+async startSsoLogin(redirectUrl: string, idpId: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<SsoHandlerInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35118,7 +35118,7 @@ public subscribeToIgnoredUsers(listener: IgnoredUsersListener): TaskHandleInterf
     /**
      * Subscribe to changes in the media preview configuration.
      */
-async public subscribeToMediaPreviewConfig(listener: MediaPreviewConfigListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> /*throws*/ {
+async subscribeToMediaPreviewConfig(listener: MediaPreviewConfigListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35174,7 +35174,7 @@ public syncService(): SyncServiceBuilderInterface {
     ));
     }
     
-async public trackRecentlyVisitedRoom(room: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async trackRecentlyVisitedRoom(room: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35202,7 +35202,7 @@ async public trackRecentlyVisitedRoom(room: string, asyncOpts_?: { signal: Abort
     }
     }
     
-async public unignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async unignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35230,7 +35230,7 @@ async public unignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }):
     }
     }
     
-async public uploadAvatar(mimeType: string, data: ArrayBuffer, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async uploadAvatar(mimeType: string, data: ArrayBuffer, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35258,7 +35258,7 @@ async public uploadAvatar(mimeType: string, data: ArrayBuffer, asyncOpts_?: { si
     }
     }
     
-async public uploadMedia(mimeType: string, data: ArrayBuffer, progressWatcher: ProgressWatcher | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async uploadMedia(mimeType: string, data: ArrayBuffer, progressWatcher: ProgressWatcher | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35309,7 +35309,7 @@ async public uploadMedia(mimeType: string, data: ArrayBuffer, progressWatcher: P
      * for MAS (with no upstream provider), then the format to use is defined
      * by [MSC4198]: https://github.com/matrix-org/matrix-spec-proposals/pull/4198
      */
-async public urlForOidc(oidcConfiguration: OidcConfiguration, prompt: OidcPrompt | undefined, loginHint: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<OAuthAuthorizationDataInterface> /*throws*/ {
+async urlForOidc(oidcConfiguration: OidcConfiguration, prompt: OidcPrompt | undefined, loginHint: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<OAuthAuthorizationDataInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35643,7 +35643,7 @@ public backupDownloadStrategy(backupDownloadStrategy: BackupDownloadStrategy): C
     ));
     }
     
-async public build(asyncOpts_?: { signal: AbortSignal }): Promise<ClientInterface> /*throws*/ {
+async build(asyncOpts_?: { signal: AbortSignal }): Promise<ClientInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -35685,7 +35685,7 @@ async public build(asyncOpts_?: { signal: AbortSignal }): Promise<ClientInterfac
      *
      * [MSC4108]: https://github.com/matrix-org/matrix-spec-proposals/pull/4108
      */
-async public buildWithQrCode(qrCodeData: QrCodeDataInterface, oidcConfiguration: OidcConfiguration, progressListener: QrLoginProgressListener, asyncOpts_?: { signal: AbortSignal }): Promise<ClientInterface> /*throws*/ {
+async buildWithQrCode(qrCodeData: QrCodeDataInterface, oidcConfiguration: OidcConfiguration, progressListener: QrLoginProgressListener, asyncOpts_?: { signal: AbortSignal }): Promise<ClientInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36195,7 +36195,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
      * Therefore it is necessary to poll the server for an answer every time
      * you want to differentiate between those two states.
      */
-async public backupExistsOnServer(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async backupExistsOnServer(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36248,7 +36248,7 @@ public backupStateListener(listener: BackupStateListener): TaskHandleInterface {
      * Get the public curve25519 key of our own device in base64. This is
      * usually what is called the identity key of the device.
      */
-async public curve25519Key(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> {
+async curve25519Key(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36276,7 +36276,7 @@ async public curve25519Key(asyncOpts_?: { signal: AbortSignal }): Promise<string
     }
     }
     
-async public disableRecovery(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async disableRecovery(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36308,7 +36308,7 @@ async public disableRecovery(asyncOpts_?: { signal: AbortSignal }): Promise<void
      * Get the public ed25519 key of our own device. This is usually what is
      * called the fingerprint of the device.
      */
-async public ed25519Key(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> {
+async ed25519Key(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36336,7 +36336,7 @@ async public ed25519Key(asyncOpts_?: { signal: AbortSignal }): Promise<string | 
     }
     }
     
-async public enableBackups(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async enableBackups(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36364,7 +36364,7 @@ async public enableBackups(asyncOpts_?: { signal: AbortSignal }): Promise<void> 
     }
     }
     
-async public enableRecovery(waitForBackupsToUpload: boolean, passphrase: string | undefined, progressListener: EnableRecoveryProgressListener, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async enableRecovery(waitForBackupsToUpload: boolean, passphrase: string | undefined, progressListener: EnableRecoveryProgressListener, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36392,7 +36392,7 @@ async public enableRecovery(waitForBackupsToUpload: boolean, passphrase: string 
     }
     }
     
-async public isLastDevice(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async isLastDevice(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36420,7 +36420,7 @@ async public isLastDevice(asyncOpts_?: { signal: AbortSignal }): Promise<boolean
     }
     }
     
-async public recover(recoveryKey: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async recover(recoveryKey: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36448,7 +36448,7 @@ async public recover(recoveryKey: string, asyncOpts_?: { signal: AbortSignal }):
     }
     }
     
-async public recoverAndReset(oldRecoveryKey: string, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async recoverAndReset(oldRecoveryKey: string, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36501,7 +36501,7 @@ public recoveryStateListener(listener: RecoveryStateListener): TaskHandleInterfa
      * Completely reset the current user's crypto identity: reset the cross
      * signing keys, delete the existing backup and recovery key.
      */
-async public resetIdentity(asyncOpts_?: { signal: AbortSignal }): Promise<IdentityResetHandleInterface | undefined> /*throws*/ {
+async resetIdentity(asyncOpts_?: { signal: AbortSignal }): Promise<IdentityResetHandleInterface | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36529,7 +36529,7 @@ async public resetIdentity(asyncOpts_?: { signal: AbortSignal }): Promise<Identi
     }
     }
     
-async public resetRecoveryKey(asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async resetRecoveryKey(asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36575,7 +36575,7 @@ async public resetRecoveryKey(asyncOpts_?: { signal: AbortSignal }): Promise<str
      *
      * This will always return `None` if the client hasn't been logged in.
      */
-async public userIdentity(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<UserIdentityInterface | undefined> /*throws*/ {
+async userIdentity(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<UserIdentityInterface | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36624,7 +36624,7 @@ public verificationStateListener(listener: VerificationStateListener): TaskHandl
     ));
     }
     
-async public waitForBackupUploadSteadyState(progressListener: BackupSteadyStateListener | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async waitForBackupUploadSteadyState(progressListener: BackupSteadyStateListener | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36656,7 +36656,7 @@ async public waitForBackupUploadSteadyState(progressListener: BackupSteadyStateL
      * Waits for end-to-end encryption initialization tasks to finish, if any
      * was running in the background.
      */
-async public waitForE2eeInitializationTasks(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async waitForE2eeInitializationTasks(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -36997,7 +36997,7 @@ public authType(): CrossSigningResetAuthType {
     ));
     }
     
-async public cancel(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async cancel(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -37034,7 +37034,7 @@ async public cancel(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
      * 3. Go through the cross-signing key reset flow
      * 4. Finally, re-enable key backups only if they were enabled before
      */
-async public reset(auth: AuthData | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async reset(auth: AuthData | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -37310,7 +37310,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     /**
      * Accepts the knock request by inviting the user to the room.
      */
-async public accept(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async accept(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -37342,7 +37342,7 @@ async public accept(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throw
      * Declines the knock request by kicking the user from the room with an
      * optional reason.
      */
-async public decline(reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async decline(reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -37374,7 +37374,7 @@ async public decline(reason: string | undefined, asyncOpts_?: { signal: AbortSig
      * Declines the knock request by banning the user from the room with an
      * optional reason.
      */
-async public declineAndBan(reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async declineAndBan(reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -37408,7 +37408,7 @@ async public declineAndBan(reason: string | undefined, asyncOpts_?: { signal: Ab
      * **IMPORTANT**: this won't update the current reference to this request,
      * a new one with the updated value should be emitted instead.
      */
-async public markAsSeen(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async markAsSeen(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38013,7 +38013,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
      * See also documentation of
      * `MatrixNotificationClient::get_notification`.
      */
-async public getNotification(roomId: string, eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<NotificationItem | undefined> /*throws*/ {
+async getNotification(roomId: string, eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<NotificationItem | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38049,7 +38049,7 @@ async public getNotification(roomId: string, eventId: string, asyncOpts_?: { sig
      * [`NotificationItem`] or no entry for it if it failed to fetch a
      * notification for the provided [`EventId`].
      */
-async public getNotifications(requests: Array<NotificationItemsRequest>, asyncOpts_?: { signal: AbortSignal }): Promise<Map<string, NotificationItem>> /*throws*/ {
+async getNotifications(requests: Array<NotificationItemsRequest>, asyncOpts_?: { signal: AbortSignal }): Promise<Map<string, NotificationItem>> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38314,7 +38314,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
      *
      * [rule]: https://github.com/matrix-org/matrix-spec-proposals/blob/giomfo/push_encrypted_events/proposals/4028-push-all-encrypted-events-except-for-muted-rooms.md
      */
-async public canHomeserverPushEncryptedEventToDevice(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
+async canHomeserverPushEncryptedEventToDevice(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38347,7 +38347,7 @@ async public canHomeserverPushEncryptedEventToDevice(asyncOpts_?: { signal: Abor
      *
      * [rule]: https://github.com/matrix-org/matrix-spec-proposals/blob/giomfo/push_encrypted_events/proposals/4028-push-all-encrypted-events-except-for-muted-rooms.md
      */
-async public canPushEncryptedEventToDevice(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
+async canPushEncryptedEventToDevice(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38378,7 +38378,7 @@ async public canPushEncryptedEventToDevice(asyncOpts_?: { signal: AbortSignal })
     /**
      * Get whether some enabled keyword rules exist.
      */
-async public containsKeywordsRules(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
+async containsKeywordsRules(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38418,7 +38418,7 @@ async public containsKeywordsRules(asyncOpts_?: { signal: AbortSignal }): Promis
      * * `is_one_to_one` - whether the room is a direct chats involving two
      * people
      */
-async public getDefaultRoomNotificationMode(isEncrypted: boolean, isOneToOne: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<RoomNotificationMode> {
+async getDefaultRoomNotificationMode(isEncrypted: boolean, isOneToOne: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<RoomNotificationMode> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38456,7 +38456,7 @@ async public getDefaultRoomNotificationMode(isEncrypted: boolean, isOneToOne: bo
      * * `is_one_to_one` - whether the room is a direct chat involving two
      * people
      */
-async public getRoomNotificationSettings(roomId: string, isEncrypted: boolean, isOneToOne: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<RoomNotificationSettings> /*throws*/ {
+async getRoomNotificationSettings(roomId: string, isEncrypted: boolean, isOneToOne: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<RoomNotificationSettings> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38487,7 +38487,7 @@ async public getRoomNotificationSettings(roomId: string, isEncrypted: boolean, i
     /**
      * Get all room IDs for which a user-defined rule exists.
      */
-async public getRoomsWithUserDefinedRules(enabled: boolean | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<Array<string>> {
+async getRoomsWithUserDefinedRules(enabled: boolean | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<Array<string>> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38518,7 +38518,7 @@ async public getRoomsWithUserDefinedRules(enabled: boolean | undefined, asyncOpt
     /**
      * Get the user defined room notification mode
      */
-async public getUserDefinedRoomNotificationMode(roomId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomNotificationMode | undefined> /*throws*/ {
+async getUserDefinedRoomNotificationMode(roomId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomNotificationMode | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38549,7 +38549,7 @@ async public getUserDefinedRoomNotificationMode(roomId: string, asyncOpts_?: { s
     /**
      * Get whether the `.m.rule.call` push rule is enabled
      */
-async public isCallEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async isCallEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38580,7 +38580,7 @@ async public isCallEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolea
     /**
      * Get whether the `.m.rule.invite_for_me` push rule is enabled
      */
-async public isInviteForMeEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async isInviteForMeEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38611,7 +38611,7 @@ async public isInviteForMeEnabled(asyncOpts_?: { signal: AbortSignal }): Promise
     /**
      * Get whether room mentions are enabled.
      */
-async public isRoomMentionEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async isRoomMentionEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38642,7 +38642,7 @@ async public isRoomMentionEnabled(asyncOpts_?: { signal: AbortSignal }): Promise
     /**
      * Get whether user mentions are enabled.
      */
-async public isUserMentionEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async isUserMentionEnabled(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38673,7 +38673,7 @@ async public isUserMentionEnabled(asyncOpts_?: { signal: AbortSignal }): Promise
     /**
      * Restore the default notification mode for a room
      */
-async public restoreDefaultRoomNotificationMode(roomId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async restoreDefaultRoomNotificationMode(roomId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38704,7 +38704,7 @@ async public restoreDefaultRoomNotificationMode(roomId: string, asyncOpts_?: { s
     /**
      * Set whether the `.m.rule.call` push rule is enabled
      */
-async public setCallEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setCallEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38735,7 +38735,7 @@ async public setCallEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal
     /**
      * Sets a custom push rule with the given actions and conditions.
      */
-async public setCustomPushRule(ruleId: string, ruleKind: RuleKind, actions: Array<Action>, conditions: Array<PushCondition>, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setCustomPushRule(ruleId: string, ruleKind: RuleKind, actions: Array<Action>, conditions: Array<PushCondition>, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38773,7 +38773,7 @@ async public setCustomPushRule(ruleId: string, ruleKind: RuleKind, actions: Arra
      * people
      * * `mode` - the new default mode
      */
-async public setDefaultRoomNotificationMode(isEncrypted: boolean, isOneToOne: boolean, mode: RoomNotificationMode, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setDefaultRoomNotificationMode(isEncrypted: boolean, isOneToOne: boolean, mode: RoomNotificationMode, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38813,7 +38813,7 @@ public setDelegate(delegate: NotificationSettingsDelegate | undefined): void {un
     /**
      * Set whether the `.m.rule.invite_for_me` push rule is enabled
      */
-async public setInviteForMeEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setInviteForMeEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38844,7 +38844,7 @@ async public setInviteForMeEnabled(enabled: boolean, asyncOpts_?: { signal: Abor
     /**
      * Set whether room mentions are enabled.
      */
-async public setRoomMentionEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setRoomMentionEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38875,7 +38875,7 @@ async public setRoomMentionEnabled(enabled: boolean, asyncOpts_?: { signal: Abor
     /**
      * Set the notification mode for a room.
      */
-async public setRoomNotificationMode(roomId: string, mode: RoomNotificationMode, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setRoomNotificationMode(roomId: string, mode: RoomNotificationMode, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38906,7 +38906,7 @@ async public setRoomNotificationMode(roomId: string, mode: RoomNotificationMode,
     /**
      * Set whether user mentions are enabled.
      */
-async public setUserMentionEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setUserMentionEnabled(enabled: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -38944,7 +38944,7 @@ async public setUserMentionEnabled(enabled: boolean, asyncOpts_?: { signal: Abor
      * * `is_one_to_one` - whether the room is a direct chat involving two
      * people
      */
-async public unmuteRoom(roomId: string, isEncrypted: boolean, isOneToOne: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async unmuteRoom(roomId: string, isEncrypted: boolean, isOneToOne: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39699,7 +39699,7 @@ public alternativeAliases(): Array<string> {
     ));
     }
     
-async public applyPowerLevelChanges(changes: RoomPowerLevelChanges, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async applyPowerLevelChanges(changes: RoomPowerLevelChanges, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39737,7 +39737,7 @@ public avatarUrl(): string | undefined {
     ));
     }
     
-async public banUser(userId: string, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async banUser(userId: string, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39765,7 +39765,7 @@ async public banUser(userId: string, reason: string | undefined, asyncOpts_?: { 
     }
     }
     
-async public canUserBan(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserBan(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39793,7 +39793,7 @@ async public canUserBan(userId: string, asyncOpts_?: { signal: AbortSignal }): P
     }
     }
     
-async public canUserInvite(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserInvite(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39821,7 +39821,7 @@ async public canUserInvite(userId: string, asyncOpts_?: { signal: AbortSignal })
     }
     }
     
-async public canUserKick(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserKick(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39849,7 +39849,7 @@ async public canUserKick(userId: string, asyncOpts_?: { signal: AbortSignal }): 
     }
     }
     
-async public canUserPinUnpin(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserPinUnpin(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39877,7 +39877,7 @@ async public canUserPinUnpin(userId: string, asyncOpts_?: { signal: AbortSignal 
     }
     }
     
-async public canUserRedactOther(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserRedactOther(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39905,7 +39905,7 @@ async public canUserRedactOther(userId: string, asyncOpts_?: { signal: AbortSign
     }
     }
     
-async public canUserRedactOwn(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserRedactOwn(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39933,7 +39933,7 @@ async public canUserRedactOwn(userId: string, asyncOpts_?: { signal: AbortSignal
     }
     }
     
-async public canUserSendMessage(userId: string, message: MessageLikeEventType, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserSendMessage(userId: string, message: MessageLikeEventType, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39961,7 +39961,7 @@ async public canUserSendMessage(userId: string, message: MessageLikeEventType, a
     }
     }
     
-async public canUserSendState(userId: string, stateEvent: StateEventType, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserSendState(userId: string, stateEvent: StateEventType, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -39989,7 +39989,7 @@ async public canUserSendState(userId: string, stateEvent: StateEventType, asyncO
     }
     }
     
-async public canUserTriggerRoomNotification(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async canUserTriggerRoomNotification(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40030,7 +40030,7 @@ public canonicalAlias(): string | undefined {
     /**
      * Remove the `ComposerDraft` stored in the state store for this room.
      */
-async public clearComposerDraft(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async clearComposerDraft(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40064,7 +40064,7 @@ async public clearComposerDraft(asyncOpts_?: { signal: AbortSignal }): Promise<v
      * This will remove all the information related to the event cache, in
      * memory and in the persisted storage, if enabled.
      */
-async public clearEventCacheStorage(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async clearEventCacheStorage(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40101,7 +40101,7 @@ async public clearEventCacheStorage(asyncOpts_?: { signal: AbortSignal }): Promi
      * room keys will be rotated automatically when necessary. This method is
      * still useful for debugging purposes.
      */
-async public discardRoomKey(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async discardRoomKey(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40150,7 +40150,7 @@ public displayName(): string | undefined {
      * Useful outside the context of a timeline, or when a timeline doesn't
      * have the full content of an event.
      */
-async public edit(eventId: string, newContent: RoomMessageEventContentWithoutRelationInterface, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async edit(eventId: string, newContent: RoomMessageEventContentWithoutRelationInterface, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40181,7 +40181,7 @@ async public edit(eventId: string, newContent: RoomMessageEventContentWithoutRel
     /**
      * Enable End-to-end encryption in this room.
      */
-async public enableEncryption(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async enableEncryption(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40238,7 +40238,7 @@ public encryptionState(): EncryptionState {
      *
      * Only left or banned-from rooms can be forgotten.
      */
-async public forget(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async forget(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40266,7 +40266,7 @@ async public forget(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throw
     }
     }
     
-async public getPowerLevels(asyncOpts_?: { signal: AbortSignal }): Promise<RoomPowerLevels> /*throws*/ {
+async getPowerLevels(asyncOpts_?: { signal: AbortSignal }): Promise<RoomPowerLevels> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40300,7 +40300,7 @@ async public getPowerLevels(asyncOpts_?: { signal: AbortSignal }): Promise<RoomP
      * [Public](`RoomVisibility::Public`) rooms are listed in the room
      * directory and can be found using it.
      */
-async public getRoomVisibility(asyncOpts_?: { signal: AbortSignal }): Promise<RoomVisibility> /*throws*/ {
+async getRoomVisibility(asyncOpts_?: { signal: AbortSignal }): Promise<RoomVisibility> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40377,7 +40377,7 @@ public id(): string {
      * * `transaction_id` - The send queue transaction identifier of the local
      * echo the send error applies to
      */
-async public ignoreDeviceTrustAndResend(devices: Map<string, Array<string>>, sendHandle: SendHandleInterface, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async ignoreDeviceTrustAndResend(devices: Map<string, Array<string>>, sendHandle: SendHandleInterface, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40412,7 +40412,7 @@ async public ignoreDeviceTrustAndResend(devices: Map<string, Array<string>>, sen
      *
      * * `user_id` - The ID of the user to ignore.
      */
-async public ignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async ignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40440,7 +40440,7 @@ async public ignoreUser(userId: string, asyncOpts_?: { signal: AbortSignal }): P
     }
     }
     
-async public inviteUserById(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async inviteUserById(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40481,7 +40481,7 @@ public invitedMembersCount(): /*u64*/bigint {
     /**
      * Get the user who created the invite, if any.
      */
-async public inviter(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMember | undefined> /*throws*/ {
+async inviter(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMember | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40509,7 +40509,7 @@ async public inviter(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMember |
     }
     }
     
-async public isDirect(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
+async isDirect(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40543,7 +40543,7 @@ async public isDirect(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
      * **Note**: this info may not be reliable if you don't set up
      * `m.room.encryption` as required state.
      */
-async public isEncrypted(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
+async isEncrypted(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40610,7 +40610,7 @@ public isSpace(): boolean {
      *
      * Only invited and left rooms can be joined via this method.
      */
-async public join(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async join(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40648,7 +40648,7 @@ public joinedMembersCount(): /*u64*/bigint {
     ));
     }
     
-async public kickUser(userId: string, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async kickUser(userId: string, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40676,7 +40676,7 @@ async public kickUser(userId: string, reason: string | undefined, asyncOpts_?: {
     }
     }
     
-async public latestEncryptionState(asyncOpts_?: { signal: AbortSignal }): Promise<EncryptionState> /*throws*/ {
+async latestEncryptionState(asyncOpts_?: { signal: AbortSignal }): Promise<EncryptionState> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40704,7 +40704,7 @@ async public latestEncryptionState(asyncOpts_?: { signal: AbortSignal }): Promis
     }
     }
     
-async public latestEvent(asyncOpts_?: { signal: AbortSignal }): Promise<EventTimelineItem | undefined> {
+async latestEvent(asyncOpts_?: { signal: AbortSignal }): Promise<EventTimelineItem | undefined> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40737,7 +40737,7 @@ async public latestEvent(asyncOpts_?: { signal: AbortSignal }): Promise<EventTim
      *
      * Only invited and joined rooms can be left.
      */
-async public leave(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async leave(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40768,7 +40768,7 @@ async public leave(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws
     /**
      * Retrieve the `ComposerDraft` stored in the state store for this room.
      */
-async public loadComposerDraft(asyncOpts_?: { signal: AbortSignal }): Promise<ComposerDraft | undefined> /*throws*/ {
+async loadComposerDraft(asyncOpts_?: { signal: AbortSignal }): Promise<ComposerDraft | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40802,7 +40802,7 @@ async public loadComposerDraft(asyncOpts_?: { signal: AbortSignal }): Promise<Co
      * Note: this does NOT unset the unread flag; it's the caller's
      * responsibility to do so, if need be.
      */
-async public markAsRead(receiptType: ReceiptType, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async markAsRead(receiptType: ReceiptType, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40830,7 +40830,7 @@ async public markAsRead(receiptType: ReceiptType, asyncOpts_?: { signal: AbortSi
     }
     }
     
-async public matrixToEventPermalink(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async matrixToEventPermalink(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40858,7 +40858,7 @@ async public matrixToEventPermalink(eventId: string, asyncOpts_?: { signal: Abor
     }
     }
     
-async public matrixToPermalink(asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
+async matrixToPermalink(asyncOpts_?: { signal: AbortSignal }): Promise<string> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40886,7 +40886,7 @@ async public matrixToPermalink(asyncOpts_?: { signal: AbortSignal }): Promise<st
     }
     }
     
-async public member(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomMember> /*throws*/ {
+async member(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomMember> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40914,7 +40914,7 @@ async public member(userId: string, asyncOpts_?: { signal: AbortSignal }): Promi
     }
     }
     
-async public memberAvatarUrl(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
+async memberAvatarUrl(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40942,7 +40942,7 @@ async public memberAvatarUrl(userId: string, asyncOpts_?: { signal: AbortSignal 
     }
     }
     
-async public memberDisplayName(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
+async memberDisplayName(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -40980,7 +40980,7 @@ async public memberDisplayName(userId: string, asyncOpts_?: { signal: AbortSigna
      * event.
      * - If the current user is not present, an error.
      */
-async public memberWithSenderInfo(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomMemberWithSenderInfo> /*throws*/ {
+async memberWithSenderInfo(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomMemberWithSenderInfo> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41008,7 +41008,7 @@ async public memberWithSenderInfo(userId: string, asyncOpts_?: { signal: AbortSi
     }
     }
     
-async public members(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMembersIteratorInterface> /*throws*/ {
+async members(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMembersIteratorInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41036,7 +41036,7 @@ async public members(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMembersI
     }
     }
     
-async public membersNoSync(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMembersIteratorInterface> /*throws*/ {
+async membersNoSync(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMembersIteratorInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41115,7 +41115,7 @@ public predecessorRoom(): PredecessorRoom | undefined {
      * Builds a `RoomPreview` from a room list item. This is intended for
      * invited, knocked or banned rooms.
      */
-async public previewRoom(via: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<RoomPreviewInterface> /*throws*/ {
+async previewRoom(via: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<RoomPreviewInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41151,7 +41151,7 @@ async public previewRoom(via: Array<string>, asyncOpts_?: { signal: AbortSignal 
      * - `false` if the room alias was already present so it couldn't be
      * published.
      */
-async public publishRoomAliasInRoomDirectory(alias: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async publishRoomAliasInRoomDirectory(alias: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41202,7 +41202,7 @@ public rawName(): string | undefined {
      * * `reason` - The reason for the event being redacted (optional). its
      * transaction ID (optional). If not given one is created.
      */
-async public redact(eventId: string, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async redact(eventId: string, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41233,7 +41233,7 @@ async public redact(eventId: string, reason: string | undefined, asyncOpts_?: { 
     /**
      * Removes the current room avatar
      */
-async public removeAvatar(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async removeAvatar(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41269,7 +41269,7 @@ async public removeAvatar(asyncOpts_?: { signal: AbortSignal }): Promise<void> /
      * room directory.
      * - `false` if the room alias didn't exist so it couldn't be removed.
      */
-async public removeRoomAliasFromRoomDirectory(alias: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async removeRoomAliasFromRoomDirectory(alias: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41309,7 +41309,7 @@ async public removeRoomAliasFromRoomDirectory(alias: string, asyncOpts_?: { sign
      * * `score` - The score to rate this content as where -100 is most
      * offensive and 0 is inoffensive (optional).
      */
-async public reportContent(eventId: string, score: /*i32*/number | undefined, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async reportContent(eventId: string, score: /*i32*/number | undefined, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41349,7 +41349,7 @@ async public reportContent(eventId: string, score: /*i32*/number | undefined, re
      *
      * Returns an error if the room is not found or on rate limit
      */
-async public reportRoom(reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async reportRoom(reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41377,7 +41377,7 @@ async public reportRoom(reason: string | undefined, asyncOpts_?: { signal: Abort
     }
     }
     
-async public resetPowerLevels(asyncOpts_?: { signal: AbortSignal }): Promise<RoomPowerLevels> /*throws*/ {
+async resetPowerLevels(asyncOpts_?: { signal: AbortSignal }): Promise<RoomPowerLevels> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41409,7 +41409,7 @@ async public resetPowerLevels(asyncOpts_?: { signal: AbortSignal }): Promise<Roo
      * Return a debug representation for the internal room events data
      * structure, one line per entry in the resulting vector.
      */
-async public roomEventsDebugString(asyncOpts_?: { signal: AbortSignal }): Promise<Array<string>> /*throws*/ {
+async roomEventsDebugString(asyncOpts_?: { signal: AbortSignal }): Promise<Array<string>> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41437,7 +41437,7 @@ async public roomEventsDebugString(asyncOpts_?: { signal: AbortSignal }): Promis
     }
     }
     
-async public roomInfo(asyncOpts_?: { signal: AbortSignal }): Promise<RoomInfo> /*throws*/ {
+async roomInfo(asyncOpts_?: { signal: AbortSignal }): Promise<RoomInfo> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41469,7 +41469,7 @@ async public roomInfo(asyncOpts_?: { signal: AbortSignal }): Promise<RoomInfo> /
      * Store the given `ComposerDraft` in the state store using the current
      * room id, as identifier.
      */
-async public saveComposerDraft(draft: ComposerDraft, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async saveComposerDraft(draft: ComposerDraft, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41510,7 +41510,7 @@ async public saveComposerDraft(draft: ComposerDraft, asyncOpts_?: { signal: Abor
      * users of the room members first. And then later on the user can
      * invite more users to the call.
      */
-async public sendCallNotification(callId: string, application: RtcApplicationType, notifyType: NotifyType, mentions: Mentions, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async sendCallNotification(callId: string, application: RtcApplicationType, notifyType: NotifyType, mentions: Mentions, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41549,7 +41549,7 @@ async public sendCallNotification(callId: string, application: RtcApplicationTyp
      * - is this a DM room -> ring
      * - is this a group with more than one other member -> notify
      */
-async public sendCallNotificationIfNeeded(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async sendCallNotificationIfNeeded(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41580,7 +41580,7 @@ async public sendCallNotificationIfNeeded(asyncOpts_?: { signal: AbortSignal }):
     /**
      * Send the current users live location beacon in the room.
      */
-async public sendLiveLocation(geoUri: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async sendLiveLocation(geoUri: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41617,7 +41617,7 @@ async public sendLiveLocation(geoUri: string, asyncOpts_?: { signal: AbortSignal
      *
      * * `content` - The content of the event to send encoded as JSON string.
      */
-async public sendRaw(eventType: string, content: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async sendRaw(eventType: string, content: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41645,7 +41645,7 @@ async public sendRaw(eventType: string, content: string, asyncOpts_?: { signal: 
     }
     }
     
-async public setIsFavourite(isFavourite: boolean, tagOrder: /*f64*/number | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setIsFavourite(isFavourite: boolean, tagOrder: /*f64*/number | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41673,7 +41673,7 @@ async public setIsFavourite(isFavourite: boolean, tagOrder: /*f64*/number | unde
     }
     }
     
-async public setIsLowPriority(isLowPriority: boolean, tagOrder: /*f64*/number | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setIsLowPriority(isLowPriority: boolean, tagOrder: /*f64*/number | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41704,7 +41704,7 @@ async public setIsLowPriority(isLowPriority: boolean, tagOrder: /*f64*/number | 
     /**
      * Sets a new name to the room.
      */
-async public setName(name: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setName(name: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41735,7 +41735,7 @@ async public setName(name: string, asyncOpts_?: { signal: AbortSignal }): Promis
     /**
      * Sets a new topic in the room.
      */
-async public setTopic(topic: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setTopic(topic: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41767,7 +41767,7 @@ async public setTopic(topic: string, asyncOpts_?: { signal: AbortSignal }): Prom
      * Set (or unset) a flag on the room to indicate that the user has
      * explicitly marked it as unread.
      */
-async public setUnreadFlag(newValue: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async setUnreadFlag(newValue: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41798,7 +41798,7 @@ async public setUnreadFlag(newValue: boolean, asyncOpts_?: { signal: AbortSignal
     /**
      * Start the current users live location share in the room.
      */
-async public startLiveLocationShare(durationMillis: /*u64*/bigint, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async startLiveLocationShare(durationMillis: /*u64*/bigint, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41829,7 +41829,7 @@ async public startLiveLocationShare(durationMillis: /*u64*/bigint, asyncOpts_?: 
     /**
      * Stop the current users live location share in the room.
      */
-async public stopLiveLocationShare(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async stopLiveLocationShare(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41857,7 +41857,7 @@ async public stopLiveLocationShare(asyncOpts_?: { signal: AbortSignal }): Promis
     }
     }
     
-async public subscribeToIdentityStatusChanges(listener: IdentityStatusChangeListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> /*throws*/ {
+async subscribeToIdentityStatusChanges(listener: IdentityStatusChangeListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41893,7 +41893,7 @@ async public subscribeToIdentityStatusChanges(listener: IdentityStatusChangeList
      * when subscribing, along with a [`TaskHandle`] to cancel the
      * subscription.
      */
-async public subscribeToKnockRequests(listener: KnockRequestsListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> /*throws*/ {
+async subscribeToKnockRequests(listener: KnockRequestsListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -41980,7 +41980,7 @@ public successorRoom(): SuccessorRoom | undefined {
     ));
     }
     
-async public suggestedRoleForUser(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomMemberRole> /*throws*/ {
+async suggestedRoleForUser(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<RoomMemberRole> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42012,7 +42012,7 @@ async public suggestedRoleForUser(userId: string, asyncOpts_?: { signal: AbortSi
      * Create a timeline with a default configuration, i.e. a live timeline
      * with read receipts and read marker tracking.
      */
-async public timeline(asyncOpts_?: { signal: AbortSignal }): Promise<TimelineInterface> /*throws*/ {
+async timeline(asyncOpts_?: { signal: AbortSignal }): Promise<TimelineInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42043,7 +42043,7 @@ async public timeline(asyncOpts_?: { signal: AbortSignal }): Promise<TimelineInt
     /**
      * Build a new timeline instance with the given configuration.
      */
-async public timelineWithConfiguration(configuration: TimelineConfiguration, asyncOpts_?: { signal: AbortSignal }): Promise<TimelineInterface> /*throws*/ {
+async timelineWithConfiguration(configuration: TimelineConfiguration, asyncOpts_?: { signal: AbortSignal }): Promise<TimelineInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42081,7 +42081,7 @@ public topic(): string | undefined {
     ));
     }
     
-async public typingNotice(isTyping: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async typingNotice(isTyping: boolean, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42109,7 +42109,7 @@ async public typingNotice(isTyping: boolean, asyncOpts_?: { signal: AbortSignal 
     }
     }
     
-async public unbanUser(userId: string, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async unbanUser(userId: string, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42142,7 +42142,7 @@ async public unbanUser(userId: string, reason: string | undefined, asyncOpts_?: 
      *
      * Note that publishing the alias in the room directory is done separately.
      */
-async public updateCanonicalAlias(alias: string | undefined, altAliases: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async updateCanonicalAlias(alias: string | undefined, altAliases: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42173,7 +42173,7 @@ async public updateCanonicalAlias(alias: string | undefined, altAliases: Array<s
     /**
      * Update room history visibility for this room.
      */
-async public updateHistoryVisibility(visibility: RoomHistoryVisibility, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async updateHistoryVisibility(visibility: RoomHistoryVisibility, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42204,7 +42204,7 @@ async public updateHistoryVisibility(visibility: RoomHistoryVisibility, asyncOpt
     /**
      * Update the join rule for this room.
      */
-async public updateJoinRules(newRule: JoinRule, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async updateJoinRules(newRule: JoinRule, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42232,7 +42232,7 @@ async public updateJoinRules(newRule: JoinRule, asyncOpts_?: { signal: AbortSign
     }
     }
     
-async public updatePowerLevelsForUsers(updates: Array<UserPowerLevelUpdate>, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async updatePowerLevelsForUsers(updates: Array<UserPowerLevelUpdate>, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42263,7 +42263,7 @@ async public updatePowerLevelsForUsers(updates: Array<UserPowerLevelUpdate>, asy
     /**
      * Update the room's visibility in the room directory.
      */
-async public updateRoomVisibility(visibility: RoomVisibility, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async updateRoomVisibility(visibility: RoomVisibility, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42306,7 +42306,7 @@ async public updateRoomVisibility(visibility: RoomVisibility, asyncOpts_?: { sig
      * content repository
      * * `media_info` - The media info used as avatar image info.
      */
-async public uploadAvatar(mimeType: string, data: ArrayBuffer, mediaInfo: ImageInfo | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async uploadAvatar(mimeType: string, data: ArrayBuffer, mediaInfo: ImageInfo | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42346,7 +42346,7 @@ async public uploadAvatar(mimeType: string, data: ArrayBuffer, mediaInfo: ImageI
      * * `transaction_id` - The send queue transaction identifier of the local
      * echo the send error applies to
      */
-async public withdrawVerificationAndResend(userIds: Array<string>, sendHandle: SendHandleInterface, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async withdrawVerificationAndResend(userIds: Array<string>, sendHandle: SendHandleInterface, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42521,7 +42521,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     /**
      * Get whether the search is at the last page.
      */
-async public isAtLastPage(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async isAtLastPage(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42552,7 +42552,7 @@ async public isAtLastPage(asyncOpts_?: { signal: AbortSignal }): Promise<boolean
     /**
      * Get the number of pages that have been loaded so far.
      */
-async public loadedPages(asyncOpts_?: { signal: AbortSignal }): Promise</*u32*/number> /*throws*/ {
+async loadedPages(asyncOpts_?: { signal: AbortSignal }): Promise</*u32*/number> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42583,7 +42583,7 @@ async public loadedPages(asyncOpts_?: { signal: AbortSignal }): Promise</*u32*/n
     /**
      * Asks the server for the next page of the current search.
      */
-async public nextPage(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async nextPage(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42615,7 +42615,7 @@ async public nextPage(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*thr
      * Registers a callback to receive new search results when starting a
      * search or getting new paginated results.
      */
-async public results(listener: RoomDirectorySearchEntriesListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> {
+async results(listener: RoomDirectorySearchEntriesListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -42655,7 +42655,7 @@ async public results(listener: RoomDirectorySearchEntriesListener, asyncOpts_?: 
      *
      * This method will clear the current search results and start a new one.
      */
-async public search(filter: string | undefined, batchSize: /*u32*/number, viaServerName: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async search(filter: string | undefined, batchSize: /*u32*/number, viaServerName: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -43173,7 +43173,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     
 
     
-async public allRooms(asyncOpts_?: { signal: AbortSignal }): Promise<RoomListInterface> /*throws*/ {
+async allRooms(asyncOpts_?: { signal: AbortSignal }): Promise<RoomListInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -43615,7 +43615,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     /**
      * Forget the room if we had access to it, and it was left or banned.
      */
-async public forget(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async forget(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -43661,7 +43661,7 @@ public info(): RoomPreviewInfo /*throws*/ {
     /**
      * Get the user who created the invite, if any.
      */
-async public inviter(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMember | undefined> {
+async inviter(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMember | undefined> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -43698,7 +43698,7 @@ async public inviter(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMember |
      *
      * Will return an error otherwise.
      */
-async public leave(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async leave(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -43729,7 +43729,7 @@ async public leave(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws
     /**
      * Get the membership details for the current user.
      */
-async public ownMembershipDetails(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMemberWithSenderInfo | undefined> {
+async ownMembershipDetails(asyncOpts_?: { signal: AbortSignal }): Promise<RoomMemberWithSenderInfo | undefined> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -43885,7 +43885,7 @@ public cancel(): void {uniffiCaller.rustCall(
      *
      * If the sending had been cancelled, will return immediately.
      */
-async public join(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async join(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44053,7 +44053,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
      * This has an effect only on the first call; subsequent calls will always
      * return `false`.
      */
-async public abort(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async abort(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44095,7 +44095,7 @@ async public abort(asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*thr
      * * `transaction_id` - The send queue transaction identifier of the local
      * echo that should be unwedged.
      */
-async public tryResend(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async tryResend(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44261,7 +44261,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     /**
      * Accept the previously acknowledged verification request
      */
-async public acceptVerificationRequest(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async acceptVerificationRequest(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44295,7 +44295,7 @@ async public acceptVerificationRequest(asyncOpts_?: { signal: AbortSignal }): Pr
      * * `sender_id` - The user requesting verification.
      * * `flow_id` - - The ID that uniquely identifies the verification flow.
      */
-async public acknowledgeVerificationRequest(senderId: string, flowId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async acknowledgeVerificationRequest(senderId: string, flowId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44326,7 +44326,7 @@ async public acknowledgeVerificationRequest(senderId: string, flowId: string, as
     /**
      * Confirm that the short auth strings match on both sides.
      */
-async public approveVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async approveVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44357,7 +44357,7 @@ async public approveVerification(asyncOpts_?: { signal: AbortSignal }): Promise<
     /**
      * Cancel the current verification request
      */
-async public cancelVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async cancelVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44388,7 +44388,7 @@ async public cancelVerification(asyncOpts_?: { signal: AbortSignal }): Promise<v
     /**
      * Reject the short auth string
      */
-async public declineVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async declineVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44419,7 +44419,7 @@ async public declineVerification(asyncOpts_?: { signal: AbortSignal }): Promise<
     /**
      * Request verification for the current device
      */
-async public requestDeviceVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async requestDeviceVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44450,7 +44450,7 @@ async public requestDeviceVerification(asyncOpts_?: { signal: AbortSignal }): Pr
     /**
      * Request verification for the given user
      */
-async public requestUserVerification(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async requestUserVerification(userId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44491,7 +44491,7 @@ public setDelegate(delegate: SessionVerificationControllerDelegate | undefined):
      * Transition the current verification request into a SAS verification
      * flow.
      */
-async public startSasVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async startSasVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -44931,7 +44931,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     /**
      * Completes the SSO login process.
      */
-async public finish(callbackUrl: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async finish(callbackUrl: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45086,7 +45086,7 @@ public roomListService(): RoomListServiceInterface {
     ));
     }
     
-async public start(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async start(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45125,7 +45125,7 @@ public state(listener: SyncServiceStateObserver): TaskHandleInterface {
     ));
     }
     
-async public stop(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async stop(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45257,7 +45257,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     
 
     
-async public finish(asyncOpts_?: { signal: AbortSignal }): Promise<SyncServiceInterface> /*throws*/ {
+async finish(asyncOpts_?: { signal: AbortSignal }): Promise<SyncServiceInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45775,7 +45775,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     
 
     
-async public addListener(listener: TimelineListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> {
+async addListener(listener: TimelineListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45814,7 +45814,7 @@ public createMessageContent(msgType: MessageType): RoomMessageEventContentWithou
     ));
     }
     
-async public createPoll(question: string, answers: Array<string>, maxSelections: /*u8*/number, pollKind: PollKind, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async createPoll(question: string, answers: Array<string>, maxSelections: /*u8*/number, pollKind: PollKind, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45852,7 +45852,7 @@ async public createPoll(question: string, answers: Array<string>, maxSelections:
      * Returns whether the edit did happen. It can only return false for
      * local events that are being processed.
      */
-async public edit(eventOrTransactionId: EventOrTransactionId, newContent: EditedContent, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async edit(eventOrTransactionId: EventOrTransactionId, newContent: EditedContent, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45880,7 +45880,7 @@ async public edit(eventOrTransactionId: EventOrTransactionId, newContent: Edited
     }
     }
     
-async public endPoll(pollStartEventId: string, text: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async endPoll(pollStartEventId: string, text: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45908,7 +45908,7 @@ async public endPoll(pollStartEventId: string, text: string, asyncOpts_?: { sign
     }
     }
     
-async public fetchDetailsForEvent(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async fetchDetailsForEvent(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45936,7 +45936,7 @@ async public fetchDetailsForEvent(eventId: string, asyncOpts_?: { signal: AbortS
     }
     }
     
-async public fetchMembers(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async fetchMembers(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -45974,7 +45974,7 @@ async public fetchMembers(asyncOpts_?: { signal: AbortSignal }): Promise<void> {
      * possible, instead of just storing IDs and coming back to the timeline
      * object to look up items.
      */
-async public getEventTimelineItemByEventId(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<EventTimelineItem> /*throws*/ {
+async getEventTimelineItemByEventId(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<EventTimelineItem> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46008,7 +46008,7 @@ async public getEventTimelineItemByEventId(eventId: string, asyncOpts_?: { signa
      * This will return an `InReplyToDetails` object that contains the details
      * which will either be ready or an error.
      */
-async public loadReplyDetails(eventIdStr: string, asyncOpts_?: { signal: AbortSignal }): Promise<InReplyToDetailsInterface> /*throws*/ {
+async loadReplyDetails(eventIdStr: string, asyncOpts_?: { signal: AbortSignal }): Promise<InReplyToDetailsInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46044,7 +46044,7 @@ async public loadReplyDetails(eventIdStr: string, asyncOpts_?: { signal: AbortSi
      * reply also belongs to the unthreaded timeline. No threaded receipt
      * will be sent here (see also #3123).
      */
-async public markAsRead(receiptType: ReceiptType, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async markAsRead(receiptType: ReceiptType, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46077,7 +46077,7 @@ async public markAsRead(receiptType: ReceiptType, asyncOpts_?: { signal: AbortSi
      *
      * Returns whether we hit the start of the timeline or not.
      */
-async public paginateBackwards(numEvents: /*u16*/number, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async paginateBackwards(numEvents: /*u16*/number, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46110,7 +46110,7 @@ async public paginateBackwards(numEvents: /*u16*/number, asyncOpts_?: { signal: 
      *
      * Returns whether we hit the end of the timeline or not.
      */
-async public paginateForwards(numEvents: /*u16*/number, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async paginateForwards(numEvents: /*u16*/number, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46145,7 +46145,7 @@ async public paginateForwards(numEvents: /*u16*/number, asyncOpts_?: { signal: A
      * Returns `true` if we sent the request, `false` if the event was already
      * pinned.
      */
-async public pinEvent(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async pinEvent(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46184,7 +46184,7 @@ async public pinEvent(eventId: string, asyncOpts_?: { signal: AbortSignal }): Pr
      *
      * Will return an error if the event couldn't be redacted.
      */
-async public redactEvent(eventOrTransactionId: EventOrTransactionId, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async redactEvent(eventOrTransactionId: EventOrTransactionId, reason: string | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46228,7 +46228,7 @@ public retryDecryption(sessionIds: Array<string>): void {uniffiCaller.rustCall(
      * Returns an abort handle that allows to abort sending, if it hasn't
      * happened yet.
      */
-async public send(msg: RoomMessageEventContentWithoutRelationInterface, asyncOpts_?: { signal: AbortSignal }): Promise<SendHandleInterface> /*throws*/ {
+async send(msg: RoomMessageEventContentWithoutRelationInterface, asyncOpts_?: { signal: AbortSignal }): Promise<SendHandleInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46302,7 +46302,7 @@ public sendImage(params: UploadParameters, thumbnailPath: string | undefined, im
     ));
     }
     
-async public sendLocation(body: string, geoUri: string, description: string | undefined, zoomLevel: /*u8*/number | undefined, assetType: AssetType | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async sendLocation(body: string, geoUri: string, description: string | undefined, zoomLevel: /*u8*/number | undefined, assetType: AssetType | undefined, asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46330,7 +46330,7 @@ async public sendLocation(body: string, geoUri: string, description: string | un
     }
     }
     
-async public sendPollResponse(pollStartEventId: string, answers: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async sendPollResponse(pollStartEventId: string, answers: Array<string>, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46358,7 +46358,7 @@ async public sendPollResponse(pollStartEventId: string, answers: Array<string>, 
     }
     }
     
-async public sendReadReceipt(receiptType: ReceiptType, eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async sendReadReceipt(receiptType: ReceiptType, eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46393,7 +46393,7 @@ async public sendReadReceipt(receiptType: ReceiptType, eventId: string, asyncOpt
      * reply so that clients that support threads can render the reply
      * inside the thread.
      */
-async public sendReply(msg: RoomMessageEventContentWithoutRelationInterface, replyParams: ReplyParameters, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async sendReply(msg: RoomMessageEventContentWithoutRelationInterface, replyParams: ReplyParameters, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46453,7 +46453,7 @@ public sendVoiceMessage(params: UploadParameters, audioInfo: AudioInfo, waveform
     ));
     }
     
-async public subscribeToBackPaginationStatus(listener: PaginationStatusListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> /*throws*/ {
+async subscribeToBackPaginationStatus(listener: PaginationStatusListener, asyncOpts_?: { signal: AbortSignal }): Promise<TaskHandleInterface> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46494,7 +46494,7 @@ async public subscribeToBackPaginationStatus(listener: PaginationStatusListener,
      * Ensures that only one reaction is sent at a time to avoid race
      * conditions and spamming the homeserver with requests.
      */
-async public toggleReaction(itemId: EventOrTransactionId, key: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async toggleReaction(itemId: EventOrTransactionId, key: string, asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -46529,7 +46529,7 @@ async public toggleReaction(itemId: EventOrTransactionId, key: string, asyncOpts
      * Returns `true` if we sent the request, `false` if the event wasn't
      * pinned
      */
-async public unpinEvent(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
+async unpinEvent(eventId: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -47516,7 +47516,7 @@ public masterKey(): string | undefined {
      * UIs should display a warning to the user when encountering an identity
      * which is not verified and is in pin violation.
      */
-async public pin(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async pin(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -47567,7 +47567,7 @@ public wasPreviouslyVerified(): boolean {
      * reported to the user. In order to remove this notice users have to
      * verify again or to withdraw the verification requirement.
      */
-async public withdrawVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
+async withdrawVerification(asyncOpts_?: { signal: AbortSignal }): Promise<void> /*throws*/ {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -47702,7 +47702,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
     
 
     
-async public run(room: RoomInterface, capabilitiesProvider: WidgetCapabilitiesProvider, asyncOpts_?: { signal: AbortSignal }): Promise<void> {
+async run(room: RoomInterface, capabilitiesProvider: WidgetCapabilitiesProvider, asyncOpts_?: { signal: AbortSignal }): Promise<void> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -47856,7 +47856,7 @@ private constructor(pointer: UnsafeMutableRawPointer) {
      *
      * Returns `None` if the widget driver is no longer running.
      */
-async public recv(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> {
+async recv(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefined> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(
@@ -47888,7 +47888,7 @@ async public recv(asyncOpts_?: { signal: AbortSignal }): Promise<string | undefi
      *
      * Returns `false` if the widget driver is no longer running.
      */
-async public send(msg: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
+async send(msg: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
     const __stack = uniffiIsDebug ? new Error().stack : undefined;
     try {
         return await uniffiRustCallAsync(

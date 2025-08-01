@@ -118,10 +118,10 @@ let rust_sdk_init () =
          Matrix_sdk2.Matrix_sdk_base.uniffiEnsureInitialized () ;
          Matrix_sdk2.Matrix_sdk_common.uniffiEnsureInitialized () ;
          Matrix_sdk2.Matrix_sdk_crypto.uniffiEnsureInitialized () ;
-         (* Matrix_sdk2.Matrix_sdk_ffi.uniffiEnsureInitialized(); *)
+         Matrix_sdk2.Matrix_sdk_ffi.uniffiEnsureInitialized();
          Matrix_sdk2.Matrix_sdk_ui.uniffiEnsureInitialized () ;
 
-         (* let client_builder = Matrix_sdk2.Matrix_sdk_ffi.ClientBuilder.make () in Js.log client_builder *)
+         let client_builder = Matrix_sdk2.Matrix_sdk_ffi.ClientBuilder.make () in Js.log client_builder;
          Js.Promise.resolve () )
   |> ignore
 
