@@ -94,23 +94,39 @@ let update_route_and_navigate model = function
       ( updated_model
       , Tea.Cmd.batch [cmd; location_of_route route |> Tea.Navigation.newUrl] )
 
+type wasm_url
+
+type init_wasm_params = {module_or_path: wasm_url}
+
+external init_wasm : init_wasm_params -> unit Js.Promise.t = "default"
+[@@mel.module "/ts/wasm-bindgen/index.js"]
+
+external wasm_path : wasm_url = "default"
+[@@mel.module "/ts/wasm-bindgen/index_bg.wasm?url"]
+
 let rust_sdk_init () =
-  (* Matrix_sdk2.Matrix_sdk._default |> Matrix_sdk2.Matrix_sdk.AnonymousInterface4.initialize; *)
-  (* Matrix_sdk2.Matrix_sdk_base._default |> Matrix_sdk2.Matrix_sdk_base.AnonymousInterface2.initialize; *)
-  (* Matrix_sdk2.Matrix_sdk_common._default |> Matrix_sdk2.Matrix_sdk_common.AnonymousInterface2.initialize; *)
-  (* Matrix_sdk2.Matrix_sdk_crypto._default |> Matrix_sdk2.Matrix_sdk_crypto.AnonymousInterface3.initialize; *)
-  (* Matrix_sdk2.Matrix_sdk_ffi._default |> Matrix_sdk2.Matrix_sdk_ffi.AnonymousInterface192.initialize; *)
-  (* Matrix_sdk2.Matrix_sdk_ui._default |> Matrix_sdk2.Matrix_sdk_ui.AnonymousInterface2.initialize *)
-  (* Matrix_sdk2.Matrix_sdk.uniffiEnsureInitialized (); *)
-  (* Matrix_sdk2.Matrix_sdk_base.uniffiEnsureInitialized(); *)
-  (* Matrix_sdk2.Matrix_sdk_common.uniffiEnsureInitialized(); *)
-  (* Matrix_sdk2.Matrix_sdk_crypto.uniffiEnsureInitialized(); *)
-  (* Matrix_sdk2.Matrix_sdk_ffi.uniffiEnsureInitialized(); *)
-  (* Matrix_sdk2.Matrix_sdk_ui.uniffiEnsureInitialized() *)
-  let client_builder = Matrix_sdk2.Matrix_sdk_ffi.ClientBuilder.make () in Js.log client_builder
+  init_wasm {module_or_path= wasm_path}
+  |> Js.Promise.then_ (fun () ->
+         (* Matrix_sdk2.Matrix_sdk._default |> Matrix_sdk2.Matrix_sdk.AnonymousInterface4.initialize; *)
+         (* Matrix_sdk2.Matrix_sdk_base._default |> Matrix_sdk2.Matrix_sdk_base.AnonymousInterface2.initialize; *)
+         (* Matrix_sdk2.Matrix_sdk_common._default |> Matrix_sdk2.Matrix_sdk_common.AnonymousInterface2.initialize; *)
+         (* Matrix_sdk2.Matrix_sdk_crypto._default |> Matrix_sdk2.Matrix_sdk_crypto.AnonymousInterface3.initialize; *)
+         (* Matrix_sdk2.Matrix_sdk_ffi._default |> Matrix_sdk2.Matrix_sdk_ffi.AnonymousInterface192.initialize; *)
+         (* Matrix_sdk2.Matrix_sdk_ui._default |> Matrix_sdk2.Matrix_sdk_ui.AnonymousInterface2.initialize *)
+
+         Matrix_sdk2.Matrix_sdk.uniffiEnsureInitialized () ;
+         Matrix_sdk2.Matrix_sdk_base.uniffiEnsureInitialized () ;
+         Matrix_sdk2.Matrix_sdk_common.uniffiEnsureInitialized () ;
+         Matrix_sdk2.Matrix_sdk_crypto.uniffiEnsureInitialized () ;
+         (* Matrix_sdk2.Matrix_sdk_ffi.uniffiEnsureInitialized(); *)
+         Matrix_sdk2.Matrix_sdk_ui.uniffiEnsureInitialized () ;
+
+         (* let client_builder = Matrix_sdk2.Matrix_sdk_ffi.ClientBuilder.make () in Js.log client_builder *)
+         Js.Promise.resolve () )
+  |> ignore
 
 let init () location =
-  rust_sdk_init ();
+  rust_sdk_init () ;
   Matrix.Client.set_client @@ Matrix.Client.create_client true ;
   let auth_cmd = Auth.init () in
   let model =

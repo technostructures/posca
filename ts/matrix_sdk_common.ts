@@ -113,7 +113,7 @@ const FfiConverterTypeShieldStateCode = (() => {
  *
  * It also initializes the machinery to enable Rust to talk back to Javascript.
  */
-function uniffiEnsureInitialized() {
+export function uniffiEnsureInitialized() {
     // Get the bindings contract version from our ComponentInterface
     const bindingsContractVersion = 29;
     // Get the scaffolding contract version by calling the into the dylib

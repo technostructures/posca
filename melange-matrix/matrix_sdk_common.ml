@@ -24,20 +24,20 @@ module AnonymousInterface4 =
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> ShieldStateCode.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((ShieldStateCode.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((ShieldStateCode.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> ShieldStateCode.t
-        = "lift"[@@send ]
+        = "lift"[@@mel.send ]
     external lower :
       t -> value:((ShieldStateCode.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-        = "lower"[@@send ]
+        = "lower"[@@mel.send ]
   end
 module AnonymousInterface1 =
   struct
@@ -46,23 +46,23 @@ module AnonymousInterface1 =
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> ShieldStateCode.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((ShieldStateCode.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((ShieldStateCode.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              ShieldStateCode.t = "lift"[@@send ]
+              ShieldStateCode.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((ShieldStateCode.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     type nonrec t
     external get_FfiConverterTypeShieldStateCode :
@@ -82,23 +82,23 @@ module AnonymousInterface2 =
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> ShieldStateCode.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((ShieldStateCode.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((ShieldStateCode.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              ShieldStateCode.t = "lift"[@@send ]
+              ShieldStateCode.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((ShieldStateCode.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     module AnonymousInterface1 =
       struct
@@ -108,23 +108,23 @@ module AnonymousInterface2 =
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) -> ShieldStateCode.t
-                = "read"[@@send ]
+                = "read"[@@mel.send ]
             external write :
               t ->
                 value:((ShieldStateCode.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((ShieldStateCode.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  ShieldStateCode.t = "lift"[@@send ]
+                  ShieldStateCode.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((ShieldStateCode.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         type nonrec t
         external get_FfiConverterTypeShieldStateCode :
@@ -139,7 +139,7 @@ module AnonymousInterface2 =
             -> t = ""[@@obj ]
       end
     type nonrec t
-    external initialize : t -> unit = "initialize"[@@send ]
+    external initialize : t -> unit = "initialize"[@@mel.send ]
     external get_converters : t -> AnonymousInterface1.t = "converters"
     [@@get ]
     external set_converters :
@@ -150,7 +150,7 @@ module AnonymousInterface2 =
     [@@obj ]
   end
 external uniffiEnsureInitialized : unit -> unit = "uniffiEnsureInitialized"
-[@@module "matrix_sdk_common"][@@val ]
-external _default : AnonymousInterface2.t Readonly.t = "default"[@@module
+[@@mel.module "matrix_sdk_common"][@@val ]
+external _default : AnonymousInterface2.t Readonly.t = "default"[@@mel.module
                                                                   "matrix_sdk_common"]
 [@@val ]

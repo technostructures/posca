@@ -11,23 +11,23 @@ module rec AnonymousInterface1:
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> EncryptionState.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((EncryptionState.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((EncryptionState.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              EncryptionState.t = "lift"[@@send ]
+              EncryptionState.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((EncryptionState.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     and AnonymousInterface6:
       sig
@@ -35,23 +35,23 @@ module rec AnonymousInterface1:
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) -> MediaRetentionPolicy.t
-            = "read"[@@send ]
+            = "read"[@@mel.send ]
         external write :
           t ->
             value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              MediaRetentionPolicy.t = "lift"[@@send ]
+              MediaRetentionPolicy.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     type nonrec t
     external get_FfiConverterTypeEncryptionState :
@@ -82,23 +82,23 @@ and AnonymousInterface2:
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) -> EncryptionState.t
-                = "read"[@@send ]
+                = "read"[@@mel.send ]
             external write :
               t ->
                 value:((EncryptionState.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((EncryptionState.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  EncryptionState.t = "lift"[@@send ]
+                  EncryptionState.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((EncryptionState.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         and AnonymousInterface6:
           sig
@@ -106,24 +106,24 @@ and AnonymousInterface2:
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-                  MediaRetentionPolicy.t = "read"[@@send ]
+                  MediaRetentionPolicy.t = "read"[@@mel.send ]
             external write :
               t ->
                 value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t ->
                 value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  MediaRetentionPolicy.t = "lift"[@@send ]
+                  MediaRetentionPolicy.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         type nonrec t
         external get_FfiConverterTypeEncryptionState :
@@ -150,23 +150,23 @@ and AnonymousInterface2:
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> EncryptionState.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((EncryptionState.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((EncryptionState.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              EncryptionState.t = "lift"[@@send ]
+              EncryptionState.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((EncryptionState.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     and AnonymousInterface6:
       sig
@@ -174,26 +174,26 @@ and AnonymousInterface2:
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) -> MediaRetentionPolicy.t
-            = "read"[@@send ]
+            = "read"[@@mel.send ]
         external write :
           t ->
             value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              MediaRetentionPolicy.t = "lift"[@@send ]
+              MediaRetentionPolicy.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     type nonrec t
-    external initialize : t -> unit = "initialize"[@@send ]
+    external initialize : t -> unit = "initialize"[@@mel.send ]
     external get_converters : t -> AnonymousInterface1.t = "converters"
     [@@get ]
     external set_converters :
@@ -208,42 +208,42 @@ and AnonymousInterface4:
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> EncryptionState.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((EncryptionState.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((EncryptionState.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> EncryptionState.t
-        = "lift"[@@send ]
+        = "lift"[@@mel.send ]
     external lower :
       t -> value:((EncryptionState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-        = "lower"[@@send ]
+        = "lower"[@@mel.send ]
   end
 and AnonymousInterface6:
   sig
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> MediaRetentionPolicy.t
-        = "read"[@@send ]
+        = "read"[@@mel.send ]
     external write :
       t ->
         value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t ->
         value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-          MediaRetentionPolicy.t = "lift"[@@send ]
+          MediaRetentionPolicy.t = "lift"[@@mel.send ]
     external lower :
       t ->
         value:((MediaRetentionPolicy.t)[@ns.namedArgLoc ]) ->
-          UniffiByteArray.t = "lower"[@@send ]
+          UniffiByteArray.t = "lower"[@@mel.send ]
   end
 and AnonymousInterface7:
   sig
@@ -253,15 +253,15 @@ and AnonymousInterface7:
         partial:(((MediaRetentionPolicy.t Partial.t,
                     (MediaRetentionPolicy.t, never) Omit.t Required.t)
                     Intersection.t2)[@ns.namedArgLoc ])
-          -> MediaRetentionPolicy.t = "create"[@@send ]
+          -> MediaRetentionPolicy.t = "create"[@@mel.send ]
     external new' :
       t ->
         partial:(((MediaRetentionPolicy.t Partial.t,
                     (MediaRetentionPolicy.t, never) Omit.t Required.t)
                     Intersection.t2)[@ns.namedArgLoc ])
-          -> MediaRetentionPolicy.t = "new"[@@send ]
+          -> MediaRetentionPolicy.t = "new"[@@mel.send ]
     external defaults : t -> MediaRetentionPolicy.t Partial.t = "defaults"
-    [@@send ]
+    [@@mel.send ]
     external make :
       create:(((MediaRetentionPolicy.t Partial.t,
                  (MediaRetentionPolicy.t, never) Omit.t Required.t)
@@ -318,11 +318,11 @@ and MediaRetentionPolicy:
     type nonrec t = AnonymousInterface8.t
   end
 external mediaRetentionPolicy :
-  AnonymousInterface7.t Readonly.t = "MediaRetentionPolicy"[@@module
+  AnonymousInterface7.t Readonly.t = "MediaRetentionPolicy"[@@mel.module
                                                              "matrix_sdk_base"]
 [@@val ]
 external uniffiEnsureInitialized : unit -> unit = "uniffiEnsureInitialized"
-[@@module "matrix_sdk_base"]
-external _default : AnonymousInterface2.t Readonly.t = "default"[@@module
+[@@mel.module "matrix_sdk_base"]
+external _default : AnonymousInterface2.t Readonly.t = "default"[@@mel.module
                                                                   "matrix_sdk_base"]
 [@@val ]

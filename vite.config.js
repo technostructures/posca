@@ -26,6 +26,16 @@ export default defineConfig({
       },
     },
   },
+  resolve: {
+    alias: {
+      "matrix_sdk": path.resolve(process.cwd(), "ts/matrix_sdk.ts"),
+      "matrix_sdk_base": path.resolve(process.cwd(), "ts/matrix_sdk_base.ts"),
+      "matrix_sdk_common": path.resolve(process.cwd(), "ts/matrix_sdk_common.ts"),
+      "matrix_sdk_crypto": path.resolve(process.cwd(), "ts/matrix_sdk_crypto.ts"),
+      "matrix_sdk_ffi": path.resolve(process.cwd(), "ts/matrix_sdk_ffi.ts"),
+      "matrix_sdk_ui": path.resolve(process.cwd(), "ts/matrix_sdk_ui.ts")
+    }
+  },
   plugins: [
     melangePlugin({
       emitDir: "src",

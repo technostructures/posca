@@ -168,17 +168,17 @@ module LoginQrCodeDecodeError =
             fun ~message:((message)[@ns.namedArgLoc ]) ->
               [%raw {js|new t(message)|js}]
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -214,17 +214,17 @@ module LoginQrCodeDecodeError =
             fun ~message:((message)[@ns.namedArgLoc ]) ->
               [%raw {js|new t(message)|js}]
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -262,17 +262,17 @@ module LoginQrCodeDecodeError =
             fun ~message:((message)[@ns.namedArgLoc ]) ->
               [%raw {js|new t(message)|js}]
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -310,17 +310,17 @@ module LoginQrCodeDecodeError =
             fun ~message:((message)[@ns.namedArgLoc ]) ->
               [%raw {js|new t(message)|js}]
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -358,17 +358,17 @@ module LoginQrCodeDecodeError =
             fun ~message:((message)[@ns.namedArgLoc ]) ->
               [%raw {js|new t(message)|js}]
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -405,17 +405,17 @@ module LoginQrCodeDecodeError =
             fun ~message:((message)[@ns.namedArgLoc ]) ->
               [%raw {js|new t(message)|js}]
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -451,17 +451,17 @@ module LoginQrCodeDecodeError =
             fun ~message:((message)[@ns.namedArgLoc ]) ->
               [%raw {js|new t(message)|js}]
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -487,24 +487,24 @@ module LoginQrCodeDecodeError =
       end
     type nonrec t = any InstanceType.t
     external notEnoughData : AnonymousInterface34.t = "NotEnoughData"
-    [@@module "matrix_sdk_crypto"][@@scope "LoginQrCodeDecodeError"][@@val ]
-    external notUtf8 : AnonymousInterface36.t = "NotUtf8"[@@module
+    [@@mel.module "matrix_sdk_crypto"][@@scope "LoginQrCodeDecodeError"][@@val ]
+    external notUtf8 : AnonymousInterface36.t = "NotUtf8"[@@mel.module
                                                            "matrix_sdk_crypto"]
     [@@scope "LoginQrCodeDecodeError"][@@val ]
-    external urlParse : AnonymousInterface38.t = "UrlParse"[@@module
+    external urlParse : AnonymousInterface38.t = "UrlParse"[@@mel.module
                                                              "matrix_sdk_crypto"]
     [@@scope "LoginQrCodeDecodeError"][@@val ]
-    external invalidMode : AnonymousInterface28.t = "InvalidMode"[@@module
+    external invalidMode : AnonymousInterface28.t = "InvalidMode"[@@mel.module
                                                                    "matrix_sdk_crypto"]
     [@@scope "LoginQrCodeDecodeError"][@@val ]
     external invalidVersion : AnonymousInterface32.t = "InvalidVersion"
-    [@@module "matrix_sdk_crypto"][@@scope "LoginQrCodeDecodeError"][@@val ]
-    external base64 : AnonymousInterface26.t = "Base64"[@@module
+    [@@mel.module "matrix_sdk_crypto"][@@scope "LoginQrCodeDecodeError"][@@val ]
+    external base64 : AnonymousInterface26.t = "Base64"[@@mel.module
                                                          "matrix_sdk_crypto"]
     [@@scope "LoginQrCodeDecodeError"][@@val ]
     external invalidPrefix : AnonymousInterface30.t = "InvalidPrefix"
-    [@@module "matrix_sdk_crypto"][@@scope "LoginQrCodeDecodeError"][@@val ]
-    external instanceOf : any -> bool = "instanceOf"[@@module
+    [@@mel.module "matrix_sdk_crypto"][@@scope "LoginQrCodeDecodeError"][@@val ]
+    external instanceOf : any -> bool = "instanceOf"[@@mel.module
                                                       "matrix_sdk_crypto"]
     [@@scope "LoginQrCodeDecodeError"][@@val ]
   end
@@ -543,15 +543,15 @@ module AnonymousInterface39 =
         partial:(((DecryptionSettings.t Partial.t,
                     (DecryptionSettings.t, never) Omit.t Required.t)
                     Intersection.t2)[@ns.namedArgLoc ])
-          -> DecryptionSettings.t = "create"[@@send ]
+          -> DecryptionSettings.t = "create"[@@mel.send ]
     external new' :
       t ->
         partial:(((DecryptionSettings.t Partial.t,
                     (DecryptionSettings.t, never) Omit.t Required.t)
                     Intersection.t2)[@ns.namedArgLoc ])
-          -> DecryptionSettings.t = "new"[@@send ]
+          -> DecryptionSettings.t = "new"[@@mel.send ]
     external defaults : t -> DecryptionSettings.t Partial.t = "defaults"
-    [@@send ]
+    [@@mel.send ]
     external make :
       create:(((DecryptionSettings.t Partial.t,
                  (DecryptionSettings.t, never) Omit.t Required.t)
@@ -595,42 +595,42 @@ module AnonymousInterface24 =
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> UtdCause.t = "read"
-    [@@send ]
+    [@@mel.send ]
     external write :
       t ->
         value:((UtdCause.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((UtdCause.t)[@ns.namedArgLoc ]) -> float = "allocationSize"
-    [@@send ]
+    [@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> UtdCause.t =
-        "lift"[@@send ]
+        "lift"[@@mel.send ]
     external lower :
       t -> value:((UtdCause.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t =
-        "lower"[@@send ]
+        "lower"[@@mel.send ]
   end
 module AnonymousInterface22 =
   struct
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> TrustRequirement.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((TrustRequirement.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((TrustRequirement.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t ->
         value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> TrustRequirement.t =
-        "lift"[@@send ]
+        "lift"[@@mel.send ]
     external lower :
       t ->
         value:((TrustRequirement.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t =
-        "lower"[@@send ]
+        "lower"[@@mel.send ]
   end
 module SignatureState =
   struct
@@ -649,20 +649,20 @@ module AnonymousInterface20 =
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> SignatureState.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((SignatureState.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((SignatureState.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> SignatureState.t
-        = "lift"[@@send ]
+        = "lift"[@@mel.send ]
     external lower :
       t -> value:((SignatureState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-        = "lower"[@@send ]
+        = "lower"[@@mel.send ]
   end
 module LocalTrust =
   struct
@@ -681,20 +681,20 @@ module AnonymousInterface18 =
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> LocalTrust.t = "read"
-    [@@send ]
+    [@@mel.send ]
     external write :
       t ->
         value:((LocalTrust.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((LocalTrust.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> LocalTrust.t =
-        "lift"[@@send ]
+        "lift"[@@mel.send ]
     external lower :
       t -> value:((LocalTrust.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t =
-        "lower"[@@send ]
+        "lower"[@@mel.send ]
   end
 module IdentityState =
   struct
@@ -713,42 +713,42 @@ module AnonymousInterface16 =
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> IdentityState.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((IdentityState.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((IdentityState.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> IdentityState.t =
-        "lift"[@@send ]
+        "lift"[@@mel.send ]
     external lower :
       t -> value:((IdentityState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t =
-        "lower"[@@send ]
+        "lower"[@@mel.send ]
   end
 module AnonymousInterface14 =
   struct
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> DecryptionSettings.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((DecryptionSettings.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((DecryptionSettings.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t ->
         value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> DecryptionSettings.t
-        = "lift"[@@send ]
+        = "lift"[@@mel.send ]
     external lower :
       t ->
         value:((DecryptionSettings.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-        = "lower"[@@send ]
+        = "lower"[@@mel.send ]
   end
 module CollectStrategy =
   struct
@@ -767,20 +767,20 @@ module AnonymousInterface12 =
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> CollectStrategy.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((CollectStrategy.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((CollectStrategy.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> CollectStrategy.t
-        = "lift"[@@send ]
+        = "lift"[@@mel.send ]
     external lower :
       t -> value:((CollectStrategy.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-        = "lower"[@@send ]
+        = "lower"[@@mel.send ]
   end
 module AnonymousInterface1 =
   struct
@@ -789,111 +789,111 @@ module AnonymousInterface1 =
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> UtdCause.t = "read"
-        [@@send ]
+        [@@mel.send ]
         external write :
           t ->
             value:((UtdCause.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((UtdCause.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> UtdCause.t =
-            "lift"[@@send ]
+            "lift"[@@mel.send ]
         external lower :
           t -> value:((UtdCause.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t =
-            "lower"[@@send ]
+            "lower"[@@mel.send ]
       end
     module AnonymousInterface22 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> TrustRequirement.t
-            = "read"[@@send ]
+            = "read"[@@mel.send ]
         external write :
           t ->
             value:((TrustRequirement.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((TrustRequirement.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              TrustRequirement.t = "lift"[@@send ]
+              TrustRequirement.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((TrustRequirement.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     module AnonymousInterface20 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> SignatureState.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((SignatureState.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((SignatureState.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> SignatureState.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((SignatureState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     module AnonymousInterface18 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> LocalTrust.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((LocalTrust.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((LocalTrust.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> LocalTrust.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t -> value:((LocalTrust.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     module AnonymousInterface16 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> IdentityState.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((IdentityState.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((IdentityState.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> IdentityState.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((IdentityState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     module AnonymousInterface14 =
       struct
@@ -901,46 +901,46 @@ module AnonymousInterface1 =
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) -> DecryptionSettings.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((DecryptionSettings.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((DecryptionSettings.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              DecryptionSettings.t = "lift"[@@send ]
+              DecryptionSettings.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((DecryptionSettings.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     module AnonymousInterface12 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> CollectStrategy.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((CollectStrategy.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((CollectStrategy.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              CollectStrategy.t = "lift"[@@send ]
+              CollectStrategy.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((CollectStrategy.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     type nonrec t
     external get_FfiConverterTypeCollectStrategy :
@@ -1009,111 +1009,111 @@ module AnonymousInterface3 =
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> UtdCause.t = "read"
-        [@@send ]
+        [@@mel.send ]
         external write :
           t ->
             value:((UtdCause.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((UtdCause.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> UtdCause.t =
-            "lift"[@@send ]
+            "lift"[@@mel.send ]
         external lower :
           t -> value:((UtdCause.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t =
-            "lower"[@@send ]
+            "lower"[@@mel.send ]
       end
     module AnonymousInterface22 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> TrustRequirement.t
-            = "read"[@@send ]
+            = "read"[@@mel.send ]
         external write :
           t ->
             value:((TrustRequirement.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((TrustRequirement.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              TrustRequirement.t = "lift"[@@send ]
+              TrustRequirement.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((TrustRequirement.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     module AnonymousInterface20 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> SignatureState.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((SignatureState.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((SignatureState.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> SignatureState.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((SignatureState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     module AnonymousInterface18 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> LocalTrust.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((LocalTrust.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((LocalTrust.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> LocalTrust.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t -> value:((LocalTrust.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     module AnonymousInterface16 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> IdentityState.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((IdentityState.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((IdentityState.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> IdentityState.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((IdentityState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     module AnonymousInterface14 =
       struct
@@ -1121,46 +1121,46 @@ module AnonymousInterface3 =
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) -> DecryptionSettings.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((DecryptionSettings.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((DecryptionSettings.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              DecryptionSettings.t = "lift"[@@send ]
+              DecryptionSettings.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((DecryptionSettings.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     module AnonymousInterface12 =
       struct
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> CollectStrategy.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((CollectStrategy.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((CollectStrategy.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              CollectStrategy.t = "lift"[@@send ]
+              CollectStrategy.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((CollectStrategy.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     module AnonymousInterface1 =
       struct
@@ -1169,23 +1169,23 @@ module AnonymousInterface3 =
             type nonrec t
             external read :
               t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> UtdCause.t =
-                "read"[@@send ]
+                "read"[@@mel.send ]
             external write :
               t ->
                 value:((UtdCause.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((UtdCause.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> UtdCause.t =
-                "lift"[@@send ]
+                "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((UtdCause.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t =
-                "lower"[@@send ]
+                "lower"[@@mel.send ]
           end
         module AnonymousInterface22 =
           struct
@@ -1193,23 +1193,23 @@ module AnonymousInterface3 =
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) -> TrustRequirement.t
-                = "read"[@@send ]
+                = "read"[@@mel.send ]
             external write :
               t ->
                 value:((TrustRequirement.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((TrustRequirement.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  TrustRequirement.t = "lift"[@@send ]
+                  TrustRequirement.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((TrustRequirement.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         module AnonymousInterface20 =
           struct
@@ -1217,69 +1217,69 @@ module AnonymousInterface3 =
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) -> SignatureState.t =
-                "read"[@@send ]
+                "read"[@@mel.send ]
             external write :
               t ->
                 value:((SignatureState.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((SignatureState.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  SignatureState.t = "lift"[@@send ]
+                  SignatureState.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((SignatureState.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         module AnonymousInterface18 =
           struct
             type nonrec t
             external read :
               t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> LocalTrust.t =
-                "read"[@@send ]
+                "read"[@@mel.send ]
             external write :
               t ->
                 value:((LocalTrust.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((LocalTrust.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> LocalTrust.t
-                = "lift"[@@send ]
+                = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((LocalTrust.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-                = "lower"[@@send ]
+                = "lower"[@@mel.send ]
           end
         module AnonymousInterface16 =
           struct
             type nonrec t
             external read :
               t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> IdentityState.t
-                = "read"[@@send ]
+                = "read"[@@mel.send ]
             external write :
               t ->
                 value:((IdentityState.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((IdentityState.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  IdentityState.t = "lift"[@@send ]
+                  IdentityState.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((IdentityState.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         module AnonymousInterface14 =
           struct
@@ -1287,23 +1287,23 @@ module AnonymousInterface3 =
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-                  DecryptionSettings.t = "read"[@@send ]
+                  DecryptionSettings.t = "read"[@@mel.send ]
             external write :
               t ->
                 value:((DecryptionSettings.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((DecryptionSettings.t)[@ns.namedArgLoc ]) -> float
-                = "allocationSize"[@@send ]
+                = "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  DecryptionSettings.t = "lift"[@@send ]
+                  DecryptionSettings.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((DecryptionSettings.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         module AnonymousInterface12 =
           struct
@@ -1311,23 +1311,23 @@ module AnonymousInterface3 =
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) -> CollectStrategy.t
-                = "read"[@@send ]
+                = "read"[@@mel.send ]
             external write :
               t ->
                 value:((CollectStrategy.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((CollectStrategy.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  CollectStrategy.t = "lift"[@@send ]
+                  CollectStrategy.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((CollectStrategy.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         type nonrec t
         external get_FfiConverterTypeCollectStrategy :
@@ -1389,7 +1389,7 @@ module AnonymousInterface3 =
                         [@ns.namedArgLoc ]) -> t = ""[@@obj ]
       end
     type nonrec t
-    external initialize : t -> unit = "initialize"[@@send ]
+    external initialize : t -> unit = "initialize"[@@mel.send ]
     external get_converters : t -> AnonymousInterface1.t = "converters"
     [@@get ]
     external set_converters :
@@ -1400,11 +1400,11 @@ module AnonymousInterface3 =
     [@@obj ]
   end
 external decryptionSettings :
-  AnonymousInterface39.t Readonly.t = "DecryptionSettings"[@@module
+  AnonymousInterface39.t Readonly.t = "DecryptionSettings"[@@mel.module
                                                             "matrix_sdk_crypto"]
 [@@val ]
 external uniffiEnsureInitialized : unit -> unit = "uniffiEnsureInitialized"
-[@@module "matrix_sdk_crypto"][@@val ]
-external _default : AnonymousInterface3.t Readonly.t = "default"[@@module
+[@@mel.module "matrix_sdk_crypto"][@@val ]
+external _default : AnonymousInterface3.t Readonly.t = "default"[@@mel.module
                                                                   "matrix_sdk_crypto"]
 [@@val ]

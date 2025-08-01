@@ -18,69 +18,69 @@ module rec AnonymousInterface1:
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-              BackupDownloadStrategy.t = "read"[@@send ]
+              BackupDownloadStrategy.t = "read"[@@mel.send ]
         external write :
           t ->
             value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) -> float
-            = "allocationSize"[@@send ]
+            = "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              BackupDownloadStrategy.t = "lift"[@@send ]
+              BackupDownloadStrategy.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     and AnonymousInterface22:
       sig
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> PaginatorState.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((PaginatorState.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((PaginatorState.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> PaginatorState.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((PaginatorState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     and AnonymousInterface24:
       sig
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> RoomMemberRole.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((RoomMemberRole.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((RoomMemberRole.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> RoomMemberRole.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((RoomMemberRole.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     and AnonymousInterface26:
       sig
@@ -88,23 +88,23 @@ module rec AnonymousInterface1:
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) -> RoomPaginationStatus.t
-            = "read"[@@send ]
+            = "read"[@@mel.send ]
         external write :
           t ->
             value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              RoomPaginationStatus.t = "lift"[@@send ]
+              RoomPaginationStatus.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     and AnonymousInterface28:
       sig
@@ -112,23 +112,23 @@ module rec AnonymousInterface1:
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-              RoomPowerLevelChanges.t = "read"[@@send ]
+              RoomPowerLevelChanges.t = "read"[@@mel.send ]
         external write :
           t ->
             value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              RoomPowerLevelChanges.t = "lift"[@@send ]
+              RoomPowerLevelChanges.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     type nonrec t
     external get_FfiConverterTypeBackupDownloadStrategy :
@@ -216,106 +216,106 @@ and AnonymousInterface20:
     external read :
       t ->
         from:((RustBuffer.t)[@ns.namedArgLoc ]) -> BackupDownloadStrategy.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t ->
         value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-          BackupDownloadStrategy.t = "lift"[@@send ]
+          BackupDownloadStrategy.t = "lift"[@@mel.send ]
     external lower :
       t ->
         value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) ->
-          UniffiByteArray.t = "lower"[@@send ]
+          UniffiByteArray.t = "lower"[@@mel.send ]
   end
 and AnonymousInterface22:
   sig
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> PaginatorState.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((PaginatorState.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((PaginatorState.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> PaginatorState.t
-        = "lift"[@@send ]
+        = "lift"[@@mel.send ]
     external lower :
       t -> value:((PaginatorState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-        = "lower"[@@send ]
+        = "lower"[@@mel.send ]
   end
 and AnonymousInterface24:
   sig
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> RoomMemberRole.t =
-        "read"[@@send ]
+        "read"[@@mel.send ]
     external write :
       t ->
         value:((RoomMemberRole.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((RoomMemberRole.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t -> value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> RoomMemberRole.t
-        = "lift"[@@send ]
+        = "lift"[@@mel.send ]
     external lower :
       t -> value:((RoomMemberRole.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-        = "lower"[@@send ]
+        = "lower"[@@mel.send ]
   end
 and AnonymousInterface26:
   sig
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> RoomPaginationStatus.t
-        = "read"[@@send ]
+        = "read"[@@mel.send ]
     external write :
       t ->
         value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t ->
         value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-          RoomPaginationStatus.t = "lift"[@@send ]
+          RoomPaginationStatus.t = "lift"[@@mel.send ]
     external lower :
       t ->
         value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) ->
-          UniffiByteArray.t = "lower"[@@send ]
+          UniffiByteArray.t = "lower"[@@mel.send ]
   end
 and AnonymousInterface28:
   sig
     type nonrec t
     external read :
       t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> RoomPowerLevelChanges.t
-        = "read"[@@send ]
+        = "read"[@@mel.send ]
     external write :
       t ->
         value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) ->
-          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@send ]
+          into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"[@@mel.send ]
     external allocationSize :
       t -> value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) -> float =
-        "allocationSize"[@@send ]
+        "allocationSize"[@@mel.send ]
     external lift :
       t ->
         value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-          RoomPowerLevelChanges.t = "lift"[@@send ]
+          RoomPowerLevelChanges.t = "lift"[@@mel.send ]
     external lower :
       t ->
         value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) ->
-          UniffiByteArray.t = "lower"[@@send ]
+          UniffiByteArray.t = "lower"[@@mel.send ]
   end
 and AnonymousInterface3:
   sig
@@ -339,9 +339,9 @@ and AnonymousInterface30:
     end
     type nonrec t
     val make : t -> AnonymousInterface18.t
-    external new' : t -> AnonymousInterface18.t = "new"[@@send ]
+    external new' : t -> AnonymousInterface18.t = "new"[@@mel.send ]
     external instanceOf :
-      t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+      t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
   end
 and AnonymousInterface32:
   sig
@@ -394,9 +394,9 @@ and AnonymousInterface32:
     external new' :
       t ->
         inner:((AnonymousInterface55.t)[@ns.namedArgLoc ]) ->
-          AnonymousInterface16.t = "new"[@@send ]
+          AnonymousInterface16.t = "new"[@@mel.send ]
     external instanceOf :
-      t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+      t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
   end
 and AnonymousInterface4:
   sig
@@ -408,24 +408,24 @@ and AnonymousInterface4:
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-                  BackupDownloadStrategy.t = "read"[@@send ]
+                  BackupDownloadStrategy.t = "read"[@@mel.send ]
             external write :
               t ->
                 value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t ->
                 value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) -> float
-                = "allocationSize"[@@send ]
+                = "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  BackupDownloadStrategy.t = "lift"[@@send ]
+                  BackupDownloadStrategy.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         and AnonymousInterface22:
           sig
@@ -433,23 +433,23 @@ and AnonymousInterface4:
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) -> PaginatorState.t =
-                "read"[@@send ]
+                "read"[@@mel.send ]
             external write :
               t ->
                 value:((PaginatorState.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((PaginatorState.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  PaginatorState.t = "lift"[@@send ]
+                  PaginatorState.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((PaginatorState.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         and AnonymousInterface24:
           sig
@@ -457,23 +457,23 @@ and AnonymousInterface4:
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) -> RoomMemberRole.t =
-                "read"[@@send ]
+                "read"[@@mel.send ]
             external write :
               t ->
                 value:((RoomMemberRole.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t -> value:((RoomMemberRole.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  RoomMemberRole.t = "lift"[@@send ]
+                  RoomMemberRole.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((RoomMemberRole.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         and AnonymousInterface26:
           sig
@@ -481,24 +481,24 @@ and AnonymousInterface4:
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-                  RoomPaginationStatus.t = "read"[@@send ]
+                  RoomPaginationStatus.t = "read"[@@mel.send ]
             external write :
               t ->
                 value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t ->
                 value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) -> float =
-                "allocationSize"[@@send ]
+                "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  RoomPaginationStatus.t = "lift"[@@send ]
+                  RoomPaginationStatus.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         and AnonymousInterface28:
           sig
@@ -506,24 +506,24 @@ and AnonymousInterface4:
             external read :
               t ->
                 from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-                  RoomPowerLevelChanges.t = "read"[@@send ]
+                  RoomPowerLevelChanges.t = "read"[@@mel.send ]
             external write :
               t ->
                 value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) ->
                   into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-            [@@send ]
+            [@@mel.send ]
             external allocationSize :
               t ->
                 value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) -> float
-                = "allocationSize"[@@send ]
+                = "allocationSize"[@@mel.send ]
             external lift :
               t ->
                 value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-                  RoomPowerLevelChanges.t = "lift"[@@send ]
+                  RoomPowerLevelChanges.t = "lift"[@@mel.send ]
             external lower :
               t ->
                 value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) ->
-                  UniffiByteArray.t = "lower"[@@send ]
+                  UniffiByteArray.t = "lower"[@@mel.send ]
           end
         type nonrec t
         external get_FfiConverterTypeBackupDownloadStrategy :
@@ -584,69 +584,69 @@ and AnonymousInterface4:
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-              BackupDownloadStrategy.t = "read"[@@send ]
+              BackupDownloadStrategy.t = "read"[@@mel.send ]
         external write :
           t ->
             value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) -> float
-            = "allocationSize"[@@send ]
+            = "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              BackupDownloadStrategy.t = "lift"[@@send ]
+              BackupDownloadStrategy.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((BackupDownloadStrategy.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     and AnonymousInterface22:
       sig
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> PaginatorState.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((PaginatorState.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((PaginatorState.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> PaginatorState.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((PaginatorState.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     and AnonymousInterface24:
       sig
         type nonrec t
         external read :
           t -> from:((RustBuffer.t)[@ns.namedArgLoc ]) -> RoomMemberRole.t =
-            "read"[@@send ]
+            "read"[@@mel.send ]
         external write :
           t ->
             value:((RoomMemberRole.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((RoomMemberRole.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) -> RoomMemberRole.t
-            = "lift"[@@send ]
+            = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((RoomMemberRole.t)[@ns.namedArgLoc ]) -> UniffiByteArray.t
-            = "lower"[@@send ]
+            = "lower"[@@mel.send ]
       end
     and AnonymousInterface26:
       sig
@@ -654,23 +654,23 @@ and AnonymousInterface4:
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) -> RoomPaginationStatus.t
-            = "read"[@@send ]
+            = "read"[@@mel.send ]
         external write :
           t ->
             value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              RoomPaginationStatus.t = "lift"[@@send ]
+              RoomPaginationStatus.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((RoomPaginationStatus.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     and AnonymousInterface28:
       sig
@@ -678,26 +678,26 @@ and AnonymousInterface4:
         external read :
           t ->
             from:((RustBuffer.t)[@ns.namedArgLoc ]) ->
-              RoomPowerLevelChanges.t = "read"[@@send ]
+              RoomPowerLevelChanges.t = "read"[@@mel.send ]
         external write :
           t ->
             value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) ->
               into:((RustBuffer.t)[@ns.namedArgLoc ]) -> unit = "write"
-        [@@send ]
+        [@@mel.send ]
         external allocationSize :
           t -> value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) -> float =
-            "allocationSize"[@@send ]
+            "allocationSize"[@@mel.send ]
         external lift :
           t ->
             value:((UniffiByteArray.t)[@ns.namedArgLoc ]) ->
-              RoomPowerLevelChanges.t = "lift"[@@send ]
+              RoomPowerLevelChanges.t = "lift"[@@mel.send ]
         external lower :
           t ->
             value:((RoomPowerLevelChanges.t)[@ns.namedArgLoc ]) ->
-              UniffiByteArray.t = "lower"[@@send ]
+              UniffiByteArray.t = "lower"[@@mel.send ]
       end
     type nonrec t
-    external initialize : t -> unit = "initialize"[@@send ]
+    external initialize : t -> unit = "initialize"[@@mel.send ]
     external get_converters : t -> AnonymousInterface1.t = "converters"
     [@@get ]
     external set_converters :
@@ -762,9 +762,9 @@ and AnonymousInterface5:
         end
         type nonrec t
         val make : t -> AnonymousInterface18.t
-        external new' : t -> AnonymousInterface18.t = "new"[@@send ]
+        external new' : t -> AnonymousInterface18.t = "new"[@@mel.send ]
         external instanceOf :
-          t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
       end
     and AnonymousInterface32:
       sig
@@ -819,9 +819,9 @@ and AnonymousInterface5:
         external new' :
           t ->
             inner:((AnonymousInterface55.t)[@ns.namedArgLoc ]) ->
-              AnonymousInterface16.t = "new"[@@send ]
+              AnonymousInterface16.t = "new"[@@mel.send ]
         external instanceOf :
-          t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
       end
     and AnonymousInterface55:
       sig
@@ -835,7 +835,7 @@ and AnonymousInterface5:
       end
     type nonrec t
     external instanceOf :
-      t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+      t -> obj:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
     external get_Idle : t -> AnonymousInterface32.t = "Idle"[@@get ]
     external set_Idle : t -> AnonymousInterface32.t -> unit = "Idle"[@@set ]
     external get_Paginating : t -> AnonymousInterface30.t = "Paginating"
@@ -859,7 +859,7 @@ and AnonymousInterface52:
                       | `redact  | `roomAvatar  | `roomName  | `roomTopic 
                       | `stateDefault  | `usersDefault ]) Omit.t Required.t)
                     Intersection.t2)[@ns.namedArgLoc ])
-          -> RoomPowerLevelChanges.t = "create"[@@send ]
+          -> RoomPowerLevelChanges.t = "create"[@@mel.send ]
     external new' :
       t ->
         partial:(((RoomPowerLevelChanges.t Partial.t,
@@ -868,9 +868,9 @@ and AnonymousInterface52:
                       | `redact  | `roomAvatar  | `roomName  | `roomTopic 
                       | `stateDefault  | `usersDefault ]) Omit.t Required.t)
                     Intersection.t2)[@ns.namedArgLoc ])
-          -> RoomPowerLevelChanges.t = "new"[@@send ]
+          -> RoomPowerLevelChanges.t = "new"[@@mel.send ]
     external defaults : t -> RoomPowerLevelChanges.t Partial.t = "defaults"
-    [@@send ]
+    [@@mel.send ]
     external make :
       create:(((RoomPowerLevelChanges.t Partial.t,
                  (RoomPowerLevelChanges.t,
@@ -918,11 +918,11 @@ and OAuthAuthorizationData:
       [ `OAuthAuthorizationData  | `OAuthAuthorizationDataInterface ]
     type nonrec 'tags this =
       'tags intf constraint 'tags = [> `OAuthAuthorizationData ]
-    external make : unit -> t = "OAuthAuthorizationData"[@@new ][@@module
+    external make : unit -> t = "OAuthAuthorizationData"[@@mel.new ][@@mel.module
                                                                   "matrix_sdk"]
-    external loginUrl : 'tags this -> string = "loginUrl"[@@send ]
-    external uniffiDestroy : 'tags this -> unit = "uniffiDestroy"[@@send ]
-    external instanceOf : any -> bool = "instanceOf"[@@module "matrix_sdk"]
+    external loginUrl : 'tags this -> string = "loginUrl"[@@mel.send ]
+    external uniffiDestroy : 'tags this -> unit = "uniffiDestroy"[@@mel.send ]
+    external instanceOf : any -> bool = "instanceOf"[@@mel.module "matrix_sdk"]
     [@@scope "OAuthAuthorizationData"][@@val ]
     external castFrom : 'tags this -> t = "%identity"
     external asUniffiAbstractObject :
@@ -936,7 +936,7 @@ and OAuthAuthorizationDataInterface:
     type nonrec tags = [ `OAuthAuthorizationDataInterface ]
     type nonrec 'tags this =
       'tags intf constraint 'tags = [> `OAuthAuthorizationDataInterface ]
-    external loginUrl : 'tags this -> string = "loginUrl"[@@send ]
+    external loginUrl : 'tags this -> string = "loginUrl"[@@mel.send ]
     external castFrom : 'tags this -> t = "%identity"
   end
 and PaginatorState:
@@ -1072,17 +1072,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface6.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1113,17 +1113,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface7.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1153,17 +1153,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface8.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1192,17 +1192,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface9.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1232,17 +1232,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface10.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1273,17 +1273,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface11.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1314,17 +1314,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface12.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1356,17 +1356,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface13.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1397,17 +1397,17 @@ and QrCodeLoginError:
         val make :
           t -> message:((string)[@ns.namedArgLoc ]) -> AnonymousInterface14.t
         external instanceOf :
-          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@send ]
+          t -> e:((any)[@ns.namedArgLoc ]) -> bool = "instanceOf"[@@mel.send ]
         external captureStackTrace :
           t ->
             targetObject:((object')[@ns.namedArgLoc ]) ->
               ?constructorOpt:((function')[@ns.namedArgLoc ]) -> unit =
-            "captureStackTrace"[@@send ]
+            "captureStackTrace"[@@mel.send ]
         external prepareStackTrace :
           t ->
             err:((Js.Exn.t)[@ns.namedArgLoc ]) ->
               stackTraces:((string array)[@ns.namedArgLoc ]) ->
-                any = "prepareStackTrace"[@@send ]
+                any = "prepareStackTrace"[@@mel.send ]
         external get_stackTraceLimit : t -> float = "stackTraceLimit"
         [@@get ]
         external set_stackTraceLimit : t -> float -> unit = "stackTraceLimit"
@@ -1489,29 +1489,29 @@ and QrCodeLoginError:
                 ?stack:((string)[@ns.namedArgLoc ]) -> t = ""[@@obj ]
       end
     type nonrec t = any InstanceType.t
-    external oAuth : AnonymousInterface40.t = "OAuth"[@@module "matrix_sdk"]
+    external oAuth : AnonymousInterface40.t = "OAuth"[@@mel.module "matrix_sdk"]
     [@@scope "QrCodeLoginError"][@@val ]
-    external loginFailure : AnonymousInterface38.t = "LoginFailure"[@@module
+    external loginFailure : AnonymousInterface38.t = "LoginFailure"[@@mel.module
                                                                     "matrix_sdk"]
     [@@scope "QrCodeLoginError"][@@val ]
     external unexpectedMessage : AnonymousInterface48.t = "UnexpectedMessage"
-    [@@module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
+    [@@mel.module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
     external secureChannel : AnonymousInterface44.t = "SecureChannel"
-    [@@module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
+    [@@mel.module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
     external crossProcessRefreshLock :
-      AnonymousInterface34.t = "CrossProcessRefreshLock"[@@module
+      AnonymousInterface34.t = "CrossProcessRefreshLock"[@@mel.module
                                                           "matrix_sdk"]
     [@@scope "QrCodeLoginError"][@@val ]
     external userIdDiscovery : AnonymousInterface50.t = "UserIdDiscovery"
-    [@@module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
+    [@@mel.module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
     external sessionTokens : AnonymousInterface46.t = "SessionTokens"
-    [@@module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
+    [@@mel.module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
     external deviceKeyUpload : AnonymousInterface36.t = "DeviceKeyUpload"
-    [@@module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
-    external secretImport : AnonymousInterface42.t = "SecretImport"[@@module
+    [@@mel.module "matrix_sdk"][@@scope "QrCodeLoginError"][@@val ]
+    external secretImport : AnonymousInterface42.t = "SecretImport"[@@mel.module
                                                                     "matrix_sdk"]
     [@@scope "QrCodeLoginError"][@@val ]
-    external instanceOf : any -> bool = "instanceOf"[@@module "matrix_sdk"]
+    external instanceOf : any -> bool = "instanceOf"[@@mel.module "matrix_sdk"]
     [@@scope "QrCodeLoginError"][@@val ]
   end
 and QrCodeLoginError_Tags:
@@ -1611,15 +1611,15 @@ and RoomPowerLevelChanges:
     type nonrec t = AnonymousInterface51.t
   end
 external roomPowerLevelChanges :
-  AnonymousInterface52.t Readonly.t = "RoomPowerLevelChanges"[@@module
+  AnonymousInterface52.t Readonly.t = "RoomPowerLevelChanges"[@@mel.module
                                                                "matrix_sdk"]
 [@@val ]
 external roomPaginationStatus :
-  AnonymousInterface5.t Readonly.t = "RoomPaginationStatus"[@@module
+  AnonymousInterface5.t Readonly.t = "RoomPaginationStatus"[@@mel.module
                                                              "matrix_sdk"]
 [@@val ]
 external uniffiEnsureInitialized : unit -> unit = "uniffiEnsureInitialized"
-[@@module "matrix_sdk"][@@val ]
-external _default : AnonymousInterface4.t Readonly.t = "default"[@@module
+[@@mel.module "matrix_sdk"][@@val ]
+external _default : AnonymousInterface4.t Readonly.t = "default"[@@mel.module
                                                                   "matrix_sdk"]
 [@@val ]
