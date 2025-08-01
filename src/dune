@@ -11,5 +11,6 @@
   ; tablecloth_bucklescript
   bs_fluent
   matrix_sdk
+  matrix_sdk2
   locales)
  (module_systems es6))

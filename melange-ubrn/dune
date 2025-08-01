@@ -1,0 +1,9 @@
+(library
+  (name uniffi_bindgen_react_native)
+  (wrapped true)
+  ; (libraries tablecloth_bucklescript)
+  (libraries melange.belt melange-webapi)
+  (modes melange)
+  (preprocess
+    (pps melange.ppx))
+  (flags -w -32-27-26))

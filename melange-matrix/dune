@@ -1,0 +1,9 @@
+(library
+  (name matrix_sdk2)
+  (wrapped true)
+  ; (libraries tablecloth_bucklescript)
+  (libraries melange.belt melange-webapi uniffi_bindgen_react_native)
+  (modes melange)
+  (preprocess
+    (pps melange.ppx))
+  )

@@ -94,7 +94,23 @@ let update_route_and_navigate model = function
       ( updated_model
       , Tea.Cmd.batch [cmd; location_of_route route |> Tea.Navigation.newUrl] )
 
+let rust_sdk_init () =
+  (* Matrix_sdk2.Matrix_sdk._default |> Matrix_sdk2.Matrix_sdk.AnonymousInterface4.initialize; *)
+  (* Matrix_sdk2.Matrix_sdk_base._default |> Matrix_sdk2.Matrix_sdk_base.AnonymousInterface2.initialize; *)
+  (* Matrix_sdk2.Matrix_sdk_common._default |> Matrix_sdk2.Matrix_sdk_common.AnonymousInterface2.initialize; *)
+  (* Matrix_sdk2.Matrix_sdk_crypto._default |> Matrix_sdk2.Matrix_sdk_crypto.AnonymousInterface3.initialize; *)
+  (* Matrix_sdk2.Matrix_sdk_ffi._default |> Matrix_sdk2.Matrix_sdk_ffi.AnonymousInterface192.initialize; *)
+  (* Matrix_sdk2.Matrix_sdk_ui._default |> Matrix_sdk2.Matrix_sdk_ui.AnonymousInterface2.initialize *)
+  (* Matrix_sdk2.Matrix_sdk.uniffiEnsureInitialized (); *)
+  (* Matrix_sdk2.Matrix_sdk_base.uniffiEnsureInitialized(); *)
+  (* Matrix_sdk2.Matrix_sdk_common.uniffiEnsureInitialized(); *)
+  (* Matrix_sdk2.Matrix_sdk_crypto.uniffiEnsureInitialized(); *)
+  (* Matrix_sdk2.Matrix_sdk_ffi.uniffiEnsureInitialized(); *)
+  (* Matrix_sdk2.Matrix_sdk_ui.uniffiEnsureInitialized() *)
+  let client_builder = Matrix_sdk2.Matrix_sdk_ffi.ClientBuilder.make () in Js.log client_builder
+
 let init () location =
+  rust_sdk_init ();
   Matrix.Client.set_client @@ Matrix.Client.create_client true ;
   let auth_cmd = Auth.init () in
   let model =
