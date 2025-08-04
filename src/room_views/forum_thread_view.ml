@@ -2,18 +2,11 @@ open Timeline
 open Tea.Html
 open Tea.Html.Attributes
 
-let message_view_sender ?(additional_classes = "") ~is_focused room event =
+let message_view_sender ?(additional_classes = "") room event =
   match event##sender |> Js.Nullable.toOption with
   | None ->
       Tea.Html.noNode
   | Some sender ->
-      let avatar_view =
-        let classes =
-          if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
-          else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
-        in
-        Components.Avatar.circle ~classes ~size:ExtraLarge (RoomMember sender)
-      in
       let user_name_view =
         div
           [class' "mr-2 flex-auto text-xl font-bold"]
@@ -30,9 +23,8 @@ let message_view_sender ?(additional_classes = "") ~is_focused room event =
         [class' ("flex flex-row justify-between " ^ additional_classes)]
         [ div
             [class' "flex items-start gap-2"]
-            [ avatar_view
-            ; div
-                [class' "flex flex-col md:flex-row md:items-center"]
+            [ div
+                [class' "flex flex-col md:flex-row md:items-center gap-2"]
                 [user_name_view; user_id_view] ]
         ; div
             [class' "flex flex-col items-end md:flex-row md:items-start"]
@@ -51,7 +43,21 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
       [ a ~key:event_id
           [ class' "cursor-pointer"
           ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
-          [Common_view.message_body ~should_remove_title:(level = 0) event] ]
+          [Common_view.message_body event] ]
+  in
+  let sender_avatar_view ~is_focused event level =
+    match event##sender |> Js.Nullable.toOption with
+    | None ->
+        Tea.Html.noNode
+    | Some sender ->
+        let classes =
+          if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
+          else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
+        in
+        if level != 0 then
+          Components.Avatar.circle ~classes ~size:Large (RoomMember sender)
+        else
+          Components.Avatar.circle ~classes ~size:ExtraLarge (RoomMember sender)
   in
   let reply_box =
     if room##maySendMessage () && timeline.current_reply_box = Some event_id
@@ -85,12 +91,13 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
         ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
     (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
     [ div
-        [class' "group flex grow flex-row p-2"]
-        [ div
+        [class' "group flex grow flex-row p-2 gap-2 md:gap-8"]
+        [ sender_avatar_view ~is_focused event level
+        ; div
             [class' "flex w-full flex-col gap-2"]
             [ div
                 [class' "md:pr-5"] (* flex flex-col justify-between *)
-                [message_view_sender ~is_focused room event]
+                [message_view_sender room event]
             ; div [class' "grow"] [message_body_view]
             ; div []
                 [ div
