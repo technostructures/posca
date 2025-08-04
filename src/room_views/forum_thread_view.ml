@@ -27,17 +27,17 @@ let message_view_sender ?(additional_classes = "") ~is_focused room event =
           [text sender##userId]
       in
       div
-        [ class'
-            ( "flex items-center justify-between md:flex-col md:items-start "
-            ^ additional_classes ) ]
+        [class' ("flex flex-row justify-between " ^ additional_classes)]
         [ div
-            [class' "flex flex-row gap-2"]
-            [avatar_view; div [] [user_name_view; user_id_view]]
+            [class' "flex items-start gap-2"]
+            [ avatar_view
+            ; div
+                [class' "flex flex-col md:flex-row md:items-center"]
+                [user_name_view; user_id_view] ]
         ; div
-            [class' "flex flex-col items-end"]
-            [ Common_view.time_view room event
-                "my-2 ml-auto min-w-[60px] text-right md:ml-0"
-                "text-sm text-alternate-gray italic md:mr-2"
+            [class' "flex flex-col items-end md:flex-row md:items-start"]
+            [ Common_view.time_view room event "min-w-[60px] text-right"
+                "text-sm text-alternate-gray italic"
             ; Common_view.message_actions_dropdown room event
                 "md:mr-auto md:hidden" ] ]
 
@@ -75,9 +75,8 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
              before:border-l-2"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
-        ; ( "cut-corners-borders border-dominant-soft-light \
-             bg-dominant-soft-light dark:border-dominant-soft-dark \
-             dark:bg-dominant-soft-dark dark:cut-corners-borders-dark"
+        ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
+             dark:cut-corners-borders-dark"
           , is_focused )
         ; ("dark:bg-dominant-dark", not is_focused)
         ; ("ml-4", (not is_indented) && left = noNode)
@@ -86,24 +85,21 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
         ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
     (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
     [ div
-        [class' "group flex grow flex-col md:flex-row"]
+        [class' "group flex grow flex-row p-2"]
         [ div
-            [class' "md:pr-5"] (* flex flex-col justify-between *)
-            [ message_view_sender ~is_focused room event
-            ; div
-                [class' "hidden md:block"]
-                [ Common_view.likes_count_view ~invert_colors:true room event
-                ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
-                    ~invert_colors:true room event ] ]
-        ; div [class' "grow"] [message_body_view]
-        ; div []
+            [class' "flex w-full flex-col gap-2"]
             [ div
-                [class' "flex flex-row justify-around md:hidden"]
-                [ Common_view.likes_count_view ~invert_colors:true room event
-                ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
-                    ~invert_colors:true room event ] ]
+                [class' "md:pr-5"] (* flex flex-col justify-between *)
+                [message_view_sender ~is_focused room event]
+            ; div [class' "grow"] [message_body_view]
+            ; div []
+                [ div
+                    [class' "flex flex-row justify-end gap-8"]
+                    [ Common_view.likes_count_view ~invert_colors:true room event
+                    ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
+                        ~invert_colors:true room event ] ] ]
         ; Common_view.message_actions_dropdown room event
-            "invisible group-hover:visible md:mr-auto" ]
+            "hidden group-hover:visible md:invisible md:block md:mr-auto" ]
     ; reply_box ]
 
 let rec message_view ?(large = true) ~model ~timeline ~room ~event
