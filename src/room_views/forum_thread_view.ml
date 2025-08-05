@@ -248,14 +248,14 @@ let thread_view model timeline room root_event =
       [h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]; reply_link]
   ;  *)
     div
-      [class' "relative h-full"]
+      [class' "gradient-fade-to-b relative h-full"]
       [ Common_view.go_to_live_button
           (room##roomId ^ root_event##getId ())
           timeline.scroll `Down goToLive "right-8 bottom-8"
       ; div
           ( class'
               "absolute h-full w-full grow overflow-x-hidden overflow-y-scroll \
-               px-5"
+               py-5"
           :: Scroll.scrolled_element_props
                (room##roomId ^ root_event##getId ())
                timeline.scroll scrolled )
