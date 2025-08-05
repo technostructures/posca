@@ -204,8 +204,8 @@ let reply_root_box timeline room =
     |> Vdom.map (fun msg -> editorMsg msg)
   else noNode
 
-let thread_view model timeline room root_event root_title =
-  let reply_link =
+let thread_view model timeline room root_event =
+  (* let reply_link =
     if room##maySendMessage () then
       let _key_prefix, msg =
         if timeline.send_editor.state != Closed then ("hide", hideSendBox)
@@ -219,13 +219,13 @@ let thread_view model timeline room root_event root_title =
            dark:bg-dominant-dark dark:hover:bg-dominant-soft-dark"
         "Reply"
     else noNode
-  in
+  in *)
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  [ div
-      [class' "mb-5 flex flex-row items-center"]
+  [ (*div [class' "mb-5 flex flex-row items-center"]
       [h1 [class' "mx-6 grow text-3xl font-bold"] [text root_title]; reply_link]
-  ; div
+  ;  *)
+    div
       [class' "relative h-full"]
       [ Common_view.go_to_live_button
           (room##roomId ^ root_event##getId ())
@@ -242,8 +242,8 @@ let thread_view model timeline room root_event root_title =
 
 let view model timeline room event =
   match Forum_index_view.filter_post event with
-  | Some (root_event, title) ->
-      thread_view model timeline room root_event title
+  | Some (root_event, _) ->
+      thread_view model timeline room root_event
   | _ ->
       [ div [noProp]
           [ text
