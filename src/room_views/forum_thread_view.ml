@@ -39,11 +39,28 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
   let message_body_view =
-    div []
-      [ a ~key:event_id
-          [ class' "cursor-pointer"
-          ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
-          [Common_view.message_body event] ]
+    if level == 0 then
+      match Forum_index_view.filter_post event with
+      | Some (_, root_title) ->
+          div [] [h1 [class' "text-3xl font-bold"] [text root_title]]
+      | _ ->
+          noNode
+    else
+      div []
+        [ a ~key:event_id
+            [ class' "cursor-pointer"
+            ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
+            [Common_view.message_body event] ]
+  in
+  let root_message_body_view =
+    if level == 0 then
+      div
+        [class' "p-2"]
+        [ a ~key:event_id
+            [ class' "cursor-pointer"
+            ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
+            [Common_view.message_body event ~should_remove_title:true] ]
+    else noNode
   in
   let sender_avatar_view ~is_focused event level =
     match event##sender |> Js.Nullable.toOption with
@@ -91,20 +108,24 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
         ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
     (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
     [ div
-        [class' "group flex grow flex-row p-2 gap-2 md:gap-8"]
-        [ sender_avatar_view ~is_focused event level
-        ; div
-            [class' "flex w-full flex-col gap-2"]
+        [class' "group flex flex-row "]
+        [ div
+            [class' "flex grow flex-col"]
             [ div
-                [class' "md:pr-5"] (* flex flex-col justify-between *)
-                [message_view_sender room event]
-            ; div [class' "grow"] [message_body_view]
-            ; div []
-                [ div
-                    [class' "flex flex-row justify-end gap-8"]
-                    [ Common_view.likes_count_view ~invert_colors:true room event
-                    ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
-                        ~invert_colors:true room event ] ] ]
+                [class' "flex grow flex-row p-2 gap-2 md:gap-8"]
+                [ sender_avatar_view ~is_focused event level
+                ; div
+                    [class' "flex w-full flex-col gap-2"]
+                    [ div
+                        [class' "md:pr-5"] (* flex flex-col justify-between *)
+                        [message_view_sender room event]
+                    ; div [class' "grow"] [message_body_view] ] ]
+            ; root_message_body_view
+            ; div
+                [class' "w-full flex flex-row justify-end gap-8"]
+                [ Common_view.likes_count_view ~invert_colors:true room event
+                ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
+                    ~invert_colors:true room event ] ]
         ; Common_view.message_actions_dropdown room event
             "hidden group-hover:visible md:invisible md:block md:mr-auto" ]
     ; reply_box ]
