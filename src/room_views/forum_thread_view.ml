@@ -209,7 +209,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
         ; ("block", level > 1) ]
     ; id event_id ]
     [ div
-        [class' "flex flex-row items-stretch overflow-hidden"]
+        [ class'
+            "flex flex-row items-stretch overflow-hidden md:max-w-3/4 m-auto" ]
         [ left
         ; message_view_inner ~large ~room ~timeline ~event ~is_indented ~left
             ~right ~level ()
