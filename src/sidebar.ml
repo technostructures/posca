@@ -604,7 +604,13 @@ let avatar_view ?(on_hover_hide = false) room =
       ~classes:(classes ^ " " ^ on_hover_hide)
       ~size:Medium (Room room)
   else if is_direct room then
-    Components.Avatar.diamond ~classes ~size:Medium (Room room)
+    let member = room##getAvatarFallbackMember () |> Js.Nullable.toOption in
+    match member with
+    | Some member ->
+        Components.Avatar.diamond ~classes ~size:Medium (RoomMember member)
+    | _ ->
+        Components.Avatar.circle ~classes ~size:Medium (Room room)
+
   else Components.Avatar.circle ~classes ~size:Medium (Room room)
 
 let rec room_view route = function
