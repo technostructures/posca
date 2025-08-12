@@ -48,11 +48,28 @@ let init ?(opened = false) key =
   in
   {key; state; tiptap= None; current_link= ""; md= ""}
 
+let reset_history : 'a -> unit =
+  [%mel.raw
+    {|
+   function(editor) {
+     if (editor && editor.state) {
+    if (editor.state.history) {
+      editor.state.history.prevRanges = null;
+    }
+    if (editor.state.history$ && editor.state.history$.done) {
+      editor.state.history$.done.eventCount = 0;
+    }
+  }
+}
+   |}]
+
 let after_send model =
   let () =
     match model.tiptap with
     | Some editor ->
-        editor##commands##setContent ""
+        editor##commands##clearContent () ;
+        reset_history editor ;
+        ()
     | None ->
         ()
   in

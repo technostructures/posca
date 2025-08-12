@@ -19,7 +19,10 @@ type options =
   ; autofocus: bool
   ; editorProps: editor_props }
 
-type commands = < setContent: string -> unit [@mel.meth] > Js.t
+type commands =
+  < setContent: string -> unit [@mel.meth]
+  ; clearContent: unit -> unit [@mel.meth] >
+  Js.t
 
 type markdown = < getMarkdown: unit -> string [@mel.meth] > Js.t
 
