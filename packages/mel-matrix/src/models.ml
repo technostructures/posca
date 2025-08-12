@@ -115,6 +115,8 @@ and room =
   ; findEventById: Common.event_id -> matrix_event Js.Undefined.t [@mel.meth]
   ; getAvatarUrl: string -> int -> int -> string -> string Js.Nullable.t
         [@mel.meth]
+  ; getAvatarFallbackMember: unit -> room_member Js.Nullable.t
+        [@mel.meth]
         (* getAvatarUrl(baseUrl, width, height, resizeMethod, allowDefault?, allowDirectLinks): null | string *)
   ; getMxcAvatarUrl: unit -> Common.mxc_url Js.Nullable.t [@mel.meth]
   ; getCanonicalAlias: unit -> Common.room_alias Js.Nullable.t [@mel.meth]
