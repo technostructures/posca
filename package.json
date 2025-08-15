@@ -4,6 +4,10 @@
   "author": "Technostructures",
   "private": true,
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.com/technostructures/posca/posca"
+  },
   "type": "module",
   "workspaces": [
     "packages/*"

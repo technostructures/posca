@@ -14,6 +14,7 @@ depends: [
   "ocaml-lsp-server" {with-dev-setup}
   "dot-merlin-reader" {with-dev-setup}
   "ocamlformat" {= "0.27.0"}
+  "odoc"
 ]
 dev-repo: "git+https://gitlab.com/technostructures/posca/posca.git"
 pin-depends: [
