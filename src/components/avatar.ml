@@ -16,25 +16,12 @@ let name = function
   | RoomMember member ->
       member##name
 
-let is_direct (room : Matrix.room) =
-  match
-    Matrix.Client.client##getAccountData "m.direct" |> Js.Undefined.toOption
-  with
-  | None ->
-      false
-  | Some direct_data_event ->
-      let direct_data_content = direct_data_event##getContent () in
-      (* dirty hack because we have event_content = string Js.Dict.t but here it is a string array Js.Dict.t *)
-      direct_data_content |> Obj.magic |> Js.Dict.values
-      |> Belt.Array.concatMany
-      |. Belt.Array.some (fun room_id -> room_id = room##roomId)
-
 let avatar_url_mxc = function
   | User user ->
       user##avatarUrl |> Js.Undefined.toOption
   | Room room ->
       let avatar = room##getMxcAvatarUrl () |> Js.Nullable.toOption in
-      if avatar = None && is_direct room then
+      if avatar = None && Matrix.is_direct room then
         match room##getAvatarFallbackMember () |> Js.Nullable.toOption with
         | Some member ->
             member##getMxcAvatarUrl () |> Js.Undefined.toOption
