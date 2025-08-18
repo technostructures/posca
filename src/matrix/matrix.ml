@@ -287,3 +287,14 @@ let get_my_membership room =
 let upload_file file =
   Client.client##uploadContent file (Js.Dict.empty ())
   |> Js.Promise.then_ (fun res -> Js.Promise.resolve res##content_uri)
+
+let is_direct room =
+  match Client.client##getAccountData "m.direct" |> Js.Undefined.toOption with
+  | None ->
+      false
+  | Some direct_data_event ->
+      let direct_data_content = direct_data_event##getContent () in
+      (* dirty hack because we have event_content = string Js.Dict.t but here it is a string array Js.Dict.t *)
+      direct_data_content |> Obj.magic |> Js.Dict.values
+      |> Belt.Array.concatMany
+      |. Belt.Array.some (fun room_id -> room_id = room##roomId)

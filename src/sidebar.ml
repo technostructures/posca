@@ -167,19 +167,6 @@ let rec remove_spaces ?(acc = [||]) rooms =
       | Space (_r, children) ->
           remove_spaces ~acc children )
 
-let is_direct room =
-  match
-    Matrix.Client.client##getAccountData "m.direct" |> Js.Undefined.toOption
-  with
-  | None ->
-      false
-  | Some direct_data_event ->
-      let direct_data_content = direct_data_event##getContent () in
-      (* dirty hack because we have event_content = string Js.Dict.t but here it is a string array Js.Dict.t *)
-      direct_data_content |> Obj.magic |> Js.Dict.values
-      |> Belt.Array.concatMany
-      |. Belt.Array.some (fun room_id -> room_id = room##roomId)
-
 type tag = {order: float Js.Undefined.t}
 
 type tag_data_content = {tags: tag Js.Dict.t}
@@ -199,9 +186,9 @@ let is_favorite room =
       then true
       else false
 
-let remove_not_direct rooms = filter_tree is_direct rooms
+let remove_not_direct rooms = filter_tree Matrix.is_direct rooms
 
-let remove_direct rooms = filter_tree (fun r -> not (is_direct r)) rooms
+let remove_direct rooms = filter_tree (fun r -> not (Matrix.is_direct r)) rooms
 
 let remove_not_favorite rooms = filter_tree is_favorite rooms
 
@@ -603,14 +590,13 @@ let avatar_view ?(on_hover_hide = false) room =
     Components.Avatar.square
       ~classes:(classes ^ " " ^ on_hover_hide)
       ~size:Medium (Room room)
-  else if is_direct room then
+  else if Matrix.is_direct room then
     let member = room##getAvatarFallbackMember () |> Js.Nullable.toOption in
     match member with
     | Some member ->
         Components.Avatar.diamond ~classes ~size:Medium (RoomMember member)
     | _ ->
         Components.Avatar.circle ~classes ~size:Medium (Room room)
-
   else Components.Avatar.circle ~classes ~size:Medium (Room room)
 
 let rec room_view route = function
