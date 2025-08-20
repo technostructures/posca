@@ -52,7 +52,7 @@ let after_send model =
   let () =
     match model.tiptap with
     | Some editor ->
-        editor##commands##setContent ""
+        editor##commands##clearContent ()
     | None ->
         ()
   in
@@ -69,17 +69,15 @@ type content = Html of string * string | Plain of string
 let get_content model =
   match model.tiptap with
   | Some editor ->
-      let md = (editor##storage).markdown##getMarkdown () in
-      if Markdown.is_rich md then
+      let text = editor##getText () in
+      if String.trim text = "" then Plain ""
+      else
         let html = editor##getHTML () in
-        Html (md, html)
-      else Plain md
+        Html (text, html)
   | None ->
       let md = model.md in
-      if Markdown.is_rich md then
-        let html = Markdown.as_html md in
-        Html (md, html)
-      else Plain md
+      if String.trim md = "" then Plain ""
+      else Html (md, Markdown.render_to_html md)
 
 let is_editor_content_empty model =
   match get_content model with
@@ -98,7 +96,7 @@ let update model = function
         let md =
           match model.tiptap with
           | Some editor ->
-              (editor##storage).markdown##getMarkdown ()
+              editor##getText ()
           | None ->
               ""
         in
@@ -214,7 +212,7 @@ let update model = function
       let md =
         match model.tiptap with
         | Some editor ->
-            (editor##storage).markdown##getMarkdown ()
+            editor##getText ()
         | None ->
             model.md
       in

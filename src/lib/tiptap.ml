@@ -19,7 +19,10 @@ type options =
   ; autofocus: bool
   ; editorProps: editor_props }
 
-type commands = < setContent: string -> unit [@mel.meth] > Js.t
+type commands =
+  < setContent: string -> unit [@mel.meth]
+  ; clearContent: unit -> unit [@mel.meth] >
+  Js.t
 
 type markdown = < getMarkdown: unit -> string [@mel.meth] > Js.t
 
@@ -70,7 +73,9 @@ type editor =
   ; isActive: string -> bool [@mel.meth]
   ; getAttributes: string -> node_attributes [@mel.meth]
   ; getHTML: unit -> string [@mel.meth]
-  ; options: options [@mel.get] >
+  ; getJSON: unit -> string [@mel.meth]
+  ; options: options [@mel.get]
+  ; getText: unit -> string [@mel.meth] >
   Js.t
 
 external chain : editor -> chain = "chain" [@@mel.send]
@@ -154,11 +159,6 @@ external hard_break : extension = "default"
 external hard_break_extend : extend_options -> extension = "extend"
 [@@mel.module "@tiptap/extension-hard-break"] [@@mel.scope "HardBreak"]
 
-type markdown_options = {breaks: bool}
-
-external markdown_configure : markdown_options -> extension = "configure"
-[@@mel.module "tiptap-markdown"] [@@mel.scope "Markdown"]
-
 type element_options = {element: Dom.element}
 
 external set_element : editor -> element_options -> unit = "setOptions"
@@ -192,8 +192,7 @@ let new_editor ?(send_on_enter = false) elem =
          ; task_list
          ; task_item
          ; typography
-         ; link
-         ; markdown_configure {breaks= true} |]
+         ; link |]
     ; content= ""
     ; autofocus= true
     ; editorProps=

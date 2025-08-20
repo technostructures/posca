@@ -46,7 +46,7 @@
     "javascript-time-ago": "^2.5.9",
     "matrix-js-sdk": "^37.0.0",
     "media-chrome": "^4.4.0",
-    "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
-    "tiptap-markdown": "^0.8.10"
+   "markdown-it": "^14.1.0",
+    "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main"
   }
 }
