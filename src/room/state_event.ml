@@ -39,7 +39,8 @@ let get_displayame_from_id user_id =
   let user = Matrix.Client.client##getUser user_id |> Js.Nullable.toOption in
   match user with
   | Some user ->
-      user##displayName
+      user##displayName |> Js.Undefined.toOption
+      |> Option.value ~default:(get_user_id_local_part user_id)
   | _ ->
       get_user_id_local_part user_id
 
@@ -87,7 +88,7 @@ let get_member_transition (member_event : Matrix_event.state_event) =
         NoUpdate )
   | "join" -> (
     match prev_membership with
-    | "invite" | "leave" ->
+    | "invite" | "leave" | "" ->
         Join
     | "join" ->
         get_update_type member_event

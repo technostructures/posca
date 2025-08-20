@@ -104,20 +104,22 @@ let state_event_view room event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let content = message_content room event in
-  let content_view =
+  if content = noNode then noNode
+  else
+    let content_view =
+      div
+        [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
+        [content]
+    in
     div
-      [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
-      [content]
-  in
-  div
-    ~unique:(event##getId ())
-    [ class'
-        "px-2 py-1 text-dim group hover:bg-dominant-soft-light/40 \
-         dark:hover:bg-dominant-soft-dark/40"
-    ; id (event##getId ()) ]
-    [ span
-        [class' "inline-flex flex-row items-baseline"]
-        [div [class' " md:mr-4 md:w-10"] []; content_view] ]
+      ~unique:(event##getId ())
+      [ class'
+          "px-2 py-1 text-dim group hover:bg-dominant-soft-light/40 \
+           dark:hover:bg-dominant-soft-dark/40"
+      ; id (event##getId ()) ]
+      [ span
+          [class' "inline-flex flex-row items-baseline"]
+          [div [class' " md:mr-4 md:w-10"] []; content_view] ]
 
 let message_view room event =
   let open Tea.Html in
