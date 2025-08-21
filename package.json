@@ -32,13 +32,13 @@
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.2",
-    "@tiptap/core": "^2.2.4",
-    "@tiptap/extension-link": "^2.2.4",
-    "@tiptap/extension-task-item": "^2.2.4",
-    "@tiptap/extension-task-list": "^2.2.4",
-    "@tiptap/extension-typography": "^2.2.4",
-    "@tiptap/pm": "^2.2.4",
-    "@tiptap/starter-kit": "^2.2.4",
+    "@tiptap/core": "^3.1",
+    "@tiptap/extension-link": "^3.1",
+    "@tiptap/extension-task-item": "^3.1",
+    "@tiptap/extension-task-list": "^3.1",
+    "@tiptap/extension-typography": "^3.1",
+    "@tiptap/pm": "^3.1",
+    "@tiptap/starter-kit": "^3.1",
     "bytesize-icons": "^1.4.0",
     "custom-media-element": "^1.4.2",
     "dompurify": "^3.1.0",
@@ -48,5 +48,11 @@
     "media-chrome": "^4.4.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
     "tiptap-markdown": "^0.8.10"
+  },
+  "overrides": {
+    "tiptap-markdown": {
+      "@tiptap/core": "^3.1.0",
+      "@tiptap/pm": "^3.1.0"
+    }
   }
 }
