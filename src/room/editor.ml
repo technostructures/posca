@@ -52,7 +52,7 @@ let after_send model =
   let () =
     match model.tiptap with
     | Some editor ->
-        editor##commands##setContent ""
+        editor##commands##clearContent ()
     | None ->
         ()
   in
