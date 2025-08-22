@@ -52,7 +52,8 @@ let after_send model =
   let () =
     match model.tiptap with
     | Some editor ->
-        editor##commands##clearContent ()
+        editor##commands##clearContent () ;
+        Tiptap.reset_history editor
     | None ->
         ()
   in
@@ -468,6 +469,16 @@ let tiptap_editor ~send_on_enter ?(thin = false) ?(border = true) model =
       ; Html.on_ctrl_enter send
       ; (if send_on_enter then Html.on_enter send else noProp)
       ; send_property send_on_enter
+      ; onCB "keydown" ~key:"undo_shortcut" (fun ev ->
+            if [%raw {|ev.keyCode|}] = 90 && [%raw {|ev.ctrlKey|}] then
+              let () = Webapi.Dom.Event.preventDefault ev in
+              Some Undo
+            else None )
+      ; onCB "keydown" ~key:"link_shortcut" (fun ev ->
+            if [%raw {|ev.keyCode|}] = 89 && [%raw {|ev.ctrlKey|}] then
+              let () = Webapi.Dom.Event.preventDefault ev in
+              Some Redo
+            else None )
       ; onCB "keydown" ~key:"link_shortcut" (fun ev ->
             if [%raw {|ev.keyCode|}] = 75 && [%raw {|ev.ctrlKey|}] then
               let () = Webapi.Dom.Event.preventDefault ev in

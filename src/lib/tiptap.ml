@@ -167,6 +167,17 @@ type element_options = {element: Dom.element}
 external set_element : editor -> element_options -> unit = "setOptions"
 [@@mel.send]
 
+let reset_history : editor -> unit =
+  [%mel.raw
+    {|
+    function(editor) {
+      if (editor && editor.state && editor.state.history$) {
+        editor.state.history$.prevRanges = null;
+        editor.state.history$.done.eventCount = 0;
+      }
+    }
+  |}]
+
 let custom_hard_break send_on_enter =
   hard_break_extend
     { addKeyboardShortcuts=
@@ -190,9 +201,15 @@ let custom_hard_break send_on_enter =
               )
             else ("Enter", [%raw {|() => false|}])
           in
+          let undo_override = ("Mod-z", [%raw {|() => true|}]) in
+          let redo_override = ("Mod-y", [%raw {|() => true|}]) in
           (* let enter_does_noop = ("Enter", fun () -> true) in *)
           let keymap =
-            [shift_enter_does_hard_break; alt_enter_does_enter; enter_override]
+            [ shift_enter_does_hard_break
+            ; alt_enter_does_enter
+            ; enter_override
+            ; undo_override
+            ; redo_override ]
           in
           Js.Dict.fromList keymap )
     ; addStorage=
