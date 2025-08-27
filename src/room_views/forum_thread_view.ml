@@ -33,8 +33,8 @@ let message_view_sender ?(additional_classes = "") room event =
             ; Common_view.message_actions_dropdown room event
                 "md:mr-auto md:hidden" ] ]
 
-let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
-    ~right ~level () =
+let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
+    () =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
@@ -102,23 +102,21 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
              dark:cut-corners-borders-dark"
           , is_focused )
         ; ("dark:bg-dominant-dark", not is_focused)
-        ; ("ml-4", (not is_indented) && left = noNode)
-        ; ("md:ml-5", (not is_indented) && left = noNode && large)
-        ; ("mr-4", (not is_indented) && right = noNode)
-        ; ("md:mr-5", (not is_indented) && right = noNode && large) ] ]
+        ; ("ml-5", (not is_indented) && left = noNode)
+        ; ("mr-5", (not is_indented) && right = noNode) ] ]
     (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
     [ div
         [class' "group flex flex-row "]
         [ div
             [class' "flex grow flex-col"]
             [ div
-                [class' "flex grow flex-row p-2 gap-2 md:gap-8"]
+                [ classList
+                    [ ("flex grow flex-row p-2 gap-2 md:gap-4", level >= 0)
+                    ; ("pl-5 md:pl-15", level >= 1 && is_indented) ] ]
                 [ sender_avatar_view ~is_focused event level
                 ; div
                     [class' "flex w-full flex-col gap-2"]
-                    [ div
-                        [class' "md:pr-5"] (* flex flex-col justify-between *)
-                        [message_view_sender room event]
+                    [ div [class' "md:pr-5"] [message_view_sender room event]
                     ; div [class' "grow"] [message_body_view] ] ]
             ; root_message_body_view
             ; div
@@ -130,9 +128,8 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
             "hidden group-hover:visible md:invisible md:block md:mr-auto" ]
     ; reply_box ]
 
-let rec message_view ?(large = true) ~model ~timeline ~room ~event
-    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
-    ?(level = 0) () =
+let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
+    ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ?(level = 0) () =
   let event_id = event##getId () in
   let state = Event.get_state event in
   (* Js.log @@ event##getContent () ; *)
@@ -169,12 +166,11 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
         in
         div
           [ classList
-              [ ("mr-5 ml-5", level > 0)
-              ; ("md:ml-5", level > 0 && large)
+              [ ("mr-5", level > 0)
               ; ( "before:border-l-dominant-contrast-light \
                    dark:before:border-l-dominant-contrast-dark relative \
                    before:absolute before:-top-5 before:bottom-0 \
-                   before:border-l-2"
+                   before:border-l-2 pl-5"
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
           l
@@ -199,23 +195,25 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
   in
   div
     ~unique:(event##getId ())
-    [ classList
-        [ ( "before:border-l-dominant-contrast-light \
-             dark:before:border-l-dominant-contrast-dark before:absolute \
-             before:left-[4px] before:mt-8 before:h-0 before:w-0 \
-             before:border-y-8 before:border-l-8 before:border-y-transparent"
-          , is_indented )
-          (* ; ("relative block", event.level <= 1) *)
-        ; ("block", level > 1) ]
-    ; id event_id ]
+    [class' "lg:max-w-[60vw] m-auto"]
     [ div
-        [ class'
-            "flex flex-row items-stretch overflow-hidden md:max-w-3/4 m-auto" ]
-        [ left
-        ; message_view_inner ~large ~room ~timeline ~event ~is_indented ~left
-            ~right ~level ()
-        ; right ]
-    ; replies_view ]
+        [ classList
+            [ ( "before:border-l-dominant-contrast-light \
+                 dark:before:border-l-dominant-contrast-dark before:absolute \
+                 before:left-[4px] before:mt-8 before:h-0 before:w-0 \
+                 before:border-y-8 before:border-l-8 \
+                 before:border-y-transparent"
+              , is_indented )
+              (* ; ("relative block", event.level <= 1) *)
+            ; ("block", level > 1) ]
+        ; id event_id ]
+        [ div
+            [class' "flex flex-row items-stretch overflow-hidden"]
+            [ left
+            ; message_view_inner ~room ~timeline ~event ~is_indented ~left
+                ~right ~level ()
+            ; right ]
+        ; replies_view ] ]
 
 let reply_root_box timeline room =
   if room##maySendMessage () && timeline.send_editor.state != Closed then
