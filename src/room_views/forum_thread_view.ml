@@ -9,7 +9,7 @@ let message_view_sender ?(additional_classes = "") room event =
   | Some sender ->
       let user_name_view =
         div
-          [class' "mr-2 flex-auto text-xl font-bold"]
+          [class' "mr-2 flex-auto text-xl font-bold line-clamp-1"]
           [text sender##rawDisplayName]
       in
       let user_id_view =
@@ -45,6 +45,7 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
           div [] [h1 [class' "text-3xl font-bold"] [text root_title]]
       | _ ->
           noNode
+    else if level >= 1 && is_indented then noNode
     else
       div []
         [ a ~key:event_id
@@ -52,10 +53,17 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
             ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
             [Common_view.message_body event] ]
   in
-  let root_message_body_view =
+  let exception_message_body_view =
     if level == 0 then
       div
         [class' "p-2"]
+        [ a ~key:event_id
+            [ class' "cursor-pointer"
+            ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
+            [Common_view.message_body event ~should_remove_title:true] ]
+    else if level >= 1 && is_indented then
+      div
+        [class' "pl-13 md:pl-16 pr-2 pb-2"]
         [ a ~key:event_id
             [ class' "cursor-pointer"
             ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
@@ -112,13 +120,13 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
             [ div
                 [ classList
                     [ ("flex grow flex-row p-2 gap-2 md:gap-4", level >= 0)
-                    ; ("pl-9 md:pl-12", level >= 1 && is_indented) ] ]
+                    ; ("pl-11 md:pl-14 pb-0", level >= 1 && is_indented) ] ]
                 [ sender_avatar_view ~is_focused event level
                 ; div
-                    [class' "flex w-full flex-col gap-2"]
-                    [ div [class' "md:pr-5"] [message_view_sender room event]
+                    [class' "flex w-full flex-col md:gap-4"]
+                    [ message_view_sender room event
                     ; div [class' "grow"] [message_body_view] ] ]
-            ; root_message_body_view
+            ; exception_message_body_view
             ; div
                 [class' "w-full flex flex-row justify-end gap-8"]
                 [ Common_view.likes_count_view ~invert_colors:true room event
@@ -200,7 +208,7 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
         [ classList
             [ ( "before:border-l-dominant-contrast-light \
                  dark:before:border-l-dominant-contrast-dark before:absolute \
-                 before:left-12 before:md:left-17 before:md:mt-18 before:mt-20 \
+                 before:left-12 before:md:left-17 before:md:mt-19 before:mt-17 \
                  before:h-0 before:w-0 before:border-y-8 before:border-l-8 \
                  before:border-y-transparent"
               , is_indented )
@@ -209,7 +217,7 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
             ; ("mt-2", level == 1) ]
         ; id event_id ]
         [ div
-            [class' "flex flex-row items-stretch"]
+            [class' "flex flex-row items-stretch pb-2"]
             [ left
             ; message_view_inner ~room ~timeline ~event ~is_indented ~left
                 ~right ~level ()
