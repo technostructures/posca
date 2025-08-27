@@ -205,7 +205,8 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
                  before:border-y-transparent"
               , is_indented )
               (* ; ("relative block", event.level <= 1) *)
-            ; ("block", level > 1) ]
+            ; ("block", level > 1)
+            ; ("mt-2", level == 1) ]
         ; id event_id ]
         [ div
             [class' "flex flex-row items-stretch"]
