@@ -68,13 +68,16 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
         Tea.Html.noNode
     | Some sender ->
         let classes =
+          "z-1 "
+          ^
           if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
           else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
         in
-        if level != 0 then
-          Components.Avatar.circle ~classes ~size:Large (RoomMember sender)
-        else
+        if level == 0 then
           Components.Avatar.circle ~classes ~size:ExtraLarge (RoomMember sender)
+        else if Html.is_mobile () && is_indented then
+          Components.Avatar.circle ~classes ~size:Medium (RoomMember sender)
+        else Components.Avatar.circle ~classes ~size:Large (RoomMember sender)
   in
   let reply_box =
     if room##maySendMessage () && timeline.current_reply_box = Some event_id
@@ -88,14 +91,11 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
     [ classList
         [ ( "border-dominant-soft-light dark:border-dominant-soft-dark"
           , level = 1 )
-        ; ( "border-t-2 border-dominant-soft-light \
-             dark:border-dominant-soft-dark"
-          , level > 1 && not is_indented )
-        ; ("grow overflow-hidden md:p-5", true)
+        ; ("grow md:p-5", true)
         ; ( "before:border-l-dominant-contrast-light \
              dark:before:border-l-dominant-contrast-dark relative \
-             before:absolute before:top-0 before:bottom-0 before:left-0 \
-             before:border-l-2"
+             before:absolute before:top-10 before:-bottom-10 before:left-7 \
+             before:md:left-12 before:border-l-2 before:z-1"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
         ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
@@ -112,7 +112,7 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
             [ div
                 [ classList
                     [ ("flex grow flex-row p-2 gap-2 md:gap-4", level >= 0)
-                    ; ("pl-5 md:pl-15", level >= 1 && is_indented) ] ]
+                    ; ("pl-9 md:pl-12", level >= 1 && is_indented) ] ]
                 [ sender_avatar_view ~is_focused event level
                 ; div
                     [class' "flex w-full flex-col gap-2"]
@@ -169,8 +169,8 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
               [ ("mr-5", level > 0)
               ; ( "before:border-l-dominant-contrast-light \
                    dark:before:border-l-dominant-contrast-dark relative \
-                   before:absolute before:-top-5 before:bottom-0 \
-                   before:border-l-2 pl-5"
+                   before:absolute before:-top-5 before:bottom-5 \
+                   before:left-12 before:md:left-17 before:border-l-2 pl-5"
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
           l
@@ -195,20 +195,20 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
   in
   div
     ~unique:(event##getId ())
-    [class' "lg:max-w-[60vw] m-auto"]
+    [class' "lg:max-w-[60vw] mx-auto"]
     [ div
         [ classList
             [ ( "before:border-l-dominant-contrast-light \
                  dark:before:border-l-dominant-contrast-dark before:absolute \
-                 before:left-[4px] before:mt-8 before:h-0 before:w-0 \
-                 before:border-y-8 before:border-l-8 \
+                 before:left-12 before:md:left-17 before:md:mt-18 before:mt-20 \
+                 before:h-0 before:w-0 before:border-y-8 before:border-l-8 \
                  before:border-y-transparent"
               , is_indented )
               (* ; ("relative block", event.level <= 1) *)
             ; ("block", level > 1) ]
         ; id event_id ]
         [ div
-            [class' "flex flex-row items-stretch overflow-hidden"]
+            [class' "flex flex-row items-stretch"]
             [ left
             ; message_view_inner ~room ~timeline ~event ~is_indented ~left
                 ~right ~level ()
