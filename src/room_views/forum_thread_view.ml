@@ -33,6 +33,25 @@ let message_view_sender ?(additional_classes = "") room event =
             ; Common_view.message_actions_dropdown room event
                 "md:mr-auto md:hidden" ] ]
 
+let thread_connector_classes ?(indented = false) ?(pointer = false) () =
+  let base =
+    "before:absolute before:border-l-dominant-contrast-light \
+     dark:before:border-l-dominant-contrast-dark"
+  in
+  if pointer then
+    base
+    ^ " before:left-12 before:mt-17 before:h-0 before:w-0 before:border-y-8 \
+       before:border-l-8 before:border-y-transparent before:md:left-17 \
+       before:md:mt-19"
+  else if indented then
+    base
+    ^ " relative pl-5 before:-top-5 before:bottom-5 before:left-12 \
+       before:border-l-2 before:md:left-17"
+  else
+    base
+    ^ " relative before:top-10 before:-bottom-10 before:left-7 before:z-1 \
+       before:border-l-2 before:md:left-12"
+
 let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
     () =
   let event_id = event##getId () in
@@ -103,10 +122,7 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
         [ ( "border-dominant-soft-light dark:border-dominant-soft-dark"
           , level = 1 )
         ; ("grow md:p-5", true)
-        ; ( "before:border-l-dominant-contrast-light \
-             dark:before:border-l-dominant-contrast-dark relative \
-             before:absolute before:top-10 before:-bottom-10 before:left-7 \
-             before:z-1 before:border-l-2 before:md:left-12"
+        ; ( thread_connector_classes ()
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
         ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
@@ -169,10 +185,7 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
         div
           [ classList
               [ ("mr-5", level > 0)
-              ; ( "before:border-l-dominant-contrast-light \
-                   dark:before:border-l-dominant-contrast-dark relative pl-5 \
-                   before:absolute before:-top-5 before:bottom-5 \
-                   before:left-12 before:border-l-2 before:md:left-17"
+              ; ( thread_connector_classes ~indented:true ()
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
           l
@@ -200,12 +213,7 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
     [class' "mx-auto lg:max-w-[60vw]"]
     [ div
         [ classList
-            [ ( "before:border-l-dominant-contrast-light \
-                 dark:before:border-l-dominant-contrast-dark before:absolute \
-                 before:left-12 before:mt-17 before:h-0 before:w-0 \
-                 before:border-y-8 before:border-l-8 \
-                 before:border-y-transparent before:md:left-17 before:md:mt-19"
-              , is_indented )
+            [ (thread_connector_classes ~pointer:true (), is_indented)
               (* ; ("relative block", event.level <= 1) *)
             ; ("block", level > 1)
             ; ("mt-2", level == 1) ]
