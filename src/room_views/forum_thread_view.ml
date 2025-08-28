@@ -9,7 +9,7 @@ let message_view_sender ?(additional_classes = "") room event =
   | Some sender ->
       let user_name_view =
         div
-          [class' "mr-2 flex-auto text-xl font-bold line-clamp-1"]
+          [class' "mr-2 line-clamp-1 flex-auto text-xl font-bold"]
           [text sender##rawDisplayName]
       in
       let user_id_view =
@@ -24,7 +24,7 @@ let message_view_sender ?(additional_classes = "") room event =
         [ div
             [class' "flex items-start gap-2"]
             [ div
-                [class' "flex flex-col md:flex-row md:items-center gap-2"]
+                [class' "flex flex-col gap-2 md:flex-row md:items-center"]
                 [user_name_view; user_id_view] ]
         ; div
             [class' "flex flex-col items-end md:flex-row md:items-start"]
@@ -38,38 +38,6 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
   let event_id = event##getId () in
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
-  let message_body_view =
-    if level == 0 then
-      match Forum_index_view.filter_post event with
-      | Some (_, root_title) ->
-          div [] [h1 [class' "text-3xl font-bold"] [text root_title]]
-      | _ ->
-          noNode
-    else if level >= 1 && is_indented then noNode
-    else
-      div []
-        [ a ~key:event_id
-            [ class' "cursor-pointer"
-            ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
-            [Common_view.message_body event] ]
-  in
-  let exception_message_body_view =
-    if level == 0 then
-      div
-        [class' "p-2"]
-        [ a ~key:event_id
-            [ class' "cursor-pointer"
-            ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
-            [Common_view.message_body event ~should_remove_title:true] ]
-    else if level >= 1 && is_indented then
-      div
-        [class' "pl-13 md:pl-16 pr-2 pb-2"]
-        [ a ~key:event_id
-            [ class' "cursor-pointer"
-            ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
-            [Common_view.message_body event ~should_remove_title:true] ]
-    else noNode
-  in
   let sender_avatar_view ~is_focused event level =
     match event##sender |> Js.Nullable.toOption with
     | None ->
@@ -87,6 +55,41 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
           Components.Avatar.circle ~classes ~size:Medium (RoomMember sender)
         else Components.Avatar.circle ~classes ~size:Large (RoomMember sender)
   in
+  let message_layout =
+    let message_body_view ?(should_remove_title = false) () =
+      a ~key:event_id
+        [ class' "cursor-pointer"
+        ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
+        [Common_view.message_body event ~should_remove_title]
+    in
+    let body_sender_view body_content =
+      div
+        [class' "flex w-full flex-col md:gap-4"]
+        [message_view_sender room event; div [class' "grow"] body_content]
+    in
+    let message_container content =
+      div
+        [ classList
+            [ ("flex grow flex-row gap-2 p-2 md:gap-4", level >= 0)
+            ; ("pb-0 pl-11 md:pl-14", level >= 1 && is_indented) ] ]
+        content
+    in
+    match (level, Forum_index_view.filter_post event) with
+    | 0, Some (_, root_title) ->
+        let title_view = h1 [class' "text-3xl font-bold"] [text root_title] in
+        [ message_container
+            [ sender_avatar_view ~is_focused event level
+            ; body_sender_view [div [] [title_view]] ]
+        ; div [class' "p-2"] [message_body_view ~should_remove_title:true ()] ]
+    | level, _ when level >= 1 && is_indented ->
+        [ message_container
+            [sender_avatar_view ~is_focused event level; body_sender_view []]
+        ; div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view ()] ]
+    | _ ->
+        [ message_container
+            [ sender_avatar_view ~is_focused event level
+            ; body_sender_view [div [] [message_body_view ()]] ] ]
+  in
   let reply_box =
     if room##maySendMessage () && timeline.current_reply_box = Some event_id
     then Common_view.message_card_reply_box event state
@@ -103,7 +106,7 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
         ; ( "before:border-l-dominant-contrast-light \
              dark:before:border-l-dominant-contrast-dark relative \
              before:absolute before:top-10 before:-bottom-10 before:left-7 \
-             before:md:left-12 before:border-l-2 before:z-1"
+             before:z-1 before:border-l-2 before:md:left-12"
           , level >= 1 && shows_children
             && Belt.Set.String.size state.children != 0 )
         ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
@@ -117,23 +120,14 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
         [class' "group flex flex-row "]
         [ div
             [class' "flex grow flex-col"]
-            [ div
-                [ classList
-                    [ ("flex grow flex-row p-2 gap-2 md:gap-4", level >= 0)
-                    ; ("pl-11 md:pl-14 pb-0", level >= 1 && is_indented) ] ]
-                [ sender_avatar_view ~is_focused event level
-                ; div
-                    [class' "flex w-full flex-col md:gap-4"]
-                    [ message_view_sender room event
-                    ; div [class' "grow"] [message_body_view] ] ]
-            ; exception_message_body_view
+            [ div [class' "flex grow flex-col"] message_layout
             ; div
-                [class' "w-full flex flex-row justify-end gap-8"]
+                [class' "flex w-full flex-row justify-end gap-8"]
                 [ Common_view.likes_count_view ~invert_colors:true room event
                 ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
                     ~invert_colors:true room event ] ]
         ; Common_view.message_actions_dropdown room event
-            "hidden group-hover:visible md:invisible md:block md:mr-auto" ]
+            "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
     ; reply_box ]
 
 let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
@@ -176,9 +170,9 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
           [ classList
               [ ("mr-5", level > 0)
               ; ( "before:border-l-dominant-contrast-light \
-                   dark:before:border-l-dominant-contrast-dark relative \
+                   dark:before:border-l-dominant-contrast-dark relative pl-5 \
                    before:absolute before:-top-5 before:bottom-5 \
-                   before:left-12 before:md:left-17 before:border-l-2 pl-5"
+                   before:left-12 before:border-l-2 before:md:left-17"
                 , level >= 1 && shows_children
                   && Belt.Set.String.size state.children != 0 ) ] ]
           l
@@ -203,14 +197,14 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
   in
   div
     ~unique:(event##getId ())
-    [class' "lg:max-w-[60vw] mx-auto"]
+    [class' "mx-auto lg:max-w-[60vw]"]
     [ div
         [ classList
             [ ( "before:border-l-dominant-contrast-light \
                  dark:before:border-l-dominant-contrast-dark before:absolute \
-                 before:left-12 before:md:left-17 before:md:mt-19 before:mt-17 \
-                 before:h-0 before:w-0 before:border-y-8 before:border-l-8 \
-                 before:border-y-transparent"
+                 before:left-12 before:mt-17 before:h-0 before:w-0 \
+                 before:border-y-8 before:border-l-8 \
+                 before:border-y-transparent before:md:left-17 before:md:mt-19"
               , is_indented )
               (* ; ("relative block", event.level <= 1) *)
             ; ("block", level > 1)
