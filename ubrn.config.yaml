@@ -1,8 +1,12 @@
 rust:
-  repo: https://github.com/filament-dm/matrix-rust-sdk
-  branch: wasm_mega_pr
-  manifestPath: bindings/matrix-sdk-ffi-web/Cargo.toml
+  # repo: https://github.com/mgoldenberg/matrix-rust-sdk
+  # branch: indexeddb-event-cache-store-media-retention-policy
+  repo: https://github.com/matrix-org/matrix-rust-sdk
+  branch: main
+  manifestPath: bindings/matrix-sdk-ffi/Cargo.toml
 web:
-  workspace: true
-  manifestPath: rust_modules/matrix-rust-sdk/bindings/matrix-sdk-ffi-web/Cargo.toml
-  runtimeVersion: 0.29.0-0.1
+  workspace: false
+  manifestPath: rust_modules/wasm/Cargo.toml
+  features:
+  - js
+  - native-tls

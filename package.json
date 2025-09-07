@@ -33,7 +33,7 @@
     "vite-plugin-melange": "^3.9.0",
     "vite-plugin-pwa": "^1.0.0",
     "vite-plugin-svg-icons-next": "^2.0.1",
-    "uniffi-bindgen-react-native": "git+https://github.com/jhugman/uniffi-bindgen-react-native#ad1e3351459f6acce95d403742999fac1b343e64"
+    "uniffi-bindgen-react-native": "^0.29.3-1"
 
   },
   "dependencies": {
