@@ -207,9 +207,16 @@ let current_user_name () =
   |. Belt.Option.flatMap (function user ->
          user##displayName |> Js.Undefined.toOption )
 
-(* TODO: refacto those 2 functions *)
-
-let like_count room event_id =
+let get_reaction_count room event_id reaction =
+  let normalize_reaction reaction =
+    match reaction with
+    | "👍️" ->
+        {js|👍️|js}
+    | "👎️" ->
+        {js|👎️|js}
+    | _ ->
+        "{js|" ^ reaction ^ "|js}"
+  in
   match
     room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
     |> Js.Undefined.toOption
@@ -219,14 +226,25 @@ let like_count room event_id =
   | Some relations -> (
       let sorted_annotations = relations##getSortedAnnotationsByKey () in
       match
-        Js.Array.find ~f:(fun (a, _) -> a = {js|👍️|js}) sorted_annotations
+        Js.Array.find
+          ~f:(fun (a, _) -> a = normalize_reaction reaction)
+          sorted_annotations
       with
       | Some (_, set) ->
           set.Matrix_sdk.Set.size
       | None ->
           0 )
 
-let personal_like room event_id =
+let get_personal_reaction room event_id reaction =
+  let normalize_reaction reaction =
+    match reaction with
+    | "👍️" ->
+        {js|👍️|js}
+    | "👎️" ->
+        {js|👎️|js}
+    | _ ->
+        "{js|" ^ reaction ^ "|js}"
+  in
   match
     room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
     |> Js.Undefined.toOption
@@ -236,7 +254,9 @@ let personal_like room event_id =
   | Some relations -> (
       let sorted_annotations = relations##getSortedAnnotationsByKey () in
       match
-        Js.Array.find ~f:(fun (a, _) -> a = {js|👍️|js}) sorted_annotations
+        Js.Array.find
+          ~f:(fun (a, _) -> a = normalize_reaction reaction)
+          sorted_annotations
       with
       | None ->
           None
@@ -244,6 +264,15 @@ let personal_like room event_id =
           Js.Array.find
             ~f:(fun e -> Client.client##getSafeUserId () = e##getSender ())
             (Matrix_sdk.Set.to_array set) )
+
+let like_count room event_id = get_reaction_count room event_id "👍️"
+
+let dislike_count room event_id = get_reaction_count room event_id "👎️"
+
+let vote_count room event_id =
+  like_count room event_id - dislike_count room event_id
+
+let personal_like room event_id = get_personal_reaction room event_id "👍️"
 
 let remove_mx_reply formatted_body =
   let regexp =
