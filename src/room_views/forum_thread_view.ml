@@ -52,6 +52,49 @@ let thread_connector_classes ?(indented = false) ?(pointer = false) () =
     ^ " relative before:top-10 before:-bottom-10 before:left-7 before:z-1 \
        before:border-l-2 before:md:left-12"
 
+let rating_message_pill room event =
+  let event_id = event##getId () in
+  let personal_like = Matrix.personal_like room event_id in
+  let key_prefix, msg =
+    match personal_like with
+    | Some reaction ->
+        ("unlike", redactReaction reaction)
+    | None ->
+        ("like", eventMsg event Like)
+  in
+  let btn_classes =
+    "text-xl text-center w8 h-8 w-8 rounded-full border-2 \
+     bg-dominant-soft-light dark:bg-dominant-soft-dark border-contrast-light \
+     dark:border-2 dark:border-dominant-dark"
+  in
+  let icon symbol = span [class' btn_classes] [text symbol] in
+  let content =
+    [ icon "+"
+    ; span
+        [class' "py-1 pr-5 pl-2"]
+        [text (string_of_int (Matrix.like_count room event_id))]
+    ; icon "-" ]
+  in
+  let additional_classes =
+    if Belt.Option.isSome personal_like then
+      "border-y-2 border-contrast-light shadow-md dark:border-x-2 \
+       dark:border-contrast-dark"
+    else ""
+  in
+  let bg_classes =
+    "my-1 flex h-fit w-fit cursor-pointer rounded-3xl bg-linear-to-r \
+     from-dominant-light to-dominant-soft-light dark:from-dominant-dark \
+     dark:to-dominant-soft-dark " ^ additional_classes
+  in
+  let maybe_link = if room##maySendMessage () then Some msg else None in
+  match maybe_link with
+  | Some msg ->
+      a ~unique:(key_prefix ^ event_id)
+        ([class' bg_classes] @ [Tea.Html.Events.onClick msg])
+        content
+  | None ->
+      div [class' bg_classes] content
+
 let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
     () =
   let event_id = event##getId () in
@@ -139,7 +182,7 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
             [ div [class' "flex grow flex-col"] message_layout
             ; div
                 [class' "flex w-full flex-row justify-end gap-8"]
-                [ Common_view.likes_count_view ~invert_colors:true room event
+                [ rating_message_pill room event
                 ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
                     ~invert_colors:true room event ] ]
         ; Common_view.message_actions_dropdown room event
