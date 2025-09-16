@@ -38,9 +38,11 @@ type msg =
   | Focus
   | Unfocus
   | Like
+  | Liked of (< event_id: string > Js.t, string) result
   | SaveReply of string
   | SentReply of (< event_id: string > Js.t, string) result
-  | Liked of (< event_id: string > Js.t, string) result
+  | React of string
+  | Reacted of (< event_id: string > Js.t, string) result
   | EditorMsg of Editor.msg
 [@@deriving accessors]
 
@@ -69,12 +71,16 @@ let msg_to_string = function
       "Unfocus"
   | Like ->
       "Like"
+  | Liked _result ->
+      "Liked"
   | SaveReply _reply ->
       "SaveReply"
   | SentReply _result ->
       "SentReply"
-  | Liked _result ->
-      "Liked"
+  | React _ ->
+      "React with %s"
+  | Reacted _ ->
+      "Reacted with %s"
   | EditorMsg _msg ->
       "EditorMsg"
 
@@ -116,6 +122,27 @@ let awaited_event_msgs event_id =
       []
   | Some msgs ->
       msgs
+
+let reaction_cmd reaction event =
+  let room_id = event##getRoomId () in
+  let reaction_key =
+    match reaction with
+    | "👍️" ->
+        {js|👍️|js}
+    | "👎️" ->
+        {js|👎️|js}
+    | _ ->
+        "{js|" ^ reaction ^ "|js}"
+  in
+  let content =
+    { Matrix_event.relates_to=
+        {event_id= event##getId (); key= reaction_key; rel_type= "m.annotation"}
+    }
+  in
+  Tea_promise.result
+    (Matrix_event.ReactionMessage.send_event Matrix.Client.client room_id
+       "m.reaction" content )
+    reacted
 
 let like_cmd event =
   (* let matrix_event = event.event in *)
@@ -311,6 +338,8 @@ and update room event state msg =
           (state, Tea.Cmd.none) )
   | Like ->
       failwith "gated"
+  | React _ ->
+      failwith "gated"
   | ShowReplyBox ->
       let reply_editor, _cmd = Editor.update state.reply_editor Show in
       ({state with reply_editor}, Tea.Cmd.none)
@@ -341,6 +370,11 @@ and update room event state msg =
   | Liked (Ok _res) ->
       (state, Tea.Cmd.none)
   | Liked (Error err) ->
+      let () = Js.log err in
+      (state, Tea.Cmd.none)
+  | Reacted (Ok _res) ->
+      (state, Tea.Cmd.none)
+  | Reacted (Error err) ->
       let () = Js.log err in
       (* TODO: show an error message *)
       (state, Tea.Cmd.none)
@@ -376,6 +410,8 @@ and update room event state msg =
 and update_event room (event : Matrix.matrix_event) = function
   | Like ->
       like_cmd event
+  | React reaction_key ->
+      reaction_cmd reaction_key event
   | _ as msg ->
       (* update_state event (fun state -> update state msg) *)
       let state = get_state event in
