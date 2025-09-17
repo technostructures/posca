@@ -45,7 +45,7 @@ let thread_connector_classes ?(indented = false) ?(pointer = false) () =
        before:md:mt-19"
   else if indented then
     base
-    ^ " relative pl-5 before:-top-5 before:bottom-5 before:left-12 \
+    ^ " relative pl-5 before:-top-15 before:bottom-5 before:left-12 \
        before:border-l-2 before:md:left-17"
   else
     base
@@ -159,33 +159,35 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
     match state.show_children with None -> false | _ -> true
   in
   div
-    [ classList
-        [ ( "border-dominant-soft-light dark:border-dominant-soft-dark"
-          , level = 1 )
-        ; ("grow md:p-5", true)
-        ; ( thread_connector_classes ()
-          , level >= 1 && shows_children
-            && Belt.Set.String.size state.children != 0 )
-        ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
-             dark:cut-corners-borders-dark"
-          , is_focused )
-        ; ("dark:bg-dominant-dark", not is_focused)
-        ; ("ml-5", (not is_indented) && left = noNode)
-        ; ("mr-5", (not is_indented) && right = noNode) ] ]
-    (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
+    [class' "w-full"]
     [ div
-        [class' "group flex flex-row "]
+        [ classList
+            [ ( "border-dominant-soft-light dark:border-dominant-soft-dark"
+              , level = 1 )
+            ; ("grow md:p-5", true)
+            ; ( thread_connector_classes ()
+              , level >= 1 && shows_children
+                && Belt.Set.String.size state.children != 0 )
+            ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
+                 dark:cut-corners-borders-dark"
+              , is_focused )
+            ; ("dark:bg-dominant-dark", not is_focused)
+            ; ("ml-5", (not is_indented) && left = noNode)
+            ; ("mr-5", (not is_indented) && right = noNode) ] ]
+        (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
         [ div
-            [class' "flex grow flex-col"]
-            [ div [class' "flex grow flex-col"] message_layout
-            ; div
-                [class' "flex w-full flex-row justify-end gap-8"]
-                [ vote_view room event
-                ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
-                    ~invert_colors:true room event ] ]
-        ; Common_view.message_actions_dropdown room event
-            "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
-    ; reply_box ]
+            [class' "group flex flex-row "]
+            [ div
+                [class' "flex grow flex-col"]
+                [ div [class' "flex grow flex-col"] message_layout
+                ; div
+                    [class' "flex w-full flex-row justify-end gap-8"]
+                    [ vote_view room event
+                    ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
+                        ~invert_colors:true room event ] ]
+            ; Common_view.message_actions_dropdown room event
+                "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
+        ; div [class' "md:ml-2"] [reply_box] ] ]
 
 let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
     ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ?(level = 0) () =
