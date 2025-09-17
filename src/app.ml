@@ -257,24 +257,33 @@ let view model =
              dark:bg-dominant-dark dark:text-contrast-dark"
           , true ) ] ]
     [ div
-        [ id "overlay"
-        ; class' "fixed top-0 left-0 z-500 hidden h-full w-full opacity-1" ]
-        []
-    ; prompt_view ()
-    ; Header.view model.header |> Vdom.map headerMsg
-    ; main
         [ class'
-            "relative flex min-h-0 grow flex-row bg-dominant-light \
-             text-contrast-light dark:bg-dominant-dark dark:text-contrast-dark"
-        ]
-        [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
-        ; Sidebar.buffer_view model.sidebar
-        ; Content.view model.route model.content |> Vdom.map contentMsg ]
-    ; footer ~key:"footer"
-        [ class'
-            "hidden shrink-0 bg-dominant-light p-4 text-contrast-light \
-             dark:bg-dominant-dark dark:text-contrast-dark" ]
-        [text "Posca 2023"] ]
+            "flex h-screen flex-col before:h-[env(safe-area-inset-top)] \
+             before:bg-dominant-light before:text-contrast-light \
+             after:h-[env(safe-area-inset-bottom)] after:bg-dominant-light \
+             after:text-contrast-light dark:before:bg-dominant-dark \
+             dark:before:text-contrast-dark dark:after:bg-dominant-dark \
+             dark:after:text-contrast-dark" ]
+        [ div
+            [ id "overlay"
+            ; class' "fixed top-0 left-0 z-500 hidden h-full w-full opacity-1"
+            ]
+            []
+        ; prompt_view ()
+        ; Header.view model.header |> Vdom.map headerMsg
+        ; main
+            [ class'
+                "relative flex min-h-0 grow flex-row bg-dominant-light \
+                 text-contrast-light dark:bg-dominant-dark \
+                 dark:text-contrast-dark" ]
+            [ Sidebar.view model.route model.sidebar |> Vdom.map sidebarMsg
+            ; Sidebar.buffer_view model.sidebar
+            ; Content.view model.route model.content |> Vdom.map contentMsg ]
+        ; footer ~key:"footer"
+            [ class'
+                "hidden shrink-0 bg-dominant-light p-4 text-contrast-light \
+                 dark:bg-dominant-dark dark:text-contrast-dark" ]
+            [text "Posca 2023"] ] ]
 
 let immediate_msg_sub name tagger =
   let open Vdom in

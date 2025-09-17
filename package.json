@@ -9,6 +9,7 @@
     "packages/*"
   ],
   "scripts": {
+    "tauri": "tauri",
     "preview": "npx vite preview",
     "bundle": "vite build",
     "serve": "vite preview",
@@ -20,6 +21,7 @@
     "@igorkowalczyk/is-browser": "^5.0.4",
     "@tailwindcss/typography": "^0.5.12",
     "@tailwindcss/vite": "^4.1.11",
+    "@tauri-apps/cli": "^2.8.4",
     "buffer": "^6.0.3",
     "jiti": "^2.4.2",
     "mel-fluent-compiler": "git+https://gitlab.com/technostructures/lib/mel-fluent-compiler.git#main",

@@ -9,6 +9,17 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 import tailwindcss from '@tailwindcss/vite'
 
+const host = process.env.TAURI_DEV_HOST;
+
+let target;
+
+if (process.env.TAURI_ENV_PLATFORM == 'windows')
+  target = 'chrome105';
+else if (process.env.TAURI_ENV_PLATFORM)
+  target = 'safari13';
+else
+  target = 'baseline-widely-available';
+
 export default defineConfig({
   base: "",
   build: {
@@ -25,7 +36,24 @@ export default defineConfig({
         },
       },
     },
+    target: target
   },
+  server: {
+    port: 5173,
+    strictPort: true,
+    host: host || false,
+    hmr: host
+      ? {
+        protocol: 'ws',
+        host,
+        port: 1421,
+      }
+      : undefined,
+  },
+  watch: {
+    ignored: ['**/src-tauri/**'],
+  },
+  envPrefix: ['VITE_', 'TAURI_ENV_*'],
   plugins: [
     melangePlugin({
       emitDir: "src",
