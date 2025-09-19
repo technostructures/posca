@@ -53,7 +53,7 @@ export default defineConfig({
   watch: {
     ignored: ['**/src-tauri/**'],
   },
-  envPrefix: ['VITE_', 'TAURI_ENV_*'],
+  envPrefix: ['VITE_', 'TAURI_ENV_'],
   plugins: [
     melangePlugin({
       emitDir: "src",

@@ -144,14 +144,22 @@ let client_url path =
   let url = Webapi.Url.makeWith path ~base:(client_base_url ()) in
   Webapi.Url.href url
 
+let client_uri = if Config.is_web then client_base_url () else Config.native_homepage
+
+let logo_uri = if Config.is_web then client_url "pwa-192x192.png" else Config.native_logo
+
+let redirect_uri = if Config.is_web then client_url "" else Config.native_identifier ^ ":/"
+
+let application_type = if Config.is_web then "web" else "native"
+
 let register_oidc_client auth_metadata =
   let open Matrix_sdk.Oidc in
   let client_metadata =
     { clientName= client_name
-    ; clientUri= client_base_url ()
-    ; redirectUris= [|client_url ""|]
-    ; logoUri= client_url "pwa-192x192.png"
-    ; applicationType= "web" }
+    ; clientUri= client_uri
+    ; redirectUris= [|redirect_uri|]
+    ; logoUri= logo_uri
+    ; applicationType= application_type }
   in
   register_client auth_metadata client_metadata
 
@@ -162,7 +170,7 @@ let navigate_to_authorization_url client_id auth_metadata is_register =
   let nonce = Matrix_sdk.Oidc.secure_random_string 10 in
   let authorization_url_params =
     { Matrix_sdk.Oidc.metadata= auth_metadata
-    ; redirectUri= client_url ""
+    ; redirectUri= redirect_uri
     ; clientId= client_id
     ; homeserverUrl= Matrix.Client.client##baseUrl
     ; identityServerUrl= Js.Undefined.empty
@@ -172,8 +180,9 @@ let navigate_to_authorization_url client_id auth_metadata is_register =
   in
   Matrix_sdk.Oidc.generate_authorization_url authorization_url_params
   |> Js.Promise.then_ (fun authorization_url ->
-         Webapi.Dom.Window.location Webapi.Dom.window
-         |. Webapi.Dom.Location.setHref authorization_url ;
+         (* Webapi.Dom.Window.location Webapi.Dom.window *)
+         (* |. Webapi.Dom.Location.setHref authorization_url ; *)
+          Webapi.Dom.Window.open_ ~url:authorization_url ~name:"_blank" Webapi.Dom.window |> ignore;
          Js.Promise.resolve () )
   |> Js.Promise.catch (fun err -> Js.log err ; Js.Promise.resolve ())
   |> ignore
@@ -230,7 +239,6 @@ let save_credentials ~access_token ~refresh_token ~user_id ~base_url ~is_guest
 
 let create_oidc_client ~issuer ~client_id ~device_id ~id_token_claims ~base_url
     ~user_id ~refresh_token ~access_token ~is_guest =
-  let redirect_uri = client_url "" in
   let token_refresher =
     new_token_refresher ~issuer ~client_id ~redirect_uri ~device_id
       id_token_claims

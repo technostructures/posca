@@ -33,5 +33,15 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "deep-link": {
+      "mobile": [
+        {
+          "scheme": ["org.technostructures.imago"],
+          "appLink": false
+        }
+      ]
+    }
   }
 }
