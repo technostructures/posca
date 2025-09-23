@@ -331,7 +331,9 @@ and update room event state msg =
       (*          else Tea.Cmd.none ) *)
       (* in *)
       let cmd =
-        Tea.Cmd.msg (GoTo (Room (Id room##roomId, Some res##event_id)))
+        if Matrix.room_type room != Chat then
+          Tea.Cmd.msg (GoTo (Room (Id room##roomId, Some res##event_id)))
+        else Tea.Cmd.NoCmd
       in
       (state, cmd)
   | SentReply (Error err) ->
