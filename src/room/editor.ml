@@ -49,13 +49,11 @@ let init ?(opened = false) key =
   {key; state; tiptap= None; current_link= ""; md= ""}
 
 let after_send model =
-  let () =
-    match model.tiptap with
-    | Some editor ->
-        editor##commands##setContent ""
-    | None ->
-        ()
-  in
+  ( match model.tiptap with
+  | Some editor ->
+      editor##commands##setContent ""
+  | None ->
+      () ) ;
   {model with state= Closed; current_link= ""; md= ""}
 
 let focus_and_exec fn editor =
