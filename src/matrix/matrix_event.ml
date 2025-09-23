@@ -132,6 +132,24 @@ module ThreadMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = thread_message_content
 end)
 
+type rich_reply_in_reply_to = {event_id: string}
+
+type rich_reply_relates_to =
+  {in_reply_to: rich_reply_in_reply_to [@mel.as "m.in_reply_to"]}
+
+type rich_reply_message_content =
+  { body: string
+  ; msgtype: string
+  ; format: string option [@mel.optional]
+  ; formatted_body: string option [@mel.optional]
+  ; relates_to: rich_reply_relates_to option
+        [@mel.as "m.relates_to"] [@mel.optional] }
+[@@deriving jsProperties]
+
+module RichReplyMessage = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = rich_reply_message_content
+end)
+
 type reaction_relates_to = {event_id: event_id; rel_type: string; key: string}
 
 type reaction_content =
