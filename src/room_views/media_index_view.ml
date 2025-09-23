@@ -59,7 +59,7 @@ let thread_preview room event =
         [class' "flex grow snap-center snap-always flex-col"]
         [ sender_before_view room event
         ; div
-            [ class' "group min-w-[20vh] grow md:relative md:m-2 md:h-[30vh]"
+            [ class' "group min-w-[20vh]  md:relative md:m-2 md:h-[30vh]"
             ; id (event##getId ()) ]
             [ img_tag
             ; sender_over_view room event
