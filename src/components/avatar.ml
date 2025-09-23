@@ -1,5 +1,7 @@
 type size = Small | Medium | Large | ExtraLarge
 
+type avatar_type = Room of Matrix.room | Sender of Matrix.user
+
 type with_avatar =
   | User of Matrix.user
   | Room of Matrix.room
@@ -18,7 +20,14 @@ let avatar_url_mxc = function
   | User user ->
       user##avatarUrl |> Js.Undefined.toOption
   | Room room ->
-      room##getMxcAvatarUrl () |> Js.Nullable.toOption
+      let avatar = room##getMxcAvatarUrl () |> Js.Nullable.toOption in
+      if avatar = None && Matrix.is_direct room then
+        match room##getAvatarFallbackMember () |> Js.Nullable.toOption with
+        | Some member ->
+            member##getMxcAvatarUrl () |> Js.Undefined.toOption
+        | _ ->
+            avatar
+      else avatar
   | RoomMember member ->
       member##getMxcAvatarUrl () |> Js.Undefined.toOption
 
