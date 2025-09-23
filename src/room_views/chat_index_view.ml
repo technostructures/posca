@@ -148,7 +148,7 @@ let message_view room event ~timeline =
   let message_action_bar =
     let rich_reply_btn =
       button
-        [Tea.Html.Events.onClick (InitiateRichReply event)]
+        [Tea.Html.Events.onClick (setInReplyTo (Some event))]
         [Icons.icon ~class':"h-5 w-5 cursor-pointer" "reply2"]
     in
     let thread_reply_btn ?msg event =
@@ -227,7 +227,7 @@ let reply_context_view target_event =
         [ class' "float-right m-4 cursor-pointer"
         ; Icons.aria_label "Close"
         ; title "Close"
-        ; Tea.Html.Events.onClick CancelReply ]
+        ; Tea.Html.Events.onClick (setInReplyTo None) ]
         [Icons.icon "close"]
     ; reply_sender_view target_event
     ; div [] [Common_view.message_body ~truncate:true target_event] ]
@@ -238,7 +238,7 @@ let input_area timeline room =
   if room##maySendMessage () then
     div
       [class' "gradient-fade-to-t mx-2"]
-      [ ( match timeline.reply_target with
+      [ ( match timeline.in_reply_to with
         | Some target ->
             reply_context_view target
         | None ->

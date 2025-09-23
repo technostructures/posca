@@ -19,14 +19,13 @@ type msg =
   | ShowSendBox
   | HideSendBox
   | ReplyBoxUpdate of Matrix.matrix_event
-  | InitiateRichReply of Matrix.matrix_event
-  | CancelReply
   | SelectForRedaction of Matrix.matrix_event
   | ShowModal of Room_modals.modal
   | CloseModal of Room_modals.modal
   | SavePostTitle of string
   | GoToLive
   | EditorMsg of Editor.msg
+  | SetInReplyTo of Matrix.matrix_event option
 [@@deriving accessors]
 
 type status = Loading | Loaded
@@ -74,10 +73,8 @@ let msg_to_string = function
       "SelectForRedaction"
   | ReplyBoxUpdate _ ->
       "ReplyBoxUpdate"
-  | InitiateRichReply _ ->
-      "InitiateRichReply"
-  | CancelReply ->
-      "CancelReply"
+  | SetInReplyTo _ ->
+      "SetInReplyTo"
 
 let init_scroll_position display current_event =
   match current_event with
@@ -127,7 +124,7 @@ type model =
   ; current_event: Matrix.matrix_event option
   ; current_reply_box: string option
   ; paginating: paginating
-  ; reply_target: Matrix.matrix_event option }
+  ; in_reply_to: Matrix.matrix_event option }
 
 let init ?(events = [||]) display id current_event timeline_window =
   (* Js.log "initing"; *)
@@ -141,7 +138,7 @@ let init ?(events = [||]) display id current_event timeline_window =
     ; current_event
     ; current_reply_box= None
     ; paginating= No
-    ; reply_target= None }
+    ; in_reply_to= None }
   in
   (model, Tea.Cmd.none)
 
@@ -443,15 +440,14 @@ let update room display model = function
         (model, Tea.Cmd.none)
     | message_body ->
         let cmd =
-          match model.reply_target with
+          match model.in_reply_to with
           | Some target_event ->
               send_rich_reply_cmd message_body target_event room
           | None ->
               send_message_cmd model room message_body
         in
         let send_editor = Editor.after_send model.send_editor in
-        ({model with send_editor; new_post_title= ""; reply_target= None}, cmd)
-    )
+        ({model with send_editor; new_post_title= ""; in_reply_to= None}, cmd) )
   | GoToLive ->
       let current_event_id =
         if display = Chat then None
@@ -474,7 +470,5 @@ let update room display model = function
         ( {model with current_reply_box= Some (event##getId ()); send_editor}
         , Tea.Cmd.none )
       else ({model with current_reply_box= None; send_editor}, Tea.Cmd.none)
-  | InitiateRichReply event ->
-      ({model with reply_target= Some event}, Tea.Cmd.none)
-  | CancelReply ->
-      ({model with reply_target= None}, Tea.Cmd.none)
+  | SetInReplyTo in_reply_to ->
+      ({model with in_reply_to}, Tea.Cmd.none)
