@@ -32,7 +32,7 @@ pub fn run() {
 
             app.handle().plugin(
                 tauri::plugin::Builder::<Wry, ()>::new("external-links")
-                    .on_navigation(move |window, url| {
+                    .on_navigation(move |_window, url| {
                         // println!("on_navigation url: {:?}", url.to_string()); when internal url
                         // 09-18 17:01:14.463  3891  3959 I RustStdoutStderr: on_navigation url: Url { scheme: "http", cannot_be_a_base: false, username: "", password: None, host: Some(Domain("tauri.localhost")), port: None, path: "/", query: None, fragment: None }
                         // println!("on_navigation url: {:?}", url.to_string()); when external url
@@ -50,6 +50,7 @@ pub fn run() {
                         {
                             println!("on_navigation url intercepted and opened");
                             // this fails with no error on android (works well in desktop)
+                            // may be related to https://github.com/tauri-apps/plugins-workspace/issues/2959
                             if let Err(e) =
                                 app_handle.opener().open_url(url2.to_string(), None::<&str>)
                             {
