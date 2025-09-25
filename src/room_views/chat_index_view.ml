@@ -81,48 +81,44 @@ let reply_view event =
     [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
     [reply_sender_view event; div [] [Common_view.message_body event]]
 
-let message_content room event =
+let message_content room message event =
   let open Tea.Html in
   (* Js.log event ; *)
-  let own_body = Common_view.message_body event in
-  if own_body = noNode then noNode
-  else
-    let reply =
-      match event##replyEventId |> Js.Undefined.toOption with
+  let message_body = Common_view.message_body event message in
+  let reply =
+    match event##replyEventId |> Js.Undefined.toOption with
+    | None ->
+        noNode
+    | Some event_id -> (
+      match room##findEventById event_id |> Js.Undefined.toOption with
       | None ->
-          noNode
-      | Some event_id -> (
-        match room##findEventById event_id |> Js.Undefined.toOption with
-        | None ->
-            div [] [text (T.reply_not_found ())]
-        | Some event ->
-            reply_view event )
-    in
-    div [] [reply; own_body]
+          div [] [text (T.reply_not_found ())]
+      | Some event ->
+          reply_view event )
+  in
+  div [] [reply; message_body]
 
 let state_event_view room event =
   (*TODO: PLACEHOLDER VIEW*)
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let content = message_content room event in
-  if content = noNode then noNode
-  else
-    let content_view =
-      div
-        [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
-        [content]
-    in
+  let content = State_event.state_event_to_html event in
+  let content_view =
     div
-      ~unique:(event##getId ())
-      [ class'
-          "px-2 py-1 text-dim group hover:bg-dominant-soft-light/40 \
-           dark:hover:bg-dominant-soft-dark/40"
-      ; id (event##getId ()) ]
-      [ span
-          [class' "inline-flex flex-row items-baseline"]
-          [div [class' " md:mr-4 md:w-10"] []; content_view] ]
+      [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
+      [content]
+  in
+  div
+    ~unique:(event##getId ())
+    [ class'
+        "px-2 py-1 text-dim group hover:bg-dominant-soft-light/40 \
+         dark:hover:bg-dominant-soft-dark/40"
+    ; id (event##getId ()) ]
+    [ span
+        [class' "inline-flex flex-row items-baseline"]
+        [div [class' " md:mr-4 md:w-10"] []; content_view] ]
 
-let message_view room event ~timeline =
+let message_view room event message ~timeline =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view =
