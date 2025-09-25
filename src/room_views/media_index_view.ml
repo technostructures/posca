@@ -39,14 +39,8 @@ let pills_after_view room event event_id =
     ; Common_view.likes_count_view ~invert_colors:true room event ]
 
 let thread_preview room event =
-  match Matrix_event.parse_message event with
-  | Redacted ->
-      noNode
-  | Text _ ->
-      noNode
-  | StateEvent _ ->
-      noNode
-  | Image image_params ->
+  match Matrix_event.parse_event event with
+  | Message (Image image_params) ->
       let event_id = event##getId () in
       let img_tag =
         Router.link ~key:event_id goTo
@@ -67,7 +61,7 @@ let thread_preview room event =
             ; sender_over_view room event
             ; pills_over_view room event event_id ]
         ; pills_after_view room event event_id ]
-  | Video video_params ->
+  | Message (Video video_params) ->
       let event_id = event##getId () in
       let controls_enabled = if Html.is_mobile () then true else false in
       let play_on_hover = if Html.is_mobile () then false else true in
@@ -107,7 +101,7 @@ let thread_preview room event =
             ; sender_over_view room event
             ; pills_over_view room event event_id ]
         ; pills_after_view room event event_id ]
-  | Audio audio_params ->
+  | Message (Audio audio_params) ->
       let event_id = event##getId () in
       let controls_enabled = if Html.is_mobile () then true else false in
       let muted = if Html.is_mobile () then false else true in
@@ -154,6 +148,8 @@ let thread_preview room event =
             ; sender_over_view room event
             ; pills_over_view room event event_id ]
         ; pills_after_view room event event_id ]
+  | _ ->
+      noNode
 
 let view timeline room events =
   let open Tea.Html in

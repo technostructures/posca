@@ -1,11 +1,10 @@
 open Timeline
 
-let view model timeline room root_event current_event =
+let message_view model timeline room root_event current_event message =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let tree =
-    (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-    Common_view.tree_of_cards ~model ~timeline ~room ~event:root_event
+    Common_view.tree_of_cards ~model ~timeline ~room ~event:root_event ~message
       ~on_click:(fun room event ->
         goTo @@ Room (Id room##roomId, Some (event##getId ())) )
       ()
@@ -29,3 +28,10 @@ let view model timeline room root_event current_event =
               [ Common_view.thread_buttons ~additional_classes:"md:flex!" room
                   current_event
               ; tree ] ] ] ]
+
+let view model timeline room root_event current_event =
+  match Matrix.Event.parse_event root_event with
+  | Message message ->
+      message_view model timeline room root_event current_event message
+  | _ ->
+      []

@@ -48,49 +48,162 @@ module AudioMessage = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = audio_content
 end)
 
-type state_event_content =
-  { membership: string
-  ; displayname: string option [@mel.optional]
-  ; avatar_url: string option [@mel.optional]
-  ; topic: string option [@mel.optional]
-  ; name: string option [@mel.optional]
-  ; url: string option [@mel.optional]
-  ; allow: string option [@mel.optional]
-  ; join_rule: string option [@mel.optional]
-  ; alias: string option [@mel.optional]
-  ; guest_access: string option [@mel.optional]
-  ; history_visibility: string option [@mel.optional]
-  ; pinned: string array option [@mel.optional]
-  ; reason: string option }
-[@@deriving jsProperties]
+type canonical_alias_content = {alias: string; alt_aliases: string array}
 
-type state_event =
-  { content: state_event_content
-  ; prev_content: state_event_content option [@mel.optional]
-  ; message_type: string
-  ; sender: string
-  ; state_key: string }
-[@@deriving jsProperties]
+module CanonicalAliasEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = canonical_alias_content
+end)
 
-let is_state_event event =
-  match event##getType () with
-  | "m.room.member"
-  | "m.room.topic"
-  | "m.room.name"
-  | "m.room.avatar"
-  | "m.room.join_rules"
-  | "m.room.encryption"
-  | "m.room.create"
-  | "m.room.history_visibility"
-  | "m.room.guest_access"
-  | "m.room.pinned_events"
-  | "m.room.canonical_alias" ->
-      true
+let extract_canonical_alias {alias; alt_aliases} = (alias, alt_aliases)
+
+type join_rules =
+  | Public
+  | Invite
+  | Knock
+  | Restricted of string array
+  | KnockRestricted of string array
+  | Private
+
+type allow_condition = {room_id: string}
+
+type join_rules_content = {join_rule: string; allow: allow_condition array}
+
+module JoinRulesEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = join_rules_content
+end)
+
+let extract_allow_condition {room_id} = room_id
+
+let extract_join_rules {join_rule; allow} =
+  match join_rule with
+  | "public" ->
+      Public
+  | "invite" ->
+      Invite
+  | "knock" ->
+      Knock
+  | "restricted" ->
+      Restricted (Belt.Array.map allow extract_allow_condition)
+  | "knock_restricted" ->
+      KnockRestricted (Belt.Array.map allow extract_allow_condition)
+  | "private" ->
+      Private
   | _ ->
-      false
+      failwith "unkown join rule"
 
-module StateEventMessage = Matrix_sdk.Client.MakeEventAccessors (struct
-  type t = state_event_content
+(* type member_content ={alias: string; alt_aliases: string array} *)
+(* module MemberEvent = Matrix_sdk.Client.MakeEventAccessors (struct *)
+(*   type t = member_content *)
+(* end) *)
+
+(* type power_levels_content ={alias: string; alt_aliases: string array} *)
+(* module PowerLevelsEvent = Matrix_sdk.Client.MakeEventAccessors (struct *)
+(*   type t = power_levels_content *)
+(* end) *)
+
+type name_content = {name: string}
+
+module NameEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = name_content
+end)
+
+let extract_name {name} = name
+
+type topic_content = {topic: string}
+
+module TopicEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = topic_content
+end)
+
+let extract_topic {topic} = topic
+
+type avatar_content = {url: string}
+
+module AvatarEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = avatar_content
+end)
+
+let extract_avatar {url} = url
+
+type pinned_events_content = {pinned: string array}
+
+module PinnedEventsEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = pinned_events_content
+end)
+
+let extract_pinned_events {pinned} = pinned
+
+(* type encryption_content ={alias: string; alt_aliases: string array} *)
+(* module EncryptionEvent = Matrix_sdk.Client.MakeEventAccessors (struct *)
+(*   type t = encryption_content *)
+(* end) *)
+
+type history_visibility = Invited | Joined | Shared | WorldReadable
+
+type history_visibility_content = {history_visibility: string}
+
+module HistoryVisibilityEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = history_visibility_content
+end)
+
+let extract_history_visibility {history_visibility} =
+  match history_visibility with
+  | "invited" ->
+      Invited
+  | "joined" ->
+      Joined
+  | "shared" ->
+      Shared
+  | "world_readable" ->
+      WorldReadable
+  | _ ->
+      failwith "unknown history visibility"
+
+type guest_access = CanJoin | Forbidden
+
+type guest_access_content = {guest_access: string}
+
+module GuestAccessEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = guest_access_content
+end)
+
+let extract_guest_access {guest_access} =
+  match guest_access with
+  | "can_join" ->
+      CanJoin
+  | "forbidden" ->
+      Forbidden
+  | _ ->
+      failwith "unknown guest access"
+
+type member = Invite | Join | Knock | Leave | Ban
+
+type member_content = {membership: string}
+
+module MembershipEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = member_content
+end)
+
+let extract_member {membership} =
+  match membership with
+  | "invite" ->
+      Invite
+  | "join" ->
+      Join
+  | "knock" ->
+      Knock
+  | "leave" ->
+      Leave
+  | "ban" ->
+      Ban
+  | _ ->
+      Leave
+
+type profile_change_content =
+  {avatar_url: string Js.Undefined.t; displayname: string Js.Nullable.t}
+
+module ProfileChangeEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = profile_change_content
 end)
 
 (* TODO: uncomment and implement all message types *)
@@ -100,22 +213,133 @@ type message =
   | Image of image_content
   | Video of video_content
   | Audio of audio_content
-  | StateEvent of state_event
 (* | Emote of body *)
 (* | Notice of body *)
 (* | File of ... *)
 (* | Location of ... *)
 
+type member_transition =
+  | Joined
+  | Left
+  | Banned of string (* TODO: reason *)
+  | Knocked
+  | ReKnocked
+  | Invited of string
+  | RejectedInvite
+  | WithdrewInvite of string (* TODO: reason *)
+  | ChangedDisplayName of string
+  | RemovedDisplayName (* TODO: old display name *)
+  | ChangedAvatar
+  | RemovedAvatar
+  | Kicked of string
+  | KickedAndBanned of string
+  | Unbanned of string
+  | AcceptedKnock of string
+  | DeniedKnock of string
+  | RetractedKnock
+  | NoChange
+
+let profile_change event =
+  let prev_content = ProfileChangeEvent.get_prev_content event in
+  let next_content = ProfileChangeEvent.get_content event in
+  if prev_content.displayname <> next_content.displayname then
+    match Js.Nullable.toOption next_content.displayname with
+    | Some display_name ->
+        ChangedDisplayName display_name
+    | None ->
+        RemovedDisplayName
+  else if prev_content.avatar_url <> next_content.avatar_url then
+    match Js.Undefined.toOption next_content.avatar_url with
+    | Some _avatar ->
+        ChangedAvatar
+    | None ->
+        RemovedAvatar
+  else NoChange
+
+let member_transition event previous_membership next_membership =
+  let sender = event##getSender () in
+  let state_key = event##getStateKey () |> Js.Undefined.getExn in
+  match (previous_membership, next_membership) with
+  | Invite, Invite ->
+      NoChange
+  | Invite, Join ->
+      Joined
+  | Invite, Leave when sender = state_key ->
+      RejectedInvite
+  | Invite, Leave ->
+      WithdrewInvite state_key
+  | Invite, Ban ->
+      Banned state_key
+  | Invite, Knock ->
+      ReKnocked
+  | Join, Invite ->
+      failwith "must never happen"
+  | Join, Join ->
+      profile_change event
+  | Join, Leave when sender = state_key ->
+      Left
+  | Join, Leave ->
+      Kicked state_key
+  | Join, Ban ->
+      KickedAndBanned state_key
+  | Join, Knock ->
+      failwith "must never happen"
+  | Leave, Invite ->
+      Invited state_key
+  | Leave, Join ->
+      Joined
+  | Leave, Leave ->
+      NoChange
+  | Leave, Ban ->
+      Banned state_key
+  | Leave, Knock ->
+      Knocked
+  | Ban, Invite ->
+      failwith "must never happen"
+  | Ban, Join ->
+      failwith "must never happen"
+  | Ban, Leave ->
+      Unbanned state_key
+  | Ban, Ban ->
+      NoChange
+  | Ban, Knock ->
+      failwith "must never happen"
+  | Knock, Invite ->
+      AcceptedKnock state_key
+  | Knock, Join ->
+      failwith "must never happen"
+  | Knock, Leave when sender = state_key ->
+      RetractedKnock
+  | Knock, Leave ->
+      DeniedKnock state_key
+  | Knock, Ban ->
+      Banned state_key
+  | Knock, Knock ->
+      NoChange
+
+type state_event =
+  | CanonicalAlias of canonical_alias_content
+  | Create
+  | JoinRules of join_rules
+  | Member of member_transition
+  | PowerLevels (* TODO *)
+  | Name of string (* TODO: removal *)
+  | Topic of string (* TODO: rich topic, removal *)
+  | Avatar of string (* TODO: avatar info, removal *)
+  | PinnedEvents of string array
+  | Encryption
+  | HistoryVisibility of history_visibility
+  | GuestAccess of guest_access
+
+(* https://spec.matrix.org/latest/client-server-api/#room-events *)
+type parsed_event =
+  | Message of message
+  | StateEvent of state_event
+  | Redaction
+  | UnknownEvent
+
 let parse_message event =
-  if is_state_event event then
-    StateEvent
-      { content= StateEventMessage.get_content event
-      ; prev_content=
-          StateEventMessage.get_prev_content_opt event |> Js.Nullable.toOption
-      ; sender= event##getSender ()
-      ; message_type= event##getType ()
-      ; state_key= StateEventMessage.get_state_key event }
-  else if event##isRedacted () then Redacted
+  if event##isRedacted () then Redacted
   else
     let content = event##getContent () in
     match Js.Dict.get content "msgtype" with
@@ -136,6 +360,55 @@ let parse_message event =
     (* | Some "m.location" -> *)
     | Some _ ->
         Text (TextMessage.get_content event)
+
+let parse_event event =
+  match event##getType () with
+  | "m.room.message" ->
+      Message (parse_message event)
+  | "m.room.redaction" ->
+      Redaction
+  | "m.room.canonical_alias" ->
+      StateEvent (CanonicalAlias (CanonicalAliasEvent.get_content event))
+  | "m.room.create" ->
+      StateEvent Create
+  | "m.room.join_rules" ->
+      StateEvent
+        (JoinRules (JoinRulesEvent.get_content event |> extract_join_rules))
+  | "m.room.member" ->
+      let previous_membership =
+        MembershipEvent.get_prev_content event |> extract_member
+      in
+      let next_membership =
+        MembershipEvent.get_content event |> extract_member
+      in
+      StateEvent
+        (Member (member_transition event previous_membership next_membership))
+  | "m.room.power_levels" ->
+      StateEvent PowerLevels
+  | "m.room.name" ->
+      StateEvent (Name (NameEvent.get_content event |> extract_name))
+  | "m.room.topic" ->
+      StateEvent (Topic (TopicEvent.get_content event |> extract_topic))
+  | "m.room.avatar" ->
+      StateEvent (Avatar (AvatarEvent.get_content event |> extract_avatar))
+  | "m.room.pinned_events" ->
+      StateEvent
+        (PinnedEvents
+           (PinnedEventsEvent.get_content event |> extract_pinned_events) )
+  | "m.room.encryption" ->
+      StateEvent Encryption
+  | "m.room.history_visibility" ->
+      StateEvent
+        (HistoryVisibility
+           ( HistoryVisibilityEvent.get_content event
+           |> extract_history_visibility ) )
+  | "m.room.guest_access" ->
+      StateEvent
+        (GuestAccess (GuestAccessEvent.get_content event |> extract_guest_access)
+        )
+  | _unknown_type ->
+      (* Js.log2 "unkwnon type: " unknown_type ; *)
+      UnknownEvent
 
 module TypeState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t

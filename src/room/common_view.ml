@@ -1,9 +1,7 @@
-external sanitize : string -> string = "sanitize"
-[@@mel.module "dompurify"] [@@mel.scope "default"]
-
 open Timeline
 
-let message_body ?(should_remove_title = false) ?(truncate = false) event =
+let message_body ?(should_remove_title = false) ?(truncate = false) event
+    message =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let text_color =
@@ -31,8 +29,8 @@ let message_body ?(should_remove_title = false) ?(truncate = false) event =
          dark:prose-hr:border-contrast-dark/20 \
          dark:prose-hr:hover:border-dominant-dark " ^ text_color )
   in
-  match Matrix_event.parse_message event with
-  | Redacted ->
+  match message with
+  | Matrix.Event.Redacted ->
       div
         [ class'
             "flex flex-row items-center text-contrast-light/50 \
@@ -56,8 +54,10 @@ let message_body ?(should_remove_title = false) ?(truncate = false) event =
             String.sub formatted_body 0 47 ^ "..."
           else formatted_body
         in
-        div [prose_classes; Vdom.prop "innerHTML" @@ sanitize formatted_body] []
-    )
+        div
+          [ prose_classes
+          ; Vdom.prop "innerHTML" @@ Dompurify.sanitize formatted_body ]
+          [] )
   | Image image_content ->
       Media_components.image_to_html image_content
         ~classes:"m-2 justify-self-center shadow-md"
@@ -70,8 +70,6 @@ let message_body ?(should_remove_title = false) ?(truncate = false) event =
         video_content
   | Audio audio_content ->
       Media_components.audio_to_html ~classes:"max-w-full" audio_content
-  | StateEvent event ->
-      State_event.state_event_to_html event
 
 let replies_count_view ?(invert_colors = false) ?msg room event =
   let event_id = event##getId () in
@@ -180,10 +178,10 @@ let message_actions_dropdown_content room event classes =
         ~button_icon:"room-menu" ~button_label:(T.more ())
 
 let message_actions_dropdown room event classes =
-  match Matrix_event.parse_message event with
-  | Redacted | StateEvent _ ->
+  match Matrix_event.parse_event event with
+  | Message Redacted | StateEvent _ | Redaction | UnknownEvent ->
       Tea.Html.noNode
-  | Text _ | Image _ | Video _ | Audio _ ->
+  | Message _ ->
       message_actions_dropdown_content room event classes
 
 let message_card_sender ?(large = true) ?(is_focused = false)
@@ -275,8 +273,9 @@ let message_card_reply_box event state =
         ~close_button:false state.Event.reply_editor
       |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
 
-let message_card ?(large = true) ~timeline ~room ~event ?(is_indented = false)
-    ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ~on_click () =
+let message_card ?(large = true) ~timeline ~room ~event ~message
+    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
+    ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -293,7 +292,7 @@ let message_card ?(large = true) ~timeline ~room ~event ?(is_indented = false)
       [ a ~key:event_id
           [ class' "grid cursor-pointer"
           ; Tea.Html.Events.onClick @@ on_click room event ]
-          [message_body event] ]
+          [message_body event message] ]
   in
   let reply_box =
     if room##maySendMessage () && timeline.current_reply_box = Some event_id
@@ -389,7 +388,7 @@ let thread_buttons ?(additional_classes = "") room current_event =
 (* TODO: reimplement linear mode - change traversal button *)
 
 let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
-    ~event ?(is_indented = false) ?(left = Tea.Html.noNode)
+    ~event ~message ?(is_indented = false) ?(left = Tea.Html.noNode)
     ?(right = Tea.Html.noNode) ?(level = 0) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -435,7 +434,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         |. Belt.Option.map (fun e ->
                (* Js.log "found selected child" ; *)
                div [noProp]
-                 [ tree_of_cards ~model ~timeline ~room ~event:e
+                 [ tree_of_cards ~model ~timeline ~room ~event:e ~message
                      ~is_indented:false
                      ~left:(maybe_sibling_button "chevron-left" previous_child)
                      ~right:(maybe_sibling_button "chevron-right" next_child)
@@ -449,7 +448,7 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         let l =
           Belt.Array.map events (fun child ->
               (* comment_view child |> Vdom.map (eventMsg child) ) *)
-              tree_of_cards ~model ~timeline ~room ~event:child
+              tree_of_cards ~model ~timeline ~room ~event:child ~message
                 ~is_indented:true ~on_click ~level:(level + 1) () )
           |> Belt.List.fromArray
         in
@@ -477,8 +476,8 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         [ div
             [class' "flex flex-row items-stretch"]
             [ left
-            ; message_card ~timeline ~large ~room ~event ~is_indented ~left
-                ~right ~on_click ()
+            ; message_card ~timeline ~large ~room ~event ~message ~is_indented
+                ~left ~right ~on_click ()
             ; right ]
         ; replies_view ] ]
 
