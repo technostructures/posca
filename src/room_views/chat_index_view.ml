@@ -126,26 +126,12 @@ let message_view room event ~timeline =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let avatar_view =
-    let homeserver_url = Matrix.Client.client##getHomeserverUrl () in
-    let image_tag =
-      match
-        event##sender |> Js.Nullable.toOption
-        |. Belt.Option.flatMap (fun sender ->
-               sender##getAvatarUrl homeserver_url 100 100 "scale"
-               |> Js.Nullable.toOption )
-      with
-      | Some url ->
-          img
-            [ class'
-                "inline-block min-h-full rounded-full border-[0.1em] \
-                 border-dominant-soft-light object-cover text-right \
-                 select-none md:mr-2 dark:border-dominant-soft-dark"
-            ; src url ]
-            []
-      | None ->
-          noNode
-    in
-    div [class' "mt-2 h-9 w-9 shrink-0 md:mr-4 md:h-10 md:w-10"] [image_tag]
+    match event##sender |> Js.Nullable.toOption with
+    | Some sender ->
+        Components.Avatar.circle ~classes:"mt-2 md:mr-4" ~size:Large
+          (RoomMember sender)
+    | None ->
+        noNode
   in
   let username_view =
     match event##sender |> Js.Nullable.toOption with
