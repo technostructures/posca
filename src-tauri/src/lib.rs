@@ -32,7 +32,7 @@ pub fn run() {
 
             app.handle().plugin(
                 tauri::plugin::Builder::<Wry, ()>::new("external-links")
-                    .on_navigation(move |_window, url| {
+                    .on_navigation(move |window, url| {
                         // println!("on_navigation url: {:?}", url.to_string()); when internal url
                         // 09-18 17:01:14.463  3891  3959 I RustStdoutStderr: on_navigation url: Url { scheme: "http", cannot_be_a_base: false, username: "", password: None, host: Some(Domain("tauri.localhost")), port: None, path: "/", query: None, fragment: None }
                         // println!("on_navigation url: {:?}", url.to_string()); when external url
@@ -46,8 +46,16 @@ pub fn run() {
                         // println!("config : {:?}", app_handle.config());
                         // println!("dev_url: {:?}", dev_url);
 
-                        if *url != dev_url && *url != Url::parse("http://tauri.localhost").unwrap()
-                        {
+                        if url.scheme() == "org.technostructures.imago" {
+                            // url2.set_scheme("http");
+                            // url2.set_host(Some("tauri.localhost"));
+                            println!("on_navigation new url: {:?}", Url::parse_with_params("https://tauri.localhost", url2.query_pairs()).unwrap());
+                            window.navigate(Url::parse_with_params("https://tauri.localhost", url2.query_pairs()).unwrap());
+                            println!("on_navigation url redirected custom scheme");
+                            false
+                        }
+                        // if *url != dev_url && *url != Url::parse("https://tauri.localhost").unwrap()
+                        else if false {
                             println!("on_navigation url intercepted and opened");
                             // this fails with no error on android (works well in desktop)
                             // may be related to https://github.com/tauri-apps/plugins-workspace/issues/2959
