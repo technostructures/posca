@@ -124,122 +124,71 @@ let get_member_transition (member_event : Matrix_event.state_event) =
   | _ ->
       NoUpdate
 
-let member_event_to_html (state_event : Matrix_event.state_event) event =
+let state_event_view text' =
   let open Tea.Html in
   let open Tea.Html.Attributes in
+  div
+    [ class' "italic"
+      (* ; Vdom.prop "innerHTML" @@ sanitize *)
+      (*   @@ text' ] *)
+    ; text' |> sanitize |> Vdom.prop "innerHTML" ]
+    []
+
+let member_event_to_html (state_event : Matrix_event.state_event) event =
   (*let username_view name = span [class' @@ " font-bold "] [text name] in*)
   let username_html name =
     "<b>" ^ name ^ "</b>"
     (*username_view name |> Vdom.renderToHtmlString*)
   in
-  let classes = " italic " in
   let sender_displayname = get_displayame_from_id state_event.sender in
   let sender_html = username_html sender_displayname in
+  let text' =
   match event with
   | Invite state_key_user ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.invite_state_event
+      T.invite_state_event
                { sender= sender_html
-               ; state_key_user= username_html state_key_user } ]
-        []
+               ; state_key_user= username_html state_key_user }
   | Ban state_key_user ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.ban_state_event
+      T.ban_state_event
                { sender= sender_html
-               ; state_key_user= username_html state_key_user } ]
-        []
+               ; state_key_user= username_html state_key_user }
   | Kick state_key_user ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.kick_state_event
+      T.kick_state_event
                { sender= sender_html
-               ; state_key_user= username_html state_key_user } ]
-        []
+               ; state_key_user= username_html state_key_user }
   | Unban state_key_user ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.unban_state_event
+      T.unban_state_event
                { sender= sender_html
-               ; state_key_user= username_html state_key_user } ]
-        []
+               ; state_key_user= username_html state_key_user }
   | InviteReject ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.invite_reject_state_event {sender= sender_html} ]
-        []
+      T.invite_reject_state_event {sender= sender_html}
   | InviteWithdrawal state_key_user ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.invite_withdrawal_state_event
+      T.invite_withdrawal_state_event
                { sender= sender_html
-               ; state_key_user= username_html state_key_user } ]
-        []
+               ; state_key_user= username_html state_key_user }
   | Join ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.join_state_event {sender= sender_html} ]
-        []
+      T.join_state_event {sender= sender_html}
   | Left ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.left_state_event {sender= sender_html} ]
-        []
+      T.left_state_event {sender= sender_html}
   | Knock ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.knock_state_event {sender= sender_html} ]
-        []
+      T.knock_state_event {sender= sender_html}
   | NoUpdate ->
-      noNode
+      "" 
+      (* TODO *)
   | ProfileUpdate ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.profile_update_state_event {sender= sender_html} ]
-        []
+      T.profile_update_state_event {sender= sender_html}
   | UsernameUpdate (_s, previous_username, new_username) ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.username_update_state_event
-               {sender= sender_html; previous_username; new_username} ]
-        []
+      T.username_update_state_event
+               {sender= sender_html; previous_username; new_username}
   | AvatarUpdate ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.avatar_update_state_event {sender= sender_html} ]
-        []
+      T.avatar_update_state_event {sender= sender_html}
   | Topic topic ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.topic_update_state_event {sender= sender_html; topic} ]
-        []
+      T.topic_update_state_event {sender= sender_html; topic}
   | RoomName new_name ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.room_name_update_state_event
-               {sender= sender_html; room_name= new_name} ]
-        []
+      T.room_name_update_state_event
+               {sender= sender_html; room_name= new_name}
   | RoomAvatar ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.room_avatar_update_state_event {sender= sender_html} ]
-        []
+      T.room_avatar_update_state_event {sender= sender_html}
   | JoinRules rule ->
       let rules_text =
         match rule with
@@ -258,38 +207,18 @@ let member_event_to_html (state_event : Matrix_event.state_event) event =
         | _ ->
             ""
       in
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.join_rules_update_state_event
-               {sender= sender_html; join_rule= rules_text} ]
-        []
+      T.join_rules_update_state_event
+               {sender= sender_html; join_rule= rules_text}
   | CanonicalAlias alias_opt -> (
     match alias_opt with
     | Some alias ->
-        div
-          [ class' classes
-          ; Vdom.prop "innerHTML" @@ sanitize
-            @@ T.alias_set_state_event {sender= sender_html; alias} ]
-          []
+        T.alias_set_state_event {sender= sender_html; alias}
     | _ ->
-        div
-          [ class' classes
-          ; Vdom.prop "innerHTML" @@ sanitize
-            @@ T.alias_removed_state_event {sender= sender_html} ]
-          [] )
+        T.alias_removed_state_event {sender= sender_html})
   | Encryption ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.encryption_update_state_event {sender= sender_html} ]
-        []
+      T.encryption_update_state_event {sender= sender_html}
   | CreateRoom ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.create_room_state_event {sender= sender_html} ]
-        []
+      T.create_room_state_event {sender= sender_html}
   | HistoryVisibility visibility_opt ->
       let visibility =
         match visibility_opt with
@@ -304,41 +233,22 @@ let member_event_to_html (state_event : Matrix_event.state_event) event =
         | _ ->
             ""
       in
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.history_visibility_update_state_event
-               {sender= sender_html; visibility} ]
-        []
+      T.history_visibility_update_state_event
+               {sender= sender_html; visibility}
   | GuestAccess accessibility -> (
     match accessibility with
     | "can_join" ->
-        div
-          [ class' classes
-          ; Vdom.prop "innerHTML" @@ sanitize
-            @@ T.guest_access_update_state_event_enabled {sender= sender_html}
-          ]
-          []
+        T.guest_access_update_state_event_enabled {sender= sender_html}
+         
     | "forbidden" ->
-        div
-          [ class' classes
-          ; Vdom.prop "innerHTML" @@ sanitize
-            @@ T.guest_access_update_state_event_disabled {sender= sender_html}
-          ]
-          []
+        T.guest_access_update_state_event_disabled {sender= sender_html}
+         
     | _ ->
-        div
-          [ class' classes
-          ; Vdom.prop "innerHTML" @@ sanitize
-            @@ T.guest_access_update_state_event_updated {sender= sender_html}
-          ]
-          [] )
+        T.guest_access_update_state_event_updated {sender= sender_html}
+          )
   | Pinned ->
-      div
-        [ class' classes
-        ; Vdom.prop "innerHTML" @@ sanitize
-          @@ T.pinned_update_state_event {sender= sender_html} ]
-        []
+      T.pinned_update_state_event {sender= sender_html}
+  in state_event_view text'
 
 let state_event_to_html (event : Matrix_event.state_event) =
   let open Tea.Html in
