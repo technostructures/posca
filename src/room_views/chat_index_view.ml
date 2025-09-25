@@ -98,11 +98,12 @@ let message_content room message event =
   in
   div [] [reply; message_body]
 
-let state_event_view room event =
+let state_event_view room event state_event =
   (*TODO: PLACEHOLDER VIEW*)
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  let content = State_event.state_event_to_html event in
+  (* TODO: add time *)
+  let content = State_event.state_event_view event state_event in
   let content_view =
     div
       [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
@@ -262,10 +263,12 @@ let input_area timeline room =
 
 let event_view ~timeline room event =
   match Matrix.Event.parse_event event with
-  | Message _message ->
-      message_view ~timeline room event
-  | StateEvent _state_event ->
-      state_event_view room event
+  | Message message ->
+      message_view ~timeline room event message
+  | StateEvent state_event when State_event.should_display state_event ->
+      state_event_view room event state_event
+  | StateEvent _ ->
+      Tea.Html.noNode
   | Redaction ->
       Tea.Html.noNode
 

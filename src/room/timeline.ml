@@ -209,18 +209,28 @@ let scroll_to_live_cmd display current_event =
 
 let filter_displayable events =
   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
+  (* Belt.Array.keep events (fun event -> *)
+  (*     match *)
+  (*       ( event##isRedaction () *)
+  (*       , event##isRelation (Js.Undefined.return "m.room.redaction") () *)
+  (*       , event##isRelation (Js.Undefined.return "m.replace") () *)
+  (*       , event##getType () ) *)
+  (*     with *)
+  (*     | false, false, false, "m.room.message" -> *)
+  (*         true *)
+  (*     | false, false, false, _ when Matrix_event.is_state_event event -> *)
+  (*         true *)
+  (*     | _ -> *)
+  (*         false ) *)
   Belt.Array.keep events (fun event ->
-      match
-        ( event##isRedaction ()
-        , event##isRelation (Js.Undefined.return "m.room.redaction") ()
-        , event##isRelation (Js.Undefined.return "m.replace") ()
-        , event##getType () )
-      with
-      | false, false, false, "m.room.message" ->
+      match Matrix.Event.parse_event event with
+      | Message _ when event##isRelation (Js.Undefined.return "m.replace") () ->
+          false
+      | Message _ ->
           true
-      | false, false, false, _ when Matrix_event.is_state_event event ->
+      | StateEvent _ ->
           true
-      | _ ->
+      | Redaction ->
           false )
 
 (* let build_event_tree model events = *)

@@ -16,10 +16,15 @@ let comments_part_view model room timeline root_event =
   in
   let message_list =
     Belt.Array.map events (fun event ->
-        Common_view.tree_of_cards ~large:false ~timeline ~model ~room ~event
-          ~on_click:(fun room event ->
-            goTo @@ Room (Id room##roomId, Some (event##getId ())) )
-          () )
+        match Matrix_event.parse_event event with
+        | Message message ->
+            Common_view.tree_of_cards ~large:false ~timeline ~model ~room ~event
+              ~message
+              ~on_click:(fun room event ->
+                goTo @@ Room (Id room##roomId, Some (event##getId ())) )
+              ()
+        | _ ->
+            noNode )
     |> Belt.List.fromArray
   in
   div
@@ -85,31 +90,29 @@ let media_thread_view model room timeline root_event current_event media_tag =
 
 let thread_view (model : Room.model) room timeline root_event current_event =
   let media_tag =
-    match Matrix_event.parse_message root_event with
-    | Redacted ->
+    match Matrix_event.parse_event root_event with
+    | Message Redacted ->
         div
           [ class'
               "flex flex-row items-center text-contrast-light/50 \
                dark:text-contrast-dark/50" ]
           [Icons.icon "trash"; span [class' "ml-2"] [text "Message deleted"]]
-    | StateEvent _ ->
-        noNode
-    | Text _ ->
+    | Message (Image image_params) ->
+        Media_components.image_to_html
+          ~classes:"max-h-full max-w-full shadow-md" ~width:None ~height:None
+          ~resize_method:None image_params
+    | Message (Video video_params) ->
+        Media_components.video_to_html
+          ~classes:"top-0 left-0 h-full max-h-[80vh] w-full md:absolute"
+          ~autoplay_enabled:true ~controls_enabled:true video_params
+    | Message (Audio audio_params) ->
+        Media_components.audio_to_html ~classes:"w-full " ~autoplay_enabled:true
+          audio_params
+    | _ ->
         div []
           [ text
               "Thread is not an image thread, use another display mode to see \
                it." ]
-    | Image image_params ->
-        Media_components.image_to_html
-          ~classes:"max-h-full max-w-full shadow-md" ~width:None ~height:None
-          ~resize_method:None image_params
-    | Video video_params ->
-        Media_components.video_to_html
-          ~classes:"top-0 left-0 h-full max-h-[80vh] w-full md:absolute"
-          ~autoplay_enabled:true ~controls_enabled:true video_params
-    | Audio audio_params ->
-        Media_components.audio_to_html ~classes:"w-full " ~autoplay_enabled:true
-          audio_params
   in
   media_thread_view model room timeline root_event current_event media_tag
 

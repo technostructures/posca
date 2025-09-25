@@ -188,9 +188,10 @@ let update model = function
       (* let () = Js.log @@ data##timeline##getTimelineSet () in *)
       (* let () = Js.log @@ event##getType () in *)
       let cmd =
-        match (nullable_room |> Js.Nullable.toOption, event##getType ()) with
-        | Some event_room, "m.room.message"
-        | Some event_room, "m.room.redaction" ->
+        match
+          (nullable_room |> Js.Nullable.toOption, Matrix.Event.parse_event event)
+        with
+        | Some event_room, Message _ | Some event_room, Redaction ->
             let is_current = model.current_room = Room event_room in
             Tea.Cmd.msg
               (RoomMsg

@@ -124,7 +124,7 @@ let get_member_transition (member_event : Matrix_event.state_event) =
   | _ ->
       NoUpdate
 
-let state_event_view text' =
+let state_event_text_view text' =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
@@ -143,112 +143,102 @@ let member_event_to_html (state_event : Matrix_event.state_event) event =
   let sender_displayname = get_displayame_from_id state_event.sender in
   let sender_html = username_html sender_displayname in
   let text' =
-  match event with
-  | Invite state_key_user ->
-      T.invite_state_event
-               { sender= sender_html
-               ; state_key_user= username_html state_key_user }
-  | Ban state_key_user ->
-      T.ban_state_event
-               { sender= sender_html
-               ; state_key_user= username_html state_key_user }
-  | Kick state_key_user ->
-      T.kick_state_event
-               { sender= sender_html
-               ; state_key_user= username_html state_key_user }
-  | Unban state_key_user ->
-      T.unban_state_event
-               { sender= sender_html
-               ; state_key_user= username_html state_key_user }
-  | InviteReject ->
-      T.invite_reject_state_event {sender= sender_html}
-  | InviteWithdrawal state_key_user ->
-      T.invite_withdrawal_state_event
-               { sender= sender_html
-               ; state_key_user= username_html state_key_user }
-  | Join ->
-      T.join_state_event {sender= sender_html}
-  | Left ->
-      T.left_state_event {sender= sender_html}
-  | Knock ->
-      T.knock_state_event {sender= sender_html}
-  | NoUpdate ->
-      "" 
-      (* TODO *)
-  | ProfileUpdate ->
-      T.profile_update_state_event {sender= sender_html}
-  | UsernameUpdate (_s, previous_username, new_username) ->
-      T.username_update_state_event
-               {sender= sender_html; previous_username; new_username}
-  | AvatarUpdate ->
-      T.avatar_update_state_event {sender= sender_html}
-  | Topic topic ->
-      T.topic_update_state_event {sender= sender_html; topic}
-  | RoomName new_name ->
-      T.room_name_update_state_event
-               {sender= sender_html; room_name= new_name}
-  | RoomAvatar ->
-      T.room_avatar_update_state_event {sender= sender_html}
-  | JoinRules rule ->
-      let rules_text =
-        match rule with
-        | "public" ->
-            "public"
-        | "invite" ->
-            "invite only"
-        | "knock" ->
-            "ask to join"
-        | "restricted" ->
-            "" (*TODO*)
-        | "knock_restricted" ->
-            "ask to join"
-        | "private" ->
-            "private"
-        | _ ->
-            ""
-      in
-      T.join_rules_update_state_event
-               {sender= sender_html; join_rule= rules_text}
-  | CanonicalAlias alias_opt -> (
-    match alias_opt with
-    | Some alias ->
-        T.alias_set_state_event {sender= sender_html; alias}
-    | _ ->
-        T.alias_removed_state_event {sender= sender_html})
-  | Encryption ->
-      T.encryption_update_state_event {sender= sender_html}
-  | CreateRoom ->
-      T.create_room_state_event {sender= sender_html}
-  | HistoryVisibility visibility_opt ->
-      let visibility =
-        match visibility_opt with
-        | Some "invited" ->
-            "all room members, from the point they were invited"
-        | Some "joined" ->
-            "all room members, from the point they joined"
-        | Some "shared" ->
-            "all room members"
-        | Some "world_readable" ->
-            "anyone"
-        | _ ->
-            ""
-      in
-      T.history_visibility_update_state_event
-               {sender= sender_html; visibility}
-  | GuestAccess accessibility -> (
-    match accessibility with
-    | "can_join" ->
-        T.guest_access_update_state_event_enabled {sender= sender_html}
-         
-    | "forbidden" ->
-        T.guest_access_update_state_event_disabled {sender= sender_html}
-         
-    | _ ->
-        T.guest_access_update_state_event_updated {sender= sender_html}
-          )
-  | Pinned ->
-      T.pinned_update_state_event {sender= sender_html}
-  in state_event_view text'
+    match event with
+    | Invite state_key_user ->
+        T.invite_state_event
+          {sender= sender_html; state_key_user= username_html state_key_user}
+    | Ban state_key_user ->
+        T.ban_state_event
+          {sender= sender_html; state_key_user= username_html state_key_user}
+    | Kick state_key_user ->
+        T.kick_state_event
+          {sender= sender_html; state_key_user= username_html state_key_user}
+    | Unban state_key_user ->
+        T.unban_state_event
+          {sender= sender_html; state_key_user= username_html state_key_user}
+    | InviteReject ->
+        T.invite_reject_state_event {sender= sender_html}
+    | InviteWithdrawal state_key_user ->
+        T.invite_withdrawal_state_event
+          {sender= sender_html; state_key_user= username_html state_key_user}
+    | Join ->
+        T.join_state_event {sender= sender_html}
+    | Left ->
+        T.left_state_event {sender= sender_html}
+    | Knock ->
+        T.knock_state_event {sender= sender_html}
+    | NoUpdate ->
+        "" (* TODO *)
+    | ProfileUpdate ->
+        T.profile_update_state_event {sender= sender_html}
+    | UsernameUpdate (_s, previous_username, new_username) ->
+        T.username_update_state_event
+          {sender= sender_html; previous_username; new_username}
+    | AvatarUpdate ->
+        T.avatar_update_state_event {sender= sender_html}
+    | Topic topic ->
+        T.topic_update_state_event {sender= sender_html; topic}
+    | RoomName new_name ->
+        T.room_name_update_state_event {sender= sender_html; room_name= new_name}
+    | RoomAvatar ->
+        T.room_avatar_update_state_event {sender= sender_html}
+    | JoinRules rule ->
+        let rules_text =
+          match rule with
+          | "public" ->
+              "public"
+          | "invite" ->
+              "invite only"
+          | "knock" ->
+              "ask to join"
+          | "restricted" ->
+              "" (*TODO*)
+          | "knock_restricted" ->
+              "ask to join"
+          | "private" ->
+              "private"
+          | _ ->
+              ""
+        in
+        T.join_rules_update_state_event
+          {sender= sender_html; join_rule= rules_text}
+    | CanonicalAlias alias_opt -> (
+      match alias_opt with
+      | Some alias ->
+          T.alias_set_state_event {sender= sender_html; alias}
+      | _ ->
+          T.alias_removed_state_event {sender= sender_html} )
+    | Encryption ->
+        T.encryption_update_state_event {sender= sender_html}
+    | CreateRoom ->
+        T.create_room_state_event {sender= sender_html}
+    | HistoryVisibility visibility_opt ->
+        let visibility =
+          match visibility_opt with
+          | Some "invited" ->
+              "all room members, from the point they were invited"
+          | Some "joined" ->
+              "all room members, from the point they joined"
+          | Some "shared" ->
+              "all room members"
+          | Some "world_readable" ->
+              "anyone"
+          | _ ->
+              ""
+        in
+        T.history_visibility_update_state_event {sender= sender_html; visibility}
+    | GuestAccess accessibility -> (
+      match accessibility with
+      | "can_join" ->
+          T.guest_access_update_state_event_enabled {sender= sender_html}
+      | "forbidden" ->
+          T.guest_access_update_state_event_disabled {sender= sender_html}
+      | _ ->
+          T.guest_access_update_state_event_updated {sender= sender_html} )
+    | Pinned ->
+        T.pinned_update_state_event {sender= sender_html}
+  in
+  state_event_view text'
 
 let state_event_to_html (event : Matrix_event.state_event) =
   let open Tea.Html in

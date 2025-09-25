@@ -24,26 +24,36 @@ let input_area timeline room =
             (T.new_post ()) ]
   else noNode
 
+let message_view timeline room event message =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [class' ""]
+    [ div
+        [ class'
+            "absolute z-10 h-4 w-full bg-linear-to-b from-dominant-light \
+             to-transparent dark:from-dominant-dark" ]
+        []
+    ; div
+        [class' "mx-auto max-w-(--breakpoint-md) pt-4"]
+        [ Common_view.message_card ~timeline ~room ~event ~message
+            ~on_click:(fun room event ->
+              goTo @@ Room (Id room##roomId, Some (event##getId ())) )
+            () ] ]
+
 let view timeline room events =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   Event.sort events ;
   let message_list =
     Belt.Array.map events (fun event ->
-        (* message_view event |> Vdom.map (eventMsg event.Event.event) ) *)
-        div
-          [class' ""]
-          [ div
-              [ class'
-                  "absolute z-10 h-4 w-full bg-linear-to-b from-dominant-light \
-                   to-transparent dark:from-dominant-dark" ]
-              []
-          ; div
-              [class' "mx-auto max-w-(--breakpoint-md) pt-4"]
-              [ Common_view.message_card ~timeline ~room ~event
-                  ~on_click:(fun room event ->
-                    goTo @@ Room (Id room##roomId, Some (event##getId ())) )
-                  () ] ] )
+        match Matrix.Event.parse_event event with
+        | Message message ->
+            message_view timeline room event message
+        | StateEvent _ ->
+            Tea.Html.noNode
+        | Redaction ->
+            Tea.Html.noNode )
     |> Belt.List.fromArray
   in
   [ input_area timeline room
