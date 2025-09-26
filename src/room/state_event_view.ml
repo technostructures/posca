@@ -121,7 +121,7 @@ let state_event_text event state_event =
   | GuestAccess guest_access ->
       guest_access_text sender guest_access
 
-let state_event_view event state_event =
+let view event state_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div

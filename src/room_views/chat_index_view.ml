@@ -107,7 +107,7 @@ let state_event_view _room event state_event =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   (* TODO: add time *)
-  let content = State_event.state_event_view event state_event in
+  let content = State_event_view.view event state_event in
   let content_view =
     div
       [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
