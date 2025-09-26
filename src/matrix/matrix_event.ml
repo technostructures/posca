@@ -206,51 +206,6 @@ module ProfileChangeEvent = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = profile_change_content
 end)
 
-(* type state_event_content = *)
-(*   { membership: string *)
-(*   ; displayname: string option [@mel.optional] *)
-(*   ; avatar_url: string option [@mel.optional] *)
-(*   ; topic: string option [@mel.optional] *)
-(*   ; name: string option [@mel.optional] *)
-(*   ; url: string option [@mel.optional] *)
-(*   ; allow: string option [@mel.optional] *)
-(*   ; join_rule: string option [@mel.optional] *)
-(*   ; alias: string option [@mel.optional] *)
-(*   ; guest_access: string option [@mel.optional] *)
-(*   ; history_visibility: string option [@mel.optional] *)
-(*   ; pinned: string array option [@mel.optional] *)
-(*   ; reason: string option } *)
-(* [@@deriving jsProperties] *)
-
-(* type state_event = *)
-(*   { content: state_event_content *)
-(*   ; prev_content: state_event_content option [@mel.optional] *)
-(*   ; message_type: string *)
-(*   ; sender: string *)
-(*   ; state_key: string } *)
-(* [@@deriving jsProperties] *)
-
-(* let is_state_event event = *)
-(*   match event##getType () with *)
-(*   | "m.room.member" *)
-(*   | "m.room.topic" *)
-(*   | "m.room.name" *)
-(*   | "m.room.avatar" *)
-(*   | "m.room.join_rules" *)
-(*   | "m.room.encryption" *)
-(*   | "m.room.create" *)
-(*   | "m.room.history_visibility" *)
-(*   | "m.room.guest_access" *)
-(*   | "m.room.pinned_events" *)
-(*   | "m.room.canonical_alias" -> *)
-(*       true *)
-(*   | _ -> *)
-(*       false *)
-
-(* module StateEventMessage = Matrix_sdk.Client.MakeEventAccessors (struct *)
-(*   type t = state_event_content *)
-(* end) *)
-
 (* TODO: uncomment and implement all message types *)
 type message =
   | Redacted
@@ -384,14 +339,6 @@ type parsed_event =
   | UnknownEvent
 
 let parse_message event =
-  (* if is_state_event event then *)
-  (*   StateEventOld *)
-  (*     { content= StateEventMessage.get_content event *)
-  (*     ; prev_content= *)
-  (*         StateEventMessage.get_prev_content_opt event |> Js.Nullable.toOption *)
-  (*     ; sender= event##getSender () *)
-  (*     ; message_type= event##getType () *)
-  (*     ; state_key= StateEventMessage.get_state_key event } *)
   if event##isRedacted () then Redacted
   else
     let content = event##getContent () in
