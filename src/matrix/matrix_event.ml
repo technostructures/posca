@@ -266,21 +266,21 @@ type message =
 type member_transition =
   | Joined
   | Left
-  | Banned of string
+  | Banned of string (* TODO: reason *)
   | Knocked
   | ReKnocked
   | Invited of string
   | RejectedInvite
-  | WithdrewInvite of string
+  | WithdrewInvite of string (* TODO: reason *)
   | ChangedDisplayName of string
-  | RemovedDisplayName
+  | RemovedDisplayName (* TODO: old display name *)
   | ChangedAvatar
   | RemovedAvatar
   | Kicked of string
   | KickedAndBanned of string
   | Unbanned of string
-  | AcceptedKnock
-  | DeniedKnock
+  | AcceptedKnock of string
+  | DeniedKnock of string
   | RetractedKnock
   | NoChange
 
@@ -350,13 +350,13 @@ let member_transition event previous_membership next_membership =
   | Ban, Knock ->
       failwith "must never happen"
   | Knock, Invite ->
-      AcceptedKnock
+      AcceptedKnock state_key
   | Knock, Join ->
       failwith "must never happen"
   | Knock, Leave when sender = state_key ->
       RetractedKnock
   | Knock, Leave ->
-      DeniedKnock
+      DeniedKnock state_key
   | Knock, Ban ->
       Banned state_key
   | Knock, Knock ->
@@ -368,9 +368,9 @@ type state_event =
   | JoinRules of join_rules
   | Member of member_transition
   | PowerLevels (* TODO *)
-  | Name of string
-  | Topic of string (* TODO: rich topic *)
-  | Avatar of string (* TODO: avatar info *)
+  | Name of string (* TODO: removal *)
+  | Topic of string (* TODO: rich topic, removal *)
+  | Avatar of string (* TODO: avatar info, removal *)
   | PinnedEvents of string array
   | Encryption
   | HistoryVisibility of history_visibility
@@ -378,43 +378,73 @@ type state_event =
 
 let member_transition_view sender = function
   | Joined ->
-      T.join_state_event {sender}
+      T.user_joined_the_room {sender}
   | Left ->
-      T.left_state_event {sender}
+      T.user_left_the_room {sender}
   | Banned user_id ->
-      T.ban_state_event {sender; state_key_user= user_id}
+      T.user_banned_target {sender; target= user_id}
   | Knocked ->
-      T.knock_state_event {sender}
+      T.user_knocked {sender}
   | ReKnocked ->
-      "TODO"
+      T.user_re_knocked {sender}
   | Invited user_id ->
-      T.invite_state_event {sender; state_key_user= user_id}
+      T.user_invited_target {sender; target= user_id}
   | RejectedInvite ->
-      T.invite_reject_state_event {sender}
+      T.user_rejected_the_invitation {sender}
   | WithdrewInvite user_id ->
-      T.invite_withdrawal_state_event {sender; state_key_user= user_id}
-  | ChangedDisplayName user_id ->
-      T.username_update_state_event {sender; previous_username; new_username}
+      T.user_withdrew_invitation_target {sender; target= user_id}
+  | ChangedDisplayName display_name ->
+      T.user_changed_display_name {sender; display_name}
   | RemovedDisplayName ->
-      "TODO"
+      T.user_removed_display_name {sender}
   | ChangedAvatar ->
-      T.avatar_update_state_event {sender}
+      T.user_changed_avatar {sender}
   | RemovedAvatar ->
-      "TODO"
+      T.user_removed_avatar {sender}
   | Kicked user_id ->
-      T.kick_state_event {sender; state_key_user= user_id}
+      T.user_kicked_target {sender; target= user_id}
   | KickedAndBanned user_id ->
-      "TODO"
+      T.user_kicked_and_banned_target {sender; target= user_id}
   | Unbanned user_id ->
-      T.unban_state_event {sender; state_key_user= user_id}
-  | AcceptedKnock ->
-      "TODO"
-  | DeniedKnock ->
-      "TODO"
+      T.user_unbanned_target {sender; target= user_id}
+  | AcceptedKnock user_id ->
+      T.user_accepted_knock_target {sender; target= user_id}
+  | DeniedKnock user_id ->
+      T.user_denied_knock_target {sender; target= user_id}
   | RetractedKnock ->
-      "TODO"
+      T.user_retracted_knock {sender}
   | NoChange ->
       "TODO"
+
+let join_rules_view sender = function
+  | Public ->
+      T.user_made_join_rules_public {sender}
+  | Invite ->
+      T.user_made_join_rules_invite {sender}
+  | Knock ->
+      T.user_made_join_rules_knock {sender}
+  | Restricted _ ->
+      T.user_made_join_rules_restricted {sender}
+  | KnockRestricted _ ->
+      T.user_made_join_rules_knock_restricted {sender}
+  | Private ->
+      T.user_made_join_rules_private {sender}
+
+let history_visibility_view sender = function
+  | Shared ->
+      T.user_made_history_visibility_shared {sender}
+  | Invited ->
+      T.user_made_history_visibility_invited {sender}
+  | Joined ->
+      T.user_made_history_visibility_joined {sender}
+  | WorldReadable ->
+      T.user_made_history_visibility_world_readable {sender}
+
+let guest_access_view sender = function
+  | CanJoin ->
+      T.user_has_allowed_guest_access {sender}
+  | Forbidden ->
+      T.user_has_prevented_guest_access {sender}
 
 let state_event_view event state_event =
   let bold_html str = "<b>" ^ str ^ "</b>" in
@@ -428,29 +458,33 @@ let state_event_view event state_event =
   in
   match state_event with
   | CanonicalAlias _canonical_alias_content ->
-      "TODO"
+      (* TODO *)
+      T.user_changed_the_addresses {sender}
   | Create ->
-      T.create_room_state_event {sender}
-  | JoinRules _join_rules ->
-      "TODO"
+      T.user_created_the_room {sender}
+  | JoinRules join_rules ->
+      join_rules_view sender join_rules
   | Member member_transition ->
-      member_transition_view member_transition
+      member_transition_view sender member_transition
   | PowerLevels ->
-      "TODO"
+      (* TODO *)
+      T.user_changed_the_power_levels {sender}
   | Name name ->
-      T.room_name_update_state_event {sender; room_name= name}
+      T.user_changed_the_room_name {sender; room_name= name}
   | Topic topic ->
-      T.topic_update_state_event {sender; topic}
+      T.user_changed_the_topic {sender; topic}
   | Avatar _ ->
-      T.avatar_update_state_event {sender}
-  | PinnedEvents _pinned_event ->
-      "TODO"
+      T.user_changed_the_room_avatar {sender}
+  | PinnedEvents _pinned_events ->
+      (* TODO *)
+      T.user_changed_the_pinned_events {sender}
   | Encryption ->
-      "TODO"
-  | HistoryVisibility _history_visibility ->
-      "TODO"
-  | GuestAccess _guest_access ->
-      "TODO"
+      (* TODO *)
+      T.user_has_configured_encryption {sender}
+  | HistoryVisibility history_visibility ->
+      history_visibility_view sender history_visibility
+  | GuestAccess guest_access ->
+      guest_access_view sender guest_access
 
 (* https://spec.matrix.org/latest/client-server-api/#room-events *)
 type parsed_event = Message of message | StateEvent of state_event | Redaction
@@ -495,13 +529,19 @@ let parse_event event =
   | "m.room.canonical_alias" ->
       StateEvent (CanonicalAlias (CanonicalAliasEvent.get_content event))
   | "m.room.create" ->
-      (* StateEvent (Create (CreateEvent.get_content event)) *)
       StateEvent Create
   | "m.room.join_rules" ->
       StateEvent
         (JoinRules (JoinRulesEvent.get_content event |> extract_join_rules))
   | "m.room.member" ->
-      StateEvent Member
+      let previous_membership =
+        MembershipEvent.get_prev_content event |> extract_member
+      in
+      let next_membership =
+        MembershipEvent.get_content event |> extract_member
+      in
+      StateEvent
+        (Member (member_transition event previous_membership next_membership))
   | "m.room.power_levels" ->
       StateEvent PowerLevels
   | "m.room.name" ->
