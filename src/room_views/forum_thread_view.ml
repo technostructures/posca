@@ -41,8 +41,8 @@ let message_view_sender ?(additional_classes = "") ~is_focused room event =
             ; Common_view.message_actions_dropdown room event
                 "md:mr-auto md:hidden" ] ]
 
-let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
-    ~right ~level () =
+let message_view_inner ?(large = true) ~room ~timeline ~event ~message
+    ~is_indented ~left ~right ~level () =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
@@ -51,7 +51,8 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
       [ a ~key:event_id
           [ class' "cursor-pointer"
           ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
-          [Common_view.message_body ~should_remove_title:(level = 0) event] ]
+          [ Common_view.message_body ~should_remove_title:(level = 0) event
+              message ] ]
   in
   let reply_box =
     if room##maySendMessage () && timeline.current_reply_box = Some event_id
@@ -106,7 +107,7 @@ let message_view_inner ?(large = true) ~room ~timeline ~event ~is_indented ~left
             "invisible group-hover:visible md:mr-auto" ]
     ; reply_box ]
 
-let rec message_view ?(large = true) ~model ~timeline ~room ~event
+let rec message_view ?(large = true) ~model ~timeline ~room ~event ~message
     ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
     ?(level = 0) () =
   let event_id = event##getId () in
@@ -139,8 +140,13 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
               timeline.timeline_window
           in
           Belt.Array.map events (fun child ->
-              message_view ~model ~timeline ~room ~event:child
-                ~is_indented:(level >= 1) ~level:(level + 1) () )
+              match Matrix_event.parse_event child with
+              | Message child_message ->
+                  message_view ~model ~timeline ~room ~event:child
+                    ~message:child_message ~is_indented:(level >= 1)
+                    ~level:(level + 1) ()
+              | _ ->
+                  noNode )
           |> Belt.List.fromArray
         in
         div
@@ -163,12 +169,18 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
         room##findEventById child_id
         |> Js.Undefined.toOption
         |. Belt.Option.map (fun e ->
-               div []
-                 [ message_view ~model ~timeline ~room ~event:e
-                     ~is_indented:false
-                     ~left:(maybe_sibling_button "chevron-left" previous_child)
-                     ~right:(maybe_sibling_button "chevron-right" next_child)
-                     ~level:(level + 1) () ] )
+               match Matrix_event.parse_event e with
+               | Message child_message ->
+                   div []
+                     [ message_view ~model ~timeline ~room ~event:e
+                         ~message:child_message ~is_indented:false
+                         ~left:
+                           (maybe_sibling_button "chevron-left" previous_child)
+                         ~right:
+                           (maybe_sibling_button "chevron-right" next_child)
+                         ~level:(level + 1) () ]
+               | _ ->
+                   noNode )
         |. Belt.Option.getWithDefault noNode
     | None, _ ->
         noNode
@@ -187,8 +199,8 @@ let rec message_view ?(large = true) ~model ~timeline ~room ~event
     [ div
         [class' "flex flex-row items-stretch overflow-hidden"]
         [ left
-        ; message_view_inner ~large ~room ~timeline ~event ~is_indented ~left
-            ~right ~level ()
+        ; message_view_inner ~large ~room ~timeline ~event ~message ~is_indented
+            ~left ~right ~level ()
         ; right ]
     ; replies_view ]
 
@@ -201,7 +213,7 @@ let reply_root_box timeline room =
     |> Vdom.map (fun msg -> editorMsg msg)
   else noNode
 
-let thread_view model timeline room root_event root_title =
+let thread_view model timeline room root_event root_title message =
   let reply_link =
     if room##maySendMessage () then
       let _key_prefix, msg =
@@ -234,13 +246,15 @@ let thread_view model timeline room root_event root_title =
           :: Scroll.scrolled_element_props
                (room##roomId ^ root_event##getId ())
                timeline.scroll scrolled )
-          [message_view ~model ~timeline ~room ~event:root_event ()] ]
+          [message_view ~model ~timeline ~room ~event:root_event ~message ()] ]
   ; reply_root_box timeline room ]
 
 let view model timeline room event =
-  match Forum_index_view.filter_post event with
-  | Some (root_event, title) ->
-      thread_view model timeline room root_event title
+  match
+    (Matrix.Event.parse_event event, Forum_index_view.filter_post event)
+  with
+  | Message message, Some (root_event, title) ->
+      thread_view model timeline room root_event title message
   | _ ->
       [ div [noProp]
           [ text
