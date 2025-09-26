@@ -176,6 +176,36 @@ let extract_guest_access {guest_access} =
   | _ ->
       failwith "unknown guest access"
 
+type member = Invite | Join | Knock | Leave | Ban
+
+type member_content = {membership: string}
+
+module MembershipEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = member_content
+end)
+
+let extract_member {membership} =
+  match membership with
+  | "invite" ->
+      Invite
+  | "join" ->
+      Join
+  | "knock" ->
+      Knock
+  | "leave" ->
+      Leave
+  | "ban" ->
+      Ban
+  | _ ->
+      failwith "unknown guest access"
+
+type profile_change_content =
+  {avatar_url: string Js.Undefined.t; displayname: string Js.Nullable.t}
+
+module ProfileChangeEvent = Matrix_sdk.Client.MakeEventAccessors (struct
+  type t = profile_change_content
+end)
+
 (* type state_event_content = *)
 (*   { membership: string *)
 (*   ; displayname: string option [@mel.optional] *)
@@ -233,11 +263,110 @@ type message =
 (* | File of ... *)
 (* | Location of ... *)
 
+type member_transition =
+  | Joined
+  | Left
+  | Banned of string
+  | Knocked
+  | ReKnocked
+  | Invited of string
+  | RejectedInvite
+  | WithdrewInvite of string
+  | ChangedDisplayName of string
+  | RemovedDisplayName
+  | ChangedAvatar
+  | RemovedAvatar
+  | Kicked of string
+  | KickedAndBanned of string
+  | Unbanned of string
+  | AcceptedKnock
+  | DeniedKnock
+  | RetractedKnock
+  | NoChange
+
+let profile_change event =
+  let prev_content = ProfileChangeEvent.get_prev_content event in
+  let next_content = ProfileChangeEvent.get_content event in
+  if prev_content.displayname <> next_content.displayname then
+    match Js.Nullable.toOption next_content.displayname with
+    | Some display_name ->
+        ChangedDisplayName display_name
+    | None ->
+        RemovedDisplayName
+  else if prev_content.avatar_url <> next_content.avatar_url then
+    match Js.Undefined.toOption next_content.avatar_url with
+    | Some _avatar ->
+        ChangedAvatar
+    | None ->
+        RemovedAvatar
+  else NoChange
+
+let member_transition event previous_membership next_membership =
+  let sender = event##getSender () in
+  let state_key = event##getStateKey () |> Js.Undefined.getExn in
+  match (previous_membership, next_membership) with
+  | Invite, Invite ->
+      NoChange
+  | Invite, Join ->
+      Joined
+  | Invite, Leave when sender = state_key ->
+      RejectedInvite
+  | Invite, Leave ->
+      WithdrewInvite state_key
+  | Invite, Ban ->
+      Banned state_key
+  | Invite, Knock ->
+      ReKnocked
+  | Join, Invite ->
+      failwith "must never happen"
+  | Join, Join ->
+      profile_change event
+  | Join, Leave when sender = state_key ->
+      Left
+  | Join, Leave ->
+      Kicked state_key
+  | Join, Ban ->
+      KickedAndBanned state_key
+  | Join, Knock ->
+      failwith "must never happen"
+  | Leave, Invite ->
+      Invited state_key
+  | Leave, Join ->
+      Joined
+  | Leave, Leave ->
+      NoChange
+  | Leave, Ban ->
+      Banned state_key
+  | Leave, Knock ->
+      Knocked
+  | Ban, Invite ->
+      failwith "must never happen"
+  | Ban, Join ->
+      failwith "must never happen"
+  | Ban, Leave ->
+      Unbanned state_key
+  | Ban, Ban ->
+      NoChange
+  | Ban, Knock ->
+      failwith "must never happen"
+  | Knock, Invite ->
+      AcceptedKnock
+  | Knock, Join ->
+      failwith "must never happen"
+  | Knock, Leave when sender = state_key ->
+      RetractedKnock
+  | Knock, Leave ->
+      DeniedKnock
+  | Knock, Ban ->
+      Banned state_key
+  | Knock, Knock ->
+      NoChange
+
 type state_event =
   | CanonicalAlias of canonical_alias_content
-  | Create (* TODO *)
+  | Create
   | JoinRules of join_rules
-  | Member (* TODO *)
+  | Member of member_transition
   | PowerLevels (* TODO *)
   | Name of string
   | Topic of string (* TODO: rich topic *)
@@ -246,6 +375,82 @@ type state_event =
   | Encryption
   | HistoryVisibility of history_visibility
   | GuestAccess of guest_access
+
+let member_transition_view sender = function
+  | Joined ->
+      T.join_state_event {sender}
+  | Left ->
+      T.left_state_event {sender}
+  | Banned user_id ->
+      T.ban_state_event {sender; state_key_user= user_id}
+  | Knocked ->
+      T.knock_state_event {sender}
+  | ReKnocked ->
+      "TODO"
+  | Invited user_id ->
+      T.invite_state_event {sender; state_key_user= user_id}
+  | RejectedInvite ->
+      T.invite_reject_state_event {sender}
+  | WithdrewInvite user_id ->
+      T.invite_withdrawal_state_event {sender; state_key_user= user_id}
+  | ChangedDisplayName user_id ->
+      T.username_update_state_event {sender; previous_username; new_username}
+  | RemovedDisplayName ->
+      "TODO"
+  | ChangedAvatar ->
+      T.avatar_update_state_event {sender}
+  | RemovedAvatar ->
+      "TODO"
+  | Kicked user_id ->
+      T.kick_state_event {sender; state_key_user= user_id}
+  | KickedAndBanned user_id ->
+      "TODO"
+  | Unbanned user_id ->
+      T.unban_state_event {sender; state_key_user= user_id}
+  | AcceptedKnock ->
+      "TODO"
+  | DeniedKnock ->
+      "TODO"
+  | RetractedKnock ->
+      "TODO"
+  | NoChange ->
+      "TODO"
+
+let state_event_view event state_event =
+  let bold_html str = "<b>" ^ str ^ "</b>" in
+  let sender =
+    ( match event##sender |> Js.Nullable.toOption with
+    | None ->
+        "TODO"
+    | Some sender ->
+        sender##rawDisplayName )
+    |> bold_html
+  in
+  match state_event with
+  | CanonicalAlias _canonical_alias_content ->
+      "TODO"
+  | Create ->
+      T.create_room_state_event {sender}
+  | JoinRules _join_rules ->
+      "TODO"
+  | Member member_transition ->
+      member_transition_view member_transition
+  | PowerLevels ->
+      "TODO"
+  | Name name ->
+      T.room_name_update_state_event {sender; room_name= name}
+  | Topic topic ->
+      T.topic_update_state_event {sender; topic}
+  | Avatar _ ->
+      T.avatar_update_state_event {sender}
+  | PinnedEvents _pinned_event ->
+      "TODO"
+  | Encryption ->
+      "TODO"
+  | HistoryVisibility _history_visibility ->
+      "TODO"
+  | GuestAccess _guest_access ->
+      "TODO"
 
 (* https://spec.matrix.org/latest/client-server-api/#room-events *)
 type parsed_event = Message of message | StateEvent of state_event | Redaction
