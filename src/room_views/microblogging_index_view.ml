@@ -50,9 +50,7 @@ let view timeline room events =
         match Matrix.Event.parse_event event with
         | Message message ->
             message_view timeline room event message
-        | StateEvent _ ->
-            Tea.Html.noNode
-        | Redaction ->
+        | _ ->
             Tea.Html.noNode )
     |> Belt.List.fromArray
   in

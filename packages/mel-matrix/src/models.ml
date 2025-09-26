@@ -47,7 +47,7 @@ type matrix_event =
   ; getLocalAge: unit -> int [@mel.meth]
   ; getStateKey: unit -> string Js.Undefined.t [@mel.meth]
   ; isRedacted: unit -> bool [@mel.meth]
-  ; isState: unit -> bool [@mel.meth]
+  ; isState: unit -> bool [@mel.meth] (* ; target: room_member Js.Nullable.t *)
   ; threadRootId: string Js.Undefined.t >
   Js.t
 
@@ -121,7 +121,7 @@ and room =
   ; getMxcAvatarUrl: unit -> Common.mxc_url Js.Nullable.t [@mel.meth]
   ; getCanonicalAlias: unit -> Common.room_alias Js.Nullable.t [@mel.meth]
   ; getAltAliases: unit -> Common.room_alias array [@mel.meth]
-  ; getMember: Common.user_id -> room_member Js.Nullable.t [@mel.meth] >
+  ; getMember: string -> room_member Js.Nullable.t [@mel.meth] >
   Js.t
 
 and relations =

@@ -1,6 +1,3 @@
-external sanitize : string -> string = "sanitize"
-[@@mel.module "dompurify"] [@@mel.scope "default"]
-
 open Timeline
 
 let message_body ?(should_remove_title = false) ?(truncate = false) event
@@ -57,8 +54,10 @@ let message_body ?(should_remove_title = false) ?(truncate = false) event
             String.sub formatted_body 0 47 ^ "..."
           else formatted_body
         in
-        div [prose_classes; Vdom.prop "innerHTML" @@ sanitize formatted_body] []
-    )
+        div
+          [ prose_classes
+          ; Vdom.prop "innerHTML" @@ Dompurify.sanitize formatted_body ]
+          [] )
   | Image image_content ->
       Media_components.image_to_html image_content
         ~classes:"m-2 justify-self-center shadow-md"
@@ -180,7 +179,7 @@ let message_actions_dropdown_content room event classes =
 
 let message_actions_dropdown room event classes =
   match Matrix_event.parse_event event with
-  | Message Redacted | StateEvent _ | Redaction ->
+  | Message Redacted | StateEvent _ | Redaction | UnknownEvent ->
       Tea.Html.noNode
   | Message _ ->
       message_actions_dropdown_content room event classes

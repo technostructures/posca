@@ -33,7 +33,5 @@ let view model timeline room root_event current_event =
   match Matrix.Event.parse_event root_event with
   | Message message ->
       message_view model timeline room root_event current_event message
-  | StateEvent _ ->
-      []
-  | Redaction ->
+  | _ ->
       []

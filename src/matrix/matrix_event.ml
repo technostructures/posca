@@ -197,7 +197,7 @@ let extract_member {membership} =
   | "ban" ->
       Ban
   | _ ->
-      failwith "unknown guest access"
+      Leave
 
 type profile_change_content =
   {avatar_url: string Js.Undefined.t; displayname: string Js.Nullable.t}
@@ -376,118 +376,12 @@ type state_event =
   | HistoryVisibility of history_visibility
   | GuestAccess of guest_access
 
-let member_transition_view sender = function
-  | Joined ->
-      T.user_joined_the_room {sender}
-  | Left ->
-      T.user_left_the_room {sender}
-  | Banned user_id ->
-      T.user_banned_target {sender; target= user_id}
-  | Knocked ->
-      T.user_knocked {sender}
-  | ReKnocked ->
-      T.user_re_knocked {sender}
-  | Invited user_id ->
-      T.user_invited_target {sender; target= user_id}
-  | RejectedInvite ->
-      T.user_rejected_the_invitation {sender}
-  | WithdrewInvite user_id ->
-      T.user_withdrew_invitation_target {sender; target= user_id}
-  | ChangedDisplayName display_name ->
-      T.user_changed_display_name {sender; display_name}
-  | RemovedDisplayName ->
-      T.user_removed_display_name {sender}
-  | ChangedAvatar ->
-      T.user_changed_avatar {sender}
-  | RemovedAvatar ->
-      T.user_removed_avatar {sender}
-  | Kicked user_id ->
-      T.user_kicked_target {sender; target= user_id}
-  | KickedAndBanned user_id ->
-      T.user_kicked_and_banned_target {sender; target= user_id}
-  | Unbanned user_id ->
-      T.user_unbanned_target {sender; target= user_id}
-  | AcceptedKnock user_id ->
-      T.user_accepted_knock_target {sender; target= user_id}
-  | DeniedKnock user_id ->
-      T.user_denied_knock_target {sender; target= user_id}
-  | RetractedKnock ->
-      T.user_retracted_knock {sender}
-  | NoChange ->
-      "TODO"
-
-let join_rules_view sender = function
-  | Public ->
-      T.user_made_join_rules_public {sender}
-  | Invite ->
-      T.user_made_join_rules_invite {sender}
-  | Knock ->
-      T.user_made_join_rules_knock {sender}
-  | Restricted _ ->
-      T.user_made_join_rules_restricted {sender}
-  | KnockRestricted _ ->
-      T.user_made_join_rules_knock_restricted {sender}
-  | Private ->
-      T.user_made_join_rules_private {sender}
-
-let history_visibility_view sender = function
-  | Shared ->
-      T.user_made_history_visibility_shared {sender}
-  | Invited ->
-      T.user_made_history_visibility_invited {sender}
-  | Joined ->
-      T.user_made_history_visibility_joined {sender}
-  | WorldReadable ->
-      T.user_made_history_visibility_world_readable {sender}
-
-let guest_access_view sender = function
-  | CanJoin ->
-      T.user_has_allowed_guest_access {sender}
-  | Forbidden ->
-      T.user_has_prevented_guest_access {sender}
-
-let state_event_view event state_event =
-  let bold_html str = "<b>" ^ str ^ "</b>" in
-  let sender =
-    ( match event##sender |> Js.Nullable.toOption with
-    | None ->
-        "TODO"
-    | Some sender ->
-        sender##rawDisplayName )
-    |> bold_html
-  in
-  match state_event with
-  | CanonicalAlias _canonical_alias_content ->
-      (* TODO *)
-      T.user_changed_the_addresses {sender}
-  | Create ->
-      T.user_created_the_room {sender}
-  | JoinRules join_rules ->
-      join_rules_view sender join_rules
-  | Member member_transition ->
-      member_transition_view sender member_transition
-  | PowerLevels ->
-      (* TODO *)
-      T.user_changed_the_power_levels {sender}
-  | Name name ->
-      T.user_changed_the_room_name {sender; room_name= name}
-  | Topic topic ->
-      T.user_changed_the_topic {sender; topic}
-  | Avatar _ ->
-      T.user_changed_the_room_avatar {sender}
-  | PinnedEvents _pinned_events ->
-      (* TODO *)
-      T.user_changed_the_pinned_events {sender}
-  | Encryption ->
-      (* TODO *)
-      T.user_has_configured_encryption {sender}
-  | HistoryVisibility history_visibility ->
-      history_visibility_view sender history_visibility
-  | GuestAccess guest_access ->
-      guest_access_view sender guest_access
-
 (* https://spec.matrix.org/latest/client-server-api/#room-events *)
-type parsed_event = Message of message | StateEvent of state_event | Redaction
+type parsed_event =
+  | Message of message
+  | StateEvent of state_event
+  | Redaction
+  | UnknownEvent
 
 let parse_message event =
   (* if is_state_event event then *)
@@ -565,8 +459,9 @@ let parse_event event =
       StateEvent
         (GuestAccess (GuestAccessEvent.get_content event |> extract_guest_access)
         )
-  | _ ->
-      failwith "unknown event"
+  | _unknown_type ->
+      (* Js.log2 "unkwnon type: " unknown_type ; *)
+      UnknownEvent
 
 module TypeState = Matrix_sdk.Client.MakeEventAccessors (struct
   type t = < _type: string > Js.t

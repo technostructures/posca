@@ -37,7 +37,7 @@ user-retracted-knock = {$sender} retracted their request to join
 
 user-created-the-room = {$sender} created this room
 
-user-changed-the-room-name = {$sender} changed the room name to "{$room_name}"
+user-changed-the-room-name = {$sender} changed the room name to "{$name}"
 
 user-changed-the-topic = {$sender} changed the topic to "{$topic}"
 

@@ -69,7 +69,7 @@ let reply_sender_view event =
       in
       div [class' "flex flex-row items-center"] [avatar_view; username_view]
 
-let reply_view event =
+let reply_view event message =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let user_id =
@@ -79,9 +79,9 @@ let reply_view event =
   in
   div
     [class' @@ "mb-2 border-l-4 pl-4 opacity-60 " ^ reply_border_color user_id]
-    [reply_sender_view event; div [] [Common_view.message_body event]]
+    [reply_sender_view event; div [] [Common_view.message_body event message]]
 
-let message_content room message event =
+let message_content room event message =
   let open Tea.Html in
   (* Js.log event ; *)
   let message_body = Common_view.message_body event message in
@@ -93,12 +93,16 @@ let message_content room message event =
       match room##findEventById event_id |> Js.Undefined.toOption with
       | None ->
           div [] [text (T.reply_not_found ())]
-      | Some event ->
-          reply_view event )
+      | Some event -> (
+        match Matrix.Event.parse_event event with
+        | Message message ->
+            reply_view event message
+        | _ ->
+            noNode ) )
   in
   div [] [reply; message_body]
 
-let state_event_view room event state_event =
+let state_event_view _room event state_event =
   (*TODO: PLACEHOLDER VIEW*)
   let open Tea.Html in
   let open Tea.Html.Attributes in
@@ -151,7 +155,7 @@ let message_view room event message ~timeline =
                md:group-hover:bg-dominant-soft-light \
                md:dark:group-hover:bg-dominant-soft-dark"
             , true ) ] ]
-      [message_content room event]
+      [message_content room event message]
   in
   let time_view =
     Common_view.time_view room event
@@ -223,12 +227,12 @@ let message_view room event message ~timeline =
             ; time_view ] ]
     ; thread_reply_box ]
 
-let reply_context_view target_event =
+let reply_context_view event message =
   let open Tea.Html in
   let open Tea.Html.Attributes in
-  (* Js.log target_event; *)
+  (* Js.log event; *)
   let user_id =
-    target_event##sender |> Js.Nullable.toOption
+    event##sender |> Js.Nullable.toOption
     |. Belt.Option.map (fun sender -> sender##userId)
     |. Belt.Option.getWithDefault ""
   in
@@ -242,8 +246,8 @@ let reply_context_view target_event =
         ; title "Close"
         ; Tea.Html.Events.onClick (setInReplyTo None) ]
         [Icons.icon "close"]
-    ; reply_sender_view target_event
-    ; div [] [Common_view.message_body ~truncate:true target_event] ]
+    ; reply_sender_view event
+    ; div [] [Common_view.message_body ~truncate:true event message] ]
 
 let input_area timeline room =
   let open Tea.Html in
@@ -252,8 +256,12 @@ let input_area timeline room =
     div
       [class' "gradient-fade-to-t mx-2"]
       [ ( match timeline.in_reply_to with
-        | Some target ->
-            reply_context_view target
+        | Some event -> (
+          match Matrix.Event.parse_event event with
+          | Message message ->
+              reply_context_view event message
+          | _ ->
+              noNode )
         | None ->
             noNode )
       ; Editor.view ~close_button:false ~send_on_enter:true ~thin:true
@@ -265,17 +273,18 @@ let event_view ~timeline room event =
   match Matrix.Event.parse_event event with
   | Message message ->
       message_view ~timeline room event message
-  | StateEvent state_event when State_event.should_display state_event ->
+  (* | StateEvent state_event when State_event.should_display state_event -> *)
+  | StateEvent state_event ->
       state_event_view room event state_event
-  | StateEvent _ ->
-      Tea.Html.noNode
-  | Redaction ->
+  (* | StateEvent _ -> *)
+  (*     Tea.Html.noNode *)
+  | _ ->
       Tea.Html.noNode
 
 let view timeline room events =
   Event.sort_reverse events ;
   let message_list =
-    Belt.Array.map events (message_view ~timeline room) |> Belt.List.fromArray
+    Belt.Array.map events (event_view ~timeline room) |> Belt.List.fromArray
   in
   let open Tea.Html in
   let open Tea.Html.Attributes in

@@ -37,7 +37,7 @@ user-retracted-knock = {$sender} a annulé sa demande d'accès
 
 user-created-the-room = {$sender} a créé le salon
 
-user-changed-the-room-name = {$sender} a changé le nom du salon en "{$room_name}"
+user-changed-the-room-name = {$sender} a changé le nom du salon en "{$name}"
 
 user-changed-the-topic = {$sender} a changé le sujet du salon en "{$topic}"
 

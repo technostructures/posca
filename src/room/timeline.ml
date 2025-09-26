@@ -231,6 +231,8 @@ let filter_displayable events =
       | StateEvent _ ->
           true
       | Redaction ->
+          false
+      | UnknownEvent ->
           false )
 
 (* let build_event_tree model events = *)
