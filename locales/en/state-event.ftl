@@ -56,15 +56,6 @@ user-changed-the-pinned-events = {$sender} changed the pinned messages for the r
 user-has-configured-encryption = {$sender} has configured end-to-end encryption
 
 
-alias-set-state-event = {$sender} set the main address of the room to {$alias}
-
-alias-removed-state-event = {$sender} removed the main address of the room
-
-encryption-update-state-event = {$sender} updated the room's encryption settings
-
-history-visibility-update-state-event = {$sender} set future history to be visible to {$visibility}
-
-
 user-made-join-rules-public = {$sender} made the room public to whoever knows the link
 
 user-made-join-rules-invite = {$sender} made the room invite only

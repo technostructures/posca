@@ -1,49 +1,83 @@
-invite-state-event = {$sender} a invité {$state_key_user}
+user-joined-the-room = {$sender} a rejoint le salon
 
-ban-state-event = {$sender} a banni {$state_key_user} de la salle
+user-left-the-room = {$sender} a quitté le salon
 
-kick-state-event = {$sender} a expulsé {$state_key_user} de la salle
+user-banned-target = {$sender} a banni {$target}
 
-unban-state-event = {$sender} a réintégré {$state_key_user}
+user-knocked = {$sender} a demandé à rejoindre le salon
 
-invite-reject-state-event = {$sender} a rejeté l'invitation à la salle
+user-re-knocked = {$sender} a demandé de nouveau à rejoindre le salon
 
-invite-withdrawal-state-event = {$sender} a retiré l'invitation de {$state_key_user}
+user-invited-target = {$sender} a invité {$target}
 
-join-state-event = {$sender} a rejoint la salle
+user-rejected-the-invitation = {$sender} a rejeté l’invitation
 
-left-state-event = {$sender} a quitté la salle
+user-withdrew-invitation-target = {$sender} a annulé l’invitation de {$target}
 
-knock-state-event = {$sender} a toqué pour rejoindre la salle
+user-changed-display-name = {$sender} a changé son nom d’affichage en {$display_name}
 
-profile-update-state-event = {$sender} a mis à jour son profil
+user-removed-display-name = {$sender} a supprimé son nom d’affichage
 
-username-update-state-event = {$sender} a changé son nom d'utilisateur de {$previous_username} à {$new_username}
+user-changed-avatar = {$sender} a changé son image de profil
 
-avatar-update-state-event = {$sender} a changé d'avatar
+user-removed-avatar = {$sender} a supprimé son image de profil
 
-topic-update-state-event = {$sender} a le topic de la salle en « {$topic} »
+user-kicked-target = {$sender} a expulsé {$target}
 
-room-name-update-state-event = {$sender} a changé le nom de la salle en « {$room_name} »
+user-kicked-and-banned-target = {$sender} a expulsé et banni {$target}
 
-room-avatar-update-state-event = {$sender} a changé l'avatar de la salle
+user-unbanned-target = {$sender} a révoqué le bannissement de {$target}
 
-join-rules-update-state-event = {$sender} a changé les règles d'accès à la salle en {$join_rule}
+user-accepted-knock-target = {$sender} a accepté  {$target}'s request to join
 
-alias-set-state-event = {$sender} a défini l'adresse principale de la salle comme {$alias}
+user-denied-knock-target = {$sender} a refusé la demande d'accès de {$target}
 
-alias-removed-state-event = {$sender} a supprimé l'adresse principale de la salle
+user-retracted-knock = {$sender} a annulé sa demande d'accès
 
-encryption-update-state-event = {$sender} a mis à jour les paramètres de chiffrement de la salle
 
-create-room-state-event = {$sender} a créé cette salle
+user-created-the-room = {$sender} a créé le salon
 
-history-visibility-update-state-event = {$sender} a défini la visibilité de l'historique futur à {$visibility}
+user-changed-the-room-name = {$sender} a changé le nom du salon en "{$room_name}"
 
-guest-access-update-state-event-enabled = {$sender} a activé l'accès invité
+user-changed-the-topic = {$sender} a changé le sujet du salon en "{$topic}"
 
-guest-access-update-state-event-disabled = {$sender} a désactivé l'accès invité
+user-changed-the-room-avatar = {$sender} a changé l'avatar du salon
 
-guest-access-update-state-event-updated = {$sender} a mis à jour les règles d'accès invité
 
-pinned-update-state-event = {$sender} a mis à jour les messages épinglés
+user-changed-the-addresses = {$sender} a changé les adresses de ce salon
+
+
+user-changed-the-power-levels = {$sender} a changé les rangs de ce salon
+
+
+user-changed-the-pinned-events = {$sender} a changé les messages épinglés du salon
+
+
+user-has-configured-encryption = {$sender} a configuré le chiffrement de bout-en-bout
+
+
+user-made-join-rules-public = {$sender} a rendu le salon public à celles et ceux qui en connaissent le lien
+
+user-made-join-rules-invite = {$sender} a rendu le salon disponible sur invitation uniquement
+
+user-made-join-rules-knock = {$sender} a changé la règle d'accès : il faut demander à rejoindre
+
+user-made-join-rules-restricted = {$sender} a modifié la liste des utilisateurs pouvant rejoindre ce salon
+
+user-made-join-rules-knock-restricted = {$sender} a modifié la liste des utilisateurs pouvant rejoindre ce salon (il est possible de demander à rejoindre)
+
+user-made-join-rules-private = {$sender} a changé la règle d'accès
+
+
+user-made-history-visibility-joined = {$sender} a rendu l’historique visible à toustes les membres du salon, à partir de leur arrivée
+
+user-made-history-visibility-invited = {$sender} a rendu l’historique visible à toustes les membres du salon, à partir de leur invitation
+
+user-made-history-visibility-shared = {$sender} a rendu l’historique visible à toustes les membres du salon
+
+user-made-history-visibility-world-readable = {$sender} a rendu l’historique visible à tout le monde
+
+
+user-has-allowed-guest-access = {$sender} a autorisé les visiteurices à rejoindre le salon
+
+user-has-prevented-guest-access = {$sender} a empêché les visiteurices de rejoindre le salon
