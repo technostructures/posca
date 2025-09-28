@@ -93,7 +93,7 @@ let vote_view room event =
          dark:to-dominant-soft-dark " ]
     content
 
-let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
+let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling ~has_right_sibling ~level
     () =
   let event_id = event##getId () in
   let state = Event.get_state event in
@@ -172,8 +172,8 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
                  dark:cut-corners-borders-dark"
               , is_focused )
             ; ("dark:bg-dominant-dark", not is_focused)
-            ; ("ml-5", (not is_indented) && left = noNode)
-            ; ("mr-5", (not is_indented) && right = noNode) ] ]
+            ; ("ml-5", (not is_indented) && (not has_left_sibling))
+            ; ("mr-5", (not is_indented) && (not has_right_sibling)) ] ]
         (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
         [ div
             [class' "group flex flex-row "]
@@ -189,67 +189,115 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
                 "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
         ; div [class' "md:ml-2"] [reply_box] ] ]
 
-let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
-    ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ?(level = 0) () =
-  let event_id = event##getId () in
-  let state = Event.get_state event in
-  (* Js.log @@ event##getContent () ; *)
-  (* Js.log state ; *)
-  let shows_children =
-    match state.show_children with None -> false | _ -> true
-  in
-  let replies_view =
-    let maybe_sibling_button icon = function
-      | Some e ->
+(* let rec message_view_old ~model ~timeline ~room ~event ?(is_indented = false) *)
+(*     ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ?(level = 0) () = *)
+(*   let event_id = event##getId () in *)
+(*   let state = Event.get_state event in *)
+(*   (* Js.log @@ event##getContent () ; *) *)
+(*   (* Js.log state ; *) *)
+(*   let shows_children = *)
+(*     match state.show_children with None -> false | _ -> true *)
+(*   in *)
+(*   let replies_view = *)
+(*     let maybe_sibling_button icon = function *)
+(*       | Some e -> *)
+(*           div *)
+(*             [class' "flex w-5 flex-row items-center"] *)
+(*             [ a ~key:event_id *)
+(*                 [ class' "cursor-pointer" *)
+(*                 ; Tea.Html.Events.onClick @@ goTo *)
+(*                   @@ Room (Id room##roomId, Some (e##getId ())) ] *)
+(*                 [Icons.icon ~class':"h-5 w-5" icon] ] *)
+(*       | None -> *)
+(*           noNode *)
+(*     in *)
+(*     match (state.show_children, level) with *)
+(*     | All, _ | _, 0 -> *)
+(*         (* Js.log "ALL" ; *) *)
+(*         (* Js.log room; *) *)
+(*         let l = *)
+(*           let events = *)
+(*             Event.get_children_sorted ~reverse:true state room *)
+(*               timeline.timeline_window *)
+(*           in *)
+(*           Belt.Array.map events (fun child -> *)
+(*               message_view_old ~model ~timeline ~room ~event:child *)
+(*                 ~is_indented:(level >= 1) ~level:(level + 1) () ) *)
+(*           |> Belt.List.fromArray *)
+(*         in *)
+(*         div *)
+(*           [ classList *)
+(*               [ ("mr-5", level > 0) *)
+(*               ; ( thread_connector_classes ~indented:true () *)
+(*                 , level >= 1 && shows_children *)
+(*                   && Belt.Set.String.size state.children != 0 ) ] ] *)
+(*           l *)
+(*     | One child_id, _ -> *)
+(*         let events = *)
+(*           Event.get_children_sorted ~reverse:true state room *)
+(*             timeline.timeline_window *)
+(*         in *)
+(*         let previous_child, next_child = Event.get_siblings events child_id in *)
+(*         room##findEventById child_id *)
+(*         |> Js.Undefined.toOption *)
+(*         |. Belt.Option.map (fun e -> *)
+(*                div [] *)
+(*                  [ message_view_old ~model ~timeline ~room ~event:e *)
+(*                      ~is_indented:false *)
+(*                      ~left:(maybe_sibling_button "chevron-left" previous_child) *)
+(*                      ~right:(maybe_sibling_button "chevron-right" next_child) *)
+(*                      ~level:(level + 1) () ] ) *)
+(*         |. Belt.Option.getWithDefault noNode *)
+(*     | None, _ -> *)
+(*         noNode *)
+(*   in *)
+(*   div *)
+(*     ~unique:(event##getId ()) *)
+(*     [class' "mx-auto lg:max-w-[60vw]"] *)
+(*     [ div *)
+(*         [ classList *)
+(*             [ (thread_connector_classes ~pointer:true (), is_indented) *)
+(*               (* ; ("relative block", event.level <= 1) *) *)
+(*             ; ("block", level > 1) *)
+(*             ; ("mt-2", level == 1) ] *)
+(*         ; id event_id ] *)
+(*         [ div *)
+(*             [class' "flex flex-row items-stretch pb-2"] *)
+(*             [ left *)
+(*             ; message_view_inner ~room ~timeline ~event ~is_indented ~left *)
+(*                 ~right ~level () *)
+(*             ; right ] *)
+(*         ; replies_view ] ] *)
+
+let arrow_button icon room key event = 
           div
             [class' "flex w-5 flex-row items-center"]
-            [ a ~key:event_id
+            [ a ~key
                 [ class' "cursor-pointer"
                 ; Tea.Html.Events.onClick @@ goTo
-                  @@ Room (Id room##roomId, Some (e##getId ())) ]
+                  @@ Room (Id room##roomId, Some (event##getId ())) ]
                 [Icons.icon ~class':"h-5 w-5" icon] ]
+
+let container_view ~room ~timeline ~event ~children ~level ~is_indented ?left_sibling ?right_sibling () =
+  (* let is_indented = level > 1 in *)
+  let event_id = event##getId () in
+  (* let state = Event.get_state event in *)
+  (* Js.log @@ event##getContent () ; *)
+  (* Js.log state ; *)
+  (* let shows_children = *)
+  (*   match state.show_children with None -> false | _ -> true *)
+  (* in *)
+  let arrow icon = function
+      | Some e ->
+          arrow_button icon room event_id e
       | None ->
           noNode
-    in
-    match (state.show_children, level) with
-    | All, _ | _, 0 ->
-        (* Js.log "ALL" ; *)
-        (* Js.log room; *)
-        let l =
-          let events =
-            Event.get_children_sorted ~reverse:true state room
-              timeline.timeline_window
-          in
-          Belt.Array.map events (fun child ->
-              message_view ~model ~timeline ~room ~event:child
-                ~is_indented:(level >= 1) ~level:(level + 1) () )
-          |> Belt.List.fromArray
-        in
-        div
-          [ classList
-              [ ("mr-5", level > 0)
-              ; ( thread_connector_classes ~indented:true ()
-                , level >= 1 && shows_children
-                  && Belt.Set.String.size state.children != 0 ) ] ]
-          l
-    | One child_id, _ ->
-        let events =
-          Event.get_children_sorted ~reverse:true state room
-            timeline.timeline_window
-        in
-        let previous_child, next_child = Event.get_siblings events child_id in
-        room##findEventById child_id
-        |> Js.Undefined.toOption
-        |. Belt.Option.map (fun e ->
-               div []
-                 [ message_view ~model ~timeline ~room ~event:e
-                     ~is_indented:false
-                     ~left:(maybe_sibling_button "chevron-left" previous_child)
-                     ~right:(maybe_sibling_button "chevron-right" next_child)
-                     ~level:(level + 1) () ] )
-        |. Belt.Option.getWithDefault noNode
-    | None, _ ->
-        noNode
+  in
+  let children_view = match children with
+  (* | _ when level = 0 -> *)
+  | [] -> noNode
+  | [child] -> div [noProp] [child]
+  | children -> div [class' "mr-7 ml-10 md:ml-7 md:ml-14"] children
   in
   div
     ~unique:(event##getId ())
@@ -263,11 +311,14 @@ let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
         ; id event_id ]
         [ div
             [class' "flex flex-row items-stretch pb-2"]
-            [ left
-            ; message_view_inner ~room ~timeline ~event ~is_indented ~left
-                ~right ~level ()
-            ; right ]
-        ; replies_view ] ]
+            [ arrow "chevron-left" left_sibling
+            ; message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling:(Belt.Option.isSome left_sibling)
+                ~has_right_sibling:(Belt.Option.isSome right_sibling) ~level ()
+            ; arrow "chevron-right" right_sibling ]
+        ; children_view ] ]
+
+let message_view ~model ~timeline ~room ~event =
+  Message_tree.message_tree ~model ~timeline ~room ~event ~container_view  ()
 
 let reply_root_box timeline room =
   if room##maySendMessage () && timeline.send_editor.state != Closed then
@@ -311,7 +362,7 @@ let thread_view model timeline room root_event =
           :: Scroll.scrolled_element_props
                (room##roomId ^ root_event##getId ())
                timeline.scroll scrolled )
-          [message_view ~model ~timeline ~room ~event:root_event ()] ]
+          [message_view ~model ~timeline ~room ~event:root_event] ]
   ; reply_root_box timeline room ]
 
 let view model timeline room event =
