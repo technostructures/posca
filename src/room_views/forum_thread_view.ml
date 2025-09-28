@@ -2,55 +2,41 @@ open Timeline
 open Tea.Html
 open Tea.Html.Attributes
 
-let message_view_sender ?(additional_classes = "") room event =
-  match event##sender |> Js.Nullable.toOption with
-  | None ->
-      Tea.Html.noNode
-  | Some sender ->
-      let user_name_view =
-        div
-          [class' "mr-2 line-clamp-1 flex-auto text-xl font-bold"]
-          [text sender##rawDisplayName]
-      in
-      let user_id_view =
-        div
-          [ class'
-              "mr-2 flex-auto text-xs text-contrast-light/50 italic \
-               dark:text-contrast-dark/50" ]
-          [text sender##userId]
-      in
-      div
-        [class' ("flex flex-row justify-between " ^ additional_classes)]
-        [ div
-            [class' "flex items-start gap-2"]
-            [ div
-                [class' "flex flex-col gap-2 md:flex-row md:items-center"]
-                [user_name_view; user_id_view] ]
-        ; div
-            [class' "flex flex-col items-end md:flex-row md:items-start"]
-            [ Common_view.time_view room event "min-w-[60px] text-right"
-                "text-sm text-alternate-gray italic"
-            ; Common_view.message_actions_dropdown room event
-                "md:mr-auto md:hidden" ] ]
-
-let thread_connector_classes ?(indented = false) ?(pointer = false) () =
-  let base =
-    "before:absolute before:border-l-dominant-contrast-light \
-     dark:before:border-l-dominant-contrast-dark"
+let sender_name_view sender =
+  let user_name_view =
+    div
+      [class' "mr-2 line-clamp-1 flex-auto text-xl font-bold"]
+      [text sender##rawDisplayName]
   in
-  if pointer then
-    base
-    ^ " before:left-12 before:mt-17 before:h-0 before:w-0 before:border-y-8 \
-       before:border-l-8 before:border-y-transparent before:md:left-17 \
-       before:md:mt-19"
-  else if indented then
-    base
-    ^ " relative pl-5 before:-top-15 before:bottom-5 before:left-12 \
-       before:border-l-2 before:md:left-17"
-  else
-    base
-    ^ " relative before:top-10 before:-bottom-10 before:left-7 before:z-1 \
-       before:border-l-2 before:md:left-12"
+  let user_id_view =
+    div
+      [ class'
+          "mr-2 flex-auto text-xs text-contrast-light/50 italic \
+           dark:text-contrast-dark/50" ]
+      [text sender##userId]
+  in
+  div
+    [class' "flex items-start gap-2"]
+    [ div
+        [class' "flex flex-col gap-2 md:flex-row md:items-center"]
+        [user_name_view; user_id_view] ]
+
+let thread_connector_common =
+  "before:absolute before:border-l-dominant-contrast-light \
+   dark:before:border-l-dominant-contrast-dark"
+
+let thread_connector_indented_arrow =
+  "before:left-12 before:mt-17 before:h-0 before:w-0 before:border-y-8 \
+   before:border-l-8 before:border-y-transparent before:md:left-17 \
+   before:md:mt-19 " ^ thread_connector_common
+
+let thread_connector_children =
+  "relative before:-top-15 before:bottom-5 before:left-12 before:border-l-2 \
+   before:md:left-17 " ^ thread_connector_common
+
+let thread_connector_ancestor =
+  "relative before:top-10 before:-bottom-10 before:left-7 before:z-1 \
+   before:border-l-2 before:md:left-12 " ^ thread_connector_common
 
 let vote_view room event =
   let event_id = event##getId () in
@@ -93,93 +79,65 @@ let vote_view room event =
          dark:to-dominant-soft-dark " ]
     content
 
-let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
-    () =
+let sender_avatar_view ~is_focused ~size sender =
+  let classes =
+    "z-1 "
+    ^
+    if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
+    else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
+  in
+  Components.Avatar.circle ~classes ~size (RoomMember sender)
+
+let reply_box ~room ~timeline ~event ~state =
   let event_id = event##getId () in
-  let state = Event.get_state event in
-  let is_focused = match state.show_children with All -> true | _ -> false in
-  let sender_avatar_view ~is_focused event level =
+  if room##maySendMessage () && timeline.current_reply_box = Some event_id then
+    Common_view.message_card_reply_box event state
+  else noNode
+
+let message_layout ~avatar_size ~is_focused ~room ~timeline ~event ~state
+    ?(right_part = noNode) ?(bottom_part = noNode) ?(top_part_class = "")
+    ~class_prop () =
+  let sender_avatar_view =
     match event##sender |> Js.Nullable.toOption with
     | None ->
         Tea.Html.noNode
     | Some sender ->
-        let classes =
-          "z-1 "
-          ^
-          if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
-          else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
-        in
-        if level == 0 then
-          Components.Avatar.circle ~classes ~size:ExtraLarge (RoomMember sender)
-        else if Html.is_mobile () && is_indented then
-          Components.Avatar.circle ~classes ~size:Medium (RoomMember sender)
-        else Components.Avatar.circle ~classes ~size:Large (RoomMember sender)
+        sender_avatar_view ~is_focused ~size:avatar_size sender
   in
-  let message_layout =
-    let message_body_view ?(should_remove_title = false) () =
-      a ~key:event_id
-        [ class' "cursor-pointer"
-        ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
-        [Common_view.message_body event ~should_remove_title]
-    in
-    let body_sender_view body_content =
-      div
-        [class' "flex w-full flex-col md:gap-4"]
-        [message_view_sender room event; div [class' "grow"] body_content]
-    in
-    let message_container content =
-      div
-        [ classList
-            [ ("flex grow flex-row gap-2 p-2 md:gap-4", level >= 0)
-            ; ("pb-0 pl-11 md:pl-14", level >= 1 && is_indented) ] ]
-        content
-    in
-    match (level, Forum_index_view.filter_post event) with
-    | 0, Some (_, root_title) ->
-        let title_view = h1 [class' "text-3xl font-bold"] [text root_title] in
-        [ message_container
-            [ sender_avatar_view ~is_focused event level
-            ; body_sender_view [div [] [title_view]] ]
-        ; div [class' "p-2"] [message_body_view ~should_remove_title:true ()] ]
-    | level, _ when level >= 1 && is_indented ->
-        [ message_container
-            [sender_avatar_view ~is_focused event level; body_sender_view []]
-        ; div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view ()] ]
-    | _ ->
-        [ message_container
-            [ sender_avatar_view ~is_focused event level
-            ; body_sender_view [div [] [message_body_view ()]] ] ]
+  let sender_name_view =
+    match event##sender |> Js.Nullable.toOption with
+    | None ->
+        Tea.Html.noNode
+    | Some sender ->
+        sender_name_view sender
   in
-  let reply_box =
-    if room##maySendMessage () && timeline.current_reply_box = Some event_id
-    then Common_view.message_card_reply_box event state
-    else noNode
-  in
-  let shows_children =
-    match state.show_children with None -> false | _ -> true
+  let top_part =
+    div
+      [class' ("flex grow flex-row gap-2 p-2 md:gap-4 " ^ top_part_class)]
+      [ sender_avatar_view
+      ; div
+          [class' "flex w-full flex-col md:gap-4"]
+          [ (* message_view_sender room event *)
+            div
+              [class' "flex flex-row justify-between"]
+              [ sender_name_view
+              ; div
+                  [class' "flex flex-col items-end md:flex-row md:items-start"]
+                  [ Common_view.time_view room event "min-w-[60px] text-right"
+                      "text-sm text-alternate-gray italic"
+                  ; Common_view.message_actions_dropdown room event
+                      "md:mr-auto md:hidden" ] ]
+          ; div [class' "grow"] [right_part] ] ]
   in
   div
     [class' "w-full"]
-    [ div
-        [ classList
-            [ ( "border-dominant-soft-light dark:border-dominant-soft-dark"
-              , level = 1 )
-            ; ("grow md:p-5", true)
-            ; ( thread_connector_classes ()
-              , level >= 1 && shows_children
-                && Belt.Set.String.size state.children != 0 )
-            ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
-                 dark:cut-corners-borders-dark"
-              , is_focused )
-            ; ("dark:bg-dominant-dark", not is_focused)
-            ; ("ml-5", (not is_indented) && left = noNode)
-            ; ("mr-5", (not is_indented) && right = noNode) ] ]
+    [ div [class_prop]
         (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
         [ div
             [class' "group flex flex-row "]
             [ div
                 [class' "flex grow flex-col"]
-                [ div [class' "flex grow flex-col"] message_layout
+                [ div [class' "flex grow flex-col"] [top_part; bottom_part]
                 ; div
                     [class' "flex w-full flex-row justify-end gap-8"]
                     [ vote_view room event
@@ -187,87 +145,118 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~left ~right ~level
                         ~invert_colors:true room event ] ]
             ; Common_view.message_actions_dropdown room event
                 "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
-        ; div [class' "md:ml-2"] [reply_box] ] ]
+        ; div [class' "md:ml-2"] [reply_box ~room ~timeline ~event ~state] ] ]
 
-let rec message_view ~model ~timeline ~room ~event ?(is_indented = false)
-    ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode) ?(level = 0) () =
+let message_body_view ?(should_remove_title = false) event =
   let event_id = event##getId () in
+  a ~key:event_id
+    [ class' "cursor-pointer"
+    ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
+    [Common_view.message_body event ~should_remove_title]
+
+let message_bg_classes is_focused =
+  if is_focused then "bg-dominant-soft-light dark:bg-dominant-soft-dark"
+  else "bg-dominant-light dark:bg-dominant-dark"
+
+let root_message_view ~room ~timeline ~event ~title =
   let state = Event.get_state event in
-  (* Js.log @@ event##getContent () ; *)
-  (* Js.log state ; *)
+  let is_focused = match state.show_children with All -> true | _ -> false in
+  let class_prop =
+    class' ("grow md:p-5 ml-5 mr-5" ^ message_bg_classes is_focused)
+  in
+  let right_part = h1 [class' "text-3xl font-bold"] [text title] in
+  let bottom_part =
+    div [class' "r-2"] [message_body_view ~should_remove_title:true event]
+  in
+  message_layout ~avatar_size:ExtraLarge ~is_focused ~room ~timeline ~event
+    ~state ~right_part ~bottom_part ~class_prop ()
+
+let message_view_inner ~room ~timeline ~event ~has_left_sibling
+    ~has_right_sibling =
+  let state = Event.get_state event in
+  let is_focused = match state.show_children with All -> true | _ -> false in
   let shows_children =
     match state.show_children with None -> false | _ -> true
   in
-  let replies_view =
-    let maybe_sibling_button icon = function
-      | Some e ->
-          div
-            [class' "flex w-5 flex-row items-center"]
-            [ a ~key:event_id
-                [ class' "cursor-pointer"
-                ; Tea.Html.Events.onClick @@ goTo
-                  @@ Room (Id room##roomId, Some (e##getId ())) ]
-                [Icons.icon ~class':"h-5 w-5" icon] ]
-      | None ->
-          noNode
-    in
-    match (state.show_children, level) with
-    | All, _ | _, 0 ->
-        (* Js.log "ALL" ; *)
-        (* Js.log room; *)
-        let l =
-          let events =
-            Event.get_children_sorted ~reverse:true state room
-              timeline.timeline_window
-          in
-          Belt.Array.map events (fun child ->
-              message_view ~model ~timeline ~room ~event:child
-                ~is_indented:(level >= 1) ~level:(level + 1) () )
-          |> Belt.List.fromArray
-        in
+  let class_prop =
+    classList
+      [ ("grow md:p-5 " ^ message_bg_classes is_focused, true)
+      ; ( thread_connector_ancestor
+        , shows_children && Belt.Set.String.size state.children != 0 )
+      ; ("ml-5", not has_left_sibling)
+      ; ("mr-5", not has_right_sibling) ]
+  in
+  let right_part = div [] [message_body_view event] in
+  message_layout ~avatar_size:Large ~is_focused ~room ~timeline ~event ~state
+    ~right_part ~class_prop ()
+
+let message_view_inner_indented ~room ~timeline ~event =
+  let state = Event.get_state event in
+  let class_prop = class' ("grow md:p-5 " ^ message_bg_classes false) in
+  let bottom_part =
+    div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view event]
+  in
+  let avatar_size =
+    if Html.is_mobile () then Components.Avatar.Medium else Large
+  in
+  let top_part_class = "pb-0 pl-11 md:pl-14" in
+  message_layout ~avatar_size ~is_focused:false ~top_part_class ~room ~timeline
+    ~event ~state ~bottom_part ~class_prop ()
+
+let arrow_button icon room key event =
+  div
+    [class' "flex w-5 flex-row items-center"]
+    [ a ~key
+        [ class' "cursor-pointer"
+        ; Tea.Html.Events.onClick @@ goTo
+          @@ Room (Id room##roomId, Some (event##getId ())) ]
+        [Icons.icon ~class':"h-5 w-5" icon] ]
+
+let container_view ~room ~timeline ~event ~children ~_level ~is_indented
+    ?left_sibling ?right_sibling () =
+  let event_id = event##getId () in
+  let state = Event.get_state event in
+  let arrow icon = function
+    | Some e ->
+        arrow_button icon room event_id e
+    | None ->
+        noNode
+  in
+  let children_view =
+    match state.show_children with
+    | All ->
         div
           [ classList
-              [ ("mr-5", level > 0)
-              ; ( thread_connector_classes ~indented:true ()
-                , level >= 1 && shows_children
-                  && Belt.Set.String.size state.children != 0 ) ] ]
-          l
-    | One child_id, _ ->
-        let events =
-          Event.get_children_sorted ~reverse:true state room
-            timeline.timeline_window
-        in
-        let previous_child, next_child = Event.get_siblings events child_id in
-        room##findEventById child_id
-        |> Js.Undefined.toOption
-        |. Belt.Option.map (fun e ->
-               div []
-                 [ message_view ~model ~timeline ~room ~event:e
-                     ~is_indented:false
-                     ~left:(maybe_sibling_button "chevron-left" previous_child)
-                     ~right:(maybe_sibling_button "chevron-right" next_child)
-                     ~level:(level + 1) () ] )
-        |. Belt.Option.getWithDefault noNode
-    | None, _ ->
+              [ ("mr-5 pl-5", true)
+              ; ( thread_connector_children
+                , Belt.Set.String.size state.children != 0 ) ] ]
+          children
+    | One _ ->
+        div [] children
+    | None ->
         noNode
+  in
+  let message_view_inner =
+    if is_indented then message_view_inner_indented ~room ~timeline ~event
+    else
+      message_view_inner ~room ~timeline ~event
+        ~has_left_sibling:(Belt.Option.isSome left_sibling)
+        ~has_right_sibling:(Belt.Option.isSome right_sibling)
   in
   div
     ~unique:(event##getId ())
-    [class' "mx-auto lg:max-w-[60vw]"]
+    [class' ""]
     [ div
-        [ classList
-            [ (thread_connector_classes ~pointer:true (), is_indented)
-              (* ; ("relative block", event.level <= 1) *)
-            ; ("block", level > 1)
-            ; ("mt-2", level == 1) ]
-        ; id event_id ]
+        [classList [(thread_connector_indented_arrow, is_indented)]; id event_id]
         [ div
             [class' "flex flex-row items-stretch pb-2"]
-            [ left
-            ; message_view_inner ~room ~timeline ~event ~is_indented ~left
-                ~right ~level ()
-            ; right ]
-        ; replies_view ] ]
+            [ arrow "chevron-left" left_sibling
+            ; message_view_inner
+            ; arrow "chevron-right" right_sibling ]
+        ; children_view ] ]
+
+let message_view ~model ~timeline ~room ~event =
+  message_tree ~model ~timeline ~room ~event ~container_view ~reverse:true ()
 
 let reply_root_box timeline room =
   if room##maySendMessage () && timeline.send_editor.state != Closed then
@@ -278,7 +267,7 @@ let reply_root_box timeline room =
     |> Vdom.map (fun msg -> editorMsg msg)
   else noNode
 
-let thread_view model timeline room root_event =
+let thread_view model timeline room root_event root_title =
   (* let reply_link =
     if room##maySendMessage () then
       let _key_prefix, msg =
@@ -294,6 +283,10 @@ let thread_view model timeline room root_event =
         "Reply"
     else noNode
   in *)
+  let first_level_replies =
+    Event.get_state root_event
+    |. Event.get_children_sorted ~reverse:true room timeline.timeline_window
+  in
   let open Tea.Html in
   let open Tea.Html.Attributes in
   [ (*div [class' "mb-5 flex flex-row items-center"]
@@ -311,13 +304,20 @@ let thread_view model timeline room root_event =
           :: Scroll.scrolled_element_props
                (room##roomId ^ root_event##getId ())
                timeline.scroll scrolled )
-          [message_view ~model ~timeline ~room ~event:root_event ()] ]
+          [ div
+              [class' "mx-auto lg:max-w-[60vw]"]
+              ( [ root_message_view ~timeline ~room ~event:root_event
+                    ~title:root_title ]
+              @ ( first_level_replies
+                |. Belt.Array.map (fun event ->
+                       message_view ~model ~timeline ~room ~event )
+                |> Belt.List.fromArray ) ) ] ]
   ; reply_root_box timeline room ]
 
 let view model timeline room event =
   match Forum_index_view.filter_post event with
-  | Some (root_event, _) ->
-      thread_view model timeline room root_event
+  | Some (root_event, root_title) ->
+      thread_view model timeline room root_event root_title
   | _ ->
       [ div [noProp]
           [ text
