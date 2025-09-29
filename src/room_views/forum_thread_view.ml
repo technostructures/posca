@@ -124,7 +124,18 @@ let message_layout ~avatar_size ~is_focused room event ?(right_part = noNode)
                       "md:mr-auto md:hidden" ] ]
           ; div [class' "grow"] [right_part] ] ]
   in
-  [top_part; bottom_part]
+  div
+    [class' "group flex flex-row "]
+    [ div
+        [class' "flex grow flex-col"]
+        [ div [class' "flex grow flex-col"] [top_part; bottom_part]
+        ; div
+            [class' "flex w-full flex-row justify-end gap-8"]
+            [ vote_view room event
+            ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
+                ~invert_colors:true room event ] ]
+    ; Common_view.message_actions_dropdown room event
+        "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
 
 let root_message_view ~room ~timeline ~event ~title =
   let event_id = event##getId () in
@@ -157,19 +168,7 @@ let root_message_view ~room ~timeline ~event ~title =
             ; ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
             ; ("dark:bg-dominant-dark", not is_focused) ] ]
         (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
-        [ div
-            [class' "group flex flex-row "]
-            [ div
-                [class' "flex grow flex-col"]
-                [ div [class' "flex grow flex-col"] message_layout
-                ; div
-                    [class' "flex w-full flex-row justify-end gap-8"]
-                    [ vote_view room event
-                    ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
-                        ~invert_colors:true room event ] ]
-            ; Common_view.message_actions_dropdown room event
-                "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
-        ; div [class' "md:ml-2"] [reply_box] ] ]
+        [message_layout; div [class' "md:ml-2"] [reply_box]] ]
 
 let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling
     ~has_right_sibling ~level () =
@@ -220,19 +219,7 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling
             ; ("ml-5", (not is_indented) && not has_left_sibling)
             ; ("mr-5", (not is_indented) && not has_right_sibling) ] ]
         (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
-        [ div
-            [class' "group flex flex-row "]
-            [ div
-                [class' "flex grow flex-col"]
-                [ div [class' "flex grow flex-col"] message_layout
-                ; div
-                    [class' "flex w-full flex-row justify-end gap-8"]
-                    [ vote_view room event
-                    ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
-                        ~invert_colors:true room event ] ]
-            ; Common_view.message_actions_dropdown room event
-                "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
-        ; div [class' "md:ml-2"] [reply_box] ] ]
+        [message_layout; div [class' "md:ml-2"] [reply_box]] ]
 
 let arrow_button icon room key event =
   div
