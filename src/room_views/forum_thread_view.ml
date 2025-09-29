@@ -194,16 +194,7 @@ let message_view_inner ~room ~timeline ~event ~has_left_sibling
 
 let message_view_inner_indented ~room ~timeline ~event =
   let state = Event.get_state event in
-  let is_focused = match state.show_children with All -> true | _ -> false in
-  let shows_children =
-    match state.show_children with None -> false | _ -> true
-  in
-  let class_prop =
-    classList
-      [ ("grow md:p-5 " ^ message_bg_classes is_focused, true)
-      ; ( thread_connector_classes ()
-        , shows_children && Belt.Set.String.size state.children != 0 ) ]
-  in
+  let class_prop = class' ("grow md:p-5 " ^ message_bg_classes false) in
   let bottom_part =
     div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view event]
   in
@@ -211,8 +202,8 @@ let message_view_inner_indented ~room ~timeline ~event =
     if Html.is_mobile () then Components.Avatar.Medium else Large
   in
   let top_part_class = "pb-0 pl-11 md:pl-14" in
-  message_layout ~avatar_size ~is_focused ~top_part_class ~room ~timeline ~event
-    ~state ~bottom_part ~class_prop ()
+  message_layout ~avatar_size ~is_focused:false ~top_part_class ~room ~timeline
+    ~event ~state ~bottom_part ~class_prop ()
 
 let arrow_button icon room key event =
   div
