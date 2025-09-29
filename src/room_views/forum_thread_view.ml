@@ -93,23 +93,35 @@ let vote_view room event =
          dark:to-dominant-soft-dark " ]
     content
 
+let sender_avatar_view ~is_focused ~size event =
+  match event##sender |> Js.Nullable.toOption with
+  | None ->
+      Tea.Html.noNode
+  | Some sender ->
+      let classes =
+        "z-1 "
+        ^
+        if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
+        else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
+      in
+      Components.Avatar.circle ~classes ~size (RoomMember sender)
+
+let message_layout ~avatar_size ~is_focused room event ?(right_part = noNode)
+    ?(bottom_part = noNode) ?(classes = "") () =
+  let top_part =
+    div
+      [class' ("flex grow flex-row gap-2 p-2 md:gap-4 " ^ classes)]
+      [ sender_avatar_view ~is_focused ~size:avatar_size event
+      ; div
+          [class' "flex w-full flex-col md:gap-4"]
+          [message_view_sender room event; div [class' "grow"] [right_part]] ]
+  in
+  [top_part; bottom_part]
+
 let root_message_view ~room ~timeline ~event ~title =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
-  let sender_avatar_view ~is_focused event =
-    match event##sender |> Js.Nullable.toOption with
-    | None ->
-        Tea.Html.noNode
-    | Some sender ->
-        let classes =
-          "z-1 "
-          ^
-          if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
-          else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
-        in
-        Components.Avatar.circle ~classes ~size:ExtraLarge (RoomMember sender)
-  in
   let message_layout =
     let message_body_view ?(should_remove_title = false) () =
       a ~key:event_id
@@ -117,19 +129,12 @@ let root_message_view ~room ~timeline ~event ~title =
         ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
         [Common_view.message_body event ~should_remove_title]
     in
-    let body_sender_view body_content =
-      div
-        [class' "flex w-full flex-col md:gap-4"]
-        [message_view_sender room event; div [class' "grow"] body_content]
+    let right_part = h1 [class' "text-3xl font-bold"] [text title] in
+    let bottom_part =
+      div [class' "r-2"] [message_body_view ~should_remove_title:true ()]
     in
-    let message_container content =
-      div [class' "flex grow flex-row gap-2 p-2 md:gap-4"] content
-    in
-    let title_view = h1 [class' "text-3xl font-bold"] [text title] in
-    [ message_container
-        [ sender_avatar_view ~is_focused event
-        ; body_sender_view [div [] [title_view]] ]
-    ; div [class' "p-2"] [message_body_view ~should_remove_title:true ()] ]
+    message_layout ~avatar_size:ExtraLarge ~is_focused room event ~right_part
+      ~bottom_part ()
   in
   let reply_box =
     if room##maySendMessage () && timeline.current_reply_box = Some event_id
@@ -167,20 +172,8 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling
   let event_id = event##getId () in
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
-  let sender_avatar_view ~is_focused event =
-    match event##sender |> Js.Nullable.toOption with
-    | None ->
-        Tea.Html.noNode
-    | Some sender ->
-        let classes =
-          "z-1 "
-          ^
-          if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
-          else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
-        in
-        if Html.is_mobile () && is_indented then
-          Components.Avatar.circle ~classes ~size:Medium (RoomMember sender)
-        else Components.Avatar.circle ~classes ~size:Large (RoomMember sender)
+  let avatar_size =
+    if Html.is_mobile () && is_indented then Components.Avatar.Medium else Large
   in
   let message_layout =
     let message_body_view ?(should_remove_title = false) () =
@@ -189,26 +182,17 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling
         ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
         [Common_view.message_body event ~should_remove_title]
     in
-    let body_sender_view body_content =
-      div
-        [class' "flex w-full flex-col md:gap-4"]
-        [message_view_sender room event; div [class' "grow"] body_content]
+    let right_part =
+      if is_indented then noNode else div [] [message_body_view ()]
     in
-    let message_container content =
-      div
-        [ classList
-            [ ("flex grow flex-row gap-2 p-2 md:gap-4", true)
-            ; ("pb-0 pl-11 md:pl-14", is_indented) ] ]
-        content
+    let bottom_part =
+      if is_indented then
+        div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view ()]
+      else noNode
     in
-    if is_indented then
-      [ message_container
-          [sender_avatar_view ~is_focused event; body_sender_view []]
-      ; div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view ()] ]
-    else
-      [ message_container
-          [ sender_avatar_view ~is_focused event
-          ; body_sender_view [div [] [message_body_view ()]] ] ]
+    let classes = if is_indented then Some "pb-0 pl-11 md:pl-14" else None in
+    message_layout ~avatar_size ~is_focused ?classes room event ~right_part
+      ~bottom_part ()
   in
   let reply_box =
     if room##maySendMessage () && timeline.current_reply_box = Some event_id
