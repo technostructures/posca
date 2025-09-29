@@ -207,16 +207,13 @@ let current_user_name () =
   |. Belt.Option.flatMap (function user ->
          user##displayName |> Js.Undefined.toOption )
 
-let get_reaction_count room event_id reaction =
-  let normalize_reaction reaction =
-    match reaction with
-    | "👍️" ->
-        {js|👍️|js}
-    | "👎️" ->
-        {js|👎️|js}
-    | _ ->
-        "{js|" ^ reaction ^ "|js}"
-  in
+let like_emoji = {js|👍️|js}
+
+let upvote_emoji = {js|👍️|js}
+
+let downvote_emoji = {js|👎️|js}
+
+let reaction_count room event_id emoji =
   match
     room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
     |> Js.Undefined.toOption
@@ -225,26 +222,13 @@ let get_reaction_count room event_id reaction =
       0
   | Some relations -> (
       let sorted_annotations = relations##getSortedAnnotationsByKey () in
-      match
-        Js.Array.find
-          ~f:(fun (a, _) -> a = normalize_reaction reaction)
-          sorted_annotations
-      with
+      match Js.Array.find ~f:(fun (a, _) -> a = emoji) sorted_annotations with
       | Some (_, set) ->
           set.Matrix_sdk.Set.size
       | None ->
           0 )
 
-let get_personal_reaction room event_id reaction =
-  let normalize_reaction reaction =
-    match reaction with
-    | "👍️" ->
-        {js|👍️|js}
-    | "👎️" ->
-        {js|👎️|js}
-    | _ ->
-        "{js|" ^ reaction ^ "|js}"
-  in
+let personal_reaction room event_id emoji =
   match
     room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
     |> Js.Undefined.toOption
@@ -253,11 +237,7 @@ let get_personal_reaction room event_id reaction =
       None
   | Some relations -> (
       let sorted_annotations = relations##getSortedAnnotationsByKey () in
-      match
-        Js.Array.find
-          ~f:(fun (a, _) -> a = normalize_reaction reaction)
-          sorted_annotations
-      with
+      match Js.Array.find ~f:(fun (a, _) -> a = emoji) sorted_annotations with
       | None ->
           None
       | Some (_, set) ->
@@ -265,14 +245,21 @@ let get_personal_reaction room event_id reaction =
             ~f:(fun e -> Client.client##getSafeUserId () = e##getSender ())
             (Matrix_sdk.Set.to_array set) )
 
-let like_count room event_id = get_reaction_count room event_id "👍️"
+let like_count room event_id = reaction_count room event_id like_emoji
 
-let dislike_count room event_id = get_reaction_count room event_id "👎️"
+let personal_like room event_id = personal_reaction room event_id like_emoji
 
-let vote_count room event_id =
-  like_count room event_id - dislike_count room event_id
+let upvote_count room event_id = reaction_count room event_id upvote_emoji
 
-let personal_like room event_id = get_personal_reaction room event_id "👍️"
+let downvote_count room event_id = reaction_count room event_id downvote_emoji
+
+let score room event_id =
+  upvote_count room event_id - downvote_count room event_id
+
+let personal_upvote room event_id = personal_reaction room event_id upvote_emoji
+
+let personal_downvote room event_id =
+  personal_reaction room event_id downvote_emoji
 
 let remove_mx_reply formatted_body =
   let regexp =
