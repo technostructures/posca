@@ -37,8 +37,6 @@ type msg =
   | HideReplyBox
   | Focus
   | Unfocus
-  | Like
-  | Liked of (< event_id: string > Js.t, string) result
   | SaveReply of string
   | SentReply of (< event_id: string > Js.t, string) result
   | React of string
@@ -69,18 +67,14 @@ let msg_to_string = function
       "Focus"
   | Unfocus ->
       "Unfocus"
-  | Like ->
-      "Like"
-  | Liked _result ->
-      "Liked"
   | SaveReply _reply ->
       "SaveReply"
   | SentReply _result ->
       "SentReply"
-  | React _ ->
-      "React with %s"
+  | React emoji ->
+      "React with " ^ emoji
   | Reacted _ ->
-      "Reacted with %s"
+      "Reacted"
   | EditorMsg _msg ->
       "EditorMsg"
 
@@ -123,38 +117,17 @@ let awaited_event_msgs event_id =
   | Some msgs ->
       msgs
 
-let reaction_cmd reaction event =
+let react_cmd event emoji =
+  (* let matrix_event = event.event in *)
   let room_id = event##getRoomId () in
-  let reaction_key =
-    match reaction with
-    | "👍️" ->
-        {js|👍️|js}
-    | "👎️" ->
-        {js|👎️|js}
-    | _ ->
-        "{js|" ^ reaction ^ "|js}"
-  in
   let content =
     { Matrix_event.relates_to=
-        {event_id= event##getId (); key= reaction_key; rel_type= "m.annotation"}
-    }
+        {event_id= event##getId (); key= emoji; rel_type= "m.annotation"} }
   in
   Tea_promise.result
     (Matrix_event.ReactionMessage.send_event Matrix.Client.client room_id
        "m.reaction" content )
     reacted
-
-let like_cmd event =
-  (* let matrix_event = event.event in *)
-  let room_id = event##getRoomId () in
-  let content =
-    { Matrix_event.relates_to=
-        {event_id= event##getId (); key= {js|👍️|js}; rel_type= "m.annotation"} }
-  in
-  Tea_promise.result
-    (Matrix_event.ReactionMessage.send_event Matrix.Client.client room_id
-       "m.reaction" content )
-    liked
 
 let eq e1 e2 = e1##getId () = e2##getId ()
 
@@ -336,8 +309,6 @@ and update room event state msg =
           ({state with show_children= None}, Tea.Cmd.none)
       | _ ->
           (state, Tea.Cmd.none) )
-  | Like ->
-      failwith "gated"
   | React _ ->
       failwith "gated"
   | ShowReplyBox ->
@@ -368,11 +339,6 @@ and update room event state msg =
   | SentReply (Error err) ->
       let () = Js.log err in
       (* TODO: show an error message *)
-      (state, Tea.Cmd.none)
-  | Liked (Ok _res) ->
-      (state, Tea.Cmd.none)
-  | Liked (Error err) ->
-      let () = Js.log err in
       (state, Tea.Cmd.none)
   | Reacted (Ok _res) ->
       (state, Tea.Cmd.none)
@@ -410,10 +376,8 @@ and update room event state msg =
       ({state with reply_editor}, Tea.Cmd.map editorMsg editor_cmd)
 
 and update_event room (event : Matrix.matrix_event) = function
-  | Like ->
-      like_cmd event
-  | React reaction_key ->
-      reaction_cmd reaction_key event
+  | React emoji ->
+      react_cmd event emoji
   | _ as msg ->
       (* update_state event (fun state -> update state msg) *)
       let state = get_state event in
