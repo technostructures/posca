@@ -40,7 +40,7 @@ let thread_connector_ancestor =
 
 let score_view room event =
   let event_id = event##getId () in
-  let score_button icon reaction emoji =
+  let score_button icon reaction msg =
     let key_prefix, msg, additional_classes =
       match reaction with
       | Some reaction ->
@@ -49,7 +49,7 @@ let score_view room event =
           , "bg-dominant-light shadow-md dark:border-contrast-dark" )
       | None ->
           ( "react"
-          , eventMsg event (React emoji)
+          , eventMsg event msg
           , "bg-dominant-soft-light dark:border-dominant-dark" )
     in
     let btn_classes =
@@ -66,12 +66,10 @@ let score_view room event =
         span [class' btn_classes] [text icon]
   in
   let upvote_button =
-    score_button "+" (Matrix.personal_upvote room event_id) Matrix.upvote_emoji
+    score_button "+" (Matrix.personal_upvote room event_id) Upvote
   in
   let downvote_button =
-    score_button "-"
-      (Matrix.personal_downvote room event_id)
-      Matrix.downvote_emoji
+    score_button "-" (Matrix.personal_downvote room event_id) Downvote
   in
   div
     [ class'
