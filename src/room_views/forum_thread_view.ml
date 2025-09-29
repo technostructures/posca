@@ -236,7 +236,7 @@ let container_view ~room ~timeline ~event ~children ~_level ~is_indented
                 , Belt.Set.String.size state.children != 0 ) ] ]
           children
     | One _ ->
-        div [] children
+        div [noProp] children
     | None ->
         noNode
   in
