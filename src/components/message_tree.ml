@@ -1,7 +1,8 @@
 type arrow_direction = Left | Right
 
 let rec message_tree ~(model : Room.model) ~timeline ~room ~event
-    ~container_view ?left_sibling ?right_sibling ?(is_indented = false) ?(level = 0) () =
+    ~container_view ?left_sibling ?right_sibling ?(is_indented = false)
+    ?(level = 0) ?(reverse = false) () =
   (* let event_id = event##getId () in *)
   let state = Event.get_state event in
   (* Js.log @@ Matrix.likes room event_id ; *)
@@ -24,7 +25,8 @@ let rec message_tree ~(model : Room.model) ~timeline ~room ~event
     | One child_id ->
         (* Js.log "one" ; *)
         let events =
-          Event.get_children_sorted state room timeline.Timeline.timeline_window
+          Event.get_children_sorted ~reverse state room
+            timeline.Timeline.timeline_window
         in
         let previous_child, next_child = Event.get_siblings events child_id in
         room##findEventById child_id
@@ -38,7 +40,7 @@ let rec message_tree ~(model : Room.model) ~timeline ~room ~event
     | All ->
         (* Js.log "all" ; *)
         let events =
-          Event.get_children_sorted state room timeline.timeline_window
+          Event.get_children_sorted ~reverse state room timeline.timeline_window
         in
         Belt.Array.map events (fun child ->
             (* comment_view child |> Vdom.map (eventMsg child) ) *)
@@ -46,5 +48,5 @@ let rec message_tree ~(model : Room.model) ~timeline ~room ~event
               ~is_indented:true ~level:(level + 1) () )
         |> Belt.List.fromArray
   in
-  container_view ~room ~timeline ~event ~children ~level ~is_indented ?left_sibling
-    ?right_sibling ()
+  container_view ~room ~timeline ~event ~children ~level ~is_indented
+    ?left_sibling ?right_sibling ()
