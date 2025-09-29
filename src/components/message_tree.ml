@@ -48,5 +48,8 @@ let rec message_tree ~(model : Room.model) ~timeline ~room ~event
               ~is_indented:true ~level:(level + 1) () )
         |> Belt.List.fromArray
   in
-  container_view ~room ~timeline ~event ~children ~level ~is_indented
+  (* right now we don't need to pass the level
+     though maybe it will be useful when we use this function for the
+     microblogging and media trees? *)
+  container_view ~room ~timeline ~event ~children ~_level:level ~is_indented
     ?left_sibling ?right_sibling ()

@@ -21,24 +21,22 @@ let sender_name_view sender =
         [class' "flex flex-col gap-2 md:flex-row md:items-center"]
         [user_name_view; user_id_view] ]
 
-let thread_connector_classes ?(indented = false) ?(pointer = false) () =
-  let base =
-    "before:absolute before:border-l-dominant-contrast-light \
-     dark:before:border-l-dominant-contrast-dark"
-  in
-  if pointer then
-    base
-    ^ " before:left-12 before:mt-17 before:h-0 before:w-0 before:border-y-8 \
-       before:border-l-8 before:border-y-transparent before:md:left-17 \
-       before:md:mt-19"
-  else if indented then
-    base
-    ^ " relative pl-5 before:-top-15 before:bottom-5 before:left-12 \
-       before:border-l-2 before:md:left-17"
-  else
-    base
-    ^ " relative before:top-10 before:-bottom-10 before:left-7 before:z-1 \
-       before:border-l-2 before:md:left-12"
+let thread_connector_common =
+  "before:absolute before:border-l-dominant-contrast-light \
+   dark:before:border-l-dominant-contrast-dark"
+
+let thread_connector_indented_arrow =
+  "before:left-12 before:mt-17 before:h-0 before:w-0 before:border-y-8 \
+   before:border-l-8 before:border-y-transparent before:md:left-17 \
+   before:md:mt-19 " ^ thread_connector_common
+
+let thread_connector_children =
+  "relative before:-top-15 before:bottom-5 before:left-12 before:border-l-2 \
+   before:md:left-17 " ^ thread_connector_common
+
+let thread_connector_ancestor =
+  "relative before:top-10 before:-bottom-10 before:left-7 before:z-1 \
+   before:border-l-2 before:md:left-12 " ^ thread_connector_common
 
 let vote_view room event =
   let event_id = event##getId () in
@@ -183,7 +181,7 @@ let message_view_inner ~room ~timeline ~event ~has_left_sibling
   let class_prop =
     classList
       [ ("grow md:p-5 " ^ message_bg_classes is_focused, true)
-      ; ( thread_connector_classes ()
+      ; ( thread_connector_ancestor
         , shows_children && Belt.Set.String.size state.children != 0 )
       ; ("ml-5", not has_left_sibling)
       ; ("mr-5", not has_right_sibling) ]
@@ -214,7 +212,7 @@ let arrow_button icon room key event =
           @@ Room (Id room##roomId, Some (event##getId ())) ]
         [Icons.icon ~class':"h-5 w-5" icon] ]
 
-let container_view ~room ~timeline ~event ~children ~level ~is_indented
+let container_view ~room ~timeline ~event ~children ~_level ~is_indented
     ?left_sibling ?right_sibling () =
   let event_id = event##getId () in
   let state = Event.get_state event in
@@ -229,8 +227,8 @@ let container_view ~room ~timeline ~event ~children ~level ~is_indented
     | All ->
         div
           [ classList
-              [ ("mr-5", true)
-              ; ( thread_connector_classes ~indented:true ()
+              [ ("mr-5 pl-5", true)
+              ; ( thread_connector_children
                 , Belt.Set.String.size state.children != 0 ) ] ]
           children
     | One _ ->
@@ -249,12 +247,7 @@ let container_view ~room ~timeline ~event ~children ~level ~is_indented
     ~unique:(event##getId ())
     [class' ""]
     [ div
-        [ classList
-            [ (thread_connector_classes ~pointer:true (), is_indented)
-            ; (* ; ("relative block", event.level <= 1) *)
-              ("block", level > 1)
-            ; ("mt-2", level == 1) ]
-        ; id event_id ]
+        [classList [(thread_connector_indented_arrow, is_indented)]; id event_id]
         [ div
             [class' "flex flex-row items-stretch pb-2"]
             [ arrow "chevron-left" left_sibling
