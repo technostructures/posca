@@ -173,7 +173,7 @@ let root_message_view ~room ~timeline ~event ~title =
   message_layout ~avatar_size:ExtraLarge ~is_focused ~room ~timeline ~event
     ~state ~right_part ~bottom_part ~class_prop ()
 
-let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling
+let message_view_inner ~room ~timeline ~event ~has_left_sibling
     ~has_right_sibling =
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
@@ -185,25 +185,34 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling
       [ ("grow md:p-5 " ^ message_bg_classes is_focused, true)
       ; ( thread_connector_classes ()
         , shows_children && Belt.Set.String.size state.children != 0 )
-      ; ("ml-5", (not is_indented) && not has_left_sibling)
-      ; ("mr-5", (not is_indented) && not has_right_sibling) ]
+      ; ("ml-5", not has_left_sibling)
+      ; ("mr-5", not has_right_sibling) ]
   in
-  let right_part =
-    if is_indented then noNode else div [] [message_body_view event]
+  let right_part = div [] [message_body_view event] in
+  message_layout ~avatar_size:Large ~is_focused ~room ~timeline ~event ~state
+    ~right_part ~class_prop ()
+
+let message_view_inner_indented ~room ~timeline ~event =
+  let state = Event.get_state event in
+  let is_focused = match state.show_children with All -> true | _ -> false in
+  let shows_children =
+    match state.show_children with None -> false | _ -> true
+  in
+  let class_prop =
+    classList
+      [ ("grow md:p-5 " ^ message_bg_classes is_focused, true)
+      ; ( thread_connector_classes ()
+        , shows_children && Belt.Set.String.size state.children != 0 ) ]
   in
   let bottom_part =
-    if is_indented then
-      div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view event]
-    else noNode
+    div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view event]
   in
   let avatar_size =
-    if Html.is_mobile () && is_indented then Components.Avatar.Medium else Large
+    if Html.is_mobile () then Components.Avatar.Medium else Large
   in
-  let top_part_class =
-    if is_indented then Some "pb-0 pl-11 md:pl-14" else None
-  in
-  message_layout ~avatar_size ~is_focused ?top_part_class ~room ~timeline ~event
-    ~state ~right_part ~bottom_part ~class_prop ()
+  let top_part_class = "pb-0 pl-11 md:pl-14" in
+  message_layout ~avatar_size ~is_focused ~top_part_class ~room ~timeline ~event
+    ~state ~bottom_part ~class_prop ()
 
 let arrow_button icon room key event =
   div
@@ -216,14 +225,8 @@ let arrow_button icon room key event =
 
 let container_view ~room ~timeline ~event ~children ~level ~is_indented
     ?left_sibling ?right_sibling () =
-  (* let is_indented = level > 1 in *)
   let event_id = event##getId () in
   let state = Event.get_state event in
-  (* Js.log @@ event##getContent () ; *)
-  (* Js.log state ; *)
-  (* let shows_children = *)
-  (*   match state.show_children with None -> false | _ -> true *)
-  (* in *)
   let arrow icon = function
     | Some e ->
         arrow_button icon room event_id e
@@ -232,10 +235,6 @@ let container_view ~room ~timeline ~event ~children ~level ~is_indented
   in
   let children_view =
     match state.show_children with
-    (* | _ when level = 0 -> *)
-    (* | [] -> noNode *)
-    (* | [child] -> div [noProp] [child] *)
-    (* | children -> div [class' "mr-7 ml-10 md:ml-7 md:ml-14"] children *)
     | All ->
         div
           [ classList
@@ -247,6 +246,13 @@ let container_view ~room ~timeline ~event ~children ~level ~is_indented
         div [] children
     | None ->
         noNode
+  in
+  let message_view_inner =
+    if is_indented then message_view_inner_indented ~room ~timeline ~event
+    else
+      message_view_inner ~room ~timeline ~event
+        ~has_left_sibling:(Belt.Option.isSome left_sibling)
+        ~has_right_sibling:(Belt.Option.isSome right_sibling)
   in
   div
     ~unique:(event##getId ())
@@ -261,9 +267,7 @@ let container_view ~room ~timeline ~event ~children ~level ~is_indented
         [ div
             [class' "flex flex-row items-stretch pb-2"]
             [ arrow "chevron-left" left_sibling
-            ; message_view_inner ~room ~timeline ~event ~is_indented
-                ~has_left_sibling:(Belt.Option.isSome left_sibling)
-                ~has_right_sibling:(Belt.Option.isSome right_sibling)
+            ; message_view_inner
             ; arrow "chevron-right" right_sibling ]
         ; children_view ] ]
 
