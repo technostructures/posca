@@ -2,36 +2,24 @@ open Timeline
 open Tea.Html
 open Tea.Html.Attributes
 
-let message_view_sender ?(additional_classes = "") room event =
-  match event##sender |> Js.Nullable.toOption with
-  | None ->
-      Tea.Html.noNode
-  | Some sender ->
-      let user_name_view =
-        div
-          [class' "mr-2 line-clamp-1 flex-auto text-xl font-bold"]
-          [text sender##rawDisplayName]
-      in
-      let user_id_view =
-        div
-          [ class'
-              "mr-2 flex-auto text-xs text-contrast-light/50 italic \
-               dark:text-contrast-dark/50" ]
-          [text sender##userId]
-      in
-      div
-        [class' ("flex flex-row justify-between " ^ additional_classes)]
-        [ div
-            [class' "flex items-start gap-2"]
-            [ div
-                [class' "flex flex-col gap-2 md:flex-row md:items-center"]
-                [user_name_view; user_id_view] ]
-        ; div
-            [class' "flex flex-col items-end md:flex-row md:items-start"]
-            [ Common_view.time_view room event "min-w-[60px] text-right"
-                "text-sm text-alternate-gray italic"
-            ; Common_view.message_actions_dropdown room event
-                "md:mr-auto md:hidden" ] ]
+let sender_name_view sender =
+  let user_name_view =
+    div
+      [class' "mr-2 line-clamp-1 flex-auto text-xl font-bold"]
+      [text sender##rawDisplayName]
+  in
+  let user_id_view =
+    div
+      [ class'
+          "mr-2 flex-auto text-xs text-contrast-light/50 italic \
+           dark:text-contrast-dark/50" ]
+      [text sender##userId]
+  in
+  div
+    [class' "flex items-start gap-2"]
+    [ div
+        [class' "flex flex-col gap-2 md:flex-row md:items-center"]
+        [user_name_view; user_id_view] ]
 
 let thread_connector_classes ?(indented = false) ?(pointer = false) () =
   let base =
@@ -93,28 +81,48 @@ let vote_view room event =
          dark:to-dominant-soft-dark " ]
     content
 
-let sender_avatar_view ~is_focused ~size event =
-  match event##sender |> Js.Nullable.toOption with
-  | None ->
-      Tea.Html.noNode
-  | Some sender ->
-      let classes =
-        "z-1 "
-        ^
-        if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
-        else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
-      in
-      Components.Avatar.circle ~classes ~size (RoomMember sender)
+let sender_avatar_view ~is_focused ~size sender =
+  let classes =
+    "z-1 "
+    ^
+    if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
+    else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
+  in
+  Components.Avatar.circle ~classes ~size (RoomMember sender)
 
 let message_layout ~avatar_size ~is_focused room event ?(right_part = noNode)
     ?(bottom_part = noNode) ?(classes = "") () =
+  let sender_avatar_view =
+    match event##sender |> Js.Nullable.toOption with
+    | None ->
+        Tea.Html.noNode
+    | Some sender ->
+        sender_avatar_view ~is_focused ~size:avatar_size sender
+  in
+  let sender_name_view =
+    match event##sender |> Js.Nullable.toOption with
+    | None ->
+        Tea.Html.noNode
+    | Some sender ->
+        sender_name_view sender
+  in
   let top_part =
     div
       [class' ("flex grow flex-row gap-2 p-2 md:gap-4 " ^ classes)]
-      [ sender_avatar_view ~is_focused ~size:avatar_size event
+      [ sender_avatar_view
       ; div
           [class' "flex w-full flex-col md:gap-4"]
-          [message_view_sender room event; div [class' "grow"] [right_part]] ]
+          [ (* message_view_sender room event *)
+            div
+              [class' "flex flex-row justify-between"]
+              [ sender_name_view
+              ; div
+                  [class' "flex flex-col items-end md:flex-row md:items-start"]
+                  [ Common_view.time_view room event "min-w-[60px] text-right"
+                      "text-sm text-alternate-gray italic"
+                  ; Common_view.message_actions_dropdown room event
+                      "md:mr-auto md:hidden" ] ]
+          ; div [class' "grow"] [right_part] ] ]
   in
   [top_part; bottom_part]
 
@@ -145,13 +153,9 @@ let root_message_view ~room ~timeline ~event ~title =
     [class' "w-full"]
     [ div
         [ classList
-            [ ("grow md:p-5", true)
-            ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
-                 dark:cut-corners-borders-dark"
-              , is_focused )
-            ; ("dark:bg-dominant-dark", not is_focused)
-            ; ("ml-5", true)
-            ; ("mr-5", true) ] ]
+            [ ("grow md:p-5 ml-5 mr-5", true)
+            ; ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
+            ; ("dark:bg-dominant-dark", not is_focused) ] ]
         (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
         [ div
             [class' "group flex flex-row "]
@@ -211,9 +215,7 @@ let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling
             ; ("grow md:p-5", true)
             ; ( thread_connector_classes ()
               , shows_children && Belt.Set.String.size state.children != 0 )
-            ; ( "bg-dominant-soft-light dark:bg-dominant-soft-dark \
-                 dark:cut-corners-borders-dark"
-              , is_focused )
+            ; ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
             ; ("dark:bg-dominant-dark", not is_focused)
             ; ("ml-5", (not is_indented) && not has_left_sibling)
             ; ("mr-5", (not is_indented) && not has_right_sibling) ] ]
