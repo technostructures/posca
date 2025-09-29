@@ -166,7 +166,7 @@ let root_message_view ~room ~timeline ~event ~title =
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
   let class_prop =
-    class' ("grow md:p-5 ml-5 mr-5" ^ message_bg_classes is_focused)
+    class' ("grow md:p-5 ml-5 mr-5 " ^ message_bg_classes is_focused)
   in
   let right_part = h1 [class' "text-3xl font-bold"] [text title] in
   let bottom_part =
