@@ -90,8 +90,15 @@ let sender_avatar_view ~is_focused ~size sender =
   in
   Components.Avatar.circle ~classes ~size (RoomMember sender)
 
-let message_layout ~avatar_size ~is_focused room event ?(right_part = noNode)
-    ?(bottom_part = noNode) ?(classes = "") () =
+let reply_box ~room ~timeline ~event ~state =
+  let event_id = event##getId () in
+  if room##maySendMessage () && timeline.current_reply_box = Some event_id then
+    Common_view.message_card_reply_box event state
+  else noNode
+
+let message_layout ~avatar_size ~is_focused ~room ~timeline ~event ~state
+    ?(right_part = noNode) ?(bottom_part = noNode) ?(top_part_class = "")
+    ~class_prop () =
   let sender_avatar_view =
     match event##sender |> Js.Nullable.toOption with
     | None ->
@@ -108,7 +115,7 @@ let message_layout ~avatar_size ~is_focused room event ?(right_part = noNode)
   in
   let top_part =
     div
-      [class' ("flex grow flex-row gap-2 p-2 md:gap-4 " ^ classes)]
+      [class' ("flex grow flex-row gap-2 p-2 md:gap-4 " ^ top_part_class)]
       [ sender_avatar_view
       ; div
           [class' "flex w-full flex-col md:gap-4"]
@@ -125,17 +132,22 @@ let message_layout ~avatar_size ~is_focused room event ?(right_part = noNode)
           ; div [class' "grow"] [right_part] ] ]
   in
   div
-    [class' "group flex flex-row "]
-    [ div
-        [class' "flex grow flex-col"]
-        [ div [class' "flex grow flex-col"] [top_part; bottom_part]
-        ; div
-            [class' "flex w-full flex-row justify-end gap-8"]
-            [ vote_view room event
-            ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
-                ~invert_colors:true room event ] ]
-    ; Common_view.message_actions_dropdown room event
-        "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
+    [class' "w-full"]
+    [ div [class_prop]
+        (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
+        [ div
+            [class' "group flex flex-row "]
+            [ div
+                [class' "flex grow flex-col"]
+                [ div [class' "flex grow flex-col"] [top_part; bottom_part]
+                ; div
+                    [class' "flex w-full flex-row justify-end gap-8"]
+                    [ vote_view room event
+                    ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
+                        ~invert_colors:true room event ] ]
+            ; Common_view.message_actions_dropdown room event
+                "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
+        ; div [class' "md:ml-2"] [reply_box ~room ~timeline ~event ~state] ] ]
 
 let message_body_view ?(should_remove_title = false) event =
   let event_id = event##getId () in
@@ -144,74 +156,54 @@ let message_body_view ?(should_remove_title = false) event =
     ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
     [Common_view.message_body event ~should_remove_title]
 
-let reply_box ~room ~timeline ~event ~state =
-  let event_id = event##getId () in
-  if room##maySendMessage () && timeline.current_reply_box = Some event_id then
-    Common_view.message_card_reply_box event state
-  else noNode
+let message_bg_classes is_focused =
+  if is_focused then "bg-dominant-soft-light dark:bg-dominant-soft-dark"
+  else "bg-dominant-light dark:bg-dominant-dark"
 
 let root_message_view ~room ~timeline ~event ~title =
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
-  let message_view =
-    let right_part = h1 [class' "text-3xl font-bold"] [text title] in
-    let bottom_part =
-      div [class' "r-2"] [message_body_view ~should_remove_title:true event]
-    in
-    message_layout ~avatar_size:ExtraLarge ~is_focused room event ~right_part
-      ~bottom_part ()
+  let class_prop =
+    class' ("grow md:p-5 ml-5 mr-5" ^ message_bg_classes is_focused)
   in
-  div
-    [class' "w-full"]
-    [ div
-        [ classList
-            [ ("grow md:p-5 ml-5 mr-5", true)
-            ; ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
-            ; ("dark:bg-dominant-dark", not is_focused) ] ]
-        (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
-        [ message_view
-        ; div [class' "md:ml-2"] [reply_box ~room ~timeline ~event ~state] ] ]
+  let right_part = h1 [class' "text-3xl font-bold"] [text title] in
+  let bottom_part =
+    div [class' "r-2"] [message_body_view ~should_remove_title:true event]
+  in
+  message_layout ~avatar_size:ExtraLarge ~is_focused ~room ~timeline ~event
+    ~state ~right_part ~bottom_part ~class_prop ()
 
 let message_view_inner ~room ~timeline ~event ~is_indented ~has_left_sibling
-    ~has_right_sibling ~level () =
+    ~has_right_sibling =
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
-  let message_view =
-    let right_part =
-      if is_indented then noNode else div [] [message_body_view event]
-    in
-    let bottom_part =
-      if is_indented then
-        div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view event]
-      else noNode
-    in
-    let avatar_size =
-      if Html.is_mobile () && is_indented then Components.Avatar.Medium
-      else Large
-    in
-    let classes = if is_indented then Some "pb-0 pl-11 md:pl-14" else None in
-    message_layout ~avatar_size ~is_focused ?classes room event ~right_part
-      ~bottom_part ()
-  in
   let shows_children =
     match state.show_children with None -> false | _ -> true
   in
-  div
-    [class' "w-full"]
-    [ div
-        [ classList
-            [ ( "border-dominant-soft-light dark:border-dominant-soft-dark"
-              , level = 0 )
-            ; ("grow md:p-5", true)
-            ; ( thread_connector_classes ()
-              , shows_children && Belt.Set.String.size state.children != 0 )
-            ; ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
-            ; ("dark:bg-dominant-dark", not is_focused)
-            ; ("ml-5", (not is_indented) && not has_left_sibling)
-            ; ("mr-5", (not is_indented) && not has_right_sibling) ] ]
-        (* [class' "min-w-full rounded-2xl dark:bg-dominant-soft-dark"] *)
-        [ message_view
-        ; div [class' "md:ml-2"] [reply_box ~room ~timeline ~event ~state] ] ]
+  let class_prop =
+    classList
+      [ ("grow md:p-5 " ^ message_bg_classes is_focused, true)
+      ; ( thread_connector_classes ()
+        , shows_children && Belt.Set.String.size state.children != 0 )
+      ; ("ml-5", (not is_indented) && not has_left_sibling)
+      ; ("mr-5", (not is_indented) && not has_right_sibling) ]
+  in
+  let right_part =
+    if is_indented then noNode else div [] [message_body_view event]
+  in
+  let bottom_part =
+    if is_indented then
+      div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view event]
+    else noNode
+  in
+  let avatar_size =
+    if Html.is_mobile () && is_indented then Components.Avatar.Medium else Large
+  in
+  let top_part_class =
+    if is_indented then Some "pb-0 pl-11 md:pl-14" else None
+  in
+  message_layout ~avatar_size ~is_focused ?top_part_class ~room ~timeline ~event
+    ~state ~right_part ~bottom_part ~class_prop ()
 
 let arrow_button icon room key event =
   div
@@ -272,7 +264,6 @@ let container_view ~room ~timeline ~event ~children ~level ~is_indented
             ; message_view_inner ~room ~timeline ~event ~is_indented
                 ~has_left_sibling:(Belt.Option.isSome left_sibling)
                 ~has_right_sibling:(Belt.Option.isSome right_sibling)
-                ~level ()
             ; arrow "chevron-right" right_sibling ]
         ; children_view ] ]
 
