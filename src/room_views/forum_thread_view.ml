@@ -150,11 +150,12 @@ let message_layout ~avatar_size ~is_focused ~room ~timeline ~event ~state
                 "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
         ; div [class' "md:ml-2"] [reply_box ~room ~timeline ~event ~state] ] ]
 
-let message_body_view ?(should_remove_title = false) event =
+let message_body_view ?(should_remove_title = false) room event =
   let event_id = event##getId () in
   a ~key:event_id
     [ class' "cursor-pointer"
-    ; Tea.Html.Events.onClick @@ eventMsg event Event.focus ]
+    ; Tea.Html.Events.onClick @@ goTo @@ Room (Id room##roomId, Some event_id)
+    ]
     [Common_view.message_body event ~should_remove_title]
 
 let message_bg_classes is_focused =
@@ -169,7 +170,7 @@ let root_message_view ~room ~timeline ~event ~title =
   in
   let right_part = h1 [class' "text-3xl font-bold"] [text title] in
   let bottom_part =
-    div [class' "r-2"] [message_body_view ~should_remove_title:true event]
+    div [class' "r-2"] [message_body_view ~should_remove_title:true room event]
   in
   message_layout ~avatar_size:ExtraLarge ~is_focused ~room ~timeline ~event
     ~state ~right_part ~bottom_part ~class_prop ()
@@ -189,7 +190,7 @@ let message_view_inner ~room ~timeline ~event ~has_left_sibling
       ; ("ml-5", not has_left_sibling)
       ; ("mr-5", not has_right_sibling) ]
   in
-  let right_part = div [] [message_body_view event] in
+  let right_part = div [] [message_body_view room event] in
   message_layout ~avatar_size:Large ~is_focused ~room ~timeline ~event ~state
     ~right_part ~class_prop ()
 
@@ -197,7 +198,7 @@ let message_view_inner_indented ~room ~timeline ~event =
   let state = Event.get_state event in
   let class_prop = class' ("grow md:p-5 " ^ message_bg_classes false) in
   let bottom_part =
-    div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view event]
+    div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view room event]
   in
   let avatar_size =
     if Html.is_mobile () then Components.Avatar.Medium else Large
