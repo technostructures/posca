@@ -39,8 +39,12 @@ type msg =
   | Unfocus
   | SaveReply of string
   | SentReply of (< event_id: string > Js.t, string) result
+  | Like
+  | Upvote
+  | Downvote
   | React of string
   | Reacted of (< event_id: string > Js.t, string) result
+  | RedactedReaction of (< event_id: string > Js.t, string) result
   | EditorMsg of Editor.msg
 [@@deriving accessors]
 
@@ -71,10 +75,18 @@ let msg_to_string = function
       "SaveReply"
   | SentReply _result ->
       "SentReply"
+  | Like ->
+      "Like"
+  | Upvote ->
+      "Upvote"
+  | Downvote ->
+      "Downvote"
   | React emoji ->
       "React with " ^ emoji
   | Reacted _ ->
       "Reacted"
+  | RedactedReaction _ ->
+      "RedactedReaction"
   | EditorMsg _msg ->
       "EditorMsg"
 
@@ -128,6 +140,12 @@ let react_cmd event emoji =
     (Matrix_event.ReactionMessage.send_event Matrix.Client.client room_id
        "m.reaction" content )
     reacted
+
+let redact_cmd event msg =
+  let room_id = event##getRoomId () in
+  Tea_promise.result
+    (Matrix.Client.client##redactEvent room_id (event##getId ()))
+    msg
 
 let eq e1 e2 = e1##getId () = e2##getId ()
 
@@ -309,6 +327,12 @@ and update room event state msg =
           ({state with show_children= None}, Tea.Cmd.none)
       | _ ->
           (state, Tea.Cmd.none) )
+  | Like ->
+      failwith "gated"
+  | Upvote ->
+      failwith "gated"
+  | Downvote ->
+      failwith "gated"
   | React _ ->
       failwith "gated"
   | ShowReplyBox ->
@@ -346,6 +370,13 @@ and update room event state msg =
       let () = Js.log err in
       (* TODO: show an error message *)
       (state, Tea.Cmd.none)
+  | RedactedReaction (Ok _res) ->
+      (* let () = Js.log res in *)
+      (state, Tea.Cmd.none)
+  | RedactedReaction (Error err) ->
+      let () = Js.log err in
+      (* TODO: show an error message *)
+      (state, Tea.Cmd.none)
   | ChangeTraversal Depth ->
       Belt.Set.String.forEach state.children (fun child_id ->
           room##findEventById child_id
@@ -376,6 +407,28 @@ and update room event state msg =
       ({state with reply_editor}, Tea.Cmd.map editorMsg editor_cmd)
 
 and update_event room (event : Matrix.matrix_event) = function
+  | Like ->
+      react_cmd event Matrix.like_emoji
+  | Upvote ->
+      let react_cmd = react_cmd event Matrix.upvote_emoji in
+      let redact_opposite =
+        match Matrix.personal_downvote room (event##getId ()) with
+        | Some reaction ->
+            redact_cmd reaction redactedReaction
+        | None ->
+            Tea.Cmd.none
+      in
+      Tea.Cmd.batch [react_cmd; redact_opposite]
+  | Downvote ->
+      let react_cmd = react_cmd event Matrix.downvote_emoji in
+      let redact_opposite =
+        match Matrix.personal_upvote room (event##getId ()) with
+        | Some reaction ->
+            redact_cmd reaction redactedReaction
+        | None ->
+            Tea.Cmd.none
+      in
+      Tea.Cmd.batch [react_cmd; redact_opposite]
   | React emoji ->
       react_cmd event emoji
   | _ as msg ->
