@@ -123,7 +123,7 @@ let likes_count_view ?(invert_colors = false) room event =
     | Some reaction ->
         ("unlike", redactReaction reaction)
     | None ->
-        ("like", eventMsg event Like)
+        ("like", eventMsg event (React Matrix.like_emoji))
   in
   Components.message_pill ~invert_colors (key_prefix ^ event_id) "heart"
     (Matrix.like_count room event_id)

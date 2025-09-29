@@ -38,18 +38,18 @@ let thread_connector_ancestor =
   "relative before:top-10 before:-bottom-10 before:left-7 before:z-1 \
    before:border-l-2 before:md:left-12 " ^ thread_connector_common
 
-let vote_view room event =
+let score_view room event =
   let event_id = event##getId () in
-  let vote_pill icon reaction =
+  let score_button icon reaction emoji =
     let key_prefix, msg, additional_classes =
-      match Matrix.get_personal_reaction room event_id reaction with
+      match reaction with
       | Some reaction ->
           ( "unreact"
           , redactReaction reaction
           , "bg-dominant-light shadow-md dark:border-contrast-dark" )
       | None ->
           ( "react"
-          , eventMsg event (React reaction)
+          , eventMsg event (React emoji)
           , "bg-dominant-soft-light dark:border-dominant-dark" )
     in
     let btn_classes =
@@ -65,19 +65,24 @@ let vote_view room event =
     | None ->
         span [class' btn_classes] [text icon]
   in
-  let content =
-    [ vote_pill "+" "👍️"
-    ; span
-        [class' "py-1 pr-5 pl-2"]
-        [text (string_of_int (Matrix.vote_count room event_id))]
-    ; vote_pill "-" "👎️" ]
+  let upvote_button =
+    score_button "+" (Matrix.personal_upvote room event_id) Matrix.upvote_emoji
+  in
+  let downvote_button =
+    score_button "-"
+      (Matrix.personal_downvote room event_id)
+      Matrix.downvote_emoji
   in
   div
     [ class'
         "my-1 flex h-fit w-fit rounded-3xl bg-linear-to-r from-dominant-light \
          to-dominant-soft-light dark:from-dominant-dark \
          dark:to-dominant-soft-dark " ]
-    content
+    [ upvote_button
+    ; span
+        [class' "py-1 pr-5 pl-2"]
+        [text (string_of_int (Matrix.score room event_id))]
+    ; downvote_button ]
 
 let sender_avatar_view ~is_focused ~size sender =
   let classes =
@@ -140,7 +145,7 @@ let message_layout ~avatar_size ~is_focused ~room ~timeline ~event ~state
                 [ div [class' "flex grow flex-col"] [top_part; bottom_part]
                 ; div
                     [class' "flex w-full flex-row justify-end gap-8"]
-                    [ vote_view room event
+                    [ score_view room event
                     ; Common_view.replies_count_view ~msg:(ReplyBoxUpdate event)
                         ~invert_colors:true room event ] ]
             ; Common_view.message_actions_dropdown room event
