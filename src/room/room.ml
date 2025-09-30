@@ -28,6 +28,8 @@ type msg =
   | SetInviteUserId of string
   | SendInvite
   | InviteSent of (unit, string) result
+  | SearchUserDirectory of string
+  | UserDirectorySearchResult of (Matrix.user array, string) result
 [@@deriving accessors]
 
 type model =
@@ -123,6 +125,10 @@ let msg_to_string = function
       "SendInvite"
   | InviteSent _ ->
       "InviteSent"
+  | SearchUserDirectory _ ->
+      "SearchUserDirectory"
+  | UserDirectorySearchResult _ ->
+      "UserDirectorySearchResult"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -274,6 +280,21 @@ let join_room_cmd room_id =
   let join_opts = [%mel.obj {reason= ""; user_id= current_user_id}] in
   Matrix.Client.client##joinRoom room_id join_opts
   |. Tea_promise.result roomJoined
+
+let search_user_directory_cmd search_term =
+  if String.length search_term < 2 then Tea.Cmd.none
+  else
+    let search_params = [%mel.obj {term= search_term}] in
+    let () = Js.log ("Searching:", search_params) in
+    Matrix.Client.client##searchUserDirectory search_params
+    |. Tea_promise.result (function
+         | Ok response ->
+             let users =
+               Belt.Array.keepMap response##results Js.Nullable.toOption
+             in
+             userDirectorySearchResult (Ok users)
+         | Error err ->
+             userDirectorySearchResult (Error err) )
 
 let update (room : Matrix.room) model = function
   | GoTo _ ->
@@ -494,8 +515,9 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.none)
   | RoomJoined _ ->
       (model, Tea.Cmd.none)
-  | SetInviteUserId user_id ->
-      ({model with invite_user_id= user_id}, Tea.Cmd.none)
+  | SetInviteUserId search_term ->
+      ( {model with invite_user_id= search_term}
+      , Tea.Cmd.msg (SearchUserDirectory search_term) )
   | SendInvite ->
       let cmd =
         if model.invite_user_id = "" then Tea.Cmd.none
@@ -510,4 +532,12 @@ let update (room : Matrix.room) model = function
   | InviteSent (Error err) ->
       (* TODO: Show error message *)
       let () = Js.log ("Invite failed: " ^ err) in
+      (model, Tea.Cmd.none)
+  | SearchUserDirectory search_term ->
+      (model, search_user_directory_cmd search_term)
+  | UserDirectorySearchResult (Ok user_ids) ->
+      let () = Js.log ("Search result: ", user_ids) in
+      (model, Tea.Cmd.none)
+  | UserDirectorySearchResult (Error err) ->
+      let () = Js.log ("Search failed: " ^ err) in
       (model, Tea.Cmd.none)

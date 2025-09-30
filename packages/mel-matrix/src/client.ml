@@ -183,6 +183,11 @@ type client =
   ; setAvatarUrl: Common.mxc_url -> unit Js.Promise.t [@mel.meth]
   ; invite:
       Common.room_id -> user_id -> (unit -> unit) option -> unit Js.Promise.t
+        [@mel.meth]
+  ; searchUserDirectory:
+         < term: string > Js.t
+      -> < limited: unit ; results: User.t Js.Nullable.t array > Js.t
+         Js.Promise.t
         [@mel.meth] >
   Js.t
 
