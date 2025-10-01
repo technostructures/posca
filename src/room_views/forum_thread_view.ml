@@ -220,8 +220,10 @@ let arrow_button icon room key event =
           @@ Room (Id room##roomId, Some (event##getId ())) ]
         [Icons.icon ~class':"h-5 w-5" icon] ]
 
-let container_view ~room ~timeline ~event ~message ~children ~_level
-    ~is_indented ?left_sibling ?right_sibling () =
+let container_view ~room ~timeline ~event ~message ~children ~level ~is_indented
+    ~opts ?left_sibling ?right_sibling () =
+  let _ = level in
+  let () = opts in
   let event_id = event##getId () in
   let state = Event.get_state event in
   let arrow icon = function
@@ -265,7 +267,7 @@ let container_view ~room ~timeline ~event ~message ~children ~_level
         ; children_view ] ]
 
 let message_view ~model ~timeline ~room ~event ~message =
-  message_tree ~model ~timeline ~room ~event ~message ~container_view
+  message_tree ~model ~timeline ~room ~event ~message ~container_view ~opts:()
     ~reverse:true ()
 
 let reply_root_box timeline room =

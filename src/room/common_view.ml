@@ -275,8 +275,8 @@ let message_card_reply_box event state =
       |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]
 
 let message_card ?(large = true) ~timeline ~room ~event ~message
-    ?(is_indented = false) ?(left = Tea.Html.noNode) ?(right = Tea.Html.noNode)
-    ~on_click () =
+    ?(is_indented = false) ?(has_left_sibling = false)
+    ?(has_right_sibling = false) ~on_click () =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
@@ -310,8 +310,8 @@ let message_card ?(large = true) ~timeline ~room ~event ~message
             ; ( "cut-corners-borders bg-dominant-light dark:bg-dominant-dark \
                  dark:cut-corners-borders-dark"
               , is_focused )
-            ; ("ml-7", (not is_indented) && left = noNode)
-            ; ("mr-7", (not is_indented) && right = noNode)
+            ; ("ml-7", (not is_indented) && not has_left_sibling)
+            ; ("mr-7", (not is_indented) && not has_right_sibling)
               (* ; ("md:ml-7", (not is_indented) && left = noNode && large) *)
               (* ; ("md:mr-7", (not is_indented) && right = noNode && large) *)
             ] ]
@@ -388,72 +388,43 @@ let thread_buttons ?(additional_classes = "") room current_event =
     [collapse_one_button]
 (* TODO: reimplement linear mode - change traversal button *)
 
-let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
-    ~event ~message ?(is_indented = false) ?(left = Tea.Html.noNode)
-    ?(right = Tea.Html.noNode) ?(level = 0) ~on_click () =
+let arrow_button icon room key event =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  div
+    [class' "mr-2 flex w-5 flex-row items-center"]
+    [ a ~key
+        [ class' "cursor-pointer"
+        ; Tea.Html.Events.onClick @@ goTo
+          @@ Room (Id room##roomId, Some (event##getId ())) ]
+        [Icons.icon ~class':"h-8 w-8" icon] ]
+
+let container_view ~room ~timeline ~event ~message ~children ~level ~is_indented
+    ~opts ?left_sibling ?right_sibling () =
+  let large, on_click = opts in
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let event_id = event##getId () in
   let state = Event.get_state event in
-  (* Js.log @@ Matrix.likes room event_id ; *)
-  (* let () = Js.log event in *)
-  (* Js.log @@ message_body event ; *)
-  (* Js.log @@ event##getRelation () ; *)
-  (* let message_display = *)
-  (*   Printf.sprintf *)
-  (*     "<%s> %s" *)
-  (*     event##sender##rawDisplayName *)
-  (*     event##event##content##body *)
-  (* in *)
   let shows_children =
     match state.show_children with None -> false | _ -> true
   in
-  let replies_view =
-    let maybe_sibling_button icon = function
-      | Some e ->
-          div
-            [class' "mr-2 flex w-5 flex-row items-center"]
-            [ a ~key:event_id
-                [ class' "cursor-pointer"
-                ; Tea.Html.Events.onClick @@ goTo
-                  @@ Room (Id room##roomId, Some (e##getId ())) ]
-                [Icons.icon ~class':"h-8 w-8" icon] ]
-      | None ->
-          noNode
-    in
-    match state.show_children with
+  let arrow icon = function
+    | Some e ->
+        arrow_button icon room event_id e
     | None ->
         noNode
-    | One child_id ->
-        (* Js.log "one" ; *)
-        let events =
-          Event.get_children_sorted state room timeline.timeline_window
-        in
-        let previous_child, next_child = Event.get_siblings events child_id in
-        room##findEventById child_id
-        |> Js.Undefined.toOption
-        |. Belt.Option.map (fun e ->
-               (* Js.log "found selected child" ; *)
-               div [noProp]
-                 [ tree_of_cards ~model ~timeline ~room ~event:e ~message
-                     ~is_indented:false
-                     ~left:(maybe_sibling_button "chevron-left" previous_child)
-                     ~right:(maybe_sibling_button "chevron-right" next_child)
-                     ~on_click ~level:(level + 1) () ] )
-        |. Belt.Option.getWithDefault noNode
+  in
+  let children_view =
+    match state.show_children with
     | All ->
-        (* Js.log "all" ; *)
-        let events =
-          Event.get_children_sorted state room timeline.timeline_window
-        in
-        let l =
-          Belt.Array.map events (fun child ->
-              (* comment_view child |> Vdom.map (eventMsg child) ) *)
-              tree_of_cards ~model ~timeline ~room ~event:child ~message
-                ~is_indented:true ~on_click ~level:(level + 1) () )
-          |> Belt.List.fromArray
-        in
-        div [classList [("mr-7 ml-10 md:ml-7", true); ("md:ml-14", large)]] l
+        div
+          [classList [("mr-7 ml-10 md:ml-7", true); ("md:ml-14", large)]]
+          children
+    | One _ ->
+        div [noProp] children
+    | None ->
+        noNode
   in
   let thread_connector_classes =
     classList
@@ -476,11 +447,18 @@ let rec tree_of_cards ?(large = true) ~(model : Room.model) ~timeline ~room
         [thread_connector_classes; id event_id]
         [ div
             [class' "flex flex-row items-stretch"]
-            [ left
+            [ arrow "chevron-left" left_sibling
             ; message_card ~timeline ~large ~room ~event ~message ~is_indented
-                ~left ~right ~on_click ()
-            ; right ]
-        ; replies_view ] ]
+                ~has_left_sibling:(Belt.Option.isSome left_sibling)
+                ~has_right_sibling:(Belt.Option.isSome right_sibling)
+                ~on_click ()
+            ; arrow "chevron-right" right_sibling ]
+        ; children_view ] ]
+
+let tree_of_cards ?(large = true) ~model ~timeline ~room ~event ~message
+    ~on_click () =
+  message_tree ~model ~timeline ~room ~event ~message ~container_view
+    ~opts:(large, on_click) ()
 
 let go_to_live_button unique scroll direction msg classes =
   let open Tea.Html in

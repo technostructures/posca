@@ -488,7 +488,7 @@ let update room display model = function
       ({model with in_reply_to}, Tea.Cmd.none)
 
 let rec message_tree ~model ~timeline ~room ~event ~message ~container_view
-    ?left_sibling ?right_sibling ?(is_indented = false) ?(level = 0)
+    ~opts ?left_sibling ?right_sibling ?(is_indented = false) ?(level = 0)
     ?(reverse = false) () =
   (* let event_id = event##getId () in *)
   let state = Event.get_state event in
@@ -518,7 +518,7 @@ let rec message_tree ~model ~timeline ~room ~event ~message ~container_view
         room##findEventById child_id
         |> Js.Undefined.toOption
         |. Belt.Option.flatMap (fun e ->
-               match Matrix.Event.parse_event event with
+               match Matrix.Event.parse_event e with
                | Message m ->
                    Some (e, m)
                | _ ->
@@ -526,7 +526,7 @@ let rec message_tree ~model ~timeline ~room ~event ~message ~container_view
         |. Belt.Option.map (fun (e, m) ->
                (* Js.log "found selected child" ; *)
                [ message_tree ~model ~timeline ~room ~event:e ~message:m
-                   ~container_view ?left_sibling:previous_child
+                   ~container_view ~opts ?left_sibling:previous_child
                    ?right_sibling:next_child ~level:(level + 1) () ] )
         |. Belt.Option.getWithDefault []
     | All ->
@@ -536,7 +536,7 @@ let rec message_tree ~model ~timeline ~room ~event ~message ~container_view
         in
         events
         |. Belt.Array.keepMap (fun e ->
-               match Matrix.Event.parse_event event with
+               match Matrix.Event.parse_event e with
                | Message m ->
                    Some (e, m)
                | _ ->
@@ -544,11 +544,8 @@ let rec message_tree ~model ~timeline ~room ~event ~message ~container_view
         |. Belt.Array.map (fun (e, m) ->
                (* comment_view child |> Vdom.map (eventMsg child) ) *)
                message_tree ~model ~timeline ~room ~event:e ~message:m
-                 ~container_view ~is_indented:true ~level:(level + 1) () )
+                 ~container_view ~opts ~is_indented:true ~level:(level + 1) () )
         |> Belt.List.fromArray
   in
-  (* right now we don't need to pass the level
-     though maybe it will be useful when we use this function for the
-     microblogging and media trees? *)
-  container_view ~room ~timeline ~event ~message ~children ~_level:level
-    ~is_indented ?left_sibling ?right_sibling ()
+  container_view ~room ~timeline ~event ~message ~children ~level ~is_indented
+    ~opts ?left_sibling ?right_sibling ()
