@@ -22,8 +22,8 @@ let sender_name_view sender =
         [user_name_view; user_id_view] ]
 
 let thread_connector_common =
-  "before:absolute before:border-l-dominant-contrast-light \
-   dark:before:border-l-dominant-contrast-dark"
+  "before:border-l-dominant-contrast-light \
+   dark:before:border-l-dominant-contrast-dark before:absolute"
 
 let thread_connector_indented_arrow =
   "before:left-12 before:mt-17 before:h-0 before:w-0 before:border-y-8 \
@@ -53,8 +53,8 @@ let score_view room event =
           , "bg-dominant-soft-light dark:border-dominant-dark" )
     in
     let btn_classes =
-      "text-xl text-center h-8 w-8 rounded-full border-2 cursor-pointer \
-       dark:bg-dominant-soft-dark border-contrast-light " ^ additional_classes
+      "h-8 w-8 cursor-pointer rounded-full border-2 border-contrast-light \
+       text-center text-xl dark:bg-dominant-soft-dark " ^ additional_classes
     in
     let maybe_link = if room##maySendMessage () then Some msg else None in
     match maybe_link with
@@ -166,7 +166,7 @@ let root_message_view ~room ~timeline ~event ~message ~title =
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
   let class_prop =
-    class' ("grow md:p-5 ml-5 mr-5 " ^ message_bg_classes is_focused)
+    class' ("mr-5 ml-5 grow md:p-5 " ^ message_bg_classes is_focused)
   in
   let right_part = h1 [class' "text-3xl font-bold"] [text title] in
   let bottom_part =
@@ -317,7 +317,7 @@ let thread_view model timeline room root_event root_title root_message =
                (room##roomId ^ root_event##getId ())
                timeline.scroll scrolled )
           [ div
-              [class' "mx-auto lg:max-w-[60vw] space-y-4"]
+              [class' "mx-auto space-y-4 lg:max-w-[60vw]"]
               ( [ root_message_view ~timeline ~room ~event:root_event
                     ~message:root_message ~title:root_title ]
               @ ( first_level_replies

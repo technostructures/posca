@@ -110,13 +110,13 @@ let state_event_view _room event state_event =
   let content = State_event_view.view event state_event in
   let content_view =
     div
-      [class' "inline text-sm ml-1 break-words overflow-wrap-anywhere"]
+      [class' "overflow-wrap-anywhere ml-1 inline text-sm break-words"]
       [content]
   in
   div
     ~unique:(event##getId ())
     [ class'
-        "px-2 py-1 text-dim group hover:bg-dominant-soft-light/40 \
+        "text-dim group px-2 py-1 hover:bg-dominant-soft-light/40 \
          dark:hover:bg-dominant-soft-dark/40"
     ; id (event##getId ()) ]
     [ span
@@ -150,7 +150,7 @@ let message_view room event message ~timeline =
     div
       [ classList
           [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
-          ; ( "overflow-wrap-anywhere w-full rounded-b-lg rounded-tl-lg px-2 \
+          ; ( "overflow-wrap-anywhere w-full rounded-tl-lg rounded-b-lg px-2 \
                break-words hyphens-auto md:py-2 \
                md:group-hover:bg-dominant-soft-light \
                md:dark:group-hover:bg-dominant-soft-dark"
@@ -178,14 +178,13 @@ let message_view room event message ~timeline =
     in
     div
       [ class'
-          "md:opacity-0 flex flex-row w-fit gap-2 px-2 float-right \
-           rounded-t-lg md:bg-dominant-soft-light \
-           md:dark:bg-dominant-soft-dark items-center opacity-50 \
-           md:group-hover:opacity-100" ]
+          "float-right flex w-fit flex-row items-center gap-2 rounded-t-lg \
+           px-2 opacity-50 md:bg-dominant-soft-light md:opacity-0 \
+           md:group-hover:opacity-100 md:dark:bg-dominant-soft-dark" ]
       [ rich_reply_btn
       ; thread_reply_btn ~msg:(ReplyBoxUpdate event) event
       ; Common_view.message_actions_dropdown room event
-          "[&>*]:p-0 [&>*]:h-5 [&>*]:w-5" ]
+          "[&>*]:h-5 [&>*]:w-5 [&>*]:p-0" ]
   in
   let thread_reply_box =
     let event_id = event##getId () in
@@ -194,7 +193,7 @@ let message_view room event message ~timeline =
         match msg with Some msg -> msg | None -> eventMsg event HideReplyBox
       in
       button
-        [ class' "m-4 cursor-pointer float-left"
+        [ class' "float-left m-4 cursor-pointer"
         ; Icons.aria_label "Close"
         ; title "Close"
         ; Tea.Html.Events.onClick msg ]
@@ -238,8 +237,8 @@ let reply_context_view event message =
   in
   div
     [ class'
-      @@ "mx-4 mr-10 border-l-4 pl-4 opacity-60 bg-dominant-soft-light \
-          dark:bg-dominant-soft-dark p-2 " ^ reply_border_color user_id ]
+      @@ "mx-4 mr-10 border-l-4 bg-dominant-soft-light p-2 pl-4 opacity-60 \
+          dark:bg-dominant-soft-dark " ^ reply_border_color user_id ]
     [ button
         [ class' "float-right m-4 cursor-pointer"
         ; Icons.aria_label "Close"

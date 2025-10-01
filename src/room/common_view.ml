@@ -265,7 +265,7 @@ let message_card_reply_box event state =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "md:ml-5 p-2"]
+    [class' "p-2 md:ml-5"]
     [ Editor.view
         ~container_classes:
           "z-10 border-t-2 border-dominant-soft-light \
