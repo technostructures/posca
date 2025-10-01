@@ -150,19 +150,19 @@ let message_layout ~avatar_size ~is_focused ~room ~timeline ~event ~state
                 "hidden group-hover:visible md:invisible md:mr-auto md:block" ]
         ; div [class' "md:ml-2"] [reply_box ~room ~timeline ~event ~state] ] ]
 
-let message_body_view ?(should_remove_title = false) room event =
+let message_body_view ?(should_remove_title = false) room event message =
   let event_id = event##getId () in
   a ~key:event_id
     [ class' "cursor-pointer"
     ; Tea.Html.Events.onClick @@ goTo @@ Room (Id room##roomId, Some event_id)
     ]
-    [Common_view.message_body event ~should_remove_title]
+    [Common_view.message_body event message ~should_remove_title]
 
 let message_bg_classes is_focused =
   if is_focused then "bg-dominant-soft-light dark:bg-dominant-soft-dark"
   else "bg-dominant-light dark:bg-dominant-dark"
 
-let root_message_view ~room ~timeline ~event ~title =
+let root_message_view ~room ~timeline ~event ~message ~title =
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
   let class_prop =
@@ -170,12 +170,14 @@ let root_message_view ~room ~timeline ~event ~title =
   in
   let right_part = h1 [class' "text-3xl font-bold"] [text title] in
   let bottom_part =
-    div [class' "r-2"] [message_body_view ~should_remove_title:true room event]
+    div
+      [class' "r-2"]
+      [message_body_view ~should_remove_title:true room event message]
   in
   message_layout ~avatar_size:ExtraLarge ~is_focused ~room ~timeline ~event
     ~state ~right_part ~bottom_part ~class_prop ()
 
-let message_view_inner ~room ~timeline ~event ~has_left_sibling
+let message_view_inner ~room ~timeline ~event ~message ~has_left_sibling
     ~has_right_sibling =
   let state = Event.get_state event in
   let is_focused = match state.show_children with All -> true | _ -> false in
@@ -190,15 +192,17 @@ let message_view_inner ~room ~timeline ~event ~has_left_sibling
       ; ("ml-5", not has_left_sibling)
       ; ("mr-5", not has_right_sibling) ]
   in
-  let right_part = div [] [message_body_view room event] in
+  let right_part = div [] [message_body_view room event message] in
   message_layout ~avatar_size:Large ~is_focused ~room ~timeline ~event ~state
     ~right_part ~class_prop ()
 
-let message_view_inner_indented ~room ~timeline ~event =
+let message_view_inner_indented ~room ~timeline ~event ~message =
   let state = Event.get_state event in
   let class_prop = class' ("grow md:p-5 " ^ message_bg_classes false) in
   let bottom_part =
-    div [class' "pr-2 pb-2 pl-13 md:pl-16"] [message_body_view room event]
+    div
+      [class' "pr-2 pb-2 pl-13 md:pl-16"]
+      [message_body_view room event message]
   in
   let avatar_size =
     if Html.is_mobile () then Components.Avatar.Medium else Large
@@ -216,8 +220,8 @@ let arrow_button icon room key event =
           @@ Room (Id room##roomId, Some (event##getId ())) ]
         [Icons.icon ~class':"h-5 w-5" icon] ]
 
-let container_view ~room ~timeline ~event ~children ~_level ~is_indented
-    ?left_sibling ?right_sibling () =
+let container_view ~room ~timeline ~event ~message ~children ~_level
+    ~is_indented ?left_sibling ?right_sibling () =
   let event_id = event##getId () in
   let state = Event.get_state event in
   let arrow icon = function
@@ -241,9 +245,10 @@ let container_view ~room ~timeline ~event ~children ~_level ~is_indented
         noNode
   in
   let message_view_inner =
-    if is_indented then message_view_inner_indented ~room ~timeline ~event
+    if is_indented then
+      message_view_inner_indented ~room ~timeline ~event ~message
     else
-      message_view_inner ~room ~timeline ~event
+      message_view_inner ~room ~timeline ~event ~message
         ~has_left_sibling:(Belt.Option.isSome left_sibling)
         ~has_right_sibling:(Belt.Option.isSome right_sibling)
   in
@@ -259,8 +264,9 @@ let container_view ~room ~timeline ~event ~children ~_level ~is_indented
             ; arrow "chevron-right" right_sibling ]
         ; children_view ] ]
 
-let message_view ~model ~timeline ~room ~event =
-  message_tree ~model ~timeline ~room ~event ~container_view ~reverse:true ()
+let message_view ~model ~timeline ~room ~event ~message =
+  message_tree ~model ~timeline ~room ~event ~message ~container_view
+    ~reverse:true ()
 
 let reply_root_box timeline room =
   if room##maySendMessage () && timeline.send_editor.state != Closed then
@@ -271,7 +277,7 @@ let reply_root_box timeline room =
     |> Vdom.map (fun msg -> editorMsg msg)
   else noNode
 
-let thread_view model timeline room root_event root_title =
+let thread_view model timeline room root_event root_title root_message =
   (* let reply_link =
     if room##maySendMessage () then
       let _key_prefix, msg =
@@ -311,17 +317,23 @@ let thread_view model timeline room root_event root_title =
           [ div
               [class' "mx-auto lg:max-w-[60vw] space-y-4"]
               ( [ root_message_view ~timeline ~room ~event:root_event
-                    ~title:root_title ]
+                    ~message:root_message ~title:root_title ]
               @ ( first_level_replies
                 |. Belt.Array.map (fun event ->
-                       message_view ~model ~timeline ~room ~event )
+                       match Matrix.Event.parse_event event with
+                       | Message message ->
+                           message_view ~model ~timeline ~room ~event ~message
+                       | _ ->
+                           Tea.Html.noNode )
                 |> Belt.List.fromArray ) ) ] ]
   ; reply_root_box timeline room ]
 
 let view model timeline room event =
-  match Forum_index_view.filter_post event with
-  | Some (root_event, root_title) ->
-      thread_view model timeline room root_event root_title
+  match
+    (Matrix.Event.parse_event event, Forum_index_view.filter_post event)
+  with
+  | Message message, Some (root_event, title) ->
+      thread_view model timeline room root_event title message
   | _ ->
       [ div [noProp]
           [ text
