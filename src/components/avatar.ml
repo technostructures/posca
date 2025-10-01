@@ -115,7 +115,7 @@ let diamond ?(classes = "") ~size ?url with_avatar =
     ~classes_first_level:
       ( "relative mr-3 ml-1 rotate-45 rounded-xs " ^ classes ^ " "
       ^ size_classes ~rotated:true size )
-    ~classes_second_level:"absolute !h-[150%] !w-[150%] -rotate-45"
+    ~classes_second_level:"absolute h-[150%]! w-[150%]! -rotate-45"
     (inner_part ?url with_avatar)
 
 let testing_view sender =

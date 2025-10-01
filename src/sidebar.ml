@@ -607,7 +607,7 @@ let rec room_view route = function
         if is_invited room then
           div
             [ class'
-                "absolute right-0 bg-gradient-to-r from-transparent \
+                "absolute right-0 bg-linear-to-r from-transparent \
                  to-dominant-light to-20% px-3 py-2 dark:to-dominant-dark" ]
             [Icons.icon ~class':"h-7 w-7" "filter-invites"]
         else noNode

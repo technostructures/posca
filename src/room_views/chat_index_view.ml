@@ -183,8 +183,7 @@ let message_view room event message ~timeline =
            md:group-hover:opacity-100 md:dark:bg-dominant-soft-dark" ]
       [ rich_reply_btn
       ; thread_reply_btn ~msg:(ReplyBoxUpdate event) event
-      ; Common_view.message_actions_dropdown room event
-          "[&>*]:h-5 [&>*]:w-5 [&>*]:p-0" ]
+      ; Common_view.message_actions_dropdown room event "*:h-5 *:w-5 *:p-0" ]
   in
   let thread_reply_box =
     let event_id = event##getId () in

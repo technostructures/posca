@@ -86,8 +86,8 @@ let sender_avatar_view ~is_focused ~size sender =
   let classes =
     "z-1 "
     ^
-    if is_focused then "!bg-dominant-light dark:!bg-dominant-dark"
-    else "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
+    if is_focused then "bg-dominant-light! dark:bg-dominant-dark!"
+    else "bg-dominant-soft-light! dark:bg-dominant-soft-dark!"
   in
   Components.Avatar.circle ~classes ~size (RoomMember sender)
 

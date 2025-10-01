@@ -92,7 +92,7 @@ let avatar_upload_section model current_user =
           None
     in
     Components.Avatar.circle
-      ~classes:"!h-48 !w-48 !bg-dominant-light !text-9xl dark:!bg-dominant-dark"
+      ~classes:"h-48! w-48! bg-dominant-light! text-9xl! dark:bg-dominant-dark!"
       ~size:ExtraLarge ?url (User current_user)
   in
   let file_input =

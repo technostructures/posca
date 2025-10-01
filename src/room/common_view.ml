@@ -195,8 +195,8 @@ let message_card_sender ?(large = true) ?(is_focused = false)
       let avatar_view =
         let bg_classes =
           if is_focused then
-            "!bg-dominant-soft-light dark:!bg-dominant-soft-dark"
-          else "!bg-dominant-light dark:!bg-dominant-dark"
+            "bg-dominant-soft-light! dark:bg-dominant-soft-dark!"
+          else "bg-dominant-light! dark:bg-dominant-dark!"
         in
         Components.Avatar.circle ~classes:("mr-2 " ^ bg_classes) ~size:Large
           (RoomMember sender)
