@@ -207,9 +207,13 @@ let current_user_name () =
   |. Belt.Option.flatMap (function user ->
          user##displayName |> Js.Undefined.toOption )
 
-(* TODO: refacto those 2 functions *)
+let like_emoji = {js|👍️|js}
 
-let like_count room event_id =
+let upvote_emoji = {js|👍️|js}
+
+let downvote_emoji = {js|👎️|js}
+
+let reaction_count room event_id emoji =
   match
     room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
     |> Js.Undefined.toOption
@@ -218,15 +222,13 @@ let like_count room event_id =
       0
   | Some relations -> (
       let sorted_annotations = relations##getSortedAnnotationsByKey () in
-      match
-        Js.Array.find ~f:(fun (a, _) -> a = {js|👍️|js}) sorted_annotations
-      with
+      match Js.Array.find ~f:(fun (a, _) -> a = emoji) sorted_annotations with
       | Some (_, set) ->
           set.Matrix_sdk.Set.size
       | None ->
           0 )
 
-let personal_like room event_id =
+let personal_reaction room event_id emoji =
   match
     room##relations##getChildEventsForEvent event_id "m.annotation" "m.reaction"
     |> Js.Undefined.toOption
@@ -235,15 +237,29 @@ let personal_like room event_id =
       None
   | Some relations -> (
       let sorted_annotations = relations##getSortedAnnotationsByKey () in
-      match
-        Js.Array.find ~f:(fun (a, _) -> a = {js|👍️|js}) sorted_annotations
-      with
+      match Js.Array.find ~f:(fun (a, _) -> a = emoji) sorted_annotations with
       | None ->
           None
       | Some (_, set) ->
           Js.Array.find
             ~f:(fun e -> Client.client##getSafeUserId () = e##getSender ())
             (Matrix_sdk.Set.to_array set) )
+
+let like_count room event_id = reaction_count room event_id like_emoji
+
+let personal_like room event_id = personal_reaction room event_id like_emoji
+
+let upvote_count room event_id = reaction_count room event_id upvote_emoji
+
+let downvote_count room event_id = reaction_count room event_id downvote_emoji
+
+let score room event_id =
+  upvote_count room event_id - downvote_count room event_id
+
+let personal_upvote room event_id = personal_reaction room event_id upvote_emoji
+
+let personal_downvote room event_id =
+  personal_reaction room event_id downvote_emoji
 
 let remove_mx_reply formatted_body =
   let regexp =

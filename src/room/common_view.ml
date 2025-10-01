@@ -265,10 +265,11 @@ let message_card_reply_box event state =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   div
-    [class' "ml-5 p-2"]
+    [class' "md:ml-5 p-2"]
     [ Editor.view
         ~container_classes:
-          "border-t-2 border-dominant-soft-light dark:border-dominant-soft-dark"
+          "z-10 border-t-2 border-dominant-soft-light \
+           dark:border-dominant-soft-dark"
         ~textarea_classes:"h-24 bg-dominant-light! dark:bg-dominant-dark!"
         ~close_button:false state.Event.reply_editor
       |> Vdom.map (fun msg -> eventMsg event (Event.editorMsg msg)) ]

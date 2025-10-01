@@ -537,7 +537,7 @@ let view ?(container_classes = "") ?(textarea_classes = "")
     else noNode
   in
   div
-    [class' ("relative flex shrink-0" ^ container_classes)]
+    [class' ("relative flex shrink-0 " ^ container_classes)]
     [ hide_button
     ; view_inner ~send_on_enter ~thin ~textarea_classes model
     ; button
