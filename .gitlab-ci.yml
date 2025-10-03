@@ -72,7 +72,7 @@ build:
 
 .docker:
   stage: docker
-  image: docker:28.4
+  image: docker:28.5
   services:
     - name: docker:dind
       command: ["dockerd", "--host=tcp://0.0.0.0:2375"]
