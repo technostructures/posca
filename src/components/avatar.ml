@@ -6,6 +6,7 @@ type with_avatar =
   | User of Matrix.user
   | Room of Matrix.room
   | RoomMember of Matrix.room_member
+  | UserFromDirectory of Matrix_sdk.Client.user_directory_result
 
 let name = function
   | User user ->
@@ -15,6 +16,10 @@ let name = function
       room##name
   | RoomMember member ->
       member##name
+  | UserFromDirectory user_from_directory ->
+      user_from_directory##display_name
+      |> Js.Undefined.toOption
+      |. Belt.Option.getWithDefault "#"
 
 let avatar_url_mxc = function
   | User user ->
@@ -30,6 +35,8 @@ let avatar_url_mxc = function
       else avatar
   | RoomMember member ->
       member##getMxcAvatarUrl () |> Js.Undefined.toOption
+  | UserFromDirectory user_from_directory ->
+      user_from_directory##avatar_url |> Js.Undefined.toOption
 
 let avatar_url ?url with_avatar =
   match url with

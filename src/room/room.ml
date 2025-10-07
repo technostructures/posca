@@ -28,8 +28,7 @@ type msg =
   | SetInviteUserId of string
   | SendInvite
   | InviteSent of (unit, string) result
-  | SearchUserDirectory of string
-  | UserDirectorySearchResult of (Matrix.user array, string) result
+  | UserDirectoryMsg of User_directory.msg
 [@@deriving accessors]
 
 type model =
@@ -40,7 +39,8 @@ type model =
   ; current_thread: string option (* TODO: current_event may be enough *)
   ; current_event: Matrix.matrix_event option
   ; confirm_delete_message: Matrix.matrix_event option
-  ; invite_user_id: string }
+  ; invite_user_id: string
+  ; user_directory: User_directory.model }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -125,10 +125,8 @@ let msg_to_string = function
       "SendInvite"
   | InviteSent _ ->
       "InviteSent"
-  | SearchUserDirectory _ ->
-      "SearchUserDirectory"
-  | UserDirectorySearchResult _ ->
-      "UserDirectorySearchResult"
+  | UserDirectoryMsg _ ->
+      "UserDirectoryMsg"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -242,7 +240,8 @@ let init room maybe_event_id =
     ; current_thread= None
     ; current_event= None
     ; confirm_delete_message= None
-    ; invite_user_id= "" }
+    ; invite_user_id= ""
+    ; user_directory= User_directory.init }
   , init_room_cmd room maybe_event_id )
 
 let change_display_cmd display room =
@@ -280,21 +279,6 @@ let join_room_cmd room_id =
   let join_opts = [%mel.obj {reason= ""; user_id= current_user_id}] in
   Matrix.Client.client##joinRoom room_id join_opts
   |. Tea_promise.result roomJoined
-
-let search_user_directory_cmd search_term =
-  if String.length search_term < 2 then Tea.Cmd.none
-  else
-    let search_params = [%mel.obj {term= search_term}] in
-    let () = Js.log ("Searching:", search_params) in
-    Matrix.Client.client##searchUserDirectory search_params
-    |. Tea_promise.result (function
-         | Ok response ->
-             let users =
-               Belt.Array.keepMap response##results Js.Nullable.toOption
-             in
-             userDirectorySearchResult (Ok users)
-         | Error err ->
-             userDirectorySearchResult (Error err) )
 
 let update (room : Matrix.room) model = function
   | GoTo _ ->
@@ -516,8 +500,11 @@ let update (room : Matrix.room) model = function
   | RoomJoined _ ->
       (model, Tea.Cmd.none)
   | SetInviteUserId search_term ->
-      ( {model with invite_user_id= search_term}
-      , Tea.Cmd.msg (SearchUserDirectory search_term) )
+      let user_directory, user_dir_cmd =
+        User_directory.update model.user_directory (SearchUser search_term)
+      in
+      ( {model with invite_user_id= search_term; user_directory}
+      , Tea.Cmd.map (fun msg -> UserDirectoryMsg msg) user_dir_cmd )
   | SendInvite ->
       let cmd =
         if model.invite_user_id = "" then Tea.Cmd.none
@@ -533,11 +520,9 @@ let update (room : Matrix.room) model = function
       (* TODO: Show error message *)
       let () = Js.log ("Invite failed: " ^ err) in
       (model, Tea.Cmd.none)
-  | SearchUserDirectory search_term ->
-      (model, search_user_directory_cmd search_term)
-  | UserDirectorySearchResult (Ok user_ids) ->
-      let () = Js.log ("Search result: ", user_ids) in
-      (model, Tea.Cmd.none)
-  | UserDirectorySearchResult (Error err) ->
-      let () = Js.log ("Search failed: " ^ err) in
-      (model, Tea.Cmd.none)
+  | UserDirectoryMsg msg ->
+      let user_directory, cmd =
+        User_directory.update model.user_directory msg
+      in
+      ( {model with user_directory}
+      , Tea.Cmd.map (fun msg -> UserDirectoryMsg msg) cmd )

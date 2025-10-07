@@ -87,6 +87,15 @@ type whoami_response =
 
 type join_room_opts = < reason: string ; user_id: user_id Js.Nullable.t > Js.t
 
+type user_directory_result =
+  < avatar_url: string Js.Undefined.t
+  ; display_name: string Js.Undefined.t
+  ; user_id: string [@mel.as "user_id"] >
+  Js.t
+
+type user_directory_response =
+  < limited: bool ; results: user_directory_result array > Js.t
+
 type client =
   < credentials: < userId: user_id > Js.t
   ; baseUrl: string
@@ -185,9 +194,7 @@ type client =
       Common.room_id -> user_id -> (unit -> unit) option -> unit Js.Promise.t
         [@mel.meth]
   ; searchUserDirectory:
-         < term: string > Js.t
-      -> < limited: unit ; results: User.t Js.Nullable.t array > Js.t
-         Js.Promise.t
+      < term: string > Js.t -> user_directory_response Js.Promise.t
         [@mel.meth] >
   Js.t
 

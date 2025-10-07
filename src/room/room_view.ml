@@ -136,7 +136,8 @@ let invite_user_modal model =
             [ class' "border px-4 py-2 rounded"
             ; onClick sendInvite
             ; disabled (model.invite_user_id = "") ]
-            [text (T.invite ())] ] ]
+            [text (T.invite ())] ]
+    ; User_directory.view model.user_directory.search_result ]
 
 let events_for_index room timeline_window =
   match timeline_window##getEvents () with
