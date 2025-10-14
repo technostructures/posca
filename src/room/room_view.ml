@@ -119,25 +119,20 @@ let invite_user_modal model =
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
   modal ~room_modal:Room_modals.InviteUser ~title':(T.invite_user ())
-    [ input'
-        [ type' "text"
-        ; placeholder (T.enter_user_id ())
-        ; value model.invite_user_id
-        ; onInput setInviteUserId
-        ; class' "m-4 p-2 border rounded" ]
-        []
+    [ User_directory.view model.user_directory.search_result
+        model.user_directory.search_term
+      |> Vdom.map userDirectoryMsg
     ; div
-        [class' "flex justify-around mb-4"]
+        [class' "mb-4 flex justify-around"]
         [ button
-            [ class' "border px-4 py-2 rounded"
+            [ class' "rounded border px-4 py-2"
             ; onClick (closeModal Room_modals.InviteUser) ]
             [text (T.cancel ())]
         ; button
-            [ class' "border px-4 py-2 rounded"
+            [ class' "rounded border px-4 py-2"
             ; onClick sendInvite
             ; disabled (model.invite_user_id = "") ]
-            [text (T.invite ())] ]
-    ; User_directory.view model.user_directory.search_result ]
+            [text (T.invite ())] ] ]
 
 let events_for_index room timeline_window =
   match timeline_window##getEvents () with

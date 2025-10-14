@@ -1,18 +1,19 @@
 type user_directory_result = Matrix_sdk.Client.user_directory_result list
 
-type model = {search_result: user_directory_result}
+type model = {search_result: user_directory_result; search_term: string}
 
 type msg =
   | SearchUser of string
   | UserSearchResult of (user_directory_result, string) result
+[@@deriving accessors]
 
 let msg_to_string = function
   | SearchUser _ ->
       "SearchUser"
   | UserSearchResult _ ->
-      "UserDirectorySearchResult"
+      "UserSearchResult"
 
-let init = {search_result= []}
+let init = {search_result= []; search_term= ""}
 
 let search_cmd search_term =
   if String.length search_term == 1 then Tea.Cmd.none
@@ -28,16 +29,16 @@ let search_cmd search_term =
 
 let update model = function
   | SearchUser search_term ->
-      (model, search_cmd search_term)
+      ({model with search_term}, search_cmd search_term)
   | UserSearchResult (Ok users) ->
-      (* let () = Js.log users in *)
-      ({search_result= users}, Tea.Cmd.none)
+      ({model with search_result= users}, Tea.Cmd.none)
   | UserSearchResult (Error err) ->
       let () = Js.log ("Search failed: " ^ err) in
       (model, Tea.Cmd.none)
 
-let view users =
+let view users search_term =
   let open Tea.Html in
+  let open Tea.Html.Events in
   let open Tea.Html.Attributes in
   let user_view user =
     let user_id = user##user_id in
@@ -49,18 +50,29 @@ let view users =
           ""
     in
     li ~unique:user_id
-      [class' "flex gap items-center"]
+      [ class'
+          "gap p-x-2 flex items-center rounded border-b-2 \
+           border-dominant-soft-light px-2 last:border-b-0 \
+           hover:bg-dominant-soft-light dark:border-dominant-soft-dark \
+           dark:hover:bg-dominant-soft-dark" ]
       [ Components.Avatar.circle ~classes:"mr-2" ~size:Medium
           (UserFromDirectory user)
       ; div
-          [ class'
-              "flex flex-col gap p-2 border-b-2 border-dominant-soft-light \
-               dark:border-dominant-soft-dark" ]
+          [class' "gap flex flex-col p-2 "]
           [ span [class' "font-bold "] [text display_name]
           ; span [] [text user_id] ] ]
   in
   div
-    [class' "bg-dominant-light dark:bg-dominant-dark rounded-md p-4 m-4 h-1/2 "]
-    [ div
-        [class' "h-64 w-64 overflow-y-auto"]
-        [ul [class' ""] (Belt.List.map users user_view)] ]
+    [class' "m-4 flex w-84 flex-col gap-4"]
+    [ input'
+        [ type' "text"
+        ; placeholder (T.enter_user_id ())
+        ; value search_term
+        ; onInput searchUser
+        ; class' "w-full rounded border p-2" ]
+        []
+    ; ul
+        [ class'
+            "h-96 w-full overflow-y-auto rounded-md bg-dominant-light p-2 \
+             dark:bg-dominant-dark" ]
+        (Belt.List.map users user_view) ]

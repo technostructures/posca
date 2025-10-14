@@ -25,7 +25,6 @@ type msg =
   | CloseModal of Room_modals.modal
   | RedactMessage of Matrix.matrix_event
   | RedactedMessage of (< event_id: string > Js.t, string) result
-  | SetInviteUserId of string
   | SendInvite
   | InviteSent of (unit, string) result
   | UserDirectoryMsg of User_directory.msg
@@ -119,8 +118,6 @@ let msg_to_string = function
       "RedactMessage"
   | RedactedMessage _ ->
       "RedactedMessage"
-  | SetInviteUserId _ ->
-      "SetInviteUserId"
   | SendInvite ->
       "SendInvite"
   | InviteSent _ ->
@@ -499,12 +496,12 @@ let update (room : Matrix.room) model = function
       (model, Tea.Cmd.none)
   | RoomJoined _ ->
       (model, Tea.Cmd.none)
-  | SetInviteUserId search_term ->
-      let user_directory, user_dir_cmd =
-        User_directory.update model.user_directory (SearchUser search_term)
+  | UserDirectoryMsg msg ->
+      let user_directory, cmd =
+        User_directory.update model.user_directory msg
       in
-      ( {model with invite_user_id= search_term; user_directory}
-      , Tea.Cmd.map (fun msg -> UserDirectoryMsg msg) user_dir_cmd )
+      ( {model with user_directory; invite_user_id= user_directory.search_term}
+      , Tea.Cmd.map userDirectoryMsg cmd )
   | SendInvite ->
       let cmd =
         if model.invite_user_id = "" then Tea.Cmd.none
@@ -520,9 +517,3 @@ let update (room : Matrix.room) model = function
       (* TODO: Show error message *)
       let () = Js.log ("Invite failed: " ^ err) in
       (model, Tea.Cmd.none)
-  | UserDirectoryMsg msg ->
-      let user_directory, cmd =
-        User_directory.update model.user_directory msg
-      in
-      ( {model with user_directory}
-      , Tea.Cmd.map (fun msg -> UserDirectoryMsg msg) cmd )
