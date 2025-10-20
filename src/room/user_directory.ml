@@ -5,6 +5,7 @@ type model = {search_result: user_directory_result; search_term: string}
 type msg =
   | SearchUser of string
   | UserSearchResult of (user_directory_result, string) result
+  | DebounceSearch of string
 [@@deriving accessors]
 
 let msg_to_string = function
@@ -12,8 +13,23 @@ let msg_to_string = function
       "SearchUser"
   | UserSearchResult _ ->
       "UserSearchResult"
+  | DebounceSearch _ ->
+      "DebounceSearch"
 
 let init = {search_result= []; search_term= ""}
+
+let debounce ~wait f =
+  let timeout_id = ref None in
+  fun arg ->
+    Option.iter Js.Global.clearTimeout !timeout_id ;
+    Tea_cmd.call (fun callbacks ->
+        timeout_id :=
+          Some
+            (Js.Global.setTimeout
+               ~f:(fun () -> !callbacks.enqueue (f arg))
+               wait ) )
+
+let debounce_search = debounce ~wait:500 debounceSearch
 
 let search_cmd search_term =
   if String.length search_term == 1 then Tea.Cmd.none
@@ -29,7 +45,9 @@ let search_cmd search_term =
 
 let update model = function
   | SearchUser search_term ->
-      ({model with search_term}, search_cmd search_term)
+      ({model with search_term}, debounce_search search_term)
+  | DebounceSearch search_term ->
+      (model, search_cmd search_term)
   | UserSearchResult (Ok users) ->
       ({model with search_result= users}, Tea.Cmd.none)
   | UserSearchResult (Error err) ->
