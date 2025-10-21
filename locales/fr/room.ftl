@@ -1,3 +1,14 @@
+
+invite-user = Inviter
+
+enter-user-id = Entrer un user ID
+
+cancel = Annuler
+
+invite = Inviter
+
+no-users-found = Aucun·e utilisateur·ice trouvé·e
+
 decline = Refuser
 
 join-room = Rejoindre le salon

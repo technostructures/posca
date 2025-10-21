@@ -119,7 +119,7 @@ let invite_user_modal model =
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
   modal ~room_modal:Room_modals.InviteUser ~title':(T.invite_user ())
-    [ User_directory.view model.user_directory.search_result
+    [ User_directory.view model.user_directory.search_status
         model.user_directory.search_term
       |> Vdom.map userDirectoryMsg
     ; div

@@ -1,6 +1,15 @@
 type user_directory_result = Matrix_sdk.Client.user_directory_result list
 
-type model = {search_result: user_directory_result; search_term: string}
+type search_status =
+  | NotSearching
+  | Searching
+  | Loaded of user_directory_result
+  | Failed of string
+
+type model =
+  { search_result: user_directory_result
+  ; search_term: string
+  ; search_status: search_status }
 
 type msg =
   | SearchUser of string
@@ -16,7 +25,7 @@ let msg_to_string = function
   | DebounceSearch _ ->
       "DebounceSearch"
 
-let init = {search_result= []; search_term= ""}
+let init = {search_result= []; search_term= ""; search_status= NotSearching}
 
 let debounce ~wait f =
   let timeout_id = ref None in
@@ -44,15 +53,21 @@ let search_cmd search_term =
              UserSearchResult (Error err) )
 
 let update model = function
+  | SearchUser "" ->
+      ({model with search_term= ""; search_status= NotSearching}, Tea.Cmd.none)
   | SearchUser search_term ->
-      ({model with search_term}, debounce_search search_term)
+      ( {model with search_term; search_status= Searching}
+      , debounce_search search_term )
+  | DebounceSearch "" ->
+      ({model with search_status= NotSearching}, Tea.Cmd.none)
   | DebounceSearch search_term ->
       (model, search_cmd search_term)
   | UserSearchResult (Ok users) ->
-      ({model with search_result= users}, Tea.Cmd.none)
+      ( {model with search_result= users; search_status= Loaded users}
+      , Tea.Cmd.none )
   | UserSearchResult (Error err) ->
       let () = Js.log ("Search failed: " ^ err) in
-      (model, Tea.Cmd.none)
+      ({model with search_status= Failed err}, Tea.Cmd.none)
 
 let view users search_term =
   let open Tea.Html in
@@ -80,6 +95,27 @@ let view users search_term =
           [ span [class' "font-bold "] [text display_name]
           ; span [] [text user_id] ] ]
   in
+  let spinner_view =
+    span
+      [ id "search-loading-spinner"
+      ; class'
+          "h-16 w-16 animate-spin self-center rounded-full border-8 \
+           border-contrast-light border-b-beware-orange! \
+           dark:border-contrast-dark" ]
+      []
+  in
+  let search_result_view = function
+    | NotSearching ->
+        noNode
+    | Searching ->
+        spinner_view
+    | Loaded [] ->
+        span [class' "self-center opacity-50"] [text (T.no_users_found ())]
+    | Loaded users ->
+        ul [class' "w-full"] (Belt.List.map users user_view)
+    | Failed err ->
+        span [class' "self-center opacity-50"] [text ("Error : " ^ err)]
+  in
   div
     [class' "m-4 flex w-84 flex-col gap-4"]
     [ input'
@@ -89,8 +125,8 @@ let view users search_term =
         ; onInput searchUser
         ; class' "w-full rounded border p-2" ]
         []
-    ; ul
+    ; div
         [ class'
-            "h-96 w-full overflow-y-auto rounded-md bg-dominant-light p-2 \
-             dark:bg-dominant-dark" ]
-        (Belt.List.map users user_view) ]
+            "flex h-96 w-full place-content-center overflow-y-auto rounded-md \
+             bg-dominant-light p-2 dark:bg-dominant-dark" ]
+        [search_result_view users] ]
