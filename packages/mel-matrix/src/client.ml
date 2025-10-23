@@ -91,9 +91,11 @@ type client =
   < credentials: < userId: user_id > Js.t
   ; baseUrl: string
   ; clientRunning: bool
+  ; clearStores: unit -> unit [@mel.meth]
   ; getHomeserverUrl: unit -> string [@mel.meth]
   ; getAccessToken: unit -> access_token [@mel.meth]
   ; getDomain: unit -> string [@mel.meth]
+  ; initRustCrypto: unit -> unit Js.Promise.t [@mel.meth]
   ; startClient: start_client_opts -> unit Js.Promise.t [@mel.meth]
   ; stopClient: unit -> unit [@mel.meth]
   ; removeAllListeners: unit -> unit [@mel.meth]
@@ -300,11 +302,15 @@ external get_http_uri_for_mxc :
   -> string = "getHttpUriForMxc"
 [@@mel.module "matrix-js-sdk"]
 
+type crypto_callbacks
+
 external create_client_params :
      < baseUrl: string
      ; userId: string Js.Undefined.t
+     ; deviceId: string Js.Undefined.t
      ; refreshToken: string Js.Undefined.t
      ; tokenRefreshFunction: Oidc.token_refresh_function Js.Undefined.t
+     ; cryptoCallbacks: crypto_callbacks
      ; accessToken: string
      ; timelineSupport: bool
      ; store: store >

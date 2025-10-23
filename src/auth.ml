@@ -11,12 +11,12 @@ type stored_session =
   { access_token: string
   ; maybe_refresh_token: string option
   ; user_id: string
+  ; device_id: string
   ; base_url: string
   ; is_guest: bool
   ; maybe_client_id: string option
   ; maybe_issuer: string option
-  ; maybe_id_token: string option
-  ; maybe_device_id: string option }
+  ; maybe_id_token: string option }
 
 type msg =
   | GoTo of Router.route
@@ -70,33 +70,33 @@ let restore_cmd () =
   [ Tea.Ex.LocalStorage.getItem "access_token"
   ; Tea.Ex.LocalStorage.getItem "refresh_token"
   ; Tea.Ex.LocalStorage.getItem "user_id"
+  ; Tea.Ex.LocalStorage.getItem "device_id"
   ; Tea.Ex.LocalStorage.getItem "base_url"
   ; Tea.Ex.LocalStorage.getItem "is_guest"
   ; Tea.Ex.LocalStorage.getItem "client_id"
   ; Tea.Ex.LocalStorage.getItem "issuer"
-  ; Tea.Ex.LocalStorage.getItem "id_token"
-  ; Tea.Ex.LocalStorage.getItem "device_id" ]
+  ; Tea.Ex.LocalStorage.getItem "id_token" ]
   |> Tea_task.sequence
   |> Tea_task.andThen (function
        | [ Some access_token
          ; maybe_refresh_token
          ; Some user_id
+         ; Some device_id
          ; Some base_url
          ; Some guest
          ; maybe_client_id
          ; maybe_issuer
-         ; maybe_id_token
-         ; maybe_device_id ] ->
+         ; maybe_id_token ] ->
            Tea_task.succeed
              { access_token
              ; maybe_refresh_token
              ; user_id
+             ; device_id
              ; base_url
              ; is_guest= guest = "true"
              ; maybe_client_id
              ; maybe_issuer
-             ; maybe_id_token
-             ; maybe_device_id }
+             ; maybe_id_token }
        | _ ->
            Tea_task.fail "Not in LocalStorage" )
   |> Tea_task.attempt restoredSession
@@ -239,8 +239,8 @@ let create_oidc_client ~issuer ~client_id ~device_id ~id_token_claims ~base_url
     Matrix_sdk.Oidc.token_refresh_function token_refresher
   in
   Matrix.Client.set_client
-  @@ Matrix.Client.create_client_with_token ~base_url ~user_id ~refresh_token
-       ~token_refresh_function access_token is_guest ;
+  @@ Matrix.Client.create_client_with_token ~base_url ~user_id ~device_id
+       ~refresh_token ~token_refresh_function access_token is_guest ;
   Matrix.Client.client##setGuest is_guest ;
   Matrix.Client.trigger_client_start ()
 
@@ -250,22 +250,23 @@ let update = function
          { access_token
          ; maybe_refresh_token= Some refresh_token
          ; user_id
+         ; device_id
          ; base_url
          ; is_guest
          ; maybe_client_id= Some client_id
          ; maybe_issuer= Some issuer
-         ; maybe_id_token= Some id_token
-         ; maybe_device_id= Some device_id } ) ->
+         ; maybe_id_token= Some id_token } ) ->
       let () = Js.log "restored access token for OIDC" in
       let id_token_claims = Matrix_sdk.Oidc.decode_id_token id_token in
       create_oidc_client ~issuer ~client_id ~device_id ~id_token_claims
         ~base_url ~user_id ~refresh_token ~access_token ~is_guest ;
       Tea.Cmd.none
-  | RestoredSession (Ok {access_token; user_id; base_url; is_guest; _}) ->
+  | RestoredSession
+      (Ok {access_token; user_id; device_id; base_url; is_guest; _}) ->
       let () = Js.log "restored access token" in
       Matrix.Client.set_client
-      @@ Matrix.Client.create_client_with_token ~base_url ~user_id access_token
-           is_guest ;
+      @@ Matrix.Client.create_client_with_token ~base_url ~user_id ~device_id
+           access_token is_guest ;
       Matrix.Client.client##setGuest is_guest ;
       Matrix.Client.trigger_client_start () ;
       Tea.Cmd.none
@@ -277,7 +278,7 @@ let update = function
       Matrix.Client.set_client
       @@ Matrix.Client.create_client_with_token
            ~base_url:Matrix.Client.default_server ~user_id:guest_params.user_id
-           guest_params.access_token true ;
+           ~device_id:guest_params.device_id guest_params.access_token true ;
       Matrix.Client.client##setGuest true ;
       Matrix.Client.trigger_client_start () ;
       save_cmd guest_params
@@ -338,6 +339,7 @@ let update = function
       Matrix.Client.stop_client () ;
       Matrix.Client.remove_all_listeners () ;
       Matrix.Client.clear_store () ;
+      Matrix.Client.clear_stores () ;
       (* Matrix.Client.destroy_store () ; *)
       Tea.Cmd.batch
         [remove_storage_cmd; register_guest_cmd (); Tea.Cmd.msg @@ GoTo Index]

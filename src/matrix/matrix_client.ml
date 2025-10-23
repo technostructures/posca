@@ -51,7 +51,11 @@ let create_client_to_server server =
   in
   Js.log s ; s
 
-let create_client_with_token ?(base_url = default_server) ?user_id
+external crypto_callbacks : Matrix_sdk.Client.crypto_callbacks
+  = "cryptoCallbacks"
+[@@mel.module "./crypto.ts"]
+
+let create_client_with_token ?(base_url = default_server) ?user_id ?device_id
     ?refresh_token ?token_refresh_function access_token is_guest =
   let store_name = if is_guest then "posca:guest" else "posca:logged-in" in
   let store = new_store store_name in
@@ -60,7 +64,9 @@ let create_client_with_token ?(base_url = default_server) ?user_id
       { baseUrl= base_url
       ; accessToken= access_token
       ; userId= Js.Undefined.fromOption user_id
+      ; deviceId= Js.Undefined.fromOption device_id
       ; refreshToken= Js.Undefined.fromOption refresh_token
+      ; cryptoCallbacks= crypto_callbacks
       ; tokenRefreshFunction= Js.Undefined.fromOption token_refresh_function
       ; timelineSupport= true
       ; store }]
@@ -69,10 +75,18 @@ let create_client_with_token ?(base_url = default_server) ?user_id
 
 (* external start_client : client -> unit = "startClient" [@@mel.send] *)
 
+external init_crypto : unit -> unit Js.Promise.t = "initCrypto"
+[@@mel.module "./crypto.ts"]
+
 let start_client () =
   client##setMaxListeners 500 ;
   let threadSupport = not @@ client##isGuest () in
   client##store##startup ()
+  |> Js.Promise.then_ (fun _ ->
+         (* @TODO: provide a pickle key to encrypt crypto store *)
+         (* if not @@ client##isGuest () then client##initRustCrypto () *)
+         if not @@ client##isGuest () then init_crypto ()
+         else Js.Promise.resolve () )
   |> Js.Promise.then_ (fun _ ->
          Js.log "START CLIENT" ;
          client##startClient {threadSupport} )
@@ -82,6 +96,8 @@ let start_client () =
 let stop_client () = client##stopClient ()
 
 let remove_all_listeners () = client##removeAllListeners ()
+
+let clear_stores () = client##clearStores ()
 
 let clear_store () = client##store##backend##clearDatabase ()
 
