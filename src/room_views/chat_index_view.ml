@@ -110,7 +110,7 @@ let state_event_view _room event state_event =
   let content = State_event_view.view event state_event in
   let content_view =
     div
-      [class' "overflow-wrap-anywhere ml-1 inline text-sm break-words"]
+      [class' "overflow-wrap-anywhere ml-1 inline text-sm wrap-break-word"]
       [content]
   in
   div
@@ -151,7 +151,7 @@ let message_view room event message ~timeline =
       [ classList
           [ ("bg-dominant-soft-light dark:bg-dominant-soft-dark", is_focused)
           ; ( "overflow-wrap-anywhere w-full rounded-tl-lg rounded-b-lg px-2 \
-               break-words hyphens-auto md:py-2 \
+               wrap-break-word hyphens-auto md:py-2 \
                md:group-hover:bg-dominant-soft-light \
                md:dark:group-hover:bg-dominant-soft-dark"
             , true ) ] ]
