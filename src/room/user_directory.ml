@@ -1,10 +1,10 @@
 type user_directory_result = Matrix_sdk.Client.user_directory_result list
 
 type search_status =
-  | NotSearching
-  | Searching
-  | Loaded of user_directory_result
-  | Failed of string
+  | Init
+  | Waiting
+  | Results of user_directory_result
+  | Error of string
 
 type model =
   { search_result: user_directory_result
@@ -13,27 +13,24 @@ type model =
   ; invite_user_id: string }
 
 type msg =
+  | SetUserId of string
   | SearchUser of string
+  | SearchedUser of (user_directory_result, string) result
   | SelectUser of string
-  | UserSearchResult of (user_directory_result, string) result
-  | DebounceSearch of string
 [@@deriving accessors]
 
 let msg_to_string = function
-  | SearchUser _ ->
-      "SearchUser"
+  | SetUserId _ ->
+      "SetUserId"
   | SelectUser _ ->
       "SelectUser"
-  | UserSearchResult _ ->
-      "UserSearchResult"
-  | DebounceSearch _ ->
-      "DebounceSearch"
+  | SearchedUser _ ->
+      "SearchedUser"
+  | SearchUser _ ->
+      "SearchUser"
 
 let init =
-  { search_result= []
-  ; search_term= ""
-  ; search_status= NotSearching
-  ; invite_user_id= "" }
+  {search_result= []; search_term= ""; search_status= Init; invite_user_id= ""}
 
 let debounce ~wait f =
   let timeout_id = ref None in
@@ -46,7 +43,7 @@ let debounce ~wait f =
                ~f:(fun () -> !callbacks.enqueue (f arg))
                wait ) )
 
-let debounce_search = debounce ~wait:500 debounceSearch
+let debounce_search = debounce ~wait:500 searchUser
 
 let search_cmd search_term =
   if String.length search_term == 1 then Tea.Cmd.none
@@ -56,9 +53,9 @@ let search_cmd search_term =
     |. Tea_promise.result (function
          | Ok response ->
              let users = Belt.List.fromArray response##results in
-             UserSearchResult (Ok users)
+             SearchedUser (Ok users)
          | Error err ->
-             UserSearchResult (Error err) )
+             SearchedUser (Error err) )
 
 let validate_user_id user_id =
   String.length user_id > 3
@@ -73,28 +70,24 @@ let validate_user_id user_id =
       false
 
 let update model = function
-  | SearchUser "" ->
-      ( { model with
-          search_term= ""
-        ; search_status= NotSearching
-        ; invite_user_id= "" }
+  | SetUserId "" ->
+      ( {model with search_term= ""; search_status= Init; invite_user_id= ""}
       , Tea.Cmd.none )
-  | SearchUser search_term ->
+  | SetUserId search_term ->
       let invite_user_id =
         if validate_user_id search_term then search_term else ""
       in
-      ( {model with search_term; search_status= Searching; invite_user_id}
-      , debounce_search search_term )
+      ({model with search_term; invite_user_id}, debounce_search search_term)
+  | SearchUser search_term ->
+      ({model with search_status= Waiting}, search_cmd search_term)
+  | SearchedUser (Ok users) ->
+      ( {model with search_result= users; search_status= Results users}
+      , Tea.Cmd.none )
+  | SearchedUser (Error err) ->
+      let () = Js.log ("Search failed: " ^ err) in
+      ({model with search_status= Error err}, Tea.Cmd.none)
   | SelectUser user_id ->
       ({model with search_term= user_id; invite_user_id= user_id}, Tea.Cmd.none)
-  | DebounceSearch search_term ->
-      (model, search_cmd search_term)
-  | UserSearchResult (Ok users) ->
-      ( {model with search_result= users; search_status= Loaded users}
-      , Tea.Cmd.none )
-  | UserSearchResult (Error err) ->
-      let () = Js.log ("Search failed: " ^ err) in
-      ({model with search_status= Failed err}, Tea.Cmd.none)
 
 let view model =
   let open Tea.Html in
@@ -138,17 +131,17 @@ let view model =
     else noNode
   in
   let search_result_view = function
-    | NotSearching ->
+    | Init ->
         noNode
-    | Searching ->
+    | Waiting ->
         spinner_view
-    | Loaded [] ->
+    | Results [] ->
         div
           [class' "flex flex-col gap-2 self-center text-center opacity-75"]
           [p [] [text (T.no_users_found ())]; invite_with_user_id]
-    | Loaded users ->
+    | Results users ->
         ul [class' "w-full"] (Belt.List.map users user_view)
-    | Failed err ->
+    | Error err ->
         span [class' "self-center opacity-50"] [text ("Error : " ^ err)]
   in
   div
@@ -157,7 +150,7 @@ let view model =
         [ type' "text"
         ; placeholder (T.enter_user_id ())
         ; value model.search_term
-        ; onInput searchUser
+        ; onInput setUserId
         ; class' "w-full rounded border p-2" ]
         []
     ; div
