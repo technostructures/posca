@@ -1,4 +1,4 @@
-type user_directory_result = Matrix_sdk.Client.user_directory_result list
+type user_directory_result = Matrix_sdk.Client.user_directory_result array
 
 type search_status =
   | Init
@@ -10,7 +10,7 @@ type model =
   { search_result: user_directory_result
   ; search_term: string
   ; search_status: search_status
-  ; invite_user_id: string }
+  ; selected_user_id: string option }
 
 type msg =
   | SetUserId of string
@@ -30,7 +30,10 @@ let msg_to_string = function
       "SearchUser"
 
 let init =
-  {search_result= []; search_term= ""; search_status= Init; invite_user_id= ""}
+  { search_result= [||]
+  ; search_term= ""
+  ; search_status= Init
+  ; selected_user_id= None }
 
 let debounce ~wait f =
   let timeout_id = ref None in
@@ -46,19 +49,13 @@ let debounce ~wait f =
 let debounce_search = debounce ~wait:500 searchUser
 
 let search_cmd search_term =
-  if String.length search_term == 1 then Tea.Cmd.none
-  else
-    let search_params = [%mel.obj {term= search_term}] in
-    Matrix.Client.client##searchUserDirectory search_params
-    |. Tea_promise.result (function
-         | Ok response ->
-             let users = Belt.List.fromArray response##results in
-             SearchedUser (Ok users)
-         | Error err ->
-             SearchedUser (Error err) )
+  let search_params = [%mel.obj {term= search_term}] in
+  Matrix.Client.client##searchUserDirectory search_params
+  |> Js.Promise.then_ (fun response -> Js.Promise.resolve response##results)
+  |. Tea_promise.result searchedUser
 
-let validate_user_id user_id =
-  String.length user_id > 3
+let is_valid_user_id user_id =
+  String.length user_id >= 7
   && user_id.[0] = '@'
   &&
   match String.split_on_char ':' user_id with
@@ -71,15 +68,17 @@ let validate_user_id user_id =
 
 let update model = function
   | SetUserId "" ->
-      ( {model with search_term= ""; search_status= Init; invite_user_id= ""}
+      ( {model with search_term= ""; search_status= Init; selected_user_id= None}
       , Tea.Cmd.none )
   | SetUserId search_term ->
-      let invite_user_id =
-        if validate_user_id search_term then search_term else ""
+      let selected_user_id =
+        if is_valid_user_id search_term then Some search_term else None
       in
-      ({model with search_term; invite_user_id}, debounce_search search_term)
+      ({model with search_term; selected_user_id}, debounce_search search_term)
   | SearchUser search_term ->
-      ({model with search_status= Waiting}, search_cmd search_term)
+      if String.length search_term > 1 then
+        ({model with search_status= Waiting}, search_cmd search_term)
+      else ({model with search_status= Init}, Tea.Cmd.none)
   | SearchedUser (Ok users) ->
       ( {model with search_result= users; search_status= Results users}
       , Tea.Cmd.none )
@@ -87,7 +86,8 @@ let update model = function
       let () = Js.log ("Search failed: " ^ err) in
       ({model with search_status= Error err}, Tea.Cmd.none)
   | SelectUser user_id ->
-      ({model with search_term= user_id; invite_user_id= user_id}, Tea.Cmd.none)
+      ( {model with search_term= user_id; selected_user_id= Some user_id}
+      , Tea.Cmd.none )
 
 let view model =
   let open Tea.Html in
@@ -126,7 +126,7 @@ let view model =
       []
   in
   let invite_with_user_id =
-    if validate_user_id model.search_term then
+    if is_valid_user_id model.search_term then
       p [] [text (T.invite_anyway {user= model.search_term})]
     else noNode
   in
@@ -135,12 +135,14 @@ let view model =
         noNode
     | Waiting ->
         spinner_view
-    | Results [] ->
+    | Results [||] ->
         div
           [class' "flex flex-col gap-2 self-center text-center opacity-75"]
           [p [] [text (T.no_users_found ())]; invite_with_user_id]
     | Results users ->
-        ul [class' "w-full"] (Belt.List.map users user_view)
+        ul
+          [class' "w-full"]
+          (Belt.List.fromArray users |. Belt.List.map user_view)
     | Error err ->
         span [class' "self-center opacity-50"] [text ("Error : " ^ err)]
   in

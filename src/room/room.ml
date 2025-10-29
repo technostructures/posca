@@ -501,11 +501,12 @@ let update (room : Matrix.room) model = function
       ({model with user_directory}, Tea.Cmd.map userDirectoryMsg cmd)
   | SendInvite ->
       let cmd =
-        if model.user_directory.invite_user_id = "" then Tea.Cmd.none
-        else
-          Matrix.Client.client##invite
-            room##roomId model.user_directory.invite_user_id None
-          |. Tea_promise.result inviteSent
+        match model.user_directory.selected_user_id with
+        | None ->
+            Tea.Cmd.none
+        | Some user_id ->
+            Matrix.Client.client##invite room##roomId user_id
+            |. Tea_promise.result inviteSent
       in
       ({model with user_directory= User_directory.init}, cmd)
   | InviteSent (Ok _res) ->

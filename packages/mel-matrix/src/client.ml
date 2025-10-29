@@ -190,9 +190,7 @@ type client =
   ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth]
   ; setDisplayName: string -> unit Js.Promise.t [@mel.meth]
   ; setAvatarUrl: Common.mxc_url -> unit Js.Promise.t [@mel.meth]
-  ; invite:
-      Common.room_id -> user_id -> (unit -> unit) option -> unit Js.Promise.t
-        [@mel.meth]
+  ; invite: Common.room_id -> user_id -> unit Js.Promise.t [@mel.meth]
   ; searchUserDirectory:
       < term: string > Js.t -> user_directory_response Js.Promise.t
         [@mel.meth] >

@@ -118,9 +118,6 @@ let invite_user_modal model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
-  let valid_user_id =
-    User_directory.validate_user_id model.user_directory.invite_user_id
-  in
   let btn_classes =
     "rounded-lg border-2 cursor-pointer bg-dominant-light px-4 py-2 font-bold \
      shadow "
@@ -145,7 +142,8 @@ let invite_user_modal model =
                    dark:bg-contrast-dark dark:text-dominant-soft-dark \
                    dark:enabled:hover:bg-dominant-dark \
                    dark:enabled:hover:text-contrast-dark" )
-            ; disabled (not valid_user_id)
+            ; disabled
+                (Belt.Option.isNone model.user_directory.selected_user_id)
             ; onClick sendInvite ]
             [text (T.invite ())] ] ]
 
