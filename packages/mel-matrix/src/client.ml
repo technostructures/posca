@@ -93,6 +93,9 @@ type user_directory_result =
   ; user_id: string [@mel.as "user_id"] >
   Js.t
 
+type get_profile_result =
+  {avatar_url: string Js.Undefined.t; displayname: string Js.Undefined.t}
+
 type user_directory_response =
   < limited: bool ; results: user_directory_result array > Js.t
 
@@ -103,6 +106,7 @@ type client =
   ; getHomeserverUrl: unit -> string [@mel.meth]
   ; getAccessToken: unit -> access_token [@mel.meth]
   ; getDomain: unit -> string [@mel.meth]
+  ; getProfileInfo: string -> get_profile_result Js.Promise.t [@mel.meth]
   ; startClient: start_client_opts -> unit Js.Promise.t [@mel.meth]
   ; stopClient: unit -> unit [@mel.meth]
   ; removeAllListeners: unit -> unit [@mel.meth]

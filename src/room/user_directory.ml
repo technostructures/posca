@@ -1,13 +1,15 @@
-type user_directory_result = Matrix_sdk.Client.user_directory_result array
+type get_profile_result = Matrix_sdk.Client.get_profile_result
+
+type user_directory_results = Matrix_sdk.Client.user_directory_result array
 
 type search_status =
   | Init
   | Waiting
-  | Results of user_directory_result
+  | Results of user_directory_results
   | Error of string
 
 type model =
-  { search_result: user_directory_result
+  { search_result: user_directory_results
   ; search_term: string
   ; search_status: search_status
   ; selected_user_id: string option }
@@ -15,7 +17,8 @@ type model =
 type msg =
   | SetUserId of string
   | SearchUser of string
-  | SearchedUser of (user_directory_result, string) result
+  | SearchedUser of (user_directory_results, string) result
+  | GotProfile of (get_profile_result, string) result
   | SelectUser of string
 [@@deriving accessors]
 
@@ -26,6 +29,8 @@ let msg_to_string = function
       "SelectUser"
   | SearchedUser _ ->
       "SearchedUser"
+  | GotProfile _ ->
+      "GotProfile"
   | SearchUser _ ->
       "SearchUser"
 
@@ -54,6 +59,10 @@ let search_cmd search_term =
   |> Js.Promise.then_ (fun response -> Js.Promise.resolve response##results)
   |. Tea_promise.result searchedUser
 
+let get_profile_info_cmd search_term =
+  Matrix.Client.client##getProfileInfo search_term
+  |. Tea_promise.result gotProfile
+
 let is_valid_user_id user_id =
   String.length user_id >= 7
   && user_id.[0] = '@'
@@ -79,12 +88,31 @@ let update model = function
       if String.length search_term > 1 then
         ({model with search_status= Waiting}, search_cmd search_term)
       else ({model with search_status= Init}, Tea.Cmd.none)
+  | SearchedUser (Ok [||]) ->
+      if is_valid_user_id model.search_term then
+        (model, get_profile_info_cmd model.search_term)
+      else
+        ( {model with search_result= [||]; search_status= Results [||]}
+        , Tea.Cmd.none )
   | SearchedUser (Ok users) ->
       ( {model with search_result= users; search_status= Results users}
       , Tea.Cmd.none )
   | SearchedUser (Error err) ->
       let () = Js.log ("Search failed: " ^ err) in
       ({model with search_status= Error err}, Tea.Cmd.none)
+  | GotProfile (Ok profile) ->
+      let result =
+        [%mel.obj
+          { user_id= model.search_term
+          ; avatar_url= profile.avatar_url
+          ; display_name= profile.displayname }]
+      in
+      ( {model with search_result= [|result|]; search_status= Results [|result|]}
+      , Tea.Cmd.none )
+  | GotProfile (Error err) ->
+      let () = Js.log ("Search failed: " ^ err) in
+      ( {model with search_result= [||]; search_status= Results [||]}
+      , Tea.Cmd.none )
   | SelectUser user_id ->
       ( {model with search_term= user_id; selected_user_id= Some user_id}
       , Tea.Cmd.none )
