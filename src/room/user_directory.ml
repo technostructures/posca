@@ -9,10 +9,12 @@ type search_status =
 type model =
   { search_result: user_directory_result
   ; search_term: string
-  ; search_status: search_status }
+  ; search_status: search_status
+  ; invite_user_id: string }
 
 type msg =
   | SearchUser of string
+  | SelectUser of string
   | UserSearchResult of (user_directory_result, string) result
   | DebounceSearch of string
 [@@deriving accessors]
@@ -20,12 +22,18 @@ type msg =
 let msg_to_string = function
   | SearchUser _ ->
       "SearchUser"
+  | SelectUser _ ->
+      "SelectUser"
   | UserSearchResult _ ->
       "UserSearchResult"
   | DebounceSearch _ ->
       "DebounceSearch"
 
-let init = {search_result= []; search_term= ""; search_status= NotSearching}
+let init =
+  { search_result= []
+  ; search_term= ""
+  ; search_status= NotSearching
+  ; invite_user_id= "" }
 
 let debounce ~wait f =
   let timeout_id = ref None in
@@ -52,14 +60,33 @@ let search_cmd search_term =
          | Error err ->
              UserSearchResult (Error err) )
 
+let validate_user_id user_id =
+  String.length user_id > 3
+  && user_id.[0] = '@'
+  &&
+  match String.split_on_char ':' user_id with
+  | [localpart; domain] ->
+      String.length localpart > 1
+      && String.length domain > 2
+      && String.contains domain '.'
+  | _ ->
+      false
+
 let update model = function
   | SearchUser "" ->
-      ({model with search_term= ""; search_status= NotSearching}, Tea.Cmd.none)
+      ( { model with
+          search_term= ""
+        ; search_status= NotSearching
+        ; invite_user_id= "" }
+      , Tea.Cmd.none )
   | SearchUser search_term ->
-      ( {model with search_term; search_status= Searching}
+      let invite_user_id =
+        if validate_user_id search_term then search_term else ""
+      in
+      ( {model with search_term; search_status= Searching; invite_user_id}
       , debounce_search search_term )
-  | DebounceSearch "" ->
-      ({model with search_status= NotSearching}, Tea.Cmd.none)
+  | SelectUser user_id ->
+      ({model with search_term= user_id; invite_user_id= user_id}, Tea.Cmd.none)
   | DebounceSearch search_term ->
       (model, search_cmd search_term)
   | UserSearchResult (Ok users) ->
@@ -69,7 +96,7 @@ let update model = function
       let () = Js.log ("Search failed: " ^ err) in
       ({model with search_status= Failed err}, Tea.Cmd.none)
 
-let view users search_term =
+let view model =
   let open Tea.Html in
   let open Tea.Html.Events in
   let open Tea.Html.Attributes in
@@ -84,14 +111,15 @@ let view users search_term =
     in
     li ~unique:user_id
       [ class'
-          "gap p-x-2 flex items-center rounded border-b-2 \
+          "px-2 flex cursor-pointer items-center rounded border-b-2 \
            border-dominant-soft-light px-2 last:border-b-0 \
            hover:bg-dominant-soft-light dark:border-dominant-soft-dark \
-           dark:hover:bg-dominant-soft-dark" ]
+           dark:hover:bg-dominant-soft-dark"
+      ; onClick (selectUser user_id) ]
       [ Components.Avatar.circle ~classes:"mr-2" ~size:Medium
           (UserFromDirectory user)
       ; div
-          [class' "gap flex flex-col p-2 "]
+          [class' "flex flex-col p-2 "]
           [ span [class' "font-bold "] [text display_name]
           ; span [] [text user_id] ] ]
   in
@@ -104,13 +132,20 @@ let view users search_term =
            dark:border-contrast-dark" ]
       []
   in
+  let invite_with_user_id =
+    if validate_user_id model.search_term then
+      p [] [text (T.invite_anyway {user= model.search_term})]
+    else noNode
+  in
   let search_result_view = function
     | NotSearching ->
         noNode
     | Searching ->
         spinner_view
     | Loaded [] ->
-        span [class' "self-center opacity-50"] [text (T.no_users_found ())]
+        div
+          [class' "flex flex-col gap-2 self-center text-center opacity-75"]
+          [p [] [text (T.no_users_found ())]; invite_with_user_id]
     | Loaded users ->
         ul [class' "w-full"] (Belt.List.map users user_view)
     | Failed err ->
@@ -121,7 +156,7 @@ let view users search_term =
     [ input'
         [ type' "text"
         ; placeholder (T.enter_user_id ())
-        ; value search_term
+        ; value model.search_term
         ; onInput searchUser
         ; class' "w-full rounded border p-2" ]
         []
@@ -129,4 +164,4 @@ let view users search_term =
         [ class'
             "flex h-96 w-full place-content-center overflow-y-auto rounded-md \
              bg-dominant-light p-2 dark:bg-dominant-dark" ]
-        [search_result_view users] ]
+        [search_result_view model.search_status] ]

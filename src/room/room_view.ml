@@ -118,20 +118,35 @@ let invite_user_modal model =
   let open Tea.Html in
   let open Tea.Html.Attributes in
   let open Tea.Html.Events in
+  let valid_user_id =
+    User_directory.validate_user_id model.user_directory.invite_user_id
+  in
+  let btn_classes =
+    "rounded-lg border-2 cursor-pointer bg-dominant-light px-4 py-2 font-bold \
+     shadow "
+  in
   modal ~room_modal:Room_modals.InviteUser ~title':(T.invite_user ())
-    [ User_directory.view model.user_directory.search_status
-        model.user_directory.search_term
-      |> Vdom.map userDirectoryMsg
+    [ User_directory.view model.user_directory |> Vdom.map userDirectoryMsg
     ; div
         [class' "mb-4 flex justify-around"]
         [ button
-            [ class' "rounded border px-4 py-2"
+            [ class'
+                ( btn_classes
+                ^ "bg-dominant-light hover:bg-dominant-soft-light \
+                   dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark " )
             ; onClick (closeModal Room_modals.InviteUser) ]
             [text (T.cancel ())]
         ; button
-            [ class' "rounded border px-4 py-2"
-            ; onClick sendInvite
-            ; disabled (model.invite_user_id = "") ]
+            [ class'
+                ( btn_classes
+                ^ "bg-contrast-light enabled:hover:bg-dominant-soft-light \
+                   enabled:hover:text-contrast-light \
+                   disabled:cursor-not-allowed disabled:opacity-50 \
+                   dark:bg-contrast-dark dark:text-dominant-soft-dark \
+                   dark:enabled:hover:bg-dominant-dark \
+                   dark:enabled:hover:text-contrast-dark" )
+            ; disabled (not valid_user_id)
+            ; onClick sendInvite ]
             [text (T.invite ())] ] ]
 
 let events_for_index room timeline_window =

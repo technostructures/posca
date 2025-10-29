@@ -2,7 +2,7 @@ decline = Decline
 
 join-room = Join room
 
-invited-by = You've been invited to this room by 
+invited-by = You've been invited to this room by
 
 room-invitation = Room invitation
 
@@ -92,4 +92,6 @@ cancel = Cancel
 
 invite = Invite
 
-no-users-found = No users found
+no-users-found = No users found.
+
+invite-anyway = Invite { $user } anyway ?

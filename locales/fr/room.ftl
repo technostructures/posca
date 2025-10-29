@@ -7,13 +7,15 @@ cancel = Annuler
 
 invite = Inviter
 
-no-users-found = Aucun·e utilisateur·ice trouvé·e
+no-users-found = Aucun·e utilisateur·ice trouvé·e.
+
+invite-anyway = Inviter { $user } quand même ?
 
 decline = Refuser
 
 join-room = Rejoindre le salon
 
-invited-by = Vous avez été invité·e dans ce salon par 
+invited-by = Vous avez été invité·e dans ce salon par
 
 room-invitation = Invitation dans un salon
 

@@ -38,7 +38,6 @@ type model =
   ; current_thread: string option (* TODO: current_event may be enough *)
   ; current_event: Matrix.matrix_event option
   ; confirm_delete_message: Matrix.matrix_event option
-  ; invite_user_id: string
   ; user_directory: User_directory.model }
 
 let display_to_string = function
@@ -237,7 +236,6 @@ let init room maybe_event_id =
     ; current_thread= None
     ; current_event= None
     ; confirm_delete_message= None
-    ; invite_user_id= ""
     ; user_directory= User_directory.init }
   , init_room_cmd room maybe_event_id )
 
@@ -500,16 +498,16 @@ let update (room : Matrix.room) model = function
       let user_directory, cmd =
         User_directory.update model.user_directory msg
       in
-      ( {model with user_directory; invite_user_id= user_directory.search_term}
-      , Tea.Cmd.map userDirectoryMsg cmd )
+      ({model with user_directory}, Tea.Cmd.map userDirectoryMsg cmd)
   | SendInvite ->
       let cmd =
-        if model.invite_user_id = "" then Tea.Cmd.none
+        if model.user_directory.invite_user_id = "" then Tea.Cmd.none
         else
-          Matrix.Client.client##invite room##roomId model.invite_user_id None
+          Matrix.Client.client##invite
+            room##roomId model.user_directory.invite_user_id None
           |. Tea_promise.result inviteSent
       in
-      ({model with invite_user_id= ""}, cmd)
+      ({model with user_directory= User_directory.init}, cmd)
   | InviteSent (Ok _res) ->
       (* TODO: Show success message *)
       (model, Tea.Cmd.msg (CloseModal InviteUser))
