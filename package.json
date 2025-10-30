@@ -47,6 +47,6 @@
     "matrix-js-sdk": "^39.0.0",
     "media-chrome": "^4.4.0",
     "mel-fluent-runtime": "git+https://gitlab.com/technostructures/lib/mel-fluent-runtime.git#main",
-    "tiptap-markdown": "^0.8.10"
+    "tiptap-markdown": "^0.9.0"
   }
 }
