@@ -158,21 +158,30 @@ let view model =
       p [] [text (T.invite_anyway {user= model.search_term})]
     else noNode
   in
+  let search_result_container content =
+    div
+      [ class'
+          "flex h-96 w-full place-content-center overflow-y-auto rounded-md \
+           bg-dominant-light p-2 dark:bg-dominant-dark" ]
+      content
+  in
   let search_result_view = function
     | Init ->
         noNode
     | Waiting ->
-        spinner_view
+        search_result_container [spinner_view]
     | Results [||] ->
-        div
-          [class' "flex flex-col gap-2 self-center text-center opacity-75"]
-          [p [] [text (T.no_users_found ())]; invite_with_user_id]
+        search_result_container
+          [ div
+              [class' "flex flex-col gap-2 self-center text-center opacity-75"]
+              [p [] [text (T.no_users_found ())]; invite_with_user_id] ]
     | Results users ->
-        ul
-          [class' "w-full"]
-          (Belt.List.fromArray users |. Belt.List.map user_view)
+        search_result_container
+          [ ul
+              [class' "w-full"]
+              (Belt.List.fromArray users |. Belt.List.map user_view) ]
     | Error err ->
-        span [class' "self-center opacity-50"] [text ("Error : " ^ err)]
+        span [class' "self-center opacity-50 mx-2"] [text ("Error : " ^ err)]
   in
   div
     [class' "m-4 flex w-84 flex-col gap-4"]
@@ -183,8 +192,4 @@ let view model =
         ; onInput setUserId
         ; class' "w-full rounded border p-2" ]
         []
-    ; div
-        [ class'
-            "flex h-96 w-full place-content-center overflow-y-auto rounded-md \
-             bg-dominant-light p-2 dark:bg-dominant-dark" ]
-        [search_result_view model.search_status] ]
+    ; search_result_view model.search_status ]
