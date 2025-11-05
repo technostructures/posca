@@ -3,7 +3,7 @@ open Room
 let display_to_icon = function
   | Matrix.Space ->
       "folder-open"
-  | Chat ->
+  | Chat | DM ->
       "message" (* "mail" *)
   | Forum ->
       "edit"
@@ -161,7 +161,7 @@ let dispatch_display_index (model : Room.model) timeline room =
   in
   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
   match model.display with
-  | Matrix.Chat ->
+  | Matrix.Chat | DM ->
       Chat_index_view.view timeline room events
   | Media ->
       Media_index_view.view timeline room events
@@ -222,7 +222,7 @@ let dispatch_display_thread (model : Room.model) event timeline room =
   (* Js.log @@ timeline.Timeline.timeline_window ; *)
   (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
   match model.display with
-  | Matrix.Chat ->
+  | Matrix.Chat | DM ->
       Chat_thread_view.view ()
   | Media ->
       Media_thread_view.view model timeline room ancestor event

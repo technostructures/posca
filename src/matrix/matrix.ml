@@ -84,7 +84,7 @@ let find_server_config homeserver =
              in
              Matrix_sdk.Client.from_discovery_config (Obj.magic fake_config) )
 
-type room_type = Space | Chat | Forum | Microblogging | Media
+type room_type = Space | Chat | Forum | Microblogging | Media | DM
 
 let room_type_of_string = function
   | "space" ->
@@ -95,6 +95,8 @@ let room_type_of_string = function
       Microblogging
   | "media" ->
       Media
+  | "dm" ->
+      DM
   | _ ->
       Chat
 
@@ -109,11 +111,15 @@ let string_of_room_type = function
       "media"
   | Chat ->
       "chat"
+  | DM ->
+      "dm"
 
 let parse_room_type type_string =
   match type_string with
   | "m.space" ->
       Space
+  | "m.direct" ->
+      DM
   | "org.technostructures.posca.microblogging" ->
       Microblogging
   | "org.technostructures.posca.forum" ->
@@ -165,6 +171,8 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
         Some ("type", "org.technostructures.posca.forum")
     | Media ->
         Some ("type", "org.technostructures.posca.media")
+    | DM ->
+        Some ("type", "m.direct")
   in
   let creation_content =
     Belt.Option.map type' (fun tup -> Js.Dict.fromList [tup])
@@ -183,6 +191,7 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
     ; name
     ; topic
     ; visibility
+    ; is_direct= false
     ; creation_content
     ; room_alias_name= Js.Undefined.fromOption alias
     ; initial_state=
@@ -191,6 +200,32 @@ let create_room ?(invite = [||]) ?(alias = None) ?(visibility = "public")
            ; state_key= "" }
          ; { type'= "m.room.history_visibility"
            ; content= Js.Dict.fromList [("history_visibility", "world_readable")]
+           ; state_key= "" } |] }
+    (* [%mel.obj {invite; name; room_alias_name= alias; topic; visibility}] *)
+  in
+  Client.client##createRoom options
+
+let create_dm user =
+  let creation_content =
+    Belt.Option.map
+      (Some ("type", "m.direct"))
+      (fun tup -> Js.Dict.fromList [tup])
+    |> Js.Undefined.fromOption
+  in
+  let options : Matrix_sdk.Client.create_room_options =
+    { invite= user
+    ; name= ""
+    ; topic= ""
+    ; visibility= "private"
+    ; is_direct= true
+    ; creation_content
+    ; room_alias_name= Js.Undefined.fromOption None
+    ; initial_state=
+        [| { type'= "m.room.guest_access"
+           ; content= Js.Dict.fromList [("guest_access", "forbidden")]
+           ; state_key= "" }
+         ; { type'= "m.room.history_visibility"
+           ; content= Js.Dict.fromList [("history_visibility", "shared")]
            ; state_key= "" } |] }
     (* [%mel.obj {invite; name; room_alias_name= alias; topic; visibility}] *)
   in

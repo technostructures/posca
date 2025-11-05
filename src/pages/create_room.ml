@@ -2,17 +2,26 @@ type model =
   { name: string
   ; topic: string
   ; display: Matrix.room_type
-  ; space: Matrix.room_id option }
+  ; space: Matrix.room_id option
+  ; user_directory: User_directory.model
+  ; is_direct: bool }
 
-let init () = {name= ""; topic= ""; display= Chat; space= None}
+let init () =
+  { name= ""
+  ; topic= ""
+  ; display= Chat
+  ; space= None
+  ; user_directory= User_directory.init
+  ; is_direct= false }
 
 type msg =
   | GoTo of Router.route
-  | SetParams of Matrix.room_type * Matrix.room_id option
+  | SetParams of Matrix.room_type * Matrix.room_id option * bool
   | SaveName of string
   | SaveTopic of string
   | ChangeDisplay of string
   | CreateRoom of Matrix.room_id option
+  | UserDirectoryMsg of User_directory.msg
   | CreatedRoom of
       Matrix.room_id option * (Matrix.create_room_response, string) result
   | SentSpaceEvents of (string array, string) result
@@ -22,9 +31,17 @@ let create_room_cmd model maybe_space_id =
   (* let space = Space.create_space model.statements in *)
   (* Tea.Cmd.msg (GoTo space) *)
   (* Tea.Cmd.msg (GoTo Index) *)
-  Js.log (Belt.Option.getWithDefault maybe_space_id "no parent space") ;
-  Matrix.create_room model.name ~topic:model.topic ~display:model.display
-  |. Tea_promise.result (createdRoom maybe_space_id)
+  match model.display with
+  | DM -> (
+    match model.user_directory.selected_user_id with
+    | Some user_id ->
+        Matrix.create_dm [|user_id|] |. Tea_promise.result (createdRoom None)
+    | None ->
+        Tea.Cmd.none )
+  | _ ->
+      Js.log (Belt.Option.getWithDefault maybe_space_id "no parent space") ;
+      Matrix.create_room model.name ~topic:model.topic ~display:model.display
+      |. Tea_promise.result (createdRoom maybe_space_id)
 
 let send_space_events_cmd room_id = function
   | None ->
@@ -53,6 +70,8 @@ let display_to_string = function
       T.media ()
   | Space ->
       T.space ()
+  | DM ->
+      T.dm ()
 
 let display_to_identifier_string = function
   | Matrix.Chat ->
@@ -65,6 +84,8 @@ let display_to_identifier_string = function
       "org.technostructures.posca.media"
   | Space ->
       "m.space"
+  | DM ->
+      "m.direct"
 
 let string_to_display = function
   | "org.technostructures.posca.forum" ->
@@ -75,14 +96,16 @@ let string_to_display = function
       Media
   | "m.space" ->
       Space
+  | "m.direct" ->
+      DM
   | _ ->
       Chat
 
 let update model = function
   | GoTo _ ->
       (model, Tea.Cmd.none)
-  | SetParams (display, space) ->
-      ({model with display; space}, Tea.Cmd.none)
+  | SetParams (display, space, is_direct) ->
+      ({model with display; space; is_direct}, Tea.Cmd.none)
   | SaveName name ->
       ({model with name}, Tea.Cmd.none)
   | SaveTopic topic ->
@@ -98,6 +121,11 @@ let update model = function
       , Tea.Cmd.batch
           [ send_space_events_cmd res##room_id maybe_space_id
           ; Tea.Cmd.msg (goTo (Room (Id res##room_id, None))) ] )
+  | UserDirectoryMsg msg ->
+      let user_directory, cmd =
+        User_directory.update model.user_directory msg
+      in
+      ({model with user_directory}, Tea.Cmd.map userDirectoryMsg cmd)
   | CreatedRoom (_maybe_space, Error err) ->
       let () = Js.log ("create space failed: " ^ err) in
       Js.Exn.raiseError "erreur" |> ignore ;
@@ -111,7 +139,7 @@ let display_border = function
   | Matrix.Space ->
       "border-room-space-light hover:bg-room-space-light \
        dark:border-room-space-dark dark:hover:border-room-space-dark"
-  | Chat ->
+  | Chat | DM ->
       "border-room-chat-light hover:bg-room-chat-light/20 \
        dark:border-room-chat-dark dark:hover:bg-room-chat-dark/20"
   | Microblogging ->
@@ -128,7 +156,7 @@ let display_border = function
 let display_bg = function
   | Matrix.Space ->
       "has-checked:bg-room-space-light dark:has-checked:bg-room-space-dark"
-  | Chat ->
+  | Chat | DM ->
       "has-checked:bg-room-chat-light/40 dark:has-checked:bg-room-chat-dark/40"
   | Microblogging ->
       "has-checked:bg-room-microblogging-light/40 \
@@ -186,6 +214,8 @@ let form_view model maybe_space_id =
   let title' = function
     | Matrix.Space ->
         T.create_space ()
+    | DM ->
+        T.new_dm ()
     | _ ->
         T.create_room ()
   in
@@ -202,25 +232,32 @@ let form_view model maybe_space_id =
         [text @@ title' model.display]
     ; fieldset
         [class' "grid"]
-        [ (if model.display <> Space then display_selector model else noNode)
-        ; label [for' "name-field"; class' "p-2"] [text (T.name ())]
-        ; input'
-            [ type' "text"
-            ; class'
-                "rounded-lg bg-dominant-light p-1 outline-hidden \
-                 dark:bg-dominant-dark"
-            ; id "name-field"
-            ; onInput saveName ]
-            [text model.name]
-        ; label [for' "topic-field"; class' "p-2"] [text (T.topic ())]
-        ; input'
-            [ type' "text"
-            ; class'
-                "rounded-lg bg-dominant-light p-1 outline-hidden \
-                 dark:bg-dominant-dark"
-            ; id "topic-field"
-            ; onInput saveTopic ]
-            [text model.topic]
+        [ ( if model.display <> Space && not model.is_direct then
+              display_selector model
+            else noNode )
+        ; ( if model.is_direct then
+              User_directory.view model.user_directory
+              |> Vdom.map userDirectoryMsg
+            else
+              div []
+                [ label [for' "name-field"; class' "p-2"] [text (T.name ())]
+                ; input'
+                    [ type' "text"
+                    ; class'
+                        "rounded-lg bg-dominant-light p-1 outline-hidden \
+                         dark:bg-dominant-dark"
+                    ; id "name-field"
+                    ; onInput saveName ]
+                    [text model.name]
+                ; label [for' "topic-field"; class' "p-2"] [text (T.topic ())]
+                ; input'
+                    [ type' "text"
+                    ; class'
+                        "rounded-lg bg-dominant-light p-1 outline-hidden \
+                         dark:bg-dominant-dark"
+                    ; id "topic-field"
+                    ; onInput saveTopic ]
+                    [text model.topic] ] )
         ; div
             [class' "text-center"]
             [ button

@@ -52,6 +52,8 @@ media = Media
 
 space = Space
 
+dm = Direct message
+
 links = Links
 
 chats = Chats

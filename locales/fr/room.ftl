@@ -65,6 +65,8 @@ media = Média
 
 space = Espace
 
+dm = Message direct
+
 links = Liens
 
 chats = Conversations

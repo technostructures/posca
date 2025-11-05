@@ -1,5 +1,7 @@
 new-room = New room
 
+new-dm = Start new chat
+
 new-space = New space
 
 create-group = Create group

@@ -51,6 +51,8 @@ let display_to_string = function
       "media"
   | Space ->
       "space"
+  | DM ->
+      "dm"
 
 let display_to_identifier_string = function
   | Matrix.Chat ->
@@ -63,6 +65,8 @@ let display_to_identifier_string = function
       "org.technostructures.posca.media"
   | Space ->
       "org.technostructures.posca.space"
+  | DM ->
+      "org.technostructures.posca.dm"
 
 let string_to_display = function
   | "org.technostructures.posca.forum" ->

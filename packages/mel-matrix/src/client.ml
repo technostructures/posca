@@ -36,7 +36,8 @@ type create_room_options =
   ; name: string
   ; topic: string
   ; creation_content: string Js.Dict.t Js.Undefined.t
-  ; initial_state: Models.dict_event array }
+  ; initial_state: Models.dict_event array
+  ; is_direct: bool }
 
 type create_room_response =
   < room_id: Common.room_id ; room_alias: string option > Js.t
