@@ -91,7 +91,9 @@ let init_scroll_position display current_event =
     | Media ->
         Top
     | Space ->
-        Top )
+        Top
+    | DM ->
+        Bottom )
 
 let scroll_to_position_to_bottom_cmd ?(ms = 0) position_to_bottom =
   Tea_cmd.call (fun _enqueue ->

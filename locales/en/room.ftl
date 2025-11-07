@@ -2,7 +2,7 @@ decline = Decline
 
 join-room = Join room
 
-invited-by = You've been invited to this room by 
+invited-by = You've been invited to this room by
 
 room-invitation = Room invitation
 
@@ -52,6 +52,8 @@ media = Media
 
 space = Space
 
+dm = Direct message
+
 links = Links
 
 chats = Chats
@@ -83,3 +85,15 @@ new-post = New post
 message-deleted = Message deleted
 
 more = More
+
+invite-user = Invite user
+
+enter-user-id = Enter user ID
+
+cancel = Cancel
+
+invite = Invite
+
+no-users-found = No users found.
+
+invite-anyway = Invite { $user } anyway ?

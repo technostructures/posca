@@ -528,10 +528,13 @@ let header_dropdown model =
     Components.ClickDropdown.element "sidebar-header__dropdown mr-2 font-light"
       ~items:
         [ Components.button_link
-            ~route:(goTo, Router.CreateRoom (Chat, None))
+            ~route:(goTo, Router.CreateRoom (Chat, None, true))
+            ~icon:"plus" (T.new_dm ())
+        ; Components.button_link
+            ~route:(goTo, Router.CreateRoom (Chat, None, false))
             ~icon:"plus" (T.new_room ())
         ; Components.button_link
-            ~route:(goTo, Router.CreateRoom (Space, None))
+            ~route:(goTo, Router.CreateRoom (Space, None, false))
             ~icon:"plus" (T.new_space ())
         ; Components.button_link ~msg:ToggleOrder ~icon:sort_icon sort_text ]
       ~button_icon:"ellipsis-vertical" ~button_label:(T.more ())
@@ -542,10 +545,10 @@ let space_dropdown space =
     Components.ClickDropdown.element "sidebar-item__dropdown"
       ~items:
         [ Components.button_link
-            ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId))
+            ~route:(goTo, Router.CreateRoom (Chat, Some space##roomId, false))
             ~icon:"plus" (T.new_room ())
         ; Components.button_link
-            ~route:(goTo, Router.CreateRoom (Space, Some space##roomId))
+            ~route:(goTo, Router.CreateRoom (Space, Some space##roomId, false))
             ~icon:"plus" (T.new_subspace ()) ]
       ~button_icon:"ellipsis-vertical" ~button_label:(T.more ())
   else Tea.Html.noNode
@@ -561,7 +564,7 @@ let room_type_gradient_from room =
   match Matrix.room_type room with
   | Space ->
       "from-room-space-light dark:from-room-space-dark"
-  | Chat ->
+  | Chat | DM ->
       "from-room-chat-light dark:from-room-chat-dark"
   | Microblogging ->
       "from-room-microblogging-light dark:from-room-microblogging-dark"
@@ -574,7 +577,7 @@ let room_type_border_left room =
   match Matrix.room_type room with
   | Space ->
       "border-l-room-space-light dark:border-l-room-space-dark"
-  | Chat ->
+  | Chat | DM ->
       "border-l-room-chat-light dark:border-l-room-chat-dark"
   | Microblogging ->
       "border-l-room-microblogging-light dark:border-l-room-microblogging-dark"

@@ -3,7 +3,7 @@ open Room
 let display_to_icon = function
   | Matrix.Space ->
       "folder-open"
-  | Chat ->
+  | Chat | DM ->
       "message" (* "mail" *)
   | Forum ->
       "edit"
@@ -114,6 +114,39 @@ let delete_message_modal confirm_delete_message =
     ~body':(T.delete_message_confirm ())
     ?confirm_msg:msg ~confirm_text:(T.delete ()) ()
 
+let invite_user_modal model =
+  let open Tea.Html in
+  let open Tea.Html.Attributes in
+  let open Tea.Html.Events in
+  let btn_classes =
+    "rounded-lg border-2 cursor-pointer bg-dominant-light px-4 py-2 font-bold \
+     shadow "
+  in
+  modal ~room_modal:Room_modals.InviteUser ~title':(T.invite_user ())
+    [ User_directory.view model.user_directory |> Vdom.map userDirectoryMsg
+    ; div
+        [class' "mb-4 flex justify-around"]
+        [ button
+            [ class'
+                ( btn_classes
+                ^ "bg-dominant-light hover:bg-dominant-soft-light \
+                   dark:bg-dominant-soft-dark dark:hover:bg-dominant-dark " )
+            ; onClick (closeModal Room_modals.InviteUser) ]
+            [text (T.cancel ())]
+        ; button
+            [ class'
+                ( btn_classes
+                ^ "bg-contrast-light enabled:hover:bg-dominant-soft-light \
+                   enabled:hover:text-contrast-light \
+                   disabled:cursor-not-allowed disabled:opacity-50 \
+                   dark:bg-contrast-dark dark:text-dominant-soft-dark \
+                   dark:enabled:hover:bg-dominant-dark \
+                   dark:enabled:hover:text-contrast-dark" )
+            ; disabled
+                (Belt.Option.isNone model.user_directory.selected_user_id)
+            ; onClick sendInvite ]
+            [text (T.invite ())] ] ]
+
 let events_for_index room timeline_window =
   match timeline_window##getEvents () with
   | [||] ->
@@ -128,7 +161,7 @@ let dispatch_display_index (model : Room.model) timeline room =
   in
   (* Js.log @@ Belt.Array.map events (fun e -> e##getContent ()); *)
   match model.display with
-  | Matrix.Chat ->
+  | Matrix.Chat | DM ->
       Chat_index_view.view timeline room events
   | Media ->
       Media_index_view.view timeline room events
@@ -189,7 +222,7 @@ let dispatch_display_thread (model : Room.model) event timeline room =
   (* Js.log @@ timeline.Timeline.timeline_window ; *)
   (* Js.log @@ timeline.Timeline.timeline_window##getEvents () ; *)
   match model.display with
-  | Matrix.Chat ->
+  | Matrix.Chat | DM ->
       Chat_thread_view.view ()
   | Media ->
       Media_thread_view.view model timeline room ancestor event
@@ -345,6 +378,8 @@ let view model room =
         [ Components.button_link
             ~msg:(showModal SelectNewDisplay)
             ~icon:"eye" (T.change_display ())
+        ; Components.button_link ~msg:(showModal InviteUser) ~icon:"plus"
+            (T.invite_user ())
         ; Components.button_link
             ~msg:(showModal ConfirmLeaveRoom)
             ~icon:"sign-out" (T.leave_room ()) ]
@@ -435,5 +470,6 @@ let view model room =
       ; leave_room_modal room
       ; delete_message_modal model.confirm_delete_message
       ; coming_soon_modal
+      ; invite_user_modal model
       ; room_header ]
     @ content )

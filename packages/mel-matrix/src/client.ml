@@ -36,7 +36,8 @@ type create_room_options =
   ; name: string
   ; topic: string
   ; creation_content: string Js.Dict.t Js.Undefined.t
-  ; initial_state: Models.dict_event array }
+  ; initial_state: Models.dict_event array
+  ; is_direct: bool }
 
 type create_room_response =
   < room_id: Common.room_id ; room_alias: string option > Js.t
@@ -87,6 +88,18 @@ type whoami_response =
 
 type join_room_opts = < reason: string ; user_id: user_id Js.Nullable.t > Js.t
 
+type user_directory_result =
+  < avatar_url: string Js.Undefined.t
+  ; display_name: string Js.Undefined.t
+  ; user_id: string [@mel.as "user_id"] >
+  Js.t
+
+type get_profile_result =
+  {avatar_url: string Js.Undefined.t; displayname: string Js.Undefined.t}
+
+type user_directory_response =
+  < limited: bool ; results: user_directory_result array > Js.t
+
 type client =
   < credentials: < userId: user_id > Js.t
   ; baseUrl: string
@@ -94,6 +107,7 @@ type client =
   ; getHomeserverUrl: unit -> string [@mel.meth]
   ; getAccessToken: unit -> access_token [@mel.meth]
   ; getDomain: unit -> string [@mel.meth]
+  ; getProfileInfo: string -> get_profile_result Js.Promise.t [@mel.meth]
   ; startClient: start_client_opts -> unit Js.Promise.t [@mel.meth]
   ; stopClient: unit -> unit [@mel.meth]
   ; removeAllListeners: unit -> unit [@mel.meth]
@@ -180,7 +194,11 @@ type client =
         [@mel.meth]
   ; whoami: unit -> whoami_response Js.Promise.t [@mel.meth]
   ; setDisplayName: string -> unit Js.Promise.t [@mel.meth]
-  ; setAvatarUrl: Common.mxc_url -> unit Js.Promise.t [@mel.meth] >
+  ; setAvatarUrl: Common.mxc_url -> unit Js.Promise.t [@mel.meth]
+  ; invite: Common.room_id -> user_id -> unit Js.Promise.t [@mel.meth]
+  ; searchUserDirectory:
+      < term: string > Js.t -> user_directory_response Js.Promise.t
+        [@mel.meth] >
   Js.t
 
 (* external matrixcs : client = "matrixcs"   *)

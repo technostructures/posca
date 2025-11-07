@@ -102,6 +102,6 @@ let view (route : Router.route) model =
           Profile.view model.profile |> Vdom.map profileMsg
       | Room (_room_address, _maybe_event) ->
           Rooms_view.view model.rooms |> Vdom.map roomsMsg
-      | CreateRoom (_room_type, maybe_space_id) ->
+      | CreateRoom (_room_type, maybe_space_id, _is_direct) ->
           Create_room.view model.create_chat maybe_space_id
           |> Vdom.map createRoomMsg ) ]

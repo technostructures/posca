@@ -1,5 +1,7 @@
 new-room = Nouveau salon
 
+new-dm = Commencer une nouvelle conversation
+
 new-space = Nouvel espace
 
 create-group = Créer un groupe

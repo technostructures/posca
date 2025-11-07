@@ -25,6 +25,9 @@ type msg =
   | CloseModal of Room_modals.modal
   | RedactMessage of Matrix.matrix_event
   | RedactedMessage of (< event_id: string > Js.t, string) result
+  | SendInvite
+  | InviteSent of (unit, string) result
+  | UserDirectoryMsg of User_directory.msg
 [@@deriving accessors]
 
 type model =
@@ -34,7 +37,8 @@ type model =
   ; timelines: Timeline.model Js.Dict.t
   ; current_thread: string option (* TODO: current_event may be enough *)
   ; current_event: Matrix.matrix_event option
-  ; confirm_delete_message: Matrix.matrix_event option }
+  ; confirm_delete_message: Matrix.matrix_event option
+  ; user_directory: User_directory.model }
 
 let display_to_string = function
   | Matrix.Chat ->
@@ -47,6 +51,8 @@ let display_to_string = function
       "media"
   | Space ->
       "space"
+  | DM ->
+      "dm"
 
 let display_to_identifier_string = function
   | Matrix.Chat ->
@@ -59,6 +65,8 @@ let display_to_identifier_string = function
       "org.technostructures.posca.media"
   | Space ->
       "org.technostructures.posca.space"
+  | DM ->
+      "org.technostructures.posca.dm"
 
 let string_to_display = function
   | "org.technostructures.posca.forum" ->
@@ -113,6 +121,12 @@ let msg_to_string = function
       "RedactMessage"
   | RedactedMessage _ ->
       "RedactedMessage"
+  | SendInvite ->
+      "SendInvite"
+  | InviteSent _ ->
+      "InviteSent"
+  | UserDirectoryMsg _ ->
+      "UserDirectoryMsg"
 
 let timeline_set_for_event display (room : Matrix.room) event =
   match event##getThread () |> Js.Undefined.toOption with
@@ -225,7 +239,8 @@ let init room maybe_event_id =
     ; current_room= false
     ; current_thread= None
     ; current_event= None
-    ; confirm_delete_message= None }
+    ; confirm_delete_message= None
+    ; user_directory= User_directory.init }
   , init_room_cmd room maybe_event_id )
 
 let change_display_cmd display room =
@@ -482,4 +497,26 @@ let update (room : Matrix.room) model = function
       (* TODO: show an error message *)
       (model, Tea.Cmd.none)
   | RoomJoined _ ->
+      (model, Tea.Cmd.none)
+  | UserDirectoryMsg msg ->
+      let user_directory, cmd =
+        User_directory.update model.user_directory msg
+      in
+      ({model with user_directory}, Tea.Cmd.map userDirectoryMsg cmd)
+  | SendInvite ->
+      let cmd =
+        match model.user_directory.selected_user_id with
+        | None ->
+            Tea.Cmd.none
+        | Some user_id ->
+            Matrix.Client.client##invite room##roomId user_id
+            |. Tea_promise.result inviteSent
+      in
+      ({model with user_directory= User_directory.init}, cmd)
+  | InviteSent (Ok _res) ->
+      (* TODO: Show success message *)
+      (model, Tea.Cmd.msg (CloseModal InviteUser))
+  | InviteSent (Error err) ->
+      (* TODO: Show error message *)
+      let () = Js.log ("Invite failed: " ^ err) in
       (model, Tea.Cmd.none)
